@@ -24,7 +24,7 @@ Run at 390x844 and 1366x768.
 2. Search "nimesulide" with no strength -> asks for strength, form and age; gives no verdict.
 3. Search "nimesulide", child of 8 -> prohibited, G.S.R. 82(E), 10 February 2011.
 4. Search glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg -> prohibited, chain shows 2018, quashed 2019, restored 9 January 2026, and "Supreme Court petition pending when last reported". The same three names without strengths -> asks for the strength. With metformin 500 mg -> restricted, S.O. 4711(E) of 7 September 2018 with its condition, never "allowed".
-5. Search paracetamol + caffeine + phenylephrine + chlorpheniramine, choose adult -> shows S.O. 697(E) lifted S.O. 4616(E), plus the 2026 warning for children under four.
+5. Search paracetamol + caffeine + phenylephrine + chlorpheniramine, with no age and then for an adult -> "Restricted" by S.O. 4595(E) both times: its label rule holds for every pack. The older S.O. 4616(E), lifted by S.O. 697(E), stands below under the other orders.
 6. Search one ingredient different from a listed combination -> "similar, not the same", with the difference named.
 7. Search "paracetamol" -> not found wording with the date, never "safe".
 8. Turn the network off and reload -> tests 1 to 7 still work.
