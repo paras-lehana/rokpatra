@@ -7,7 +7,9 @@ from rokpatra.bulk import MAX_LINES, MAX_TEXT, day_problem, is_day
 from rokpatra.lookup import _FORMS
 from rokpatra.reviews import CHOICES
 
-Status = Literal["prohibited", "suspended", "restricted", "allowed_again", "stayed", "unknown"]
+# One code needs a word: it speaks of the order, not of the medicine.
+LIFTED = "allowed_again: the order was withdrawn, or a court set it aside. That does not clear the medicine."
+Status = Annotated[Literal["prohibited", "suspended", "restricted", "allowed_again", "stayed", "unknown"], Field(description=LIFTED)]
 Answer = Literal["prohibited", "suspended", "restricted", "depends", "similar", "person", "allowed_again", "stayed", "unknown", "not_found", "unread", "bad_date"]
 Action = Literal["prohibit", "suspend", "restrict"]
 Question = Literal["name", "date", "strength", "form", "age", "species"]
@@ -80,7 +82,7 @@ class OrderFilter(Strict):
     q: str | None = Field(None, min_length=1, max_length=200, description="Words, ingredients or an order number.")
     year: int | None = Field(None, ge=1900, le=2100, description="Year of the order.")
     action: Action | None = Field(None, description="What the order did.")
-    status: Status | None = Field(None, description="Status, today or on the day given with on.")
+    status: Status | None = Field(None, description=f"Status, today or on the day given with on. {LIFTED}")
     species: Literal["human", "animal"] | None = Field(None, description="Orders about people or about animals. Orders about both are always shown.")
     on: AnswerDay | None = Field(None, description="Show the status of this day. Orders made later are left out.")
     page: int = Field(1, ge=1, le=10_000, description="Page of the list.")
@@ -174,7 +176,7 @@ class Match(BaseModel):
     since: str | None
     strengths: list[Strength | list[Strength] | None]
     form: str | None
-    age_below: int | None = Field(description="The order is about patients younger than this.")
+    age_below: int | None = Field(description="The order is about patients younger than this. For a restriction it is the age in the warning that the label must carry: the order itself covers every pack.")
     species: str
     animals: Literal["food"] | None = Field(description="food: the order names food producing animals only.")
     condition_text: str | None
@@ -202,12 +204,13 @@ class Similar(BaseModel):
 
 class CameLater(BaseModel):
     no: str
-    date: str
+    date: str = Field(description="The date of the order.")
+    starts: str | None = Field(None, description="The day from which the order is in force, when that is later than its date.")
 
 
 class CheckAnswer(BaseModel):
     result: Literal["MATCH", "CONDITIONAL", "SIMILAR", "NOT_FOUND", "NEED_MORE"] = Field(description="NOT_FOUND does not clear a medicine.")
-    status: Status | None = Field(description="Status of the first match on the day asked for.")
+    status: Status | None = Field(description=f"Status of the first match on the day asked for. {LIFTED}")
     since: str | None
     message: str = Field(description="The answer in one or two sentences.")
     ask: list[Question] = Field(description="What we need to know to decide.")
@@ -218,7 +221,7 @@ class CheckAnswer(BaseModel):
     suggestions: dict[str, list[str]] = Field(description="Close names for each name we do not know. A person has to choose.")
     ingredients: list[Ingredient] = Field(description="What we understood.")
     mentions: int = Field(description="Stopped combinations that contain this name.")
-    came_later: CameLater | None = Field(description="For a past day on which nothing was found: the first order made after that day that may cover the product.")
+    came_later: CameLater | None = Field(description="For a past day on which no order in force was found for this product: an order that came, or started, after that day and may cover it.")
     covers_until: str
     orders_read: int
 
@@ -235,7 +238,7 @@ class BulkRow(BaseModel):
     line: int = Field(description="Number of the line, from 1.")
     text: str
     on: str | None
-    answer: Answer = Field(description="One word for the answer. unread: a name we do not know. bad_date: not checked.")
+    answer: Answer = Field(description="One word for the answer. unread: a name we do not know. bad_date: not checked. " + LIFTED)
     message: str
     not_spelled: bool = Field(False, description="True when a list has too many unknown names and we did not look for close spellings for this line.")
     since: str | None = None
@@ -302,7 +305,7 @@ class Order(BaseModel):
     limits: str | None
     condition_text: str | None
     on: str | None
-    status: Status | None = Field(description="Status on the day asked for. null when the order did not exist yet.")
+    status: Status | None = Field(description=f"Status on the day asked for. null when the order did not exist yet. {LIFTED}")
     since: str | None
     open_questions: list[str]
     chain: list[ChainStep]
@@ -321,7 +324,7 @@ class ChangedOrder(BaseModel):
     id: str
     text: str
     limits: str | None
-    status: Status = Field(description="Status today.")
+    status: Status = Field(description=f"Status today. {LIFTED}")
     page: int | None
 
 
@@ -379,7 +382,7 @@ class AskAnswer(BaseModel):
 class MessageOut(BaseModel):
     text: str = Field(description="The answer to send back.")
     parts: int = Field(description="Text messages it takes. Never more than 2.")
-    result: Literal["MATCH", "CONDITIONAL", "SIMILAR", "NOT_FOUND", "NEED_MORE", "HELP", "ADVICE", "TOO_LONG"] = Field(description="The result of the check. ADVICE is a question for a doctor.")
+    result: Literal["MATCH", "CONDITIONAL", "SIMILAR", "NOT_FOUND", "NEED_MORE", "HELP", "ADVICE", "BAD_DATE", "TOO_LONG"] = Field(description="The result of the check. ADVICE is a question for a doctor. BAD_DATE: the message names a day that does not exist, has no year or is still to come.")
     lang: Literal["en", "hi"] = Field(description="Language of this answer.")
 
 

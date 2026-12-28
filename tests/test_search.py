@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from rokpatra.lookup import entry_status  # noqa: E402
-from rokpatra.search import CONDITION_HI, LIMIT, LONGEST, ask, language, passage_text  # noqa: E402
+from rokpatra.search import CONDITION_HI, LIMIT, LONGEST, ask, language, passage_text, written_days  # noqa: E402
 
 CASES = json.loads((ROOT / "data/ask_cases.json").read_text(encoding="utf-8"))["cases"]
 REAL = json.loads((ROOT / "app/registry.json").read_text(encoding="utf-8"))
@@ -79,6 +79,36 @@ def test_conditions_have_the_same_hindi_as_the_app():
 def test_a_status_on_an_earlier_day():
     a = ask("S.O. 6091(E)", REAL, PAGES, "2025-12-28")
     assert "prohibited" not in a["text"] and all(r["status"] is None for r in a["rows"])
+
+
+def started_later(registry):
+    """The registry with one order of 2001 that takes force on 1 January 2002, as G.S.R. 170(E) of 12 March 2001 says itself."""
+    out = json.loads(json.dumps(registry))
+    for e in out["entries"]:
+        if (e["no"], e["date"]) == ("G.S.R. 170(E)", "2001-03-12"):
+            e["status_since"] = e["chain"][0]["date"] = "2002-01-01"
+            e["chain"][0]["what"] = "Prohibited by G.S.R. 170(E), printed on 2001-03-12"
+    return out
+
+
+def test_the_first_day_of_an_order_is_never_given_as_its_date():
+    reg, drug = started_later(REAL), "nitrofurantoin + trimethoprim tablet"
+    say = lambda q, lang="en", on=None: ask(q, reg, PAGES, on, lang)["text"]
+    assert "An order that started later may cover it: G.S.R. 170(E) of 12 Mar 2001, in force from 1 Jan 2002." in say(drug + " on 1 June 2001")
+    assert "वह 1 जनवरी 2002 से लागू हुआ: 12 मार्च 2001 का G.S.R. 170(E)" in say(drug + " on 1 June 2001", "hi")
+    assert say(drug + " on 1 January 2002").endswith("matches G.S.R. 170(E) of 12 Mar 2001: prohibited.")
+    assert say("G.S.R. 170(E)", on="2001-06-01") == "G.S.R. 170(E) of 12 Mar 2001 had not started on that day."
+    assert say("G.S.R. 170(E)", on="2001-01-01") == "G.S.R. 170(E) of 12 Mar 2001 had not been made on that day."
+
+
+@pytest.mark.parametrize("text,said,odd", [
+    ("on 15/06/2024", "2024-06-15", None), ("15.6.2024", "2024-06-15", None), ("dated 1/6/24", "2024-06-01", None), ("2024/6/5", "2024-06-05", None), ("15062024", "2024-06-15", None),
+    ("15th June, 2024", "2024-06-15", None), ("June 5th, 2019", "2019-06-05", None), ("15 जून 2020 को", "2020-06-15", None), ("Jan '20", "january 2020", None), ("05/2019", "may 2019", None),
+    ("on 31.6.2024", "", "31.6.2024"), ("29/02/2023", "", "29/02/2023"), ("on 31 February 2020", "", "31 February 2020"), ("2024-13-01", "", "2024-13-01"), ("on 15 June", "", "15 June"), ("on 15/6", "", "on 15/6"),
+    ("exp 04/2028", "", None), ("Mfg. 12.05.2025", "", None), ("valid till 31/12/2028", "", None), ("glimepiride 2/15/850 mg", "2/15/850 mg", None), ("vitamins 40/5/12", "40/5/12", None), ("100 mg may cause", "may cause", None)])
+def test_days_as_people_write_them(text, said, odd):
+    line, wrong = written_days(text)
+    assert wrong == odd and said in line and (odd is None or odd not in line)
 
 
 def test_hostile_and_long_questions_get_an_answer():

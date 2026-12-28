@@ -40,20 +40,20 @@ def _w(words):
 _UNITS = [(_w(r"मि\.?\s?ग्रा\.?|मिग्रा|मिलीग्राम|एमजी"), "mg"), (re.compile(r"(?<=\d)\s*(?:मि\.?\s?ग्रा\.?|मिग्रा|मिलीग्राम|एमजी)"), " mg"),
           (_w(r"milligrams?|mgs|m\.g\."), "mg"), (_w(r"micrograms?|ug"), "mcg"), (_w(r"grams?|gms?"), "g")]
 _AND = _w(r"और|व|एवं|तथा|प्लस|plus|aur")
-_AGE = re.compile(r"(\d{1,3})\s*-?\s*(years?|yrs?|months?|साल|वर्ष|महीने|माह)" + _E + r"(?:\s*-?\s*(?:old|of\s+age))?", re.I)
-_FOR = r"(?:(?:for|in|to|given\s+to)\s+)?(?:(?:a|an|the|my|small|young|elderly)\s+)*"
-_CHILD_N = re.compile(_B + _FOR + r"(?:child|kid|boy|girl|baby|son|daughter)\s+(?:of|aged?)\s+(\d{1,2})" + _E, re.I)
-_CHILD = _w(_FOR + r"(?:child(?:ren)?|kids?|boy|girl|baby|babies|infants?|toddlers?|paediatric|pediatric|बच्चा|बच्चे|बच्ची|बच्चों|शिशु)(?:\s+(?:of|aged?))?")
+_FOR = r"(?:(?:for|in|to|given\s+to)\s+)?(?:(?:(?<!vitamin\s)a|an|the|my|small|young|elderly)\s+)*"
+_BABY = r"new[\s-]?borns?|neonat(?:es?|al)|infants?|nava?ja+t|shishu(?:on)?|नवजात|शिशु(?:ओं)?"
+_KID = r"child(?:ren)?|kids?|ba+(?:c+h+)+[aeio]n?|बच्चा|बच्चे|बच्ची|बच्चों|बच्चो"
+_CHILD = _w(_FOR + rf"(?:{_KID}|boys?|girls?|baby|babies|{_BABY}|toddlers?|paediatric|pediatric)(?:\s+(?:of|aged?|ages))?")
 _ADULT = _w(_FOR + r"(?:adults?|grown[\s-]?up|man|woman|वयस्क|बड़ों|बड़े)")
 _HUMAN = _w(_FOR + r"(?:human(?:s|\s+beings?|\s+use)?|person|people|patient|son|daughter|mother|father|wife|husband|बेटा|बेटे|बेटी|माँ|पिता|इंसान|मनुष्य|मानव)(?:\s+use)?")
 _FOOD = (r"food[\s-]+(?:producing\s+)?animals?|cattle|cows?|calf|calves|bull|buffalo(?:es)?|goats?|sheep|pigs?|poultry|chickens?|hens?|fish(?!\s+oil)|shrimps?|prawns?|livestock|"
          r"गाय|भैंस|बकरी|मुर्गी|बछड़ा|मछली")
 _PET = r"dogs?|cats?|कुत्ता|कुत्ते|बिल्ली"
-_ANIMAL = _w(_FOR + rf"(?:{_FOOD}|{_PET}|animals?|veterinary|vet|horses?|पशु|पशुओं|जानवर)(?:\s+use)?")
+_ANIMAL = _w(_FOR + rf"(?:{_FOOD}|{_PET}|animals?|veterinary|vet|horses?|pashu(?:on|o)?|jaa?nwar(?:on|o)?|पशु|पशुओं?|जानवर|जानवरों)(?:\s+use)?")
 _FOOD, _PET = _w(_FOOD), _w(_PET)
 _PER_5_ML = re.compile(r"(?:/|\bper)\s*5\s*ml\b", re.I)                  # one spoon: the way the orders print liquid strengths
 _PER_ML = re.compile(r"\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:/|per)\s*(?:\d+(?:\.\d+)?\s*)?ml\b", re.I)   # cannot be compared, so the strength stays open
-_FILL = _w(r"can\s+(?:i|we|you)\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\s+liye|के\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\s+india|given\s+to|aged?|of\s+age|years?\s+old")
+_FILL = _w(r"dry(?!\s+extract)|bolus(?:es)?|granules?|sachets?|pouch(?:es)?|infusion|feed\s+supplements?|can\s+(?:i|we|you)\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\s+liye|के\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\s+india|given\s+to|aged?|of\s+age|years?\s+old|umra?|umar|band|bill|rx|ds|forte|tabs?|caps?|पर|रोक|rok")
 _MODIFIED = _w(r"(?:sustained|extended|modified|controlled|prolonged)(?:[\s-]*release)?|sr|er|xr|cr|pr")
 _IMMEDIATE = _w(r"(?:immediate|normal|plain)[\s-]*release|ir")
 # Forms. The first that fits is taken, so a kind ("eye drops") stands before the form it belongs to ("drops").
@@ -62,6 +62,7 @@ _COATED = _w(r"(?P<no>(?:not|non)[\s-]*)?(?:(?:enteric|gastro)[\s-]+(?:coated|re
 _SAID = [(_w(rf"(?:not|non)[\s-]*(?:a\s+)?dispersible(?:\s+{_T})?"), " plain tablet "),
          (_w(rf"(?:oro[\s-]?dispersible|mouth[\s-]+(?:dissolving|dispersible)|orally?[\s-]+disintegrating)(?:\s+{_T})?"), " tablet "),      # another kind than "dispersible"
          (_w(r"(?:(?:eye|ear|nasal|nose)\s*(?:/|,|&|\+|and|or)\s*)+(?:eye|ear|nasal|nose)\s+drops?"), " drops ")]
+_LAST = r"(?=(?:\s+(?:umra?|umar|aged?|उम्र|आयु|is|are|ban|banned|prohibited|allowed|band|kya|hai|for|ke\s+liye|है|क्या|बंद|प्रतिबंधित|पर|रोक|के\s+लिए))*\s*[?!।]*\s*$)"       # "gel" and "soap" are forms at the end, and parts of names before it
 _FORMS = [("eye ointment", r"(?:eye|ophthalmic)\s+ointment"), ("skin ointment", r"skin\s+ointment"),
           ("ear drops", r"ear\s+drops?|कान\s+(?:की|के|का)\s+(?:ड्रॉप्स?|ड्राप्स?|बूंदें?|बूँदें?)"),
           ("eye drops", r"(?:eye|ophthalmic)\s+drops?|(?:आँख|आंख|आँखों|आंखों)\s+(?:की|के|का)\s+(?:ड्रॉप्स?|ड्राप्स?|बूंदें?|बूँदें?)"),
@@ -72,7 +73,7 @@ _FORMS = [("eye ointment", r"(?:eye|ophthalmic)\s+ointment"), ("skin ointment", 
           ("suspension", r"suspensions?|सस्पेंशन"), ("injection", r"injections?|inj|injectable|vial|ampoule|इंजेक्शन|सुई"),
           ("ointment", r"ointment"), ("cream", r"cream"), ("lotion", r"lotion"), ("topical spray", r"(?:topical|skin)\s+spray"), ("nasal spray", r"(?:nasal|nose)\s+spray"),
           ("spray", r"spray"), ("kit", r"(?:combi\s?)?kit"),
-          ("inhaler", r"inhalers?|rotacaps?"), ("gel", r"gel(?=\s*$)"), ("soap", r"soap(?=\s*$)"), ("oral", r"oral(?!\s+rehydration)|by\s+mouth")]
+          ("inhaler", r"inhalers?|rotacaps?"), ("gel", rf"gel{_LAST}"), ("soap", rf"soap{_LAST}"), ("oral", r"oral(?!\s+rehydration)|by\s+mouth")]
 _FORMS = [(n, _w(p)) for n, p in _FORMS]
 _KIND = {"eye ointment": "ointment", "skin ointment": "ointment", "ear drops": "drops", "eye drops": "drops", "nasal drops": "drops", "dispersible tablet": "tablet", "plain tablet": "tablet",
          "topical spray": "spray", "nasal spray": "spray"}
@@ -81,10 +82,12 @@ TEST_KINDS = {"tuberculosis test": "serodiagnostic test for tuberculosis", "mala
 _TB, _MALARIA = _w(r"tb|t\.b\.|tuberculosis|tubercular|टीबी|टी\.?\s?बी\.?|तपेदिक|क्षय(?:\s*रोग)?"), _w(r"malarial?|मलेरिया")
 _TEST = _w(r"tests?|testing|rdts?|diagnostics?|diagnosis|sero[\s-]?diagnostics?|serological|serology|elisa|जांच|जाँच|टेस्ट")
 _SERO = _w(r"sero[\s-]?diagnostics?|serological|serology|antibod(?:y|ies)|igg|igm|एंटीबॉडी|एंटीबाडी")
-_KIT_REST = _w(r"kits?|rapid|cards?|strips?|devices?|blood|serum|based|detecting|detection|routine|commercial|antigens?|pf|pv|pan|ag|ab|on|for|of|the|or|किट|रैपिड|खून|ब्लड")
+_KIT_REST = _w(r"kits?|rapid|cards?|strips?|devices?|blood|serum|based|detecting|detection|routine|commercial|antigens?|pf|pv|pan|ag|ab|on|for|of|the|or|किट|रैपिड|खून|ब्लड|ip|bp|usp")
 _NUMBER = re.compile(_B + r"(?:(?P<g>g\.?\s?s\.?\s?r|सा\.?\s?का\.?\s?नि|जी\.?\s?एस\.?\s?आर)|s\.?\s?o|का\.?\s?आ|एस\.?\s?ओ)\.?\s*(?:no\.?|number|सं\.?)?\s*(?P<n>\d{1,5})\s*(?:\(\s*(?:e|अ|ई)\s*\))?(?=[\s,.;)]|$)", re.I)      # the Hindi half prints सा.का.नि. and का.आ.
 _YEAR = re.compile(r"(?<!\d)((?:19|20)\d\d)(?!\d)")
 _DOSE_PACK = _w(r"(?:single|multi(?:ple)?|unit)[\s-]*(?:unit[\s-]+)?(?:dose|use)(?:[\s-]*(?:packs?|packing|containers?|units?))?")      # words for the size of a pack, never a name
+_PACK = _w(r"(?:(?:mrp|price|rate)\s*:?\s*)?(?:rs\.?|inr|₹)\s*[0-9]+(?:,[0-9]{2,3})*(?:\.[0-9]+)?(?:\s*/-)?|mrp\s*:?\s*[0-9]+(?:\.[0-9]+)?|"      # "MRP Rs. 45", "strip of 10", "x 10", "10's"
+           r"(?:(?:strips?|packs?|box(?:es)?|blisters?)\s+of\s+|(?:[0-9]{1,4}\s*)?x\s*)[0-9]{1,4}(?:\s*x\s*[0-9]{1,4})?(?![0-9.,]*\s*(?:%|[µμg]|m(?!rp|f[gd])|i\.?u|units?|sp\b|मि|एम|माइ))|[0-9]{1,4}\s*['’]\s*s")
 _LABEL = re.compile(r"\b(?:(?:each\s+(?:\d+\s*(?:ml|gm?)\s+)?(?:of\s+)?)?contains?|composition)\b\s*:?|\bexcipients?\b(?:\s*q\.?\s*s\b\.?)?", re.I)   # pack words
 ORAL = ("tablet", "capsule", "syrup", "suspension", "oral liquid", "tonic", "oral")
 LIQUID = ("syrup", "suspension", "oral liquid", "tonic")
@@ -101,12 +104,179 @@ def _test_kit(text):
     return None, text
 
 
+# ---- ages ----------------------------------------------------------------------------------------------------------------
+# One reader for all the ways an age is written: "5 years", "18 months", "2 1/2 yrs", "below 12", "6-12 years", "डेढ़ साल", "infant".
+# A limit or a range is not an exact age. It stays [from, to), and an order whose own limit lies between the two asks for the age.
+_YEARS = r"(?:years?|yrs?|y\s?/\s?o|yo|y|साल(?:ों)?|वर्ष(?:ों)?|बरस|sa+l(?:on)?|varsh|baras)"
+_MONTHS = r"(?:months?|mths?|mos?|महीन(?:े|ा|ों)|माह|mahi?n(?:e|a|on)|ma+h)"
+_AGE_U = rf"(?:{_YEARS}|{_MONTHS}){_E}"
+_AGE_N = r"([0-9]{1,3}(?:\.[0-9]+)?)"
+_AGE_TO = r"(?:\s*(?:[-–—/]|to|or|and|से|se|या|ya|और|aur)\s*|,)"
+_AGE_WORD = r"(?:ages?|aged|umar|umra?|उम्र|आयु)"
+_OLD = rf"(?:[\s-]*(?:old|of\s+age){_E}|\s+(?:की|के|का|ki|ke|ka)(?:\s+{_AGE_WORD}(?:\s+(?:की|के|का|ki|ke|ka))?)?{_E})?"
+_UPTO = r"(?:up\s?to|till|until|at\s+most|max(?:imum)?\.?)"
+_ABOVE = r"(?:above|over|beyond|at\s+least|min(?:imum)?\.?|(?:more|older|elder|greater)\s+than)"
+_BELOW = r"(?:below|under|(?:less|younger|lower|smaller)\s+than)"
+_LIMIT = rf"(?:({_B}{_UPTO}|<=|≤)|({_B}{_ABOVE}|>=|≥|>)|({_B}{_BELOW}|<))[\s-]*(?:the\s+)?(?:{_AGE_WORD}\s+(?:of\s+)?)?"
+_FROM_BY = r"\s*(?:(?:से|se)\s+)?"
+_LIMIT_AFTER = (rf"(?:({_FROM_BY}(?:कम|छोट(?:े|ा|ी|ों)|नीचे|kam|chh?ot(?:e|a|i|on)|ni+che|neeche)(?:\s+{_AGE_WORD})?{_E})|(\s*(?:(?:and|or|&)\s+(?:below|under|younger|less)|तक|tak){_E})|"
+                rf"((?:\s*(?:and|or|&)\s+(?:above|over|older|more|up|upwards?)|\s*onwards?|{_FROM_BY}(?:ऊपर|(?:ज\u093c?|\u095b)्यादा|अधिक|ब(?:ड\u093c?|\u095c)(?:े|ा|ी|ों)|u+par|oopar|zya+da|jya+da|adhik|bad(?:e|a|i|on)|aage)){_E}|\s?\+(?=\s*(?:$|[,.;)?]))))?")
+_NO_AMOUNT = (rf"(?![0-9]|[.,/][0-9]|{_AGE_TO}[0-9]|\s*-?\s*(?:%|(?:mg|mgs|mcg|µg|μg|ug|gm?|gms|grams?|ml|iu|i\.u|units?|sp|percent|crores?|million|billion|tabs?|tablets?|caps?|capsules?|goli|goliya+n?|strips?|times?|"
+              rf"doses?|days?|weeks?|din|drops?|spoons?|teaspoons?|x|एमजी|मिग्रा|मि|गोली|गोलियां|गोलियाँ|दिन|हफ्ते|बार|चम्मच){_E}))")
+_AGE_FROM_TO = re.compile(rf"(?:{_B}between\s+)?(?<![A-Za-z0-9.,])(?<!\b[a-z]\s){_AGE_N}[\s-]*({_AGE_U})?{_AGE_TO}{_AGE_N}[\s-]*({_AGE_U}){_OLD}", re.I)
+_AGE_ONE = re.compile(rf"(?:{_LIMIT})?(?<![A-Za-z0-9.,]){_AGE_N}(\+)?[\s-]*({_AGE_U})(?:[\s,]*(?:(?:and|और|aur)\s+)?([0-9]{{1,2}})[\s-]*{_MONTHS}{_E})?{_OLD}{_LIMIT_AFTER}", re.I)
+_SHORT_AGE = re.compile(rf"(?<![A-Za-z0-9.,]){_AGE_N}[\s-]*(weeks?|wks?|days?|हफ्त(?:े|ा|ों)|सप्ताह|दिन|hafte|din){_E}(?=[\s-]*old{_E}|(?:\s+(?:की|के|का|ki|ke|ka))?\s+(?:{_KID}|baby|{_BABY}){_E})(?:[\s-]*old{_E})?", re.I)
+# "child of 5", "children below 12", "बच्चा 5", "age 5 to 12": no unit, so the words before it have to speak of a child or an age.
+_AGE_BARE = re.compile(rf"({_B}(?:({_KID}|boys?|girls?|baby|babies|son|daughter|बेटा|बेटे|बेटी|beta|beti)|{_AGE_WORD})(?:\s+(?:{_AGE_WORD}|of|is|who|whose|are|hai|है|की|के|का|ki|ke|ka))*{_E}[\s:=(,-]*)"
+                       rf"(?:{_LIMIT})?{_AGE_N}(?:{_AGE_TO}{_AGE_N})?{_NO_AMOUNT}{_LIMIT_AFTER}", re.I)
+_AGE_THEN_KID = re.compile(rf"(?:({_B}{_ABOVE}|>)|({_B}{_BELOW}|<))[\s-]*{_AGE_N}(?:s{_E}|(?=\s+(?:{_KID}|boys?|girls?|babies){_E}))", re.I)
+# "nimesulide 100 mg below 12": the strength is there already, so the bare number is an age. Without a strength it may be one itself, and is left alone.
+_AGE_UNDER = re.compile(rf"{_B}{_BELOW}\s+{_AGE_N}{_NO_AMOUNT}(?!\s*(?:orders?|conditions?|rules?|sections?|schedules?|acts?|names?|brands?|entries){_E})|(?<![A-Za-z0-9.,]){_AGE_N}\s*(?:से|se)\s+(?:कम|छोट(?:े|ा|ी|ों)|नीचे|kam|chh?ot(?:e|a|i|on)|ni+che|neeche){_E}", re.I)
+_HAS_AMOUNT = re.compile(rf"[0-9]\s*(?:%|(?:mg|mgs|mcg|µg|μg|ug|gm?|gms|grams?|iu|एमजी|मिग्रा){_E})", re.I)
+_BABY_ONLY, _WITH_BABY = _w(rf"({_BABY})|toddlers?"), _w(rf"(?:{_KID}|adults?|वयस्क|ब(?:ड\u093c?|\u095c)े)\s*(?:and|or|&|,|/|और|या|aur|ya)\s*(?:{_BABY}|toddlers?)|(?:{_BABY}|toddlers?)\s*(?:and|or|&|,|/|और|या|aur|ya)\s*(?:{_KID}|adults?|वयस्क|ब(?:ड\u093c?|\u095c)े)")
+_NO_AGE_BEFORE = re.compile(r"\s*" + _B + r"(?:best\s+before|use\s+(?:before|within)|shelf[\s-]+life|expir(?:y|es)|exp|valid(?:ity)?|within|warranty|last|past|previous)" + _E + r"[^0-9]{0,12}$", re.I)
+_NO_AGE_AFTER = re.compile(r"^\s*(?:ago|back|from\s+(?:the\s+)?(?:date|day|mfg|manufactur|packing)|पहले|pehle)", re.I)
+_NOT_FOR = re.compile(_B + r"(?:not|never|except|avoid)" + _E + r"[^.;:]{0,40}$", re.I)            # "not for children below 12", copied from a label, is no age of a patient
+
+_ONES = {n: i for i, names in enumerate(("one एक ek", "two दो do", "three तीन teen tin", "four चार chaar char", "five पांच पाँच paanch panch", "six छह छः छे chhah chhe chah che",
+                                         "seven सात saat sat", "eight आठ aath ath", "nine नौ nau"), 1) for n in names.split()}
+_TEENS = {n: i for i, names in enumerate(("ten दस das dus", "eleven ग्यारह gyarah gyaarah", "twelve बारह barah baarah", "thirteen तेरह terah", "fourteen चौदह chaudah", "fifteen पंद्रह पन्द्रह pandrah",
+                                          "sixteen सोलह solah", "seventeen सत्रह satrah", "eighteen अठारह atharah atthaarah", "nineteen उन्नीस unnis"), 10) for n in names.split()}
+_TENS = {n: 10 * i for i, names in enumerate(("twenty बीस bees bis", "thirty तीस tees tis", "forty चालीस chalis chaalis", "fifty पचास pachas pachaas", "sixty साठ", "seventy सत्तर sattar", "eighty अस्सी assi"), 2) for n in names.split()}
+_PART_OF = {"सा\u0922\u093cे": 0.5, "सा\u095dे": 0.5, "साढे": 0.5, "saadhe": 0.5, "sadhe": 0.5, "saade": 0.5, "sade": 0.5, "सवा": 0.25, "sawa": 0.25, "sava": 0.25, "पौने": -0.25, "paune": -0.25}
+_HALVES = {"डे\u0922\u093c": 1.5, "डे\u095d": 1.5, "डेढ": 1.5, "dedh": 1.5, "derh": 1.5, "ढाई": 2.5, "dhai": 2.5, "dhaai": 2.5, "adhai": 2.5, "आधा": 0.5, "आधे": 0.5, "aadha": 0.5, "adha": 0.5}
+_any = lambda words: "(?:" + "|".join(sorted(words, key=lambda w: (-len(w), w))) + ")"
+_ENGLISH = [w for w in (*_ONES, *_TEENS, *_TENS) if w.isascii() and w in "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty".split()]
+_NEXT = rf"(?=[\s-]*{_AGE_U}|{_AGE_TO}[0-9]{{1,2}}[\s-]*{_AGE_U})"
+_NUMBER_WORDS = re.compile(rf"{_B}(?:({_any(_PART_OF)})\s+)?(?:({_any(_TENS)})(?:[\s-]+({_any(_ONES)}))?|({_any(_TEENS)})|({_any(_ONES)})|({_any(_HALVES)})){_E}(\s+and\s+(?:a\s+)?half{_E})?{_NEXT}", re.I)
+_AFTER_KID = re.compile(rf"({_B}(?:of|aged?|under|below|over|above|उम्र){_E}\s+(?:age\s+)?)({_any(_ENGLISH)}){_E}(?!\s+(?:of|the|a|an){_E})", re.I)
+
+
+def _number_word(m):
+    part, tens, ones, teen, one, half, more = m.groups()
+    n = _TENS[tens.lower()] + _ONES[ones.lower()] * bool(ones) if tens and ones else _TENS[tens.lower()] if tens else _TEENS[teen.lower()] if teen else _ONES[one.lower()] if one else _HALVES[half.lower()]
+    return f"{n + (_PART_OF[part.lower()] if part else 0) + (0.5 if more else 0):g}"
+
+
+def _plain_ages(text):
+    """Halves and number words in front of a unit of age, in digits: "2 1/2 years" -> "2.5 years", "ढाई साल" -> "2.5 साल"."""
+    text = re.sub(r"\s*½", " 1/2", text)
+    for _ in range(2):                                   # "two to four years": the second number first
+        text = _NUMBER_WORDS.sub(_number_word, text)
+    text = re.sub(rf"(?<![A-Za-z0-9.,/])([0-9]{{1,2}})\s+(?:and\s+(?:a\s+)?)?(?:1\s*/\s*2|half){_NEXT}", r"\1.5", text, flags=re.I)
+    text = re.sub(rf"(?<![0-9.,/])(?:1\s*/\s*2|{_B}half(?:\s+an?)?)(?=[\s-]*{_AGE_U})", "0.5", text, flags=re.I)
+    text = re.sub(rf"{_B}(?:a|an)\s+(?=(?:year|month)[\s-]+old{_E})", "1 ", text, flags=re.I)
+    return _AFTER_KID.sub(lambda m: m[1] + str({**_ONES, **_TEENS, **_TENS}[m[2].lower()]), text) if _w(rf"{_KID}|boys?|girls?|baby|son|daughter|{_AGE_WORD}").search(text) else text
+
+
+def read_age(text):
+    """(text without the age, exact age in years or None, [from, to) or None). An age range has None for "no upper end".
+    Two different ages in one question leave it open: both are None. The twin is readAge() in app/engine.js."""
+    text, found = _plain_ages(text), []
+
+    def years(n, unit, more=0):                          # more=1: "up to 12 years" takes in the whole of the last year or month
+        return (float(n) + more) / 12 if re.fullmatch(_MONTHS, unit, re.I) else float(n) + more
+
+    def add(span, before, after):
+        if _NO_AGE_BEFORE.search(before) or _NO_AGE_AFTER.search(after):
+            return
+        if span[0] != span[1] and _NOT_FOR.search(before):
+            span = (0, None)
+        if span not in found:
+            found.append(span)
+
+    def limited(below, up_to, above, exact, end):
+        return (0, exact) if below else (0, end) if up_to else (exact, None) if above else (exact, exact)
+
+    def cut(before, after):                              # "best before 24 months" goes as a whole
+        return _NO_AGE_BEFORE.sub("", before) + " " + after
+
+    while m := next((m for m in _AGE_FROM_TO.finditer(text) if years(m[1], m[2] or m[4]) < years(m[3], m[4])), None):
+        before, after = text[:m.start()], text[m.end():]
+        add((years(m[1], m[2] or m[4]), years(m[3], m[4], 1)), before, after)
+        text = cut(before, after)
+    while m := _AGE_ONE.search(text):
+        up_to, above, below, n, plus, unit, months, below2, up_to2, above2 = m.groups()
+        before, after = text[:m.start()], text[m.end():]
+        exact, end = [years(float(n) * 12 + int(months) + more, "month") if months else years(n, unit, more) for more in (0, 1)]
+        add(limited(below or below2, up_to or up_to2, above or above2 or plus, exact, end), before, after)
+        text = cut(before, after)
+    while m := _SHORT_AGE.search(text):
+        old = float(m[1]) * (7 if re.match("[wh\u0938\u0939]", m[2], re.I) else 1) / 365
+        add((old, old), "", "")
+        text = text[:m.start()] + " " + text[m.end():]
+    while m := next((m for m in _AGE_BARE.finditer(text) if not m[2] or float(m[7] or m[6]) <= 18), None):
+        up_to, above, below, n, last, below2, up_to2, above2 = m.groups()[2:]
+        before, after = text[:m.start()] + m[1], text[m.end():]
+        add((float(n), float(last) + 1) if last and float(n) < float(last) else limited(below or below2, up_to or up_to2, above or above2, float(n), float(n) + 1), text[:m.start()], after)
+        text = before + " " + after
+    while m := _AGE_THEN_KID.search(text):
+        add((float(m[3]), None) if m[1] else (0, float(m[3])), text[:m.start()], text[m.end():])
+        text = text[:m.start()] + ("" if m[1] else " child ") + text[m.end():]
+    if not found and _HAS_AMOUNT.search(text) and (m := _AGE_UNDER.search(text)) and float(m[1] or m[2]) <= 18:
+        add((0, float(m[1] or m[2])), text[:m.start()], text[m.end():])
+        text = text[:m.start()] + " " + text[m.end():]
+    if not found and (m := _BABY_ONLY.search(text)) and not _WITH_BABY.search(text) and not _ADULT.search(text):
+        found.append((0, 2) if m[1] else (1, 4))
+    if len(found) != 1 or found[0] == (0, None):
+        return text, None, None
+    low, high = found[0]
+    return (text, int(low) if low == int(low) else low, None) if low == high else (text, None, (low, high))
+
+
+# ---- amounts ---------------------------------------------------------------------------------------------------------------
+_UNIT = r"(?:%|(?:mg|mcg|µg|μg|gm|g|i\.?u\.?|miu|sp\s+units?|units?|crores?|million|billion|meq|mmol)(?![a-z]))"
+_NUM = r"[0-9][0-9,]*(?:\.[0-9]+)?"
+_COMMAS = re.compile(rf"(?<![0-9.,])([0-9]+(?:,[0-9]+)+)(?=(?:\.[0-9]+)?\s*(?:{_UNIT}|ml(?![a-z])))", re.I)
+_THOUSANDS = re.compile(r"[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,2}(?:,[0-9]{2})+,[0-9]{3}")
+
+
+def amounts(text):
+    """Amounts the way people write them: ".25%" is 0.25 %, "0,5 mg" is 0.5 mg, and "2,5 mg" or "100,200 mg" is no number of its own: it may be a list, so it
+    becomes "2/5 mg" and the strength stays open. "1,000 mg" and "1,00,000 IU" are left as they are. The twin is app/amounts.js."""
+    text = re.sub(r"(^|[\s(+/,;:=<>-])\.(?=[0-9])", r"\g<1>0.", text)
+    text = re.sub(r"(?<![0-9.,])0,(?=[0-9])", "0.", text)
+    alone = bool(re.search(r"[+&]|\s(?:and|with)\s", text, re.I)) and len(re.findall(rf"{_NUM}\s*{_UNIT}", text, re.I)) == 1         # "glimepiride + metformin 2,500 mg"
+
+    def one(m):
+        s = m[1]
+        lone = re.fullmatch(r"[0-9]{3},[0-9]{3}", s) or alone and re.fullmatch(r"[0-9]{1,2},[0-9]{3}", s)
+        return s if _THOUSANDS.fullmatch(s) and (s.endswith("000") or not lone) else s.replace(",", "/")
+    return _COMMAS.sub(one, text)
+
+
+def whole(text):
+    """ "1,000 mg" without the comma."""
+    return _COMMAS.sub(lambda m: m[1].replace(",", ""), amounts(text))
+
+
+_AMOUNT = rf"({_NUM}\s*{_UNIT})"
+_MORE = r"(?:(?:ज\u093c?|\u095b)्यादा|अधिक|ऊपर|zya+da|jya+da|u+par|oopar|adhik)"
+_OPEN_END = re.compile(rf"(?:{_B}(?:{_UPTO}|at\s+least|min(?:imum)?\.?|not\s+(?:above|over|below|under|exceeding|(?:more|less)\s+than))|>=|<=|≥|≤)\s*{_AMOUNT}|"
+                       rf"{_AMOUNT}\s*(?:(?:and|or|&)\s+(?:above|over|more|higher|below|under|less|lower)|तक|tak){_E}", re.I)
+_OVER = re.compile(rf"(?:{_B}(?:above|over|exceeding|(?:more|greater|higher)\s+than)\s*|>\s*){_AMOUNT}|{_AMOUNT}\s+(?:(?:से|के|se|ke)\s+)?{_MORE}{_E}", re.I)
+_LESS = re.compile(rf"(?:{_B}(?:below|under|(?:less|lower)\s+than)\s*|<\s*){_AMOUNT}|{_AMOUNT}\s+(?:(?:से|के|se|ke)\s+)?(?:कम|नीचे|kam|ni+che|neeche){_E}", re.I)
+_VOLUME = re.compile(rf"(?<![A-Za-z0-9.,/]){_NUM}\s*ml(?![a-z])(?:\s+(?:bottles?|vials?|ampoules?|packs?){_E})?", re.I)
+_EITHER = r"\s*(?:/|-|–|—|or|to|से|se|या|ya)\s*"
+_FROM_TO = re.compile(rf"(?<![A-Za-z0-9.,])(?<!\b[a-z]\s){_NUM}(?:\s*{_UNIT})?(?:{_EITHER}{_NUM}(?:\s*{_UNIT})?)*{_EITHER}{_NUM}\s*{_UNIT}", re.I)
+_LISTED = re.compile(rf"(?<![A-Za-z0-9.,]){_NUM}\s*{_UNIT}(?:\s*(?:\+|,|;|&|and|/)\s*{_NUM}\s*{_UNIT})+(?=\s*(?:$|[+,;)\]]))", re.I)
+
+
+def limits(text):
+    """Limits and ranges of an amount in one spelling: "over 100 mg" and "100 mg se zyada" become "above 100 mg", "100 to 200 mg" becomes "100/200 mg".
+    "Up to 100 mg" and "100 mg or more" take the 100 in, which no order compares, so the amount is left out and asked for."""
+    text = _OPEN_END.sub(" ", text)
+    text = _OVER.sub(lambda m: f" above {m[1] or m[2]} ", text)
+    text = _LESS.sub(lambda m: f" below {m[1] or m[2]} ", text)
+    return _FROM_TO.sub(lambda m: re.sub(rf"(?<=[0-9a-z%µμ.]){_EITHER}(?=[0-9])", "/", m[0], flags=re.I), text)
+
+
 def parse_query(query, aliases):
     """Pull form, release, coat, age and species out of the words, and read what is left as ingredients with strengths."""
     q = dict(query) if isinstance(query, dict) else {"text": query}
     text = clean(q.get("text") or "").translate(_DIGITS)
     out = {"number": None, "year": None, "form": q.get("form") or None, "release": q.get("release") or None, "coat": q.get("coat") or None,
-           "age": q.get("age"), "species": q.get("species") or None, "animal": q.get("animal") or None, "child": False, "ingredients": []}
+           "age": q.get("age"), "ages": q.get("ages"), "species": q.get("species") or None, "animal": q.get("animal") or None, "child": False, "ingredients": []}
     m = _NUMBER.search(text)
     if m:
         y = _YEAR.search(text, m.end())
@@ -121,24 +291,24 @@ def parse_query(query, aliases):
             text = text[:hit.start()] + " " + text[hit.end():]
         return hit
 
+    text, age, ages = read_age(_PACK.sub(" ", text))
+    if age is not None:
+        out["age"], out["ages"] = age, None
+    elif ages and out["age"] is None:
+        out["ages"] = ages
     for rx, unit in _UNITS:
         text = rx.sub(unit, text)
+    text = limits(whole(text))
     text = _PER_ML.sub(" ", _PER_5_ML.sub(" ", text))
     text = _AND.sub(" + ", text)
     text = re.sub(r"(?<=[A-Za-z]{4})\s*/\s*(?=[A-Za-z]{4})", " + ", text)
-    age = take(_AGE)
-    if age:
-        months = age[2].lower().startswith("month") or age[2] in ("महीने", "माह")
-        out["age"] = int(age[1]) / 12 if months else int(age[1])
-    else:
-        c = take(_CHILD_N)
-        if c:
-            out["age"] = int(c[1])
     # "for adults & children", "human / cattle", "SR and IR", "drops, tablets": two answers to one question leave the question open.
     food, pet = bool(_FOOD.search(text)), bool(_PET.search(text))
     child, adult, human, animal = [bool(take(rx)) for rx in (_CHILD, _ADULT, _HUMAN, _ANIMAL)]
+    for rx in (_CHILD, _ADULT, _HUMAN, _ANIMAL):                 # "human placental extract for my mother": said twice
+        text = rx.sub(" ", text)
     out["child"], human = child, human or child or adult
-    if adult and not child and out["age"] is None:
+    if adult and not child and out["age"] is None and out["ages"] is None:
         out["age"] = 18
     if not out["animal"] and food != pet:
         out["animal"] = "food" if food else "other"
@@ -165,7 +335,13 @@ def parse_query(query, aliases):
     take(_COATED)
     text = re.sub(r"[?!।]", " ", _FILL.sub(" ", _LABEL.sub(" ", text)))
     text = re.sub(r"\(\s*\)", " ", text)
-    text = re.sub(r"(?:^|\s)(?:for|in|to)\s*$", " ", text)
+    text = re.sub(r"(?:(?:^|\s)(?:for|in|to|and|or|not|with|से|se))+\s*$", " ", text, flags=re.I)
+    if len(re.findall(_AMOUNT, text, re.I)) > 0:                 # "125 mg ... 60 ml bottle": the size of the bottle is no part of a name
+        text = _VOLUME.sub(" ", text)
+    text = _LISTED.sub(lambda m: re.sub(r"\s*(?:\+|,|;|&|and)\s*(?=[0-9])", "/", m[0], flags=re.I), text)         # "100 mg, 200 mg": two packs, so nothing is dropped
+    text = re.sub(r"[\s+]+$", "", text)                          # "a, b plus tablet"
+    if "+" in text:
+        text = re.sub(r",(?!\d)", " + ", text)                   # "a, b + c" are three names
     parts = q.get("ingredients") or [{"name": test}] * bool(test) + parse_combo(text)
     if q.get("strength") and len(parts) == 1:
         parts = [{"name": parts[0]["name"], "strength": q["strength"]}]
@@ -173,8 +349,8 @@ def parse_query(query, aliases):
         s = p.get("strength")
         name = canonical(p["name"], aliases)
         name = _test_kit(p["name"])[0] or next((g for g, rx in _GROUP_WORDS if name not in aliases and rx.fullmatch(name)), name)
-        out["ingredients"].append({"name": name, "typed": p["name"], "strength": parse_strength(s) if isinstance(s, str) else s})
-    if out["age"] is not None and out["species"] is None and not animal:
+        out["ingredients"].append({"name": name, "typed": p["name"], "strength": parse_strength(limits(whole(s))) if isinstance(s, str) else s})
+    if (out["age"] is not None or out["ages"]) and out["species"] is None and not animal:
         out["species"] = "human"
     return out
 
@@ -212,6 +388,10 @@ def _same_strength(rule, have):
         x, y = rule["value"], have["value"]
     else:
         return None
+    op = have.get("op", "=")
+    if op != "=":                                # "above 50 mg" on one side and a rule on the other: only a clear yes or a clear no counts
+        beyond = y >= x - 1e-9 if op == ">" else y <= x + 1e-9
+        return (True if beyond else None) if rule["op"] == op else False if beyond else None
     return y > x + 1e-9 if rule["op"] == ">" else y < x - 1e-9 if rule["op"] == "<" else abs(x - y) < 1e-6
 
 
@@ -299,6 +479,14 @@ def _by_use(entry, q, status, on_date):
     return {"yes": "person", "no": "yes"}.get(_one_of(use["forms"], q), "depends")
 
 
+def _below(limit, q):
+    """Is the patient below the age that an order names? A range of ages with that age inside leaves the question open."""
+    if q["age"] is not None:
+        return "yes" if q["age"] < limit else "no"
+    low, high = q["ages"] or (0, None)
+    return "yes" if high is not None and high <= limit else "no" if low >= limit else "depends"
+
+
 def _applies(entry, pairs, q, status, on_date):
     """-> (applies, [questions still open], [what the order names differently], who decides)"""
     verdict = {}
@@ -308,8 +496,8 @@ def _applies(entry, pairs, q, status, on_date):
             verdict["species"] = {"food": "yes", "other": "no"}.get(q["animal"], "depends")
     elif entry["species"] == "human" and q["species"] == "animal":
         verdict["species"] = "no"
-    if entry["age_below"] is not None and q["species"] != "animal":
-        verdict["age"] = "depends" if q["age"] is None else "yes" if q["age"] < entry["age_below"] else "no"
+    if entry["age_below"] is not None and q["species"] != "animal" and entry["action"] != "restrict":      # a warning on the label is there for every buyer
+        verdict["age"] = _below(entry["age_below"], q)
     verdict["strength"] = _strength(pairs)
     form, use = _form(entry["form"], q), _by_use(entry, q, status, on_date)
     verdict["form"] = "no" if form == "no" else "depends" if "depends" in (form, use) else form
@@ -328,7 +516,7 @@ def _misses(entry, pairs, q):
         out.append("strength")
     if only.get("form") and _form(only["form"], q) == "no":
         out.append("form")
-    if only.get("age_from") and q["age"] is not None and q["age"] < only["age_from"]:
+    if only.get("age_from") and _below(only["age_from"], q) == "yes":
         out.append("age")
     return out
 
@@ -451,12 +639,17 @@ GROUP_ORDERS = {                                # order -> pairs of groups it jo
     "G.S.R. 69(E)|1991-02-11#37": [("laxative", "enzyme"), ("antispasmodic", "enzyme")],
     "G.S.R. 731(E)|1994-09-30#51": [("antidiarrhoeal", "electrolyte")],
     "G.S.R. 633(E)|1995-09-13#56": [("ayurvedic drug", "*")],
-    "G.S.R. 395(E)|1999-05-19#39": [("cough suppressant", "antihistamine")],
-    "G.S.R. 395(E)|1999-05-19#40": [("cough suppressant", "bronchodilator"), ("antihistamine", "bronchodilator")],      # cough that comes with asthma
-    "G.S.R. 395(E)|1999-05-19#41": [("glycerophosphate", None), ("stimulant", "vitamin")],
+    "G.S.R. 69(E)|1991-02-11#39": [("cough suppressant", "antihistamine")],
+    "G.S.R. 69(E)|1991-02-11#40": [("cough suppressant", "bronchodilator"), ("antihistamine", "bronchodilator")],      # cough that comes with asthma
+    "G.S.R. 69(E)|1991-02-11#41": [("glycerophosphate", None), ("stimulant", "vitamin")],
     "G.S.R. 290(E)|2008-04-16#36": [("bronchodilator", "cough suppressant"), ("bronchodilator", "antihistamine")],
 }
-GROUP_FORMS = {"G.S.R. 395(E)|1999-05-19#41": LIQUID + ("oral",)}         # "liquid oral tonic preparations"
+GROUP_FORMS = {"G.S.R. 69(E)|1991-02-11#41": LIQUID + ("oral",)}          # "liquid oral tonic preparations"
+# G.S.R. 395(E) of 1999 printed these rows again. A registry built before December 2026 names them by that order.
+for _n in (39, 40, 41):
+    for _orders in (GROUP_ORDERS, GROUP_FORMS):
+        if f"G.S.R. 69(E)|1991-02-11#{_n}" in _orders:
+            _orders[f"G.S.R. 395(E)|1999-05-19#{_n}"] = _orders[f"G.S.R. 69(E)|1991-02-11#{_n}"]
 
 
 def _in_class(entry, names, form=None):
@@ -502,7 +695,7 @@ def limits_of(e):
     if any(forms[p] for p in kinds):            # "syrup, suspension, oral liquid" are other words for one thing: one of them is enough
         forms |= dict.fromkeys(kinds, True)
     parts = ["for food producing animals" if e.get("animals") == "food" and "food" not in said else "for animals" if e["species"] == "animal" and "animal" not in said else "",
-             f"for children below {e['age_below']} years" if e["age_below"] and "children" not in said else "", _forms_said(", ".join(p for p, there in forms.items() if not there)),
+             f"for children below {e['age_below']} years" if e["age_below"] and e["action"] != "restrict" and "children" not in said else "", _forms_said(", ".join(p for p, there in forms.items() if not there)),
              "import only" if e.get("import_only") or (e["condition_text"] or "").startswith("Import only") else ""]
     return ", ".join(filter(None, parts)) or None
 
@@ -518,13 +711,21 @@ def _scoped(m):
     return ", ".join([m["text"].rstrip(".") if limits else m["text"], *limits])
 
 
+def made_on(step):
+    """The date of the order behind a step of a chain. A step stands on the day the order took force; when the order is older, the step says ", printed on 2001-03-12"."""
+    printed = re.search(r"printed on ([0-9]{4}-[0-9]{2}-[0-9]{2})", step["what"])
+    return printed[1] if printed else step["date"]
+
+
 def order_then(entry, on_date=None):
     """(number, date) of the order that carried this entry on that day. Before S.O. 4471(E) of 2018 it was S.O. 806(E) of 2016.
     Every answer about a past day takes the number and the date from here: check(), search.py and messages.py. The twin is orderThen() in app/engine.js."""
-    if on_date and on_date < entry["date"]:
+    # An order that was made before the day and starts after it does not carry the entry yet: G.S.R. 603(E) of 24 August 2001 starts on 1 September 2002.
+    starts = next((s["date"] for s in entry["chain"] if s["no"] == entry["no"] and made_on(s) == entry["date"]), entry["date"])
+    if on_date and on_date < starts:
         for s in reversed(entry["chain"]):
             if s["date"] <= on_date and s["no"] and s["what"].startswith(("Prohibited", "Suspended", "Restricted")):
-                return s["no"], s["date"]
+                return s["no"], made_on(s)
     return entry["no"], entry["date"]
 
 
@@ -581,14 +782,29 @@ def for_children(entry, age=None):
 
 
 def _came_later(query, registry, on_date, by_id):
-    """For a past day on which nothing was found: the first order made after it that may cover the product today. {no, date} or None.
-    "No ban found in the orders we have read" would be wrong when one of them came a day later. Of two orders of one day, the one on making and selling
-    is named and not the one on import."""
+    """For a past day on which no order in force was found: the first order that started after it and may cover the product today. {no, date} or None.
+    "No ban found in the orders we have read" would be wrong when one of them came a day later. `date` is the date of the order; `starts` is added when it
+    took force on another day, or was in force again from that day. Of two orders of one day, the one on making and selling is named and not the one on import."""
     if not on_date or on_date >= registry["covers_until"]:
         return None
-    steps = [next(s for s in by_id[m["id"]]["chain"] if s["no"]) for m in check(query, registry)["matches"] if m["applies"] != "no"]
-    first = min(((s["date"], "import only" in s["what"], s["no"]) for s in steps if s["date"] > on_date), default=None)
-    return first and {"no": first[2], "date": first[0]}
+    steps = []
+    for m in check(query, registry)["matches"]:
+        if m["applies"] != "no" and entry_status(by_id[m["id"]], on_date)[0] not in ACTIVE:
+            e = by_id[m["id"]]
+            s = next((s for s in e["chain"] if s["date"] > on_date and s["what"].startswith(("Prohibited", "Suspended", "Restricted", "Ban restored"))), None)
+            if s:                                # a court restores a ban without a number of its own: then it is the order of the entry
+                no, made = (e["no"], e["date"]) if s["what"].startswith("Ban restored") or not s["no"] else (s["no"], made_on(s))
+                steps.append((s["date"], "import only" in s["what"], no, made))
+    first = min(steps, default=None)
+    return first and {"no": first[2], "date": first[3]} | ({"starts": first[0]} if first[0] != first[3] else {})
+
+
+def _later(after):
+    """The order that came later, in a sentence. The day on which it starts is never given as its date."""
+    if not after:
+        return ""
+    return (f"An order that started later may cover it: {after['no']} of {after['date']}, in force from {after['starts']}." if after.get("starts")
+            else f"An order that came later may cover it: {after['no']} of {after['date']}.")
 
 
 def _answer(result, message, registry, q, **more):
@@ -639,17 +855,17 @@ def numbered_in(entry, number, year=None):
     An order that was quashed, replaced, changed or withdrawn later lives on only in the chain of the entry it became."""
     if _numbered(entry["no"], number) and (not year or entry["date"].startswith(year)):
         return {}
-    return next((c for c in entry["chain"] if _numbered(c["no"], number) and (not year or c["date"].startswith(year))), None)
+    return next((c for c in entry["chain"] if _numbered(c["no"], number) and (not year or made_on(c).startswith(year))), None)
 
 
 def _by_number(q, registry, on_date):
     series, n = q["number"]
     hits = [(e, via) for e in registry["entries"] if (via := numbered_in(e, q["number"], q["year"])) is not None]
     matches = [_match(e, "yes", [], on_date, via=via or None) for e, via in hits]
-    days = sorted({via["date"] if via else e["date"] for e, via in hits})
+    days = sorted({made_on(via) if via else e["date"] for e, via in hits})
     printed = f"{'.'.join(series)}. {n}(E)"
     if not hits:
-        other = sorted({via["date"] if via else e["date"] for e in registry["entries"] if q["year"] and (via := numbered_in(e, q["number"])) is not None})
+        other = sorted({made_on(via) if via else e["date"] for e in registry["entries"] if q["year"] and (via := numbered_in(e, q["number"])) is not None})
         said = f"{printed}{' of ' + q['year'] if q['year'] else ''} is not among the {registry['sources_count']} orders we have read, up to {registry['covers_until']}."
         return _answer("NOT_FOUND", said + (f" There is another order with this number, of {' and '.join(other)}." if other else ""), registry, q)
     if len(days) > 1:
@@ -657,9 +873,13 @@ def _by_number(q, registry, on_date):
     early = f"{printed} of {days[0]} had not been made yet on {on_date}." if on_date and on_date < days[0] else ""
     if len(hits) > 1:
         states = {m["status"] for m in matches}
+        if not early and states == {None}:
+            early = f"{printed} of {days[0]} had not started yet on {on_date}."
         return _answer("MATCH", early or f"{printed} of {days[0]} covers {len(hits)} entries. Read the one for your product.", registry, q,
                        matches=matches, status=matches[0]["status"] if len(states) == 1 else None)
     (e, via), m = hits[0], matches[0]
+    if via and not early and on_date and on_date < via["date"]:
+        early = f"{printed} of {days[0]} had not started yet on {on_date}."
     more = dict(matches=matches, status=m["status"], since=m["since"])
     said = _scoped(m)
     stands = f"{said}{'' if said == m['text'] else ','} {_says(m, on_date)}" if m["status"] else f"{e['no']} of {e['date']} had not started yet on {on_date}"
@@ -670,7 +890,7 @@ def _by_number(q, registry, on_date):
         return _answer("MATCH", " ".join(filter(None, [f"{e['no']} of {e['date']}: {stands}." if m["status"] else f"{stands}.", _stop(m["condition_text"])])), registry, q, **more)
     then = f" After that: {'; '.join(c['date'] + ', ' + c['what'] for c in m['later'])}." if m["later"] else ""
     since = f", since {m['since']}" if m["status"] else ""
-    return _answer("MATCH", " ".join(filter(None, [f"{printed} of {via['date']}: {via['what']}.{then} Where it stands {'on ' + on_date if on_date else 'today'}: {stands}{since}.", _stop(m["condition_text"])])),
+    return _answer("MATCH", " ".join(filter(None, [f"{printed} of {days[0]}: {re.sub(', printed on [0-9-]+$', '', via['what'])}.{then} Where it stands {'on ' + on_date if on_date else 'today'}: {stands}{since}.", _stop(m["condition_text"])])),
                    registry, q, **more)
 
 
@@ -721,33 +941,33 @@ def check(query, registry, on_date=None, suggest=None):
         return _answer("NEED_MORE", first + named, registry, q, ask=[] if allm else ["name"], unknown_names=[] if allm else groups, suggestions={} if allm else {g: [] for g in groups},
                        matches=allm, status=allm[0]["status"] if allm else None, since=allm[0]["since"] if allm else None)
     near = _similar(ings, entries, on_date)
+    after = _came_later(query, registry, on_date, by_id) if not allm or allm[0]["applies"] in ("no", "class") or allm[0]["status"] not in ACTIVE else None
     # A close product that is stopped is always shown next to a weaker hit. It is the answer when the only orders found are about
     # part of the product and do not fit (say, an animal order for one ingredient).
     whole = any(len(m["strengths"]) == len(ings) for m in allm)
     if allm and (allm[0]["applies"] != "no" or whole or not near):
         top = allm[0]
         first = _named(top, by_id, on_date)
-        more = dict(matches=allm, status=top["status"], since=top["since"], similar=near)
+        more = dict(matches=allm, status=top["status"], since=top["since"], similar=near, came_later=after)
         if top["applies"] == "yes":
             stopped = top["status"] in ("prohibited", "suspended")
-            said = [f"{first} {_says(top, on_date)}, since {top['since']}.", *(_MISS[k] for k in top["misses"]), _stop(top["condition_text"]), "" if stopped else _otherwise(allm, by_id, on_date), "" if stopped else _NOT_CLEARANCE]
+            said = [f"{first} {_says(top, on_date)}, since {top['since']}.", *(_MISS[k] for k in top["misses"]), _stop(top["condition_text"]), "" if stopped else _otherwise(allm, by_id, on_date), _later(after), "" if stopped else _NOT_CLEARANCE]
             return _answer("MATCH", " ".join(filter(None, said)), registry, q, **more)
         if top["applies"] == "class":
             covers = {"use": "An order covers this drug for some uses only, or leaves some uses out", "form": "An order covers this product in one kind of form only", "kind": "An order covers one kind of this test only"}.get(
                 top["decide"], "An order stops import only" if top["import_only"] else "An order covers a whole class of drugs")
             whether = "belongs to it" if top["decide"] == "group" and not top["import_only"] else "is covered"
-            return _answer("NEED_MORE", " ".join(filter(None, [f"{covers}: {first}.", _stop(top["condition_text"]) if top["decide"] in ("use", "kind") else "", f"A pharmacist has to decide whether this product {whether}."])),
+            return _answer("NEED_MORE", " ".join(filter(None, [f"{covers}: {first}.", _stop(top["condition_text"]) if top["decide"] in ("use", "kind") else "", f"A pharmacist has to decide whether this product {whether}.", _later(after)])),
                            registry, q, **more)
         if top["applies"] == "depends":
             ask = [a for a in ASK_ORDER if any(a in m["ask"] for m in allm if m["applies"] == "depends")]
-            return _answer("CONDITIONAL", f"An order exists, and whether it applies depends on what is on the pack or who takes it: {first} {_says(top, on_date)}.",
+            return _answer("CONDITIONAL", " ".join(filter(None, [f"An order exists, and whether it applies depends on what is on the pack or who takes it: {first} {_says(top, on_date)}.", _later(after)])),
                            registry, q, ask=ask, **more)
-        return _answer("CONDITIONAL", " ".join(filter(None, ["Orders exist for this drug, but their conditions do not fit what you entered.", _otherwise(allm, by_id, on_date), _NOT_CLEARANCE])), registry, q, **more)
+        return _answer("CONDITIONAL", " ".join(filter(None, ["Orders exist for this drug, but their conditions do not fit what you entered.", _otherwise(allm, by_id, on_date), _later(after), _NOT_CLEARANCE])), registry, q, **more)
 
-    after = _came_later(query, registry, on_date, by_id)
     none = f"No ban found in the {registry['sources_count']} orders we have read, up to {registry['covers_until']}."
     if after:
-        none = f"No ban in force on {on_date} found in the {registry['sources_count']} orders we have read. An order that came later may cover it: {after['no']} of {after['date']}."
+        none = f"No ban in force on {on_date} found in the {registry['sources_count']} orders we have read. {_later(after)}"
     if near:
         d = near[0]["difference"]
         how = {"swapped": f"yours has {d['yours']} where the order has {d['order']}", "added": f"yours also has {d['yours']}",

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { check } from '../../app/engine.js';
 import { ask, language } from '../../work/lib/ask.js';
 import { reply, measure } from '../../work/lib/message.js';
 import { WORDS, QUESTIONS, MESSAGES } from '../../work/ask/words.js';
@@ -73,4 +74,16 @@ test('the room: both languages, and every example leads somewhere', () => {
   const html = readFileSync(root + 'work/ask/index.html', 'utf8');
   for (const [, key] of html.matchAll(/data-t(?:-label|-ph)?="(\w+)"/g)) assert.ok(key in WORDS.en, key);
   assert.doesNotMatch(html, /<script(?![^>]*src=)|\sstyle=|\son\w+=|https?:/);
+});
+
+test('the first day of an order is never given as its date', () => {
+  const late = structuredClone(reg);                                      // one order of 2001 that takes force in 2002, as it says itself
+  for (const e of late.entries) if (e.no === 'G.S.R. 170(E)' && e.date === '2001-03-12') { e.status_since = e.chain[0].date = '2002-01-01'; e.chain[0].what = 'Prohibited by G.S.R. 170(E), printed on 2001-03-12'; }
+  const drug = 'nitrofurantoin + trimethoprim on 1 June 2001', say = (q, lang = 'en', on = null) => ask(q, late, pages, on, lang).text;
+  assert.deepEqual(check('nitrofurantoin + trimethoprim', late, '2001-06-01').came_later, { no: 'G.S.R. 170(E)', date: '2001-03-12', starts: '2002-01-01' });
+  assert.match(say(drug), /may cover it: G\.S\.R\. 170\(E\) of 12 Mar 2001, in force from 1 Jan 2002\./);
+  assert.match(say(drug, 'hi'), /वह 1 जनवरी 2002 से लागू हुआ: 12 मार्च 2001 का G\.S\.R\. 170\(E\)/);
+  assert.equal(say('G.S.R. 170(E)', 'en', '2001-06-01'), 'G.S.R. 170(E) of 12 Mar 2001 had not started on that day.');
+  assert.match(reply(drug, late).text, /G\.S\.R\. 170\(E\) of 12 Mar 2001 may cover it, but only from 1 Jan 2002\./);
+  assert.match(reply(drug, late, 'hi').text, /G\.S\.R\. 170\(E\), 12\.3\.2001, पर 1\.1\.2002 से लागू।/);
 });

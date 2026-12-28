@@ -9,11 +9,16 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from rokpatra.drugs import canonical  # noqa: E402
-from rokpatra.lookup import _FORMS, GROUP_ORDERS, GROUPS, check, distance, numbered_in, order_then, parse_query  # noqa: E402
+from rokpatra.lookup import _FORMS, GROUP_ORDERS, GROUPS, check, distance, limits, numbered_in, order_then, parse_query, read_age, whole  # noqa: E402
 
-CASES = json.loads((ROOT / "data/lookup_cases.json").read_text(encoding="utf-8"))["cases"]
-READ_FORMS = {n for n, _ in _FORMS} | {"immediate release", "sustained release", "with enteric coated tablet", "with enteric coated granules"}
 REAL = json.loads((ROOT / "registry/registry.json").read_text(encoding="utf-8"))
+IDS = {e["id"] for e in REAL["entries"]}
+OLD = ("G.S.R. 69(E)|1991-02-11#%d", "G.S.R. 395(E)|1999-05-19#%d")         # the same four rows, before and after they got the name of the order that first printed them
+CASES = (ROOT / "data/lookup_cases.json").read_text(encoding="utf-8")
+for n in range(39, 43):
+    CASES = CASES if OLD[0] % n in IDS else CASES.replace(OLD[0] % n, OLD[1] % n)
+CASES = json.loads(CASES)["cases"]
+READ_FORMS = {n for n, _ in _FORMS} | {"immediate release", "sustained release", "with enteric coated tablet", "with enteric coated granules"}
 
 
 def listed(want, k):
@@ -96,7 +101,9 @@ def test_no_misprinted_name_hides_an_order():
 
 def test_group_orders_exist_and_their_members_are_written_as_we_write_them():
     """A member that the spelling list turns into another name would never be found."""
-    assert set(GROUP_ORDERS) <= {e["id"] for e in REAL["entries"] if e["match"] == "class"}
+    classes = {e["id"] for e in REAL["entries"] if e["match"] == "class"}
+    names = {OLD[k] % n: OLD[1 - k] % n for n in range(39, 43) for k in (0, 1)}        # rows with two names: one of them is enough
+    assert [i for i in GROUP_ORDERS if i not in classes and names.get(i) not in classes] == []
     assert {a for pairs in GROUP_ORDERS.values() for pair in pairs for a in pair} - {"*", None} <= set(GROUPS)
     assert [n for g in GROUPS.values() for n in g if canonical(n, REAL["aliases"]) != n] == []
 
@@ -137,7 +144,7 @@ def test_every_order_number_in_a_chain_is_found():
         series, n = no.split(" ")
         number = series.replace(".", ""), int(n.split("(")[0])
         holders = [e for e in REAL["entries"] if any(c["no"] == no and c["date"] == day for c in e["chain"])]
-        if any(numbered_in(e, number, day[:4]) is None for e in holders):
+        if any(numbered_in(e, number, (e["date"] if e["no"] == no else day)[:4]) is None for e in holders):      # an order may start in a later year than its own
             lost.append((no, day))
     assert lost == []
 
@@ -218,5 +225,48 @@ def test_a_past_day_never_names_an_order_that_came_later():
         tail = ("", " for a dog", " cream", " injection for an adult")[n % 4]
         text = " + ".join(i["name"] for i in e["ingredients"]) + tail
         for day in ("2016-05-01", "2017-05-01"):
-            said = check(text, REAL, day)["message"].split("An order that came later")[0]
+            said = check(text, REAL, day)["message"].split("An order that came later")[0].split("An order that started later")[0]
             assert [no for no in re.findall(r"[GS]\.[SO]\.(?:R\.)? \d+\(E\)", said) if first[no] > day] == [], (text, day, said)
+
+
+NUMBERS = json.loads((ROOT / "data" / "number_cases.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("text,age,span", NUMBERS["ages"], ids=[c[0] for c in NUMBERS["ages"]])
+def test_ages_in_every_spelling(text, age, span):
+    _, exact, between = read_age(text)
+    assert exact == (None if age is None else pytest.approx(age, abs=1e-4)) and (between and list(between)) == span
+
+
+@pytest.mark.parametrize("text,said", NUMBERS["amounts"], ids=[c[0] for c in NUMBERS["amounts"]])
+def test_amounts_in_every_spelling(text, said):
+    assert " ".join(limits(whole(text)).split()) == said
+
+
+def started_later(registry):
+    """The registry with one order of 2001 that takes force on 1 January 2002, as G.S.R. 170(E) of 12 March 2001 says itself."""
+    out = json.loads(json.dumps(registry))
+    for e in out["entries"]:
+        if (e["no"], e["date"]) == ("G.S.R. 170(E)", "2001-03-12"):
+            e["status_since"] = e["chain"][0]["date"] = "2002-01-01"
+            e["chain"][0]["what"] = "Prohibited by G.S.R. 170(E), printed on 2001-03-12"
+    return out
+
+
+def test_the_first_day_of_an_order_is_never_given_as_its_date():
+    reg, drug = started_later(REAL), "nitrofurantoin + trimethoprim"
+    r = check(drug, reg, "2001-06-01")
+    assert (r["result"], r["came_later"]) == ("NOT_FOUND", {"no": "G.S.R. 170(E)", "date": "2001-03-12", "starts": "2002-01-01"})
+    assert "An order that started later may cover it: G.S.R. 170(E) of 2001-03-12, in force from 2002-01-01." in r["message"] and "of 2002-01-01" not in r["message"]
+    assert check(drug, reg, "2001-12-31")["result"] == "NOT_FOUND"
+    on = check(drug, reg, "2002-01-01")
+    assert (on["status"], on["since"]) == ("prohibited", "2002-01-01") and "(G.S.R. 170(E), 2001-03-12)" in on["message"]
+    assert "had not started yet on 2001-06-01" in check("G.S.R. 170(E)", reg, "2001-06-01")["message"]
+    assert "had not been made yet on 2001-01-01" in check("G.S.R. 170(E)", reg, "2001-01-01")["message"]
+
+
+def test_an_order_that_starts_later_does_not_carry_the_entry_yet():
+    """The order was printed in 2001, starts in 2002 and rewrites an entry of 1991: on a day in between the older order stands."""
+    e = entry("S.O. 9(E)", "2001-08-24", {"alpha": None}) | {"status_since": "1991-02-11", "chain": [
+        {"date": "1991-02-11", "what": "Prohibited by S.O. 5(E)", "no": "S.O. 5(E)"}, {"date": "2002-09-01", "what": "Prohibited by S.O. 9(E), printed on 2001-08-24", "no": "S.O. 9(E)"}]}
+    assert order_then(e, "2002-03-01") == ("S.O. 5(E)", "1991-02-11") and order_then(e, "2002-09-01") == ("S.O. 9(E)", "2001-08-24") and order_then(e) == ("S.O. 9(E)", "2001-08-24")

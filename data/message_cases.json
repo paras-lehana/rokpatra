@@ -126,13 +126,14 @@
    "expect": {
     "result": "CONDITIONAL",
     "has": [
-     "SERRATIOPEPTIDASE 10000 SP UNITS TABLET 40 YEARS"
+     "SERRATIOPEPTIDASE 10000 SP UNITS TABLET."
     ],
     "lacks": [
-     "SPUNITS"
+     "SPUNITS",
+     "YEARS"
     ]
    },
-   "why": "The unit in the reply can be sent back as it stands."
+   "why": "The message to send again keeps SP units in the order's own spelling. The age is not asked for: the label rule holds for everyone."
   },
   {
    "id": "kit",
@@ -858,7 +859,7 @@
   },
   {
    "id": "outside-hindi",
-   "text": "nimesulide 200 mg tablet for adult on 1 May 2016",
+   "text": "nimesulide 50 mg tablet for adult",
    "lang": "hi",
    "expect": {
     "result": "CONDITIONAL",
@@ -920,6 +921,226 @@
     ]
    },
    "why": "The longest Hindi reply of this kind stays within two parts."
+  },
+  {
+   "id": "age-is-left-open",
+   "text": "nimesulide 100 mg tablet for child",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "NIMESULIDE 100 MG TABLET .. YEARS"
+    ],
+    "lacks": [
+     "40 YEARS"
+    ]
+   },
+   "why": "The text to send back has a gap for the age. A sample age would give the answer for somebody else."
+  },
+  {
+   "id": "age-gap-sent-back",
+   "text": "NIMESULIDE 100 MG TABLET .. YEARS",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     ".. YEARS"
+    ]
+   },
+   "why": "Sent back unchanged, it asks for the age again."
+  },
+  {
+   "id": "infant",
+   "text": "nimesulide 100 mg tablet for infant",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED",
+     "G.S.R. 82(E)"
+    ]
+   },
+   "why": "An infant is below every age an order names."
+  },
+  {
+   "id": "child-and-a-number",
+   "text": "nimesulide 50 mg child 5",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED",
+     "G.S.R. 82(E)"
+    ]
+   },
+   "why": "A bare number after child is an age."
+  },
+  {
+   "id": "bachcha",
+   "text": "nimesulide bachcha 5 saal",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "प्रतिबंधित",
+     "G.S.R. 82(E)"
+    ],
+    "lang_is": "hi"
+   },
+   "why": "The same in Hindi written with English letters."
+  },
+  {
+   "id": "two-packs",
+   "text": "nimesulide 100/200 mg tablet for adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 6091(E)",
+     "NIMESULIDE .. MG TABLET"
+    ]
+   },
+   "why": "Two amounts: the strength is asked for."
+  },
+  {
+   "id": "label-rule-for-every-age",
+   "text": "chlorpheniramine + phenylephrine syrup for adult",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "RESTRICTED",
+     "S.O. 4595(E)"
+    ]
+   },
+   "why": "The label rule holds for everyone."
+  },
+  {
+   "id": "day-that-does-not-exist",
+   "text": "nimesulide 200 mg tablet for adult 31.6.2024",
+   "expect": {
+    "result": "BAD_DATE",
+    "has": [
+     "31.6.2024",
+     "with the year"
+    ],
+    "lacks": [
+     "PROHIBITED"
+    ]
+   },
+   "why": "June has 30 days. An answer for today would look like the answer for that day."
+  },
+  {
+   "id": "day-that-does-not-exist-hindi",
+   "text": "nimesulide 200 mg goli 31 june 2024 ko band thi kya",
+   "expect": {
+    "result": "BAD_DATE",
+    "has": [
+     "31 june 2024",
+     "15 जून 2020"
+    ],
+    "lang_is": "hi"
+   },
+   "why": "The same in Hindi."
+  },
+  {
+   "id": "day-without-a-year",
+   "text": "nimesulide 200 mg tablet for adult on 15 June",
+   "expect": {
+    "result": "BAD_DATE",
+    "has": [
+     "15 June",
+     "with the year"
+    ]
+   },
+   "why": "Without the year we would have to guess it."
+  },
+  {
+   "id": "day-still-to-come",
+   "text": "nimesulide 200 mg tablet for adult on 15 June 2090",
+   "expect": {
+    "result": "BAD_DATE",
+    "has": [
+     "15 Jun 2090",
+     "still to come"
+    ]
+   },
+   "why": "No order can be checked for a day that has not come."
+  },
+  {
+   "id": "day-before-the-order",
+   "text": "nimesulide 200 mg tablet for adult on 28 Dec 2025",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 6091(E) of 29 Dec 2025 came later and may cover it.",
+     "does not clear"
+    ]
+   },
+   "why": "The order that came a day later is named."
+  },
+  {
+   "id": "day-before-the-order-hindi",
+   "text": "nimesulide 200 mg tablet for adult on 28 Dec 2025",
+   "lang": "hi",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "बाद में S.O. 6091(E), 29.12.2025"
+    ]
+   },
+   "why": "The same in Hindi."
+  },
+  {
+   "id": "lifted-then-stopped-again",
+   "text": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg on 9 March 2016",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "ORDER LIFTED",
+     "S.O. 807(E) of 10 Mar 2016 came later and may cover it."
+    ]
+   },
+   "why": "An old order was lifted by then, and a new one came the next day."
+  },
+  {
+   "id": "no-zero-in-front",
+   "text": "chloroform .25% syrup",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "Chloroform 0.25 %"
+    ]
+   },
+   "why": ".25% is a quarter per cent, not 25%."
+  },
+  {
+   "id": "bill-dated",
+   "text": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg bill dated 15/06/2024",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "On 15 Jun 2024",
+     "RESTRICTED",
+     "S.O. 4711(E)"
+    ]
+   },
+   "why": "The day of a bill is the day that is asked for."
+  },
+  {
+   "id": "forte-ds-rx",
+   "text": "Rx nimesulide 200 mg forte DS tab x 10 MRP Rs. 45",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 6091(E)"
+    ]
+   },
+   "why": "Words of the pack are no names."
+  },
+  {
+   "id": "name-with-digits",
+   "text": "5-bromosalicyl-4-chloranilide + salicylic acid",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 180(E)"
+    ]
+   },
+   "why": "A name with digits in it is one name."
   }
  ]
 }

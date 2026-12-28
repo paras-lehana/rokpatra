@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { GROUP_NAMES, buildIndex, knownNames } from '../../app/engine.js';
+import { GROUP_NAMES, buildIndex, knownNames, readAge } from '../../app/engine.js';
 import { understand } from '../../app/heard.js';
-import { amounts } from '../../app/amounts.js';
+import { amounts, limits, whole } from '../../app/amounts.js';
 import { clipOf, plan } from '../../app/speak.js';
 import { wavFile } from '../../app/record.js';
 
@@ -91,4 +91,14 @@ test('white boxes on the blue panel have their own ink', () => {
 test('the recorded sound is one channel, 16 bits, 16,000 a second', async () => {
   const b = Buffer.from(await wavFile(new Float32Array(16000)).arrayBuffer());
   assert.deepEqual([b.toString('latin1', 0, 4), b.readUInt16LE(22), b.readUInt32LE(24), b.readUInt16LE(34), b.readUInt32LE(40), b.length], ['RIFF', 1, 16000, 16, 32000, 32044]);
+});
+
+test('ages and amounts in every spelling (the same cases as in tests/test_lookup.py)', () => {
+  const cases = JSON.parse(read('data/number_cases.json')), near = (a, b) => a === b || (a !== null && b !== null && Math.abs(a - b) < 1e-4);
+  for (const [text, age, span] of cases.ages) {
+    const [, exact, between] = readAge(text);
+    assert.ok(near(exact, age), `${text}: ${exact}`);
+    assert.deepEqual(between, span, text);
+  }
+  for (const [text, said] of cases.amounts) assert.equal(limits(whole(text)).split(/\s+/).filter(Boolean).join(' '), said, text);
 });

@@ -20,7 +20,8 @@ import unicodedata
 from datetime import date, timedelta
 
 from .drugs import canonical, clean, unit_name
-from .lookup import ACTIVE, GROUP_NAMES, _DOSE_PACK, _forms_said, _known, check, distance, entry_status, for_children, limits_of, order_then, parse_query
+from .lookup import (ACTIVE, GROUP_NAMES, _DOSE_PACK, _PACK, _UNITS, _forms_said, _known, check, distance, entry_status, for_children, limits, limits_of, made_on, order_then, parse_query,
+                     read_age, whole)
 from .spoken import find_names
 
 LIMIT = 100                                 # rows in one answer
@@ -41,11 +42,11 @@ def _w(words):
 # Hindi written with English letters, and Hindi words lookup.py does not know, turned into words it does know.
 PLAIN = [(_w(a), b) for a, b in (
     (r"maveshi\w*|ga+y|gai|bhains\w*|bakri\w*|murgi\w*|मवेशी|मवेशियों|मुर्गियों|भैंसों|गायों|cattles|livestocks", "cattle"), (r"kutt[aeo]\w*|billi\w*|कुत्तों|बिल्लियों", "dog"), (r"pashu\w*|jaa?nwar\w*|पशुओ|जानवरों", "animal"),
-    (r"ba+c+h+[aeo]n?|shishu\w*|बच्चो", "child"), (r"goli|goliya+n?|tikiya|गोलियों", "tablet"), (r"sui|injekshan", "injection"),
+    (r"ba+(?:c+h+)+[aeio]n?|shishu\w*|बच्चो", "child"), (r"goli|goliya+n?|tikiya|गोलियों", "tablet"), (r"sui|injekshan", "injection"),
     (r"sa+l|varsh|बरस", "years"), (r"mahi?ne|ma+h|महीनों", "months"), (r"insa+n\w*|manushya\w*|इंसानों|मनुष्यों|लोगों|मां|माता|आदमी|औरत|admi|aadmi|aurat", "human"),
     (r"vayask|बड़ो", "adult"), (r"mi+li ?gra+m", "mg"))]
 ROMAN_HINDI = _w("kya|hai|hain|kyu|kyun|kyon|kyo|liye|kaun|kaunsi|kaunse|konsi|konse|kitni|kitne|kitna|matlab|dikhao|batao|dawa|dawai|dawaiya+n?|goli|goliya+n?|pashu\\w*|"
-                 "ja+nwar\\w*|ba+c+h+[aeo]n?|adalat|sakte|sakta|sakti|nahi|nahin|mein|naya|naye|nayi|badla|pichhle|pichle|khurak|wala|wali|wale|aadesh|adesh|bech|gaay|gai")
+                 "ja+nwar\\w*|ba+(?:c+h+)+[aeio]n?|adalat|sakte|sakta|sakti|nahi|nahin|mein|naya|naye|nayi|badla|pichhle|pichle|khurak|wala|wali|wale|aadesh|adesh|bech|gaay|gai")
 
 ADVICE = _w(
     r"(?<!fixed )(?<!fixed-)(?<!fix )(?<!the no )dos(?:e|es|ing|age|ages)(?! forms?|\W*as directed)|over ?dose|side[\s-]?effects?|adverse \w+|"
@@ -91,7 +92,7 @@ STOP = set(unicodedata.normalize("NFC", """
 a an the is are was were be been being am do does did done has have had having can could may might must shall should will would to of in on at by for from with without within into onto about against and or not
 no nor but if then than that this these those there here it its he she his her him they them their we our us you your i me my mine who whom whose what which when where why how any all some every each other another
 same such only also just still yet already ever never now today currently present please kindly tell show give let know want need see find get say says said mean means like so very too more most much many
-above below under over than force effect delhi karnataka madras chennai dilli restore restored upheld brought bring back radd bahal रद्द बहाल दिल्ली कर्नाटक मद्रास first oldest earliest purana purani puran pehla pehli pehle पहला पहली पुराना पुरानी सबसे sabse happen happened happens haal kis kisne hatayi hatai hatana किस किसने mujhe muje hume humko isko usko unko inko lete leta leti liya khaya khate khati deta dete deti likha likhi hu hoon hun sir madam doctor physician directed each uncoated coated film batch mfg mfd exp expiry mrp rs lic licence license ji bhai didi namaste plz pls kripya jankari info information check चेक जानकारी really actually truly exactly currently officially sach asli नियम कानून niyam kanoon kanun सच वाकई मुझे हमें इसको उसको उनको लेता लेती लेते खाता खाती खाते खाया लिखा लिखी हूं डॉक्टर जी सर भाई दीदी नमस्ते कृपया hello hi hey thanks thank ok okay yes medicine medicines medicinal drug drugs pill pills product products pack packs strip strips brand brands generic combination combinations mixture mixtures fixed dose fdc fdcs
+above below under over than force effect delhi karnataka madras chennai dilli restore restored upheld brought bring back radd bahal रद्द बहाल दिल्ली कर्नाटक मद्रास first oldest earliest purana purani puran pehla pehli pehle पहला पहली पुराना पुरानी सबसे sabse happen happened happens haal kis kisne hatayi hatai hatana किस किसने mujhe muje hume humko isko usko unko inko lete leta leti liya khaya khate khati deta dete deti likha likhi hu hoon hun sir madam doctor physician directed each uncoated coated film bill bills invoice receipt batch mfg mfd exp expiry mrp rs lic licence license ji bhai didi namaste plz pls kripya jankari info information check चेक जानकारी really actually truly exactly currently officially sach asli नियम कानून niyam kanoon kanun सच वाकई मुझे हमें इसको उसको उनको लेता लेती लेते खाता खाती खाते खाया लिखा लिखी हूं डॉक्टर जी सर भाई दीदी नमस्ते कृपया hello hi hey thanks thank ok okay yes rx ds forte umar umr umra medicine medicines medicinal drug drugs pill pills product products pack packs strip strips brand brands generic combination combinations mixture mixtures fixed dose fdc fdcs
 formulation formulations preparation preparations ingredient ingredients containing contain contains order orders notification notifications notice gazette government govt central india indian country rule rules act law section list lists name names named
 ban bans banned banning prohibit prohibited prohibition prohibitions stop stops stopped restrict restricted restriction restrictions suspend suspended suspension revoke revoked lift lifted withdrawn withdrew
 rescinded legal illegal allowed allow safe sale sales sell sells selling sold buy buying take takes taking taken use uses used using user cleared okay fine good bad reason reasons grounds because
@@ -118,8 +119,7 @@ EATEN = RELEASE | {"tablet", "tablets"}        # words that some printed names e
 JOINS = {"+", ",", "/", "&", ";", "and", "with", "plus", "aur", "और", "एवं", "तथा"}
 MARKS = set("+,;/&()[]:|=")
 _NUMBER = re.compile(r"[<>]?\d{1,7}(?:\.\d{1,4})?", re.A)
-_ABOVE = re.compile(r"\b(?:above|over|more than|exceeding|below|under|less than|upto|up to)\s+(\d{1,7}(?:\.\d{1,4})?)\s*mg\b|(\d{1,7}(?:\.\d{1,4})?)\s*mg\s+(?:(?:se|ke|से|के)\s+)?(?:zya+da|jya+da|u+par|adhik|kam|ni+che|ज्यादा|अधिक|ऊपर|कम|नीचे|and above|or more|plus)" + _E, _RX)
-_UP = re.compile(r"above|over|more|exceeding|ya+da|u+par|adhik|ज्यादा|अधिक|ऊपर|plus", _RX)
+_BOUND = re.compile(r"\b(above|below)\s+(\d{1,7}(?:\.\d{1,4})?)\s*(?=%|mgs?\b|mcg\b|gm?\b|iu\b|(?:sp\s+)?units?\b)", _RX)          # limits() in lookup.py writes every limit like this
 COUNTED = {"tablets", "goli", "goliyan", "goliya", "गोली", "गोलियां", "capsules", "times", "strips", "years", "year", "yrs", "yr", "months", "month", "days", "day", "old",
            "saal", "sal", "mahine", "din", "साल", "वर्ष", "महीने", "दिन"}
 
@@ -133,7 +133,7 @@ def tidy(text):
     text = re.sub("[\u200b-\u200f\u2060\ufeff\u00ad]", "", unicodedata.normalize("NFC", str(text or "")))
     text = clean("".join(" " if unicodedata.category(c) in ("Cc", "Cf") else c for c in text))
     text = text.translate(str.maketrans("०१२३४५६७८९", "0123456789"))
-    return re.sub(r"(?<![डढ])\u093c", "", text).replace("ँ", "ं")      # letters people leave out: the dot below, and the moon over a vowel
+    return re.sub(r"(?<![डढ])\u093c", "", whole(text)).replace("ँ", "ं")      # letters people leave out: the dot below, and the moon over a vowel
 
 
 def language(text):
@@ -142,13 +142,14 @@ def language(text):
 
 # ---- the medicine in a question -------------------------------------------------------------------------------------------------
 def _facts(registry):
-    """(names we know, {name: units its orders print}). Words for a whole group are no names here: the orders are searched for them."""
-    units = {}
+    """(names we know, {name: units its orders print}, {name: amounts in mg its orders print}). Words for a whole group are no names here: the orders are searched for them."""
+    units, printed = {}, {}
     for e in registry["entries"]:
         for i in e["ingredients"]:
-            s = i["strength"]
-            units.setdefault(i["name"], set()).update(x["unit"] for x in (s if isinstance(s, list) else [s]) if x)
-    return _known(registry) - GROUP_NAMES - {"alcohol"}, units
+            s = [x for x in (i["strength"] if isinstance(i["strength"], list) else [i["strength"]]) if x]
+            units.setdefault(i["name"], set()).update(x["unit"] for x in s)
+            printed.setdefault(i["name"], set()).update(x["value"] for x in s if x["unit"] == "mg")
+    return _known(registry) - GROUP_NAMES - {"alcohol"}, units, printed
 
 
 def _spoken(text, known, aliases):
@@ -169,31 +170,36 @@ def _spoken(text, known, aliases):
 
 
 def read(text, registry):
-    """What a line says about one product: {names: [{name, typed, strength}], unknown: [...], joined: [...], offers, form, release, coat, age, species, animal, child}.
+    """What a line says about one product: {names: [{name, typed, strength}], unknown: [...], joined: [...], offers, form, release, coat, age, ages, species, animal, child}.
 
     `unknown` are words we have no meaning for; `joined` are those that stand next to a plus sign, a comma or an amount, so they belong to
-    the product. A number without a unit is read as mg, and only when the orders give the strength of that medicine in mg."""
-    known, units = _facts(registry)
+    the product. A number without a unit is read as mg, and only when the orders give the strength of that medicine in mg. Two amounts for one
+    name ("100/200 mg", "100 mg or 200 mg") are both kept, so that the strength stays open."""
+    known, units, printed = _facts(registry)
     aliases = registry["aliases"]
+    text, age, ages = read_age(_PACK.sub(" ", text))
     text, offers = _spoken(text, known, aliases)
     t = re.sub(r"मि\.?\s?ग्रा\.?|m\.g\.?", " mg ", text, flags=_RX)
     t = re.sub(r"\bs\s*\(\s*\+\s*\)", "s ", t, flags=_RX)
     t = re.sub(r"\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:/|per)\s*(?!5\s*ml)(?:\d+(?:\.\d+)?\s*)?ml\b|(?:/|\bper)\s*5\s*ml\b", " ", t, flags=_RX)    # a strength per ml cannot be compared
-    t = _ABOVE.sub(lambda m: f" {'>' if _UP.search(m[0]) else '<'}{m[1] or m[2]} mg ", t)
+    for rx, unit in _UNITS:
+        t = rx.sub(unit, t)
+    t = _BOUND.sub(lambda m: f" {'>' if m[1].lower() == 'above' else '<'}{m[2]} ", limits(t))
     t = re.sub(r"(?<!\d)\.|\.(?!\d)|[?!।\"“”'*#{}\\_~^@$]|[<>](?!\d)", " ", t)
     t = re.sub(r"(\d)\s*%\s*(?:w\s*/\s*([wv])|\(\s*w\s*/\s*([wv])\s*\))(?![a-z])", lambda m: f"{m[1]} %w{(m[2] or m[3]).lower()} ", t, flags=_RX)      # 2% w/w, 2% (w/w)
     t = re.sub(r"([+,;/&()\[\]:|=])", r" \1 ", t)
     t = re.sub(r"(\d)\s*(mg|mcg|gm|g|ml|iu|%)(?![a-z])", r"\1 \2 ", t, flags=_RX)
     t = re.sub(r"(\d)\s*(sp\s+)?units?(?![a-z])", lambda m: f"{m[1]} {'sp' if m[2] else ''}units ", t, flags=_RX)              # serratiopeptidase 10000 SP units
-    t = re.sub(r"(?<=[a-z]{4})-?(?=\d)", " ", t, flags=_RX)
+    t = re.sub(r"(?<=[a-z]{4})-?(?=\d)(?!\d-[a-z]{4})", " ", t, flags=_RX)
     tokens = t.split()
     low = [w.lower() for w in tokens]
     names, rest, spare, i = [], [], [], 0
+    at = lambda k: low[k] if k < len(low) else ""
     while i < len(tokens):
         hit = None
         for n in range(min(6, len(tokens) - i), 0, -1):
             part = low[i:i + n]
-            if any(w in MARKS for w in part) or part[0][0].isdigit() and n == 1 or n == 1 and part[0] in STOP:
+            if any(w in MARKS for w in part) or part[0][0].isdigit() and n == 1 and not re.match(r"\d-[a-z]{4}", part[0]) or n == 1 and part[0] in STOP:
                 continue
             phrase = " ".join(part)
             name = canonical(phrase, aliases)
@@ -217,30 +223,47 @@ def read(text, registry):
         j = i
         while j < len(tokens) and low[j] in ("(", ":", "="):
             j += 1
-        strength = None
-        if j < len(tokens) and _NUMBER.fullmatch(low[j]):
-            after = low[j + 1] if j + 1 < len(tokens) else ""
-            if after in UNITS:
-                strength, i = f"{low[j]} {UNITS[after]}", j + 2
-            elif after not in COUNTED or (float(low[j].strip("<>")) >= 10 and after in ("tablets", "goli", "goliyan", "goliya", "गोली", "गोलियां", "capsules")):
-                strength, i = f"{low[j]} mg" if "mg" in units.get(name, ()) else None, j + 1
-        if not any(x["name"] == name for x in names):
+        found = []                                                                       # [[amount, unit or None], ...]
+        while _NUMBER.fullmatch(at(j)):
+            unit = UNITS.get(at(j + 1))
+            if not unit and at(j + 1) in COUNTED and not (float(low[j].strip("<>")) >= 10 and at(j + 1) in ("tablets", "goli", "goliyan", "goliya", "गोली", "गोलियां", "capsules")):
+                break
+            found.append([low[j], unit])
+            i = j = j + (2 if unit else 1)
+            again = at(j) == "/" and at(j + 2) not in COUNTED or unit and at(j) in (",", ";", "&", "+", "and", "or") and at(j + 2) in UNITS and (j + 3 >= len(low) or low[j + 3] in MARKS or low[j + 3] in STOP)
+            if not again or not _NUMBER.fullmatch(at(j + 1)):
+                break
+            j += 1
+        last = next((u for _, u in reversed(found) if u), "mg" if "mg" in units.get(name, ()) else None)
+        strength = "/".join(f"{n.strip('<>') if len(found) > 1 else n} {u or last}" for n, u in found) if last and found else None
+        same = next((x for x in names if x["name"] == name), None)
+        if not same:
             names.append({"name": name, "typed": phrase, "strength": strength})
+        elif strength and strength != same["strength"]:                                 # "nimesulide 100 mg or nimesulide 200 mg"
+            same["strength"] = "/".join(s.strip("<>") for s in (same["strength"], strength) if s)
         if release:
             rest.append(release)
     words = [w if isinstance(w, str) else tokens[w] for w in rest]
     bare = [w for w in words if _NUMBER.fullmatch(w)]
-    if names and not any(x["strength"] for x in names):
-        if len(names) == 1 and len(spare) == 1:
-            names[0]["strength"] = spare[0]
-        elif len(names) > 1 and len(bare) + len(spare) == len(names) and "/" in words:        # "2/15/850 mg"
-            series = re.findall(r"\d+(?:\.\d+)?", re.search(r"\d[\d./\s]*", t)[0])
-            for x, v in zip(names, series if len(series) == len(names) else []):
-                x["strength"] = f"{v} mg" if "mg" in units.get(x["name"], ()) else None
+    packs = list(dict.fromkeys(s for s in spare if not s.endswith(" ml")))                # "60 ml" is the size of a bottle
+    if len(names) == 1 and packs:
+        kept = [s for s in (names[0]["strength"], *packs) if s]
+        names[0]["strength"] = "/".join(dict.fromkeys(s.strip("<>") if len(kept) > 1 else s for s in kept))
+    elif len(names) > 1:
+        tail, series = names[-1]["strength"] or "", []
+        if re.search(r"/\d", tail) and not any(x["strength"] for x in names[:-1]):         # "glimepiride + metformin 1 mg/500 mg"
+            series = re.split(r"/(?=\d)", tail)
+        elif not any(x["strength"] for x in names) and len(bare) + len(spare) == len(names) and "/" in words:        # "2/15/850 mg"
+            series = [v + " mg" for v in re.findall(r"\d+(?:\.\d+)?", re.search(r"\d[\d./\s]*", t)[0])]
+        if len(series) == len(names):                                                    # one amount for each name, in their order, unless all may be strengths of the last one
+            has = lambda x, s: s.endswith(" mg") and float(s[:-3]) in printed.get(x["name"], ())
+            if all(has(x, s) for x, s in zip(names, series)) or not all(has(names[-1], s) for s in series):
+                for x, s in zip(names, series):
+                    x["strength"] = s if s.split(" ", 1)[1] in units.get(x["name"], ()) else None
     line = " ".join(words)
     for rx, plain in PLAIN:
         line = rx.sub(plain, line)
-    q = parse_query(line, {})
+    q = parse_query({"text": line, "age": age, "ages": ages}, {})
     left = {w.lower() for x in q["ingredients"] for w in x["typed"].split()}
     unknown, joined = [], []
     for k in rest:
@@ -255,7 +278,7 @@ def read(text, registry):
     for heard in offers:                                                                 # what sounds nearly like a name counts as one word
         unknown = [w for w in unknown if w not in heard.lower().split()] + [heard]
         joined.append(heard)
-    return {"names": names, "unknown": unknown, "joined": joined, "offers": offers, "form": q["form"], "release": q["release"], "coat": q["coat"], "age": q["age"],
+    return {"names": names, "unknown": unknown, "joined": joined, "offers": offers, "form": q["form"], "release": q["release"], "coat": q["coat"], "age": q["age"], "ages": q["ages"],
             "species": q["species"], "animal": q["animal"], "child": q["child"]}
 
 
@@ -263,7 +286,7 @@ def near(word, registry):
     """Up to three names we know that are close to this word."""
     if len(word) < 5:
         return []
-    known, _ = _facts(registry)
+    known = _facts(registry)[0]
     pool = {**{n: n for n in known}, **registry["aliases"]}
     found = sorted((d, n) for k, n in pool.items() if (d := distance(word, k)) <= (1 if len(word) < 7 else 2))
     return list(dict.fromkeys(n for _, n in found))[:3]
@@ -278,16 +301,10 @@ def doubtful(product, line, registry):
 def look_up(product, extra, registry, on=None):
     """check() for what read() found. `extra` are the words that may be names we do not know."""
     names = [{"name": x["typed"], "strength": x["strength"]} for x in product["names"]] + [{"name": w, "strength": None} for w in extra]
-    limits = {}
-    for n in names:                                                                      # "above 100 mg": looked up as a hair more than 100
-        s = n["strength"]
-        if s and s[0] in "<>":
-            value, unit = s[1:].split(" ")
-            n["strength"] = f"{float(value) + (0.001 if s[0] == '>' else -0.001):.3f} {unit}"
-            limits[canonical(n["name"], registry["aliases"])] = {"op": s[0], "value": float(value) if "." in value else int(value), "unit": unit}
-    a = check({"ingredients": names, **{k: product[k] for k in ("form", "release", "coat", "age", "species", "animal")}}, registry, on)
-    for i in a["ingredients"]:
-        i["strength"] = limits.get(i["name"], i["strength"])
+    for n in names:                                                                      # ">100 mg" is "above 100 mg" for the lookup
+        if n["strength"] and n["strength"][0] in "<>":
+            n["strength"] = ("above " if n["strength"][0] == ">" else "below ") + n["strength"][1:]
+    a = check({"ingredients": names, **{k: product[k] for k in ("form", "release", "coat", "age", "ages", "species", "animal")}}, registry, on)
     for word, offered in product["offers"].items():
         if word in a["suggestions"]:
             a["suggestions"][word] = offered
@@ -302,7 +319,7 @@ _MON = "(?:" + "|".join(sorted(_MONTHS, key=len, reverse=True)) + ")" + _E
 _DATE = re.compile(rf"(?<!\d)(\d{{4}})-(\d\d)-(\d\d)(?!\d)|(?<!\d)(\d{{1,2}})[./-](\d{{1,2}})[./-](\d{{4}})(?!\d)|(?<!\d)(\d{{1,2}})\s*(?:st|nd|rd|th)?\s+(?:of\s+)?({_MON})\s*,?\s*(\d{{4}})(?!\d)|"
                    rf"{_B}({_MON})\s+(\d{{1,2}})(?:st|nd|rd|th)?\s*,?\s+(\d{{4}})(?!\d)|{_B}({_MON})\s*,?\s*(\d{{4}})(?!\d)|(?<![\d.])((?:1[89]|20)\d\d)(?![\d.]|\s*(?:mgs?|mcg|ug|µg|g|gms?|ml|iu|i\.u|%|sp|units?|million)(?![a-z]))", _RX)
 # A day that belongs to the pack ("Mfg. 05/2025", "Exp 04/2028") says nothing about the day that is asked for.
-_PACK_DAY = re.compile(_B + r"(?:mfg|mfd|mkd|pkd|manufactur(?:ed|ing)|packed|exp(?:iry|ires|iring)?|best before|use before|batch|lot|b\.?\s?no)" + _E + _N + r"(?:(?:date|dt|on|by|no)" + _E + _N + r")?(?:\d{1,2}[./-])?$", _RX)
+_PACK_DAY = re.compile(_B + r"(?:mfg|mfd|mkd|pkd|manufactur(?:ed|ing)|packed|exp(?:iry|ires|iring)?|best before|use before|valid(?:ity)?|batch|lot|b\.?\s?no)" + _E + _N + r"(?:(?:date|dt|on|by|no|is|till|until|up ?to)" + _E + _N + r")*(?:\d{1,2}[./-])?$", _RX)
 _AGO = re.compile(_B + r"(?:last|past|previous|pich?h?l[aei]|पिछले|पिछली|पिछला|बीते)\s+(?:(\d{1,3}|one|two|three|six|ek|do|teen|एक|दो|तीन|छह|छः)\s+)?"
                   r"(days?|weeks?|months?|years?|din|hafte|mahi?ne|sa+l|दिनों|दिन|हफ्ते|हफ्तों|सप्ताह|महीनों|महीने|सालों|साल|वर्ष)" + _E, _RX)
 _THIS = re.compile(_B + r"(?:this|is|इस)\s+(year|month|sa+l|mahi?ne|साल|वर्ष|महीने)" + _E, _RX)
@@ -372,6 +389,80 @@ def period(text, base):
     return {"from": a.isoformat(), "to": b.isoformat(), "open": False}, rest
 
 
+# ---- a day as people write it, in the one spelling that period() reads
+_MON_ANY = "(" + "|".join(sorted(_MONTHS, key=len, reverse=True)) + r")(?![A-Za-z\u0900-\u097F])"
+_MON_SURE = "(?:" + "|".join(sorted((m for m in _MONTHS if m != "may"), key=len, reverse=True)) + r")(?![A-Za-z\u0900-\u097F])"        # "may" is a verb too
+_ST = r"(?:\s?(?:st|nd|rd|th))?"
+_AFTER_DAY = r"(?![\d/-]|\.\d|\s*(?:mgs?|mcg|ug|µg|gms?|g|ml|iu|i\.u|%|sp|units?|million)(?![a-z]))"
+_YMD = re.compile(r"(?<![\d./-])(\d{4})([./-])(\d{1,2})\2(\d{1,2})" + _AFTER_DAY, _RX)
+_DMY = re.compile(r"(?<![\d./-])(\d{1,2})\s?([./-])\s?(\d{1,2})\s?\2\s?(\d{4}|\d\d)" + _AFTER_DAY, _RX)
+_D_MON_Y = re.compile(r"(?<![\d./-])(\d{1,2})" + _ST + r"[\s.,-]*(?:of\s+)?" + _MON_ANY + r"[\s.,'-]*(\d{4}|\d\d)" + _AFTER_DAY, _RX)
+_MON_D_Y = re.compile(_B + _MON_ANY + r"[\s.]*(\d{1,2})" + _ST + r"[\s,]+(\d{4}|'\d\d)" + _AFTER_DAY, _RX)
+_DDMMYYYY = re.compile(r"(?<![\d.,/-])(\d\d)(\d\d)((?:19|20)\d\d)" + _AFTER_DAY, _RX)
+_M_Y = re.compile(r"(?<![\d./-])(\d{1,2})\s?[/-]\s?((?:19|20)\d\d)" + _AFTER_DAY, _RX)
+_MON_Y = re.compile(_B + _MON_ANY + r"\s?[-'.,]\s?'?((?:19|20)\d\d|\d\d)" + _AFTER_DAY, _RX)
+_NO_YEAR = re.compile(r"(?<![\d./-])\d{1,2}" + _ST + r"[\s-]*(?:of\s+)?" + _MON_SURE + "|" + _B + _MON_SURE + r"\s*\d{1,2}" + _ST + _AFTER_DAY + "|"
+                      + _B + r"on\s+(?:\d{1,2}" + _ST + r"\s*(?:of\s+)?may|may\s+\d{1,2})" + _E + "|" + r"(?<![\d./-])\d{1,2}(?:st|nd|rd|th)\s+(?:of\s+)?may" + _E + "|"
+                      + _B + r"(?:in|since|after|before|until|till|during)\s+" + _MON_ANY + r"(?!\s*\d)|" + _B + _MON_SURE + r"\s+(?:में|से|तक|को|me|mein|se|tak|ko)" + _E + "|"
+                      + _B + r"(?:on|dated?|dt)" + _E + r"[\s.:]*\d{1,2}[./-]\d{1,2}" + _AFTER_DAY + r"|(?<![\d./-])\d{1,2}[./-]\d{1,2}(?=\s*(?:ko|को)" + _E + ")", _RX)
+_DAY_NEAR = re.compile(_B + r"(?:on|dated?|dt|of|since|from|after|before|until|till|up ?to|by|between|as)" + _N + "$", _RX), re.compile("^" + _N + r"(?:को|से|तक|में|ko|se|tak|me|mein)" + _E, _RX)
+_SOME_AMOUNT = re.compile(r"\d\s*(?:mg|mcg|gm?|ml|iu|%)(?![a-z])", _RX)
+
+
+def written_days(text):
+    """(text with every day as 2024-06-15 and every month as "june 2024", the first day that cannot be read or None). A day of the pack, after "exp" or "mfg", is taken out.
+    A day that does not exist, or one without a year, is never dropped without a word: the answer would be for today and look like the answer for that day."""
+    odd = []
+
+    def real(y, m, d):
+        try:
+            return date(int(y), int(m), int(d)).isoformat() if 1900 <= int(y) <= 2099 else None
+        except ValueError:
+            return None
+
+    def full(y):                                                            # "24" is 2024 and "94" is 1994
+        y = y.lstrip("'")
+        return y if len(y) == 4 else ("20" if int(y) < 70 else "19") + y
+
+    def turn(rx, make):
+        nonlocal text
+
+        def one(m):
+            if _PACK_DAY.search(m.string[:m.start()]):
+                return " "
+            made = make(m)
+            if made is None:                                                # not a day at all: "40/5/12"
+                return m[0]
+            if not made:
+                odd.append(m[0].strip(" .,"))
+            return f" {made or ''} "
+        text = rx.sub(one, text)
+
+    def numbers(m):                                                         # two figures for the year are a day only where a day is likely
+        if len(m[4]) == 2:
+            before, after = _DAY_NEAR[0].search(m.string[:m.start()]), _DAY_NEAR[1].match(m.string[m.end():])
+            if not (before or after or _SOME_AMOUNT.search(m.string)) or not before and (int(m[1]) > 31 or int(m[3]) > 12):
+                return None
+        return real(full(m[4]), m[3], m[1]) or ""
+
+    month = lambda n, y: f"{list(_MONTHS)[list(_MONTHS.values()).index(n)]} {full(y)}"
+    turn(_YMD, lambda m: real(m[1], m[3], m[4]) or "")
+    turn(_DMY, numbers)
+    turn(_D_MON_Y, lambda m: real(full(m[3]), _MONTHS[m[2].lower()], m[1]) or "")
+    turn(_MON_D_Y, lambda m: real(full(m[3]), _MONTHS[m[1].lower()], m[2]) or "")
+    turn(_DDMMYYYY, lambda m: real(m[3], m[2], m[1]))
+    turn(_M_Y, lambda m: month(int(m[1]), m[2]) if 1 <= int(m[1]) <= 12 else "" if _DAY_NEAR[0].search(m.string[:m.start()]) else None)
+    turn(_MON_Y, lambda m: month(_MONTHS[m[1].lower()], m[2]))
+    turn(_NO_YEAR, lambda m: "")
+    return text, odd[0] if odd else None
+
+
+def ahead(when, registry):
+    """The day of a question when it is still to come, or None. The one day more is for people whose clock is ahead of ours."""
+    start = when and when["from"]
+    return start if start and start > max(registry["built_on"], (date.today() + timedelta(1)).isoformat()) else None
+
+
 def asked_day(when, registry):
     """The past day a question about one medicine is for: the day it names, or the last day of its month or year. None: where it stands today."""
     last = when and when["to"]
@@ -419,6 +510,7 @@ CHECK = {
     "not_then": ("{drug}: no order in force on that day found in the {orders} orders we have read. This does not clear the medicine.",
                  "{drug}: उस दिन लागू कोई आदेश हमारे पढ़े {orders} आदेशों में नहीं मिला। इससे दवा को हरी झंडी नहीं मिलती।"),
     "came_later": (" An order that came later may cover it: {no} of {date}.", " बाद में आया एक आदेश इस पर लागू हो सकता है: {date} का {no}।"),
+    "starts_later": (" An order that started later may cover it: {no} of {date}, in force from {starts}.", " एक आदेश इस पर लागू हो सकता है, पर वह {starts} से लागू हुआ: {date} का {no}।"),
     "part": (" Stopped combinations that include it: {n}. Add every ingredient on the pack.", " यह {n} प्रतिबंधित संयोजनों का हिस्सा है: पैक के सभी घटक लिखें।"),
     "unread": ("We do not know the name {drug}. Compare the spelling with the pack, and type the ingredients, not the brand name.",
                "{drug} नाम हमारी सूची में नहीं है। वर्तनी पैक से मिलाएँ, और ब्रांड का नाम नहीं, घटकों के नाम लिखें।"),
@@ -461,6 +553,8 @@ SAY = {
     "advice": ("Please ask a doctor or pharmacist about dose, side effects or what to take instead; this page only reads the orders.",
                "खुराक, साइड इफ़ेक्ट या बदले की दवा के बारे में कृपया डॉक्टर या फ़ार्मासिस्ट से पूछें; यह पेज सिर्फ़ आदेश पढ़ता है।"),
     "nothing": ("The orders we have read, up to {until}, do not answer this.", "{until} तक हमारे पढ़े आदेशों में इसका जवाब नहीं है।"),
+    "odd_day": ("We cannot read {day} as a day. Write it like 15 June 2020, with the year.", "{day}: यह तारीख़ समझ नहीं आई। साल के साथ ऐसे लिखें: 15 जून 2020।"),
+    "future": ("{day} is still to come, so no order can be checked for it. Ask for today or for a day that has passed.", "{day} अभी आया नहीं है, इसलिए उस दिन का जवाब नहीं दे सकते। आज का या किसी बीते दिन का सवाल पूछें।"),
     "no_rows": ("Nothing in the orders we have read, up to {until}, fits this. This does not clear any medicine.",
                 "{until} तक हमारे पढ़े आदेशों में ऐसा कुछ नहीं मिला। इससे किसी दवा को हरी झंडी नहीं मिलती।"),
     "quote": ("Quoted from {no} of {date}, page {page}.", "{date} के {no} से, पन्ना {page}, जैसा छपा है।"),
@@ -554,9 +648,15 @@ def asked_number(message, lang="en"):
     return re.sub(r"^(.+) of (\d{4})$", r"\2 का \1", no) if lang == "hi" else no
 
 
+def not_started(a):
+    """(number, date) of an order that had been made by the day of an answer of check(), and whose first day was still to come. None otherwise."""
+    found = re.search(r"(\S+ \S+) of ([0-9-]{10}) had not started yet on ", a["message"])
+    return found and found.groups()
+
+
 def order_days(matches):
     """The days on which orders with this number came out, oldest first."""
-    return sorted({m["via"]["date"] if m["via"] else m["id"].split("|")[1].split("#")[0] for m in matches})
+    return sorted({made_on(m["via"]) if m["via"] else m["id"].split("|")[1].split("#")[0] for m in matches})
 
 
 def did(what, lang="en"):
@@ -612,25 +712,25 @@ def say_check(a, registry, lang="en", on=None):
         no, on_day = head(matches[0]["id"], lang)
         via = matches[0]["via"]
         if via:
-            no, on_day = via["no"], day(via["date"], lang)
+            no, on_day = via["no"], day(made_on(via), lang)
         days = order_days(matches)
         if len(days) > 1:
             return "twice", _fill(CHECK["twice"], lang, no=no, n=len(days), days=_and([day(d, lang) for d in days], lang))
         if " had not been made yet on " in a["message"]:
             return "not_yet", _fill(CHECK["not_yet"], lang, no=no, date=on_day)
+        if waits := not_started(a):
+            return "not_yet", _fill(CHECK["not_started"], lang, no=waits[0], date=day(waits[1], lang))
         if len(matches) > 1:
             return "many", _fill(CHECK["many"], lang, no=no, date=on_day, n=len(matches))
         words_of = matches[0]["text"].rstrip(".") + limit_words(matches[0], lang)
-        if matches[0]["status"] is None:                                    # made, and its first day was still to come
-            no, on_day = head(matches[0]["id"], lang)
-            return "not_yet", _fill(CHECK["not_started"], lang, no=no, date=on_day)
         if via:
             steps = [f"{day(s['date'], lang)}: {words}" for s in matches[0]["later"] if (words := did(s["what"], lang))]
             first = (did(via["what"], lang) or via["what"]).replace(f" by {no}", "").replace(f"{no} से ", "")        # the number is already said
             return "order", _fill(CHECK["numbered"], lang, no=no, date=on_day, did=first, then=_fill(CHECK["then"], lang, steps="; ".join(steps)) if steps else "",
                                   text=words_of, status=STATUS[matches[0]["status"]][lang == "hi"], since=day(matches[0]["since"], lang))
         return "order", _fill(CHECK["order"], lang, no=no, date=on_day, text=words_of, status=STATUS[matches[0]["status"]][lang == "hi"], since=day(matches[0]["since"], lang))
-    after = _fill(CHECK["came_later"], lang, no=a["came_later"]["no"], date=day(a["came_later"]["date"], lang)) if a["came_later"] else ""
+    later = a["came_later"]
+    after = _fill(CHECK["starts_later" if later.get("starts") else "came_later"], lang, no=later["no"], date=day(later["date"], lang), starts=day(later.get("starts") or later["date"], lang)) if later else ""
     if a["result"] == "NOT_FOUND":
         return "not_found", _fill(CHECK["not_then" if after else "not_found"], lang, drug=name, orders=orders, until=until) + (_fill(CHECK["part"], lang, n=a["mentions"]) if a["mentions"] else "") + after
     if a["result"] == "SIMILAR":
@@ -641,16 +741,16 @@ def say_check(a, registry, lang="en", on=None):
     on_day = day(on_day, lang)
     if top["applies"] == "class":
         said = _fill(CHECK[{"use": "use", "form": "one_form", "kind": "one_test"}.get(top["decide"], "import_only" if top["import_only"] else "person")], lang, no=no, date=on_day, drug=name, text=top["text"].rstrip("."), form=form_words(top["form"] or "", lang))
-        return "person", said + (" " + _fill(CHECK["import"], lang) if top["import_only"] and top["decide"] != "group" else "")
+        return "person", said + (" " + _fill(CHECK["import"], lang) if top["import_only"] and top["decide"] != "group" else "") + after
     if a["result"] == "CONDITIONAL":
         if not a["ask"]:
             others = [m for m in matches if m["status"] in ACTIVE] or matches
             other = [OTHER[k][lang == "hi"] for k in OTHER if any(k in m["why_not"] for m in others)]
-            return "outside", _fill(CHECK["outside"], lang, drug=name, other=_and(other, lang))
+            return "outside", _fill(CHECK["outside"], lang, drug=name, other=_and(other, lang)) + after
         named = {k: next((m for m in matches if m["applies"] == "depends" and k in m["ask"]), None) for k in a["ask"]}
         which = "Is it an animal that gives food" in " ".join(a["questions"])
         asked = [_fill(ASK_KIND[k], lang, form=form_words(named[k]["form"] or "", lang)) if k == "form" and named[k]["form"] or k == "species" and which else ASK[k][lang == "hi"] for k in a["ask"]]
-        return "depends", _fill(CHECK["depends"], lang, drug=name, ask=_and(asked, lang))
+        return "depends", _fill(CHECK["depends"], lang, drug=name, ask=_and(asked, lang)) + after
     key = top["status"] or "unknown"
     condition = top["condition_text"] or ""
     if condition and lang == "hi":
@@ -658,7 +758,7 @@ def say_check(a, registry, lang="en", on=None):
     text = _fill(CHECK[key], lang, drug=name, no=no, date=on_day, since=day(top["since"] or a["covers_until"], lang), condition=condition, misses="".join(MISSES[k][lang == "hi"] for k in top["misses"]))
     if key == "prohibited" and import_only(entry):
         text += " " + _fill(CHECK["import"], lang)
-    return key, text
+    return key, text + after
 
 
 # ---- the words of the orders --------------------------------------------------------------------------------------------------------
@@ -743,7 +843,7 @@ def _newest(rows):
 
 def _holding(registry, no, on_day):
     """Entries whose chain holds this order."""
-    return [e for e in registry["entries"] if (e["no"] == no and e["date"] == on_day) or any(s.get("no") == no and s["date"] == on_day for s in e["chain"])]
+    return [e for e in registry["entries"] if (e["no"] == no and e["date"] == on_day) or any(s.get("no") == no and made_on(s) == on_day for s in e["chain"])]
 
 
 # ---- the answer ------------------------------------------------------------------------------------------------------------------------
@@ -767,7 +867,7 @@ def ask(question, registry, passages, on=None, lang=None):
         return plain("long")
     if ADVICE.search(_DOSE_PACK.sub(" ", text)):                            # "multi dose vial" is no question about a dose
         return plain("advice")
-    if PRICE.search(text):
+    if PRICE.search(_PACK.sub(" ", text)):                                  # "MRP Rs. 45" on the pack is no question about a price
         return plain("nothing")
 
     def quoted(found, key="quote"):
@@ -812,7 +912,12 @@ def ask(question, registry, passages, on=None, lang=None):
             return answer("none", "no_text", say("no_text", no=printed, date=day(days[0], lang)), looked_up(a)["rows"])
         return looked_up(a)
 
+    text, odd = written_days(text)
+    if odd:
+        return answer("none", "odd_day", say("odd_day", day=odd))
     when, bare = period(text, on or registry["built_on"])
+    if start := ahead(when, registry):
+        return answer("none", "future", say("future", day=start[:4] if start[4:] == "-01-01" and when["to"] == start[:4] + "-12-31" else day(start, lang)))
     past = asked_day(when, registry)
 
     short = IS_WHAT.match(text)
@@ -841,25 +946,27 @@ def ask(question, registry, passages, on=None, lang=None):
         top = (a["matches"] or a["similar"])[0]["id"]
         entry = next(e for e in registry["entries"] if e["id"] == top)
         step = next((s for s in reversed(entry["chain"]) if s["what"].startswith("Withdrawn")), None) if LIFTED.search(text) else None
-        no, on_day = (step["no"], step["date"]) if step else order_then(entry, past or on)
+        no, on_day = (step["no"], made_on(step)) if step else order_then(entry, past or on)
         if not _of_order(passages, no, on_day):
             return answer("none", "no_text", say("no_text", no=no, date=day(on_day, lang)), looked_up(a)["rows"])
         return why(no, on_day, quoted, say, passages, lang)
 
     # ---- lists and changes
     species = product["species"] if product["species"] == "animal" or re.search(_B + r"(?:humans?|people|इंसान|insan)" + _E, text, _RX) else None
-    child = "named" if product["child"] or product["age"] is not None and product["age"] < 18 else "limit" if re.search("age limit|उम्र|umar|umr", text, _RX) else None
+    low, high = (product["age"], product["age"]) if product["age"] is not None else product["ages"] or (0, None)
+    child = "named" if product["child"] or product["age"] is not None and high < 18 or product["ages"] and high is not None and high <= 18 else "limit" if re.search("age limit|उम्र|umar|umr", text, _RX) else None
     court, stayed, upheld, lifted = (rx.search(text) for rx in (COURT, STAYED, UPHELD, LIFTED))
     suspended, restricted = SUSPENDED.search(text), RESTRICTED.search(text)
     changed = CHANGED.search(text)
     state = bool(court or stayed or upheld or lifted or suspended or restricted)
     exact = any(x["strength"] for x in product["names"]) or product["form"]
     if names:
-        wants = LISTS_NAME.search(text) and not exact or court or lifted or when
+        wants = LISTS_NAME.search(text) and not exact or court or lifted or when and not (exact and past)        # one product on one day is looked up for that day
     else:
         wants = changed or when or LISTS.search(text) and (species or child or state or BANNED.search(text) or ORDERS.search(text))
-    if wants and not suspicious and (names or not product["unknown"]):
-        a = listing(registry, names, species, product["age"], child, when, changed, on, lang, text,
+    kids = bool(child == "named" and not names and BANNED.search(text) and set(product["unknown"]) <= ORDINARY)        # "which cold medicine is banned for children"
+    if (wants or kids) and not suspicious and (names or kids or not product["unknown"]):
+        a = listing(registry, names, species, low or None, child, when, changed, on, lang, text,
                     dict(court=court, stayed=stayed, upheld=upheld, lifted=lifted, suspended=suspended, restricted=restricted))
         if a:
             kind, key, words, rows, total = a
@@ -874,7 +981,7 @@ def ask(question, registry, passages, on=None, lang=None):
     seen = _index(passages)["where"] if passages else {}
     known_topic = [w for w in topic if w in seen]
     if names and not suspicious:
-        if known_topic and not BANNED.search(text):
+        if known_topic and not BANNED.search(text) and not all(x["strength"] for x in product["names"]):        # with every strength given it is a medicine to look up
             must = [w for x in product["names"] for w in _terms(x["name"])[:1]]
             found = _find(known_topic + must, passages, must)
             if found:
