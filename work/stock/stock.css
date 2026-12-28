@@ -87,6 +87,8 @@
 .line-a{grid-column:1/-1;grid-row:2;display:grid;gap:.25rem;justify-items:start;align-content:start}
 .line-a .when{color:var(--ink-2);font-size:var(--t-s);margin-inline-end:.25rem}
 .ref{font-size:var(--t-s);color:var(--ink-2)}
+.line-a>div{display:grid;gap:.125rem;justify-items:start}.line-a>div+div{margin-top:.375rem}
+.terms span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 .line-f{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.125rem .875rem;font-size:var(--t-s);align-content:start}
 .line-f div{min-width:0;overflow-wrap:anywhere}
 .line-f dt{display:inline;color:var(--ink-2)}.line-f dt::after{content:" "}
