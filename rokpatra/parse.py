@@ -13,7 +13,7 @@ import re
 from rokpatra.normalise import (FIELDS, LIST_FIELDS, find_dates, find_refs, hindi_to_english_no, is_empty, norm_date, norm_no,
                                 parse_combo)
 
-DAMAGE = re.compile(r"<\s*/?\s*(?:IDK|partial_blur|heavy_blur|blur)\b[^>]*>|\bUNREADABLE\b|SOURCE_UNREADABLE|\billegible\b|\ufffd", re.I)
+DAMAGE = re.compile(r"<\s*/?\s*(?:IDK|partial_blur|heavy_blur|blur)\b[^>]*>|\bUNREADABLE\b|\bIDK\b|\[\s*(?:unclear|blank|\?+)\s*\]|SOURCE_UNREADABLE|\billegible\b|\ufffd", re.I)
 DEVA = re.compile(r"[\u0900-\u097F]")
 _SPECIAL = re.compile(r"<\|[^|>]*\|>")
 _KEY_ALIAS = {"notification_number": "notification_no", "number": "notification_no", "date_of_order": "order_date",
@@ -208,7 +208,10 @@ def load_json(text):
     if not m:
         return None, None
     r = _Json(text, m.start())
-    return r.value(), r
+    try:
+        return r.value(), r
+    except RecursionError:                                      # hundreds of brackets in a row: the model got stuck, there is nothing to read
+        return None, None
 
 
 # ---------------------------------------------------------------- reading A
@@ -237,7 +240,7 @@ def _shape_drugs(v, notes):
         if isinstance(ings, dict):
             ings = [ings]
         shaped = []
-        for g in ings or []:
+        for g in ings if isinstance(ings, list) else []:
             if isinstance(g, dict):
                 name, strength = _scalar(g.get("name")), _scalar(g.get("strength"))
                 shaped.append({"name": name, "strength": None if is_empty("strength", strength) else strength})
@@ -467,7 +470,8 @@ def parse_b(raw, truncated=False, extract=None):
         text = {n: _english(t) if n != 5 else t for n, t in parts.items() if meta["parts"][n] == "text"}
         meta["parts"].update({n: "unreadable" for n, t in text.items() if not t})      # Hindi in place of the English that was asked for
         source = "\n".join(text[n] for n in (1, 2, 3) if n in text)
-        meta["order"] = text.get(3, "")
+        meta["order"], meta["part4"] = text.get(3, ""), text.get(4, "")
+        meta["hindi_lines"] = [ln.strip() for ln in parts.get(3, "").splitlines() if re.search(r"[A-Za-z]{3}", ln) and not _english(ln)]
         meta["hindi"] = hindi_witness(text.get(5, ""))
         shown = find_refs(text.get(4, ""))
     else:

@@ -44,10 +44,10 @@
 <text x="817.5" y="418" class="a" text-anchor="middle">75</text>
 <text x="900.0" y="418" class="a" text-anchor="middle">100</text>
 <path d="M570.0,400.0L900.0,306.2" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"><title>Patram A alone, ordered by token probability</title></path>
-<path d="M570.0,400.0L874.2,400.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"><title>Ours, threshold from 1 down to 0</title></path>
+<path d="M570.0,400.0L863.9,400.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"><title>Ours, threshold from 1 down to 0</title></path>
 <line x1="900.0" y1="400.0" x2="916.0" y2="400.0" stroke="#666666" stroke-width="0.8"/>
 <text x="920.0" y="404.0" class="l">B0 text layer</text>
-<line x1="874.2" y1="400.0" x2="916.0" y2="384.0" stroke="#666666" stroke-width="0.8"/>
+<line x1="863.9" y1="400.0" x2="916.0" y2="384.0" stroke="#666666" stroke-width="0.8"/>
 <text x="920.0" y="388.0" class="l">Ours at 0.95</text>
 <line x1="900.0" y1="337.5" x2="916.0" y2="337.5" stroke="#666666" stroke-width="0.8"/>
 <text x="920.0" y="341.5" class="l">B1 Tesseract</text>
@@ -56,7 +56,7 @@
 <line x1="900.0" y1="306.2" x2="916.0" y2="305.5" stroke="#666666" stroke-width="0.8"/>
 <text x="920.0" y="309.5" class="l">B2 accept all</text>
 <circle cx="900.0" cy="400.0" r="5.5" fill="#00b894" stroke="#fff" stroke-width="2"><title>B0 PDF text layer + rules: 100.0% accepted, 0.0 silent errors per 100 fields</title></circle>
-<circle cx="874.2" cy="400.0" r="5.5" fill="#257de0" stroke="#fff" stroke-width="2"><title>Ours: two readings + checks: 92.2% accepted, 0.0 silent errors per 100 fields</title></circle>
+<circle cx="863.9" cy="400.0" r="5.5" fill="#257de0" stroke="#fff" stroke-width="2"><title>Ours: two readings + checks: 89.1% accepted, 0.0 silent errors per 100 fields</title></circle>
 <circle cx="900.0" cy="337.5" r="5.5" fill="#00b894" stroke="#fff" stroke-width="2"><title>B1 Tesseract + rules: 100.0% accepted, 3.1 silent errors per 100 fields</title></circle>
 <circle cx="843.3" cy="337.5" r="5.5" fill="#f47230" stroke="#fff" stroke-width="2"><title>B3 Patram, own abstention: 82.8% accepted, 3.1 silent errors per 100 fields</title></circle>
 <circle cx="900.0" cy="306.2" r="5.5" fill="#f47230" stroke="#fff" stroke-width="2"><title>B2 Patram, accept all: 100.0% accepted, 4.7 silent errors per 100 fields</title></circle>

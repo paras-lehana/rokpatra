@@ -157,7 +157,7 @@ def decide(field, a, b, min_logprob, thresholds, ctx=None, off=()):
 
     if on("copied") and fb is not None:
         order = (mb.get("order") if mb.get("parts") else mb.get("text")) or ""
-        objections += [reason(*found) for found in copied.objections(field, a, b, copied.Seen(fa, fb, order))]
+        objections += [reason(*found) for found in copied.objections(field, a, b, copied.Seen(fa, fb, order, ctx.get("page_text")))]
 
     if field in ma.get("filled", {}):
         notes += [reason("series_filled", f'{x["from"]} -> {x["to"]}, shown by {x["shown_by"]}') for x in ma["filled"][field]]
@@ -165,7 +165,7 @@ def decide(field, a, b, min_logprob, thresholds, ctx=None, off=()):
     if on("probability"):
         if min_logprob is None:
             notes.append(reason("no_token_probability"))
-        elif math.exp(min_logprob) < thresholds["min_token_prob"]:
+        elif not math.exp(min_logprob) >= thresholds["min_token_prob"]:             # so that a broken value (NaN) is held too
             objections.append(reason("low_probability", f"{math.exp(min_logprob):.3f} < {thresholds['min_token_prob']}"))
 
     if stop:
@@ -228,7 +228,7 @@ def decide_document(a, b, thresholds=None, raw_a=None, tokens=None, off=(), page
     whole = min((lp for _, lp in tokens), default=None) if tokens else None
     ctx = {"a": a, "b": b, "page_text": page_text}
     fields = {f: decide(f, (a or {}).get(f), (b or {}).get(f), lps.get(f, whole), thresholds, ctx, off) for f in FIELDS}
-    for hold, detail in about_document(a, b, raw_a) if "document" not in off else ():
+    for hold, detail in about_document(a, b, raw_a, page_text) if "document" not in off else ():
         fields = hold_back(fields, hold, detail)
     return fields
 
@@ -274,7 +274,7 @@ def other_law(text):
     return (powers or laws_named(text) or [""])[0]
 
 
-def about_document(a, b, raw_a=None):
+def about_document(a, b, raw_a=None, page_text=None):
     """[(key of HOLDS, detail), ...]. [] means that nothing speaks against one order about drugs, printed in the gazette."""
     if not any(_ORDER_NO.match(norm_no(_other(f, "notification_no")) or "") for f in (a, b)):
         return [("not_an_order", "")]
@@ -283,7 +283,7 @@ def about_document(a, b, raw_a=None):
     text = f"{raw_a or ''}\n{copied}"
     if law := other_law(text):
         out.append(("other_law", law))
-    elif copied and not names_drug_law(text) and any(norm("action", _other(f, "action")) in BANS for f in (a, b)):
+    elif copied and not names_drug_law(text) and not (page_text and names_drug_law(page_text) and not other_law(page_text)) and any(norm("action", _other(f, "action")) in BANS for f in (a, b)):
         out.append(("law_not_named", ""))                              # an order that lifts or corrects often leaves its law out
     if copied and is_empty("publication_date", b["publication_date"]) and not any((meta.get("hindi") or {}).get(k) for k in ("notification_no", "date")):
         # A later page of the gazette has no date line either. There the order stands in its own words, under its own date and number.

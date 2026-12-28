@@ -420,19 +420,19 @@
     "fields": 64,
     "docs": 8,
     "pdfs": 6,
-    "accepted": 59,
+    "accepted": 57,
     "silent": 0,
-    "coverage": 0.921875,
+    "coverage": 0.890625,
     "accuracy": 1.0,
     "accuracy_wilson": [
-     0.9388706285678009,
+     0.9368611642138491,
      1.0
     ],
     "accuracy_pdf": null,
     "per100": 0.0,
     "per100_pdf": null,
     "critical": 0,
-    "review": 4,
+    "review": 6,
     "abstain": 1,
     "docs_silent": 0,
     "docs_right": 4,
@@ -828,16 +828,16 @@
     "fields": 112,
     "docs": 14,
     "pdfs": 12,
-    "accepted": 104,
+    "accepted": 102,
     "silent": 2,
-    "coverage": 0.9285714285714286,
-    "accuracy": 0.9807692307692307,
+    "coverage": 0.9107142857142857,
+    "accuracy": 0.9803921568627451,
     "accuracy_wilson": [
-     0.9325768702736409,
-     0.9947102884625246
+     0.9313069154109731,
+     0.9946062478789396
     ],
     "accuracy_pdf": [
-     0.9514563106796117,
+     0.95,
      1.0
     ],
     "per100": 1.7857142857142858,
@@ -846,7 +846,7 @@
      0.044642857142857144
     ],
     "critical": 1,
-    "review": 7,
+    "review": 9,
     "abstain": 1,
     "docs_silent": 2,
     "docs_right": 6,
@@ -1102,10 +1102,10 @@
  },
  "same_share": {
   "both_tests": {
-   "accepted": 104,
+   "accepted": 102,
    "ours": 2,
-   "most_probable": 7.5,
-   "random": 8.4
+   "most_probable": 7.4,
+   "random": 8.2
   },
   "dev": {
    "accepted": 132,
@@ -1120,10 +1120,10 @@
    "random": 5.6
   },
   "test_digital": {
-   "accepted": 59,
+   "accepted": 57,
    "ours": 0,
-   "most_probable": 2.8,
-   "random": 2.8
+   "most_probable": 2.7,
+   "random": 2.7
   },
   "stress": {
    "accepted": 22,
