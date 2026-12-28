@@ -47,8 +47,7 @@ function reason(w) {
   return esc(t({ missing: w.draft ? 'wDraft' : 'wMissing', gazette: 'wGazette', new: 'wNew', replaced: 'wReplaced' }[w.kind]));
 }
 function action(w) {
-  if (w.kind === 'second' && w.how === 'scan') return `<a href="${esc(url('desk/'))}">${esc(t('openDesk'))}</a>`;
-  if (w.kind === 'second' && web(w.url)) return out(w.url, esc(t('openSource')));
+  if (w.kind === 'second' && web(w.url)) return out(w.url, esc(t(w.how === 'scan' ? 'openScan' : 'openSource')));      // not the desk: it holds other pages
   if (w.id) return `<a href="${esc(orderUrl(w.id))}">${esc(t('openOrder'))}</a>`;
   return out(w.url, esc(t('openFile')));
 }
