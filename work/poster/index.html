@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poster for the shop wall: RokPatra</title>
+<meta name="description" content="Print an A4 sheet for a medicine shop: the newest drug orders in force in India, orders for animals, or medicines for children, with order number and date.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f2a6b">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../app/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../app/fonts/eczar-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../ui/tokens.css">
+<link rel="stylesheet" href="../../ui/kit.css">
+<link rel="stylesheet" href="poster.css">
+<link rel="modulepreload" href="../../ui/shell.js">
+<link rel="modulepreload" href="../../app/engine.js">
+<link rel="modulepreload" href="pick.js">
+<script type="module" src="poster.js"></script>
+</head>
+<body>
+<rp-shell room="poster"></rp-shell>
+<p class="stuck panel" role="alert">This page did not load fully. <span lang="hi">पेज पूरा नहीं खुला।</span> <a class="btn" href="./">Load it again <span lang="hi">फिर से खोलें</span></a></p>
+<noscript><p class="page">This page needs JavaScript. The official orders are on cdsco.gov.in. <span lang="hi">इस पेज के लिए JavaScript चाहिए।</span></p></noscript>
+<main id="main" class="page room" tabindex="-1">
+  <div class="tools no-print">
+    <h1 data-t="h1">Poster for the shop wall</h1>
+    <fieldset class="f"><legend class="lab" data-t="what">What goes on it</legend>
+      <div class="chips" id="show">
+        <button type="button" class="chip" data-show="latest" data-t="latest">Newest orders</button>
+        <button type="button" class="chip" data-show="animals" data-t="animals">For animals</button>
+        <button type="button" class="chip" data-show="children" data-t="children">For children</button>
+        <button type="button" class="chip" data-show="watch" data-t="watch" hidden>My watch list</button>
+      </div>
+    </fieldset>
+    <div class="two">
+      <div class="f"><label for="most" data-t="most">Orders on it</label><select class="in" id="most"><option>4</option><option>6</option><option>8</option></select></div>
+      <div class="f"><label for="paper" data-t="paper">Language on paper</label><select class="in" id="paper"></select></div>
+    </div>
+    <button type="button" class="btn main big" id="print" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8.500V3.500h10v5M7 17.500H3.500v-9h17v9H17M7 14.500h10v6H7z"/></svg><span data-t="print">Print</span></button>
+    <div id="notes" class="notes" role="status"></div>
+  </div>
+  <div id="stage" class="stage"><p class="empty" data-t="loading">Loading the orders.</p></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,6942 @@
+{
+ "made_up": false,
+ "run": "patram_fp16",
+ "counts": {
+  "documents": 58,
+  "accepted": 310,
+  "review": 143,
+  "unanswered": 11
+ },
+ "actions": {
+  "prohibit": "Prohibits",
+  "suspend": "Suspends",
+  "restrict": "Restricts",
+  "revoke": "Cancels an earlier order",
+  "amend": "Changes an earlier order",
+  "correct": "Corrects an earlier order",
+  "draft": "Draft, not in force",
+  "none": "Not about stopping a drug"
+ },
+ "remarks": [],
+ "items": [
+  {
+   "doc_id": "GSR-82E-2011",
+   "field": "drugs",
+   "pages": [
+    "GSR-82E-2011_p1.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.499 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Nimesulide formulations for human use in children below 12 years of age.",
+     "ingredients": [
+      {
+       "name": "Nimesulide",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Cisapride and its formulations for human use.",
+     "ingredients": [
+      {
+       "name": "Cisapride",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Phenylpropanolamine and its formulations for human use,",
+     "ingredients": [
+      {
+       "name": "Phenylpropanolamine",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Human Placental Extract and its formulations for human use,",
+     "ingredients": [
+      {
+       "name": "Human Placental Extract",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Sibutramine and its formulations for human use, and",
+     "ingredients": [
+      {
+       "name": "Sibutramine",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "R-Sibutramine and its formulations for human use.",
+     "ingredients": [
+      {
+       "name": "R-Sibutramine",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Nimesulide formulations",
+     "ingredients": [
+      {
+       "name": "Nimesulide",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Cisapride and its formulations",
+     "ingredients": [
+      {
+       "name": "Cisapride",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Phenylpropanolamine and its formulations",
+     "ingredients": [
+      {
+       "name": "Phenylpropanolamine",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Human Placental Extract and its formulations",
+     "ingredients": [
+      {
+       "name": "Human Placental Extract",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Sibutramine and its formulations",
+     "ingredients": [
+      {
+       "name": "Sibutramine",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "R-Sibutramine and its formulations",
+     "ingredients": [
+      {
+       "name": "R-Sibutramine",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Nimesulide\nCisapride\nPhenylpropanolamine\nHuman Placental Extract\nSibutramine\nR-Sibutramine",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Nimesulide\nCisapride\nPhenylpropanolamine\nHuman Placental Extract\nSibutramine\nR-Sibutramine",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-82E-2011",
+   "field": "scope",
+   "pages": [
+    "GSR-82E-2011_p1.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.638 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use in children below 12 years of age",
+   "b": "for human use in children below 12 years of age; for human use",
+   "marked": {
+    "a": [
+     [
+      "for human use in children below 12 years of ",
+      false
+     ],
+     [
+      "age",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "for human use in children below 12 years of ",
+      false
+     ],
+     [
+      "age; for human use",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-885E-2009",
+   "field": "publication_date",
+   "pages": [
+    "GSR-885E-2009_p1.png",
+    "GSR-885E-2009_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "2009-12-11",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "11 December 2009",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-885E-2009",
+   "field": "action",
+   "pages": [
+    "GSR-885E-2009_p1.png",
+    "GSR-885E-2009_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.493 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "prohibit",
+   "b": "prohibit",
+   "marked": {
+    "a": [
+     [
+      "Prohibits",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Prohibits",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-885E-2009",
+   "field": "drugs",
+   "pages": [
+    "GSR-885E-2009_p1.png",
+    "GSR-885E-2009_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.571 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Rimonabant",
+     "ingredients": [
+      {
+       "name": "Rimonabant",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Rimonabant",
+     "ingredients": [
+      {
+       "name": "Rimonabant",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Rimonabant",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Rimonabant",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-885E-2009",
+   "field": "scope",
+   "pages": [
+    "GSR-885E-2009_p1.png",
+    "GSR-885E-2009_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.414 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human beings",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "for human beings",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-885E-2009",
+   "field": "acts_on",
+   "pages": [
+    "GSR-885E-2009_p1.png",
+    "GSR-885E-2009_p2.png"
+   ],
+   "reasons": [
+    "earlier_order_left_out: reading B shows an earlier order that reading A left out (G.S.R. 49(E), G.S.R. 322(E), G.S.R. 863(E), G.S.R. 700(E), G.S.R. 1057(E), G.S.R. 743(E), G.S.R. 999(E), G.S.R. 69(E), G.S.R. 304(E), G.S.R. 444(E), G.S.R. 111(E), G.S.R. 612(E), G.S.R. 731(E), G.S.R. 848(E), G.S.R. 57(E), G.S.R. 633(E), G.S.R. 776(E), G.S.R. 793(E), G.S.R. 123(E), G.S.R. 230(E), G.S.R. 499(E), G.S.R. 395(E), G.S.R. 405(E), G.S.R. 590(E), G.S.R. 704(E), G.S.R. 814(E), G.S.R. 169(E), G.S.R. 100(E), G.S.R. 290(E))",
+    "number_left_out: the copied words name another order that was not given (49, 322, 863, 700, 1057, 743, 999, 69, 304, 444, 111, 612, 731, 848, 57, 633, 776, 793, 123, 230, 499, 395, 405, 590, 704, 814, 169, 100, 290)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "notification_no": "G.S.R. 578(E)",
+     "date": "1983-07-23"
+    }
+   ],
+   "b": [
+    {
+     "notification_no": "G.S.R. 578(E)",
+     "date": "1983-07-23"
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "G.S.R. 578(E) of 23 July 1983",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "G.S.R. 578(E) of 23 July 1983",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-722E",
+   "field": "legal_section",
+   "pages": [
+    "SO-722E_p1.png",
+    "SO-722E_p2.png",
+    "SO-722E_p3.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.598 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "5",
+   "b": "5",
+   "marked": {
+    "a": [
+     [
+      "5",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "5",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-722E",
+   "field": "acts_on",
+   "pages": [
+    "SO-722E_p1.png",
+    "SO-722E_p2.png",
+    "SO-722E_p3.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "earlier_order_left_out: reading B shows an earlier order that reading A left out (S.O. 105(E))",
+    "number_left_out: the copied words name another order that was not given (105)",
+    "low_probability: the model was less sure than the threshold (0.517 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [],
+   "b": [
+    {
+     "notification_no": "S.O. 105(E)",
+     "date": "2007-02-02"
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "S.O. 105(E) of 2 February 2007",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-411E-2018",
+   "field": "scope",
+   "pages": [
+    "GSR-411E-2018_p1.png",
+    "GSR-411E-2018_p2.png",
+    "GSR-411E-2018_p3.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "limit_words: the copied order has words that limit it, and the scope does not show them (a second condition)",
+    "words_left: the copied order has words that neither the drugs nor the scope show (export, purposes, open, both, private, packs, such, exports)",
+    "scope_of_some: the limit was printed with some entries of the list only (1 of 2 entries)",
+    "low_probability: the model was less sure than the threshold (0.136 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use only, for sale or for distribution or sold, in the manner specified below, namely:-",
+   "b": "The manufacture of Oxytocin formulations for domestic use shall be by public sector undertakings or companies only and the label of the product shall bear barcodes",
+   "marked": {
+    "a": [
+     [
+      "",
+      true
+     ],
+     [
+      "for ",
+      false
+     ],
+     [
+      "human",
+      true
+     ],
+     [
+      " use ",
+      false
+     ],
+     [
+      "only,",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "for",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "sale",
+      true
+     ],
+     [
+      " or ",
+      false
+     ],
+     [
+      "for",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "distribution",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "or sold, in",
+      true
+     ],
+     [
+      " the ",
+      false
+     ],
+     [
+      "manner",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "specified",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "below,",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "namely:-",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "The manufacture of Oxytocin formulations ",
+      true
+     ],
+     [
+      "for ",
+      false
+     ],
+     [
+      "domestic",
+      true
+     ],
+     [
+      " use ",
+      false
+     ],
+     [
+      "shall",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "be",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "by public sector undertakings",
+      true
+     ],
+     [
+      " or ",
+      false
+     ],
+     [
+      "companies",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "only",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "and",
+      true
+     ],
+     [
+      " the ",
+      false
+     ],
+     [
+      "label",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "of",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "the",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "product shall bear barcodes",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-745E-2026-draft",
+   "field": "action",
+   "pages": [
+    "GSR-745E-2026-draft_p1.png",
+    "GSR-745E-2026-draft_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "other_words: the copied order also has words that speak of something else (hereby published)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "amend",
+   "b": "draft",
+   "marked": {
+    "a": [
+     [
+      "Changes an earlier order",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "Draft, not in force",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-745E-2026-draft",
+   "field": "drugs",
+   "pages": [
+    "GSR-745E-2026-draft_p1.png",
+    "GSR-745E-2026-draft_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "not_copied: reading A gives words that reading B did not copy (flupentixol, zopiclone, gabapentin, carisoprodol)",
+    "low_probability: the model was less sure than the threshold (0.621 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Flupentixol",
+     "ingredients": [
+      {
+       "name": "Flupentixol",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Zopiclone",
+     "ingredients": [
+      {
+       "name": "Zopiclone",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Gabapentin",
+     "ingredients": [
+      {
+       "name": "Gabapentin",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Carisoprodol",
+     "ingredients": [
+      {
+       "name": "Carisoprodol",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "Flupentixol\nZopiclone\nGabapentin\nCarisoprodol",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-745E-2026-draft",
+   "field": "scope",
+   "pages": [
+    "GSR-745E-2026-draft_p1.png",
+    "GSR-745E-2026-draft_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.608 < 0.7)",
+    "not_stated: both readings say that the page does not give this"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": null,
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-745E-2026-draft",
+   "field": "acts_on",
+   "pages": [
+    "GSR-745E-2026-draft_p1.png",
+    "GSR-745E-2026-draft_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "bad_form: the value does not have the right form (acts_on is not in a form we can read)",
+    "not_in_the_order: an earlier order is named on the page, but not in the words that give the order (F. 28-10/45-H(1))",
+    "low_probability: the model was less sure than the threshold (0.467 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "notification_no": "F. 28-10/45-H(1)",
+     "date": "1945-12-21"
+    }
+   ],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "F. 28-10/45-H(1) of 21 December 1945",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-258E-2021",
+   "field": "action",
+   "pages": [
+    "GSR-258E-2021_p1.png",
+    "GSR-258E-2021_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "amend",
+   "b": "none",
+   "marked": {
+    "a": [
+     [
+      "Changes an earlier order",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "Not about stopping a drug",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-258E-2021",
+   "field": "drugs",
+   "pages": [
+    "GSR-258E-2021_p1.png",
+    "GSR-258E-2021_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.531 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Tapentadol",
+     "ingredients": [
+      {
+       "name": "Tapentadol",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "Tapentadol",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-258E-2021",
+   "field": "scope",
+   "pages": [
+    "GSR-258E-2021_p1.png",
+    "GSR-258E-2021_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.694 < 0.7)",
+    "not_stated: both readings say that the page does not give this"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": null,
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-258E-2021",
+   "field": "acts_on",
+   "pages": [
+    "GSR-258E-2021_p1.png",
+    "GSR-258E-2021_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "not_in_the_order: an earlier order is named on the page, but not in the words that give the order (G.S.R. 656(E), G.S.R. 202(E))",
+    "low_probability: the model was less sure than the threshold (0.504 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "notification_no": "G.S.R. 656(E)",
+     "date": "2020-10-20"
+    },
+    {
+     "notification_no": "G.S.R. 202(E)",
+     "date": "2021-03-22"
+    }
+   ],
+   "b": [
+    {
+     "notification_no": "G.S.R. 656(E)",
+     "date": "2020-10-20"
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "G.S.R. 656(E) of 20 October 2020",
+      false
+     ],
+     [
+      "\nG.S.R. 202(E) of 22 March 2021",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "G.S.R. 656(E) of 20 October 2020",
+      false
+     ],
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2018-4425",
+   "field": "legal_section",
+   "pages": [
+    "SO-2018-4425_p1.png",
+    "SO-2018-4425_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.486 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "26A",
+   "b": "26A",
+   "marked": {
+    "a": [
+     [
+      "26A",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "26A",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2018-4596",
+   "field": "publication_date",
+   "pages": [
+    "SO-2018-4596_p1.png",
+    "SO-2018-4596_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "2018-09-07",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "7 September 2018",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2018-4596",
+   "field": "drugs",
+   "pages": [
+    "SO-2018-4596_p1.png",
+    "SO-2018-4596_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.650 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Diethylcarbamazine + Chlorpheniramine + Guaifenesin",
+     "ingredients": [
+      {
+       "name": "Diethylcarbamazine",
+       "strength": null
+      },
+      {
+       "name": "Chlorpheniramine",
+       "strength": null
+      },
+      {
+       "name": "Guaifenesin",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Diethylcarbamazine + Chlorpheniramine + Guaifenesin",
+     "ingredients": [
+      {
+       "name": "Diethylcarbamazine",
+       "strength": null
+      },
+      {
+       "name": "Chlorpheniramine",
+       "strength": null
+      },
+      {
+       "name": "Guaifenesin",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Diethylcarbamazine + Chlorpheniramine + Guaifenesin",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Diethylcarbamazine + Chlorpheniramine + Guaifenesin",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2018-4596",
+   "field": "acts_on",
+   "pages": [
+    "SO-2018-4596_p1.png",
+    "SO-2018-4596_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "earlier_order_left_out: reading B shows an earlier order that reading A left out (S.O. number 939 (E))",
+    "number_left_out: the copied words name another order that was not given (939)",
+    "low_probability: the model was less sure than the threshold (0.604 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "notification_no": "S.O. 938 (E)",
+     "date": "2016-03-10"
+    }
+   ],
+   "b": [
+    {
+     "notification_no": "S.O. number 938 (E)",
+     "date": "2016-03-10"
+    },
+    {
+     "notification_no": "S.O. number 939 (E)",
+     "date": "2016-03-10"
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "S.O.",
+      false
+     ],
+     [
+      "",
+      true
+     ],
+     [
+      " 938 (E) of 10 March 2016",
+      false
+     ],
+     [
+      "",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "S.O.",
+      false
+     ],
+     [
+      " number",
+      true
+     ],
+     [
+      " 938 (E) of 10 March 2016",
+      false
+     ],
+     [
+      "\nS.O. number 939 (E) of 10 March 2016",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2018-4637",
+   "field": "publication_date",
+   "pages": [
+    "SO-2018-4637_p1.png",
+    "SO-2018-4637_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.634 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "2018-09-07",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "7 September 2018",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2018-4637",
+   "field": "legal_section",
+   "pages": [
+    "SO-2018-4637_p1.png",
+    "SO-2018-4637_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.438 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "26A",
+   "b": "26A",
+   "marked": {
+    "a": [
+     [
+      "26A",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "26A",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2018-4637",
+   "field": "acts_on",
+   "pages": [
+    "SO-2018-4637_p1.png",
+    "SO-2018-4637_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.592 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "notification_no": "S.O. 982 (E)",
+     "date": "2016-03-10"
+    }
+   ],
+   "b": [
+    {
+     "notification_no": "S.O. 982(E)",
+     "date": "2016-03-10"
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "S.O. ",
+      false
+     ],
+     [
+      "982",
+      false
+     ],
+     [
+      " ",
+      true
+     ],
+     [
+      "(E)",
+      false
+     ],
+     [
+      " of 10 March 2016",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "S.O. ",
+      false
+     ],
+     [
+      "982",
+      false
+     ],
+     [
+      "",
+      true
+     ],
+     [
+      "(E)",
+      false
+     ],
+     [
+      " of 10 March 2016",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2018-4651",
+   "field": "publication_date",
+   "pages": [
+    "SO-2018-4651_p1.png",
+    "SO-2018-4651_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "2018-09-07",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "7 September 2018",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2018-4651",
+   "field": "legal_section",
+   "pages": [
+    "SO-2018-4651_p1.png",
+    "SO-2018-4651_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.585 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "26A",
+   "b": "26A",
+   "marked": {
+    "a": [
+     [
+      "26A",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "26A",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2018-4703",
+   "field": "publication_date",
+   "pages": [
+    "SO-2018-4703_p1.png",
+    "SO-2018-4703_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.525 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "2018-09-07",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "7 September 2018",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2018-4703",
+   "field": "legal_section",
+   "pages": [
+    "SO-2018-4703_p1.png",
+    "SO-2018-4703_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.416 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "26 A",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "26 A",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2018-4703",
+   "field": "action",
+   "pages": [
+    "SO-2018-4703_p1.png",
+    "SO-2018-4703_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "prohibit",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "Prohibits",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2018-4703",
+   "field": "drugs",
+   "pages": [
+    "SO-2018-4703_p1.png",
+    "SO-2018-4703_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "words_left: the copied order has words that neither the drugs nor the scope show (injection)",
+    "not_copied: reading A gives words that reading B did not copy (ofloxacin, ornidazole, injection)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Ofloxacin + Ornidazole injection",
+     "ingredients": [
+      {
+       "name": "Ofloxacin",
+       "strength": null
+      },
+      {
+       "name": "Ornidazole",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "Ofloxacin + Ornidazole",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2018-4703",
+   "field": "scope",
+   "pages": [
+    "SO-2018-4703_p1.png",
+    "SO-2018-4703_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "words_left: the copied order has words that neither the drugs nor the scope show (injection)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "for human use",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2019-188",
+   "field": "publication_date",
+   "pages": [
+    "SO-2019-188_p1.png",
+    "SO-2019-188_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "2019-01-11",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "11 January 2019",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2019-188",
+   "field": "legal_section",
+   "pages": [
+    "SO-2019-188_p1.png",
+    "SO-2019-188_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.499 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "26A",
+   "b": "26A",
+   "marked": {
+    "a": [
+     [
+      "26A",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "26A",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2019-188",
+   "field": "acts_on",
+   "pages": [
+    "SO-2019-188_p1.png",
+    "SO-2019-188_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.618 < 0.7)",
+    "not_stated: both readings say that the page does not give this"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2019-189",
+   "field": "publication_date",
+   "pages": [
+    "SO-2019-189_p1.png",
+    "SO-2019-189_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.602 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "2019-01-11",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "11 January 2019",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2019-189",
+   "field": "scope",
+   "pages": [
+    "SO-2019-189_p1.png",
+    "SO-2019-189_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.613 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use",
+   "b": "for human use",
+   "marked": {
+    "a": [
+     [
+      "for human use",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "for human use",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2019-189",
+   "field": "acts_on",
+   "pages": [
+    "SO-2019-189_p1.png",
+    "SO-2019-189_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.621 < 0.7)",
+    "not_stated: both readings say that the page does not give this"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2019-206",
+   "field": "scope",
+   "pages": [
+    "SO-2019-206_p1.png",
+    "SO-2019-206_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.568 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use",
+   "b": "for human use",
+   "marked": {
+    "a": [
+     [
+      "for human use",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "for human use",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2019-206",
+   "field": "acts_on",
+   "pages": [
+    "SO-2019-206_p1.png",
+    "SO-2019-206_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.532 < 0.7)",
+    "not_stated: both readings say that the page does not give this"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2019-253",
+   "field": "acts_on",
+   "pages": [
+    "SO-2019-253_p1.png",
+    "SO-2019-253_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.556 < 0.7)",
+    "not_stated: both readings say that the page does not give this"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2019-256",
+   "field": "acts_on",
+   "pages": [
+    "SO-2019-256_p1.png",
+    "SO-2019-256_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.671 < 0.7)",
+    "not_stated: both readings say that the page does not give this"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2019-259",
+   "field": "scope",
+   "pages": [
+    "SO-2019-259_p1.png",
+    "SO-2019-259_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.649 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use",
+   "b": "for human use",
+   "marked": {
+    "a": [
+     [
+      "for human use",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "for human use",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-218E-2011",
+   "field": "drugs",
+   "pages": [
+    "GSR-218E-2011_p1.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.639 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Gatifloxacin formulation for systemic use in human by any route including oral and injectable",
+     "ingredients": [
+      {
+       "name": "Gatifloxacin",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Tegaserod and its formulations for human use",
+     "ingredients": [
+      {
+       "name": "Tegaserod",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Gatifloxacin formulation",
+     "ingredients": [
+      {
+       "name": "Gatifloxacin",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Tegaserod and its formulations",
+     "ingredients": [
+      {
+       "name": "Tegaserod",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Gatifloxacin\nTegaserod",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Gatifloxacin\nTegaserod",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-218E-2011",
+   "field": "scope",
+   "pages": [
+    "GSR-218E-2011_p1.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.662 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use",
+   "b": "for systemic use in human by any route including oral and injectable; for human use",
+   "marked": {
+    "a": [
+     [
+      "",
+      true
+     ],
+     [
+      "for human use",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "for systemic use in human by any route including oral and injectable; ",
+      true
+     ],
+     [
+      "for human use",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-377E-2013",
+   "field": "notification_no",
+   "pages": [
+    "GSR-377E-2013_p1.png",
+    "GSR-377E-2013_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.619 < 0.7)",
+    "readings_agree: both readings give the same value",
+    "hindi_agrees: the Hindi half of the page gives the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "G.S.R.377 (E)",
+   "b": "G.S.R. 377(E)",
+   "marked": {
+    "a": [
+     [
+      "G.S.R.",
+      false
+     ],
+     [
+      "377",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "",
+      true
+     ],
+     [
+      "(E)",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "G.S.R.",
+      false
+     ],
+     [
+      "",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "377",
+      true
+     ],
+     [
+      "(E)",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-377E-2013",
+   "field": "drugs",
+   "pages": [
+    "GSR-377E-2013_p1.png",
+    "GSR-377E-2013_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.619 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Fixed dose combination of Flupenthixol + Melitracen for human use",
+     "ingredients": [
+      {
+       "name": "Flupenthixol",
+       "strength": null
+      },
+      {
+       "name": "Melitracen",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Flupenthixol + Melitracen",
+     "ingredients": [
+      {
+       "name": "Flupenthixol",
+       "strength": null
+      },
+      {
+       "name": "Melitracen",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Flupenthixol + Melitracen",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Flupenthixol + Melitracen",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-378E-2013",
+   "field": "drugs",
+   "pages": [
+    "GSR-378E-2013_p1.png",
+    "GSR-378E-2013_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.629 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Analgin",
+     "ingredients": [
+      {
+       "name": "Analgin",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Analgin and all formulations containing Analgin",
+     "ingredients": [
+      {
+       "name": "Analgin",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Analgin",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Analgin",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-378E-2013",
+   "field": "scope",
+   "pages": [
+    "GSR-378E-2013_p1.png",
+    "GSR-378E-2013_p2.png"
+   ],
+   "reasons": [
+    "words_left: the copied order has words that neither the drugs nor the scope show (containing)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use",
+   "b": "for human use",
+   "marked": {
+    "a": [
+     [
+      "for human use",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "for human use",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-379E-2013",
+   "field": "drugs",
+   "pages": [
+    "GSR-379E-2013_p1.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.656 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Pioglitazone and all formulations containing Pioglitazone for human use",
+     "ingredients": [
+      {
+       "name": "Pioglitazone",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Pioglitazone and all formulations containing Pioglitazone",
+     "ingredients": [
+      {
+       "name": "Pioglitazone",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Pioglitazone",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Pioglitazone",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-379E-2013",
+   "field": "scope",
+   "pages": [
+    "GSR-379E-2013_p1.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.670 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use",
+   "b": "for human use",
+   "marked": {
+    "a": [
+     [
+      "for human use",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "for human use",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-418E-2011",
+   "field": "action",
+   "pages": [
+    "GSR-418E-2011_p1.png",
+    "GSR-418E-2011_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "amend",
+   "b": "none",
+   "marked": {
+    "a": [
+     [
+      "Changes an earlier order",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "Not about stopping a drug",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-418E-2011",
+   "field": "drugs",
+   "pages": [
+    "GSR-418E-2011_p1.png",
+    "GSR-418E-2011_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Human Placental Extract and its formulations for human use",
+     "ingredients": [
+      {
+       "name": "Placenta",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "Placenta",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-418E-2011",
+   "field": "scope",
+   "pages": [
+    "GSR-418E-2011_p1.png",
+    "GSR-418E-2011_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.502 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "except its (i) Topical application for wound healing, and (ii) Injection for pelvic inflammatory disease subject to the condition that the manufacturers of Human Placental Extract and its formulations for human use shall maintain meticulous details and traceability of the donors of the Placenta so as to ensure that the Placenta is collected from the donors who are free from HIV, HBsAg, HCV and other viruses.",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "except its (i) Topical application for wound healing, and (ii) Injection for pelvic inflammatory disease subject to the condition that the manufacturers of Human Placental Extract and its formulations for human use shall maintain meticulous details and traceability of the donors of the Placenta so as to ensure that the Placenta is collected from the donors who are free from HIV, HBsAg, HCV and other viruses.",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-499E-2008",
+   "field": "drugs",
+   "pages": [
+    "GSR-499E-2008_p1.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.551 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Diclofenac and its formulations for animal use",
+     "ingredients": [
+      {
+       "name": "Diclofenac",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Diclofenac and its formulations",
+     "ingredients": [
+      {
+       "name": "Diclofenac",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Diclofenac",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Diclofenac",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-499E-2008",
+   "field": "scope",
+   "pages": [
+    "GSR-499E-2008_p1.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.504 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for animals",
+   "b": "for animal use",
+   "marked": {
+    "a": [
+     [
+      "for ",
+      false
+     ],
+     [
+      "animal",
+      false
+     ],
+     [
+      "",
+      true
+     ],
+     [
+      "s",
+      false
+     ],
+     [
+      "",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "for ",
+      false
+     ],
+     [
+      "animal",
+      false
+     ],
+     [
+      " u",
+      true
+     ],
+     [
+      "s",
+      false
+     ],
+     [
+      "e",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-520E-2013",
+   "field": "legal_section",
+   "pages": [
+    "GSR-520E-2013_p1.png",
+    "GSR-520E-2013_p2.png",
+    "GSR-520E-2013_p3.png",
+    "GSR-520E-2013_p4.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.666 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "26A",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "26A",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-520E-2013",
+   "field": "drugs",
+   "pages": [
+    "GSR-520E-2013_p1.png",
+    "GSR-520E-2013_p2.png",
+    "GSR-520E-2013_p3.png",
+    "GSR-520E-2013_p4.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.493 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Pioglitazone",
+     "ingredients": [
+      {
+       "name": "Pioglitazone",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "Pioglitazone",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-520E-2013",
+   "field": "scope",
+   "pages": [
+    "GSR-520E-2013_p1.png",
+    "GSR-520E-2013_p2.png",
+    "GSR-520E-2013_p3.png",
+    "GSR-520E-2013_p4.png"
+   ],
+   "reasons": [
+    "limit_words: the copied order has words that limit it, and the scope does not show them (subject to, condition, warning, only)",
+    "low_probability: the model was less sure than the threshold (0.533 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use",
+   "b": "for human use",
+   "marked": {
+    "a": [
+     [
+      "for human use",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "for human use",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-752E-2011",
+   "field": "drugs",
+   "pages": [
+    "GSR-752E-2011_p1.png"
+   ],
+   "reasons": [
+    "words_left: the copied order has words that neither the drugs nor the scope show (for)",
+    "low_probability: the model was less sure than the threshold (0.638 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Letrozole for induction of ovulation in anovulatory infertility",
+     "ingredients": [
+      {
+       "name": "Letrozole for induction of ovulation in anovulatory infertility",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Letrozole for induction of ovulation in anovulatory infertility",
+     "ingredients": [
+      {
+       "name": "Letrozole for induction of ovulation in anovulatory infertility",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Letrozole for induction of ovulation in anovulatory infertility",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Letrozole for induction of ovulation in anovulatory infertility",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-752E-2011",
+   "field": "scope",
+   "pages": [
+    "GSR-752E-2011_p1.png"
+   ],
+   "reasons": [
+    "words_left: the copied order has words that neither the drugs nor the scope show (for)",
+    "not_stated: both readings say that the page does not give this"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": null,
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-910E-2010",
+   "field": "legal_section",
+   "pages": [
+    "GSR-910E-2010_p1.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.594 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "26-A",
+   "b": "26A",
+   "marked": {
+    "a": [
+     [
+      "26",
+      false
+     ],
+     [
+      "-",
+      true
+     ],
+     [
+      "A",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "26",
+      false
+     ],
+     [
+      "",
+      true
+     ],
+     [
+      "A",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-910E-2010",
+   "field": "drugs",
+   "pages": [
+    "GSR-910E-2010_p1.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.574 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Rosiglitazone and its formulations for human use",
+     "ingredients": [
+      {
+       "name": "Rosiglitazone",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Rosiglitazone and its formulations",
+     "ingredients": [
+      {
+       "name": "Rosiglitazone",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Rosiglitazone",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Rosiglitazone",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-910E-2010",
+   "field": "scope",
+   "pages": [
+    "GSR-910E-2010_p1.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.645 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use",
+   "b": "for human use",
+   "marked": {
+    "a": [
+     [
+      "for human use",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "for human use",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-733E",
+   "field": "legal_section",
+   "pages": [
+    "GSR-733E_p1.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.460 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "3",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "3",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-733E",
+   "field": "action",
+   "pages": [
+    "GSR-733E_p1.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "correct",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "Corrects an earlier order",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-733E",
+   "field": "acts_on",
+   "pages": [
+    "GSR-733E_p1.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.482 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "notification_no": "G.S.R. 426(E)",
+     "date": "2010-05-19"
+    },
+    {
+     "notification_no": "G.S.R. 263(E)",
+     "date": "2011-03-30"
+    },
+    {
+     "notification_no": "G.S.R. 101(E)",
+     "date": "2011-02-18"
+    }
+   ],
+   "b": [
+    {
+     "notification_no": "G.S.R. 426(E)",
+     "date": "2010-05-19"
+    },
+    {
+     "notification_no": "G.S.R. 263(E)",
+     "date": "2011-03-30"
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "G.S.R. 426(E) of 19 May 2010\nG.S.R. 263(E) of 30 March 2011",
+      false
+     ],
+     [
+      "\nG.S.R. 101(E) of 18 February 2011",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "G.S.R. 426(E) of 19 May 2010\nG.S.R. 263(E) of 30 March 2011",
+      false
+     ],
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-45E-2011",
+   "field": "action",
+   "pages": [
+    "GSR-45E-2011_p1.png",
+    "GSR-45E-2011_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "amend",
+   "b": "none",
+   "marked": {
+    "a": [
+     [
+      "Changes an earlier order",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "Not about stopping a drug",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-45E-2011",
+   "field": "drugs",
+   "pages": [
+    "GSR-45E-2011_p1.png",
+    "GSR-45E-2011_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.498 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "vaccines and Recombinant DNA (r-DNA) derived drugs",
+     "ingredients": [
+      {
+       "name": "vaccines",
+       "strength": null
+      },
+      {
+       "name": "Recombinant DNA (r-DNA) derived drugs",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "vaccines + Recombinant DNA (r-DNA) derived drugs",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-45E-2011",
+   "field": "scope",
+   "pages": [
+    "GSR-45E-2011_p1.png",
+    "GSR-45E-2011_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "limit_words: the copied order has words that limit it, and the scope does not show them (unless)",
+    "low_probability: the model was less sure than the threshold (0.426 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "for human use",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-45E-2011",
+   "field": "acts_on",
+   "pages": [
+    "GSR-45E-2011_p1.png",
+    "GSR-45E-2011_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "bad_form: the value does not have the right form (acts_on is not in a form we can read)",
+    "not_in_the_order: an earlier order is named on the page, but not in the words that give the order (G.S.R. 262(E), F. 28-10/45-H(1), G.S.R. 683(E))",
+    "low_probability: the model was less sure than the threshold (0.532 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "notification_no": "G.S.R. 262(E)",
+     "date": "2009-04-20"
+    },
+    {
+     "notification_no": "F. 28-10/45-H(1)",
+     "date": "1945-12-21"
+    },
+    {
+     "notification_no": "G.S.R. 683(E)",
+     "date": "2010-08-19"
+    }
+   ],
+   "b": [
+    {
+     "notification_no": "G.S.R. 262(E)",
+     "date": "2009-04-20"
+    },
+    {
+     "notification_no": "G.S.R. 683(E)",
+     "date": "2010-08-19"
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "G.S.R. 262(E) of 20 April 2009\n",
+      false
+     ],
+     [
+      "F. 28-10/45-H(1) of 21 December 1945\n",
+      true
+     ],
+     [
+      "G.S.R. 683(E) of 19 August 2010",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "G.S.R. 262(E) of 20 April 2009\n",
+      false
+     ],
+     [
+      "",
+      true
+     ],
+     [
+      "G.S.R. 683(E) of 19 August 2010",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-425E",
+   "field": "legal_section",
+   "pages": [
+    "GSR-425E_p1.png",
+    "GSR-425E_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "bad_form: the value does not have the right form (no such section in the Drugs and Cosmetics Act)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "122L",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "122L",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-425E",
+   "field": "action",
+   "pages": [
+    "GSR-425E_p1.png",
+    "GSR-425E_p2.png"
+   ],
+   "reasons": [
+    "order_not_seen: the copied words hold no order, so it may stand on another page (no “hereby”)",
+    "low_probability: the model was less sure than the threshold (0.621 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "none",
+   "b": "none",
+   "marked": {
+    "a": [
+     [
+      "Not about stopping a drug",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Not about stopping a drug",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-425E",
+   "field": "drugs",
+   "pages": [
+    "GSR-425E_p1.png",
+    "GSR-425E_p2.png"
+   ],
+   "reasons": [
+    "order_not_seen: the copied words hold no order, so it may stand on another page (no “hereby”)",
+    "not_stated: both readings say that the page does not give this"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-425E",
+   "field": "scope",
+   "pages": [
+    "GSR-425E_p1.png",
+    "GSR-425E_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.478 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "renewal of licences (excluding the licence for manufacture of blood products, including the signing of certificate for such renewal for the operation of Blood Banks for processing of whole Human Blood for components)",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "renewal of licences (excluding the licence for manufacture of blood products, including the signing of certificate for such renewal for the operation of Blood Banks for processing of whole Human Blood for components)",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-425E",
+   "field": "acts_on",
+   "pages": [
+    "GSR-425E_p1.png",
+    "GSR-425E_p2.png"
+   ],
+   "reasons": [
+    "start_not_copied: the words that open the order were not copied, so an earlier order may be missing (no “therefore”)",
+    "not_stated: both readings say that the page does not give this"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-423E-2009",
+   "field": "legal_section",
+   "pages": [
+    "GSR-423E-2009_p1.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.392 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "3",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "3",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-423E-2009",
+   "field": "action",
+   "pages": [
+    "GSR-423E-2009_p1.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.625 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "amend",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "Changes an earlier order",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-600E-601E-2002",
+   "field": "notification_no",
+   "pages": [
+    "GSR-600E-601E-2002_p1.png",
+    "GSR-600E-601E-2002_p2.png"
+   ],
+   "reasons": [
+    "hindi_differs: the Hindi half of the page gives another value (G.S.R. 601 (E))",
+    "low_probability: the model was less sure than the threshold (0.686 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "G.S.R. 600(E)",
+   "b": "G.S.R. 600(E)",
+   "marked": {
+    "a": [
+     [
+      "G.S.R. 600(E)",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "G.S.R. 600(E)",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-600E-601E-2002",
+   "field": "legal_section",
+   "pages": [
+    "GSR-600E-601E-2002_p1.png",
+    "GSR-600E-601E-2002_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.645 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "12, 33",
+   "b": "12,33",
+   "marked": {
+    "a": [
+     [
+      "12,",
+      false
+     ],
+     [
+      " ",
+      true
+     ],
+     [
+      "33",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "12,",
+      false
+     ],
+     [
+      "",
+      true
+     ],
+     [
+      "33",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-600E-601E-2002",
+   "field": "action",
+   "pages": [
+    "GSR-600E-601E-2002_p1.png",
+    "GSR-600E-601E-2002_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "other_words: the copied order also has words that speak of something else (inserted)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "amend",
+   "b": "none",
+   "marked": {
+    "a": [
+     [
+      "Changes an earlier order",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "Not about stopping a drug",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-600E-601E-2002",
+   "field": "drugs",
+   "pages": [
+    "GSR-600E-601E-2002_p1.png",
+    "GSR-600E-601E-2002_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "words_left: the copied order has words that neither the drugs nor the scope show (In)",
+    "one_or_two: the order speaks of drugs and one combination was read, so these may be separate drugs (In-vitro Diagnostic Devices for HIV, HbsAg and HCV)",
+    "low_probability: the model was less sure than the threshold (0.679 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "In-vitro Blood Grouping Sera",
+     "ingredients": [
+      {
+       "name": "In-vitro Blood Grouping Sera",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "In-vitro Diagnostic Devices for HIV, HbsAg and HCV",
+     "ingredients": [
+      {
+       "name": "In-vitro Diagnostic Devices for HIV",
+       "strength": null
+      },
+      {
+       "name": "HbsAg",
+       "strength": null
+      },
+      {
+       "name": "HCV",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "In-vitro Blood Grouping Sera 11. In-vitro Diagnostic Devices for HIV, HbsAg and HCV",
+     "ingredients": [
+      {
+       "name": "In-vitro Blood Grouping Sera 11. In-vitro Diagnostic Devices for HIV",
+       "strength": null
+      },
+      {
+       "name": "HbsAg",
+       "strength": null
+      },
+      {
+       "name": "HCV",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "In-vitro Blood Grouping Sera",
+      false
+     ],
+     [
+      "\n",
+      true
+     ],
+     [
+      "In-vitro Diagnostic Devices for HIV + HbsAg + HCV",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "In-vitro Blood Grouping Sera",
+      false
+     ],
+     [
+      " 11. ",
+      true
+     ],
+     [
+      "In-vitro Diagnostic Devices for HIV + HbsAg + HCV",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-600E-601E-2002",
+   "field": "scope",
+   "pages": [
+    "GSR-600E-601E-2002_p1.png",
+    "GSR-600E-601E-2002_p2.png"
+   ],
+   "reasons": [
+    "words_left: the copied order has words that neither the drugs nor the scope show (In)",
+    "low_probability: the model was less sure than the threshold (0.618 < 0.7)",
+    "not_stated: both readings say that the page does not give this"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": null,
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-600E-601E-2002",
+   "field": "acts_on",
+   "pages": [
+    "GSR-600E-601E-2002_p1.png",
+    "GSR-600E-601E-2002_p2.png"
+   ],
+   "reasons": [
+    "not_in_the_order: an earlier order is named on the page, but not in the words that give the order (G.S.R. 86(E), G.S.R. 365(E))",
+    "low_probability: the model was less sure than the threshold (0.654 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "notification_no": "G.S.R. 86(E)",
+     "date": "2002-02-06"
+    },
+    {
+     "notification_no": "G.S.R. 365(E)",
+     "date": "1989-03-17"
+    }
+   ],
+   "b": [
+    {
+     "notification_no": "G.S.R. 86(E)",
+     "date": "2002-02-06"
+    },
+    {
+     "notification_no": "G.S.R. 365(E)",
+     "date": "1989-03-17"
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "G.S.R. 86(E) of 6 February 2002\nG.S.R. 365(E) of 17 March 1989",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "G.S.R. 86(E) of 6 February 2002\nG.S.R. 365(E) of 17 March 1989",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-498E-2014",
+   "field": "publication_date",
+   "pages": [
+    "GSR-498E-2014_p1.png",
+    "GSR-498E-2014_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "2014-07-11",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "11 July 2014",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-4595E-2026",
+   "field": "scope",
+   "pages": [
+    "SO-4595E-2026_p1.png",
+    "SO-4595E-2026_p2.png",
+    "SO-4595E-2026_p3.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "words_left: the copied order has words that neither the drugs nor the scope show (containing)",
+    "low_probability: the model was less sure than the threshold (0.373 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "all formulations of fixed dose combinations",
+   "b": "the manufacturers of such drugs shall mention the warning \"fixed dose combination shall not be used in children below four years of age\" on the label and package insert or the promotional literature of the drug. with immediate effect:- \"fixed dose combination shall not be used in children below four years of age\" on the label and package insert or the promotional literature of the drug",
+   "marked": {
+    "a": [
+     [
+      "all",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "formulations",
+      true
+     ],
+     [
+      " of ",
+      false
+     ],
+     [
+      "fixed",
+      true
+     ],
+     [
+      " dose ",
+      false
+     ],
+     [
+      "combinations",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "the",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "manufacturers",
+      true
+     ],
+     [
+      " of ",
+      false
+     ],
+     [
+      "such drugs shall mention the warning \"fixed",
+      true
+     ],
+     [
+      " dose ",
+      false
+     ],
+     [
+      "combination shall not be used in children below four years of age\" on the label and package insert or the promotional literature of the drug. with immediate effect:- \"fixed dose combination shall not be used in children below four years of age\" on the label and package insert or the promotional literature of the drug",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-4595E-2026",
+   "field": "acts_on",
+   "pages": [
+    "SO-4595E-2026_p1.png",
+    "SO-4595E-2026_p2.png",
+    "SO-4595E-2026_p3.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.540 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "notification_no": "S.O. 1717 (E)",
+     "date": "2025-04-15"
+    }
+   ],
+   "b": [
+    {
+     "notification_no": "S.O. No. 1717 (E)",
+     "date": "2025-04-15"
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "S.O.",
+      false
+     ],
+     [
+      "",
+      true
+     ],
+     [
+      " 1717 (E) of 15 April 2025",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "S.O.",
+      false
+     ],
+     [
+      " No.",
+      true
+     ],
+     [
+      " 1717 (E) of 15 April 2025",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-1717E-2025",
+   "field": "scope",
+   "pages": [
+    "SO-1717E-2025_p1.png",
+    "SO-1717E-2025_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.393 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use",
+   "b": "that the manufacturers shall mention the warning \"fixed dose combination shall not be used in children below four years of age\" on the label and package insert or the promotional literature of the drug. with immediate effect:- \"fixed dose combination shall not be used in children below four years of age\"",
+   "marked": {
+    "a": [
+     [
+      "for",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "human",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "use",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "that",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "the",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "manufacturers shall mention the warning \"fixed dose combination shall not be used in children below four years of age\" on the label and package insert or the promotional literature of the drug. with immediate effect:- \"fixed dose combination shall not be used in children below four years of age\"",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-3266E-2024",
+   "field": "notification_no",
+   "pages": [
+    "SO-3266E-2024_p1.png",
+    "SO-3266E-2024_p2.png",
+    "SO-3266E-2024_p3.png",
+    "SO-3266E-2024_p4.png"
+   ],
+   "reasons": [
+    "hindi_differs: the Hindi half of the page gives another value (S.O. 3267(E))",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "S.O. 3266(E)",
+   "b": "S.O. 3266(E)",
+   "marked": {
+    "a": [
+     [
+      "S.O. 3266(E)",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "S.O. 3266(E)",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-3266E-2024",
+   "field": "drugs",
+   "pages": [
+    "SO-3266E-2024_p1.png",
+    "SO-3266E-2024_p2.png",
+    "SO-3266E-2024_p3.png",
+    "SO-3266E-2024_p4.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "words_left: the copied order has words that neither the drugs nor the scope show (pantoprazole)",
+    "words_left: the copied order has words that neither the drugs nor the scope show (hard, gelatin)",
+    "not_copied: reading A gives words that reading B did not copy (375, magnesium, trihydrate)",
+    "low_probability: the model was less sure than the threshold (0.606 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Naproxen IP 375mg + Esomeprazole Magnesium Trihydrate IP 20mg hard gelatin Capsules or Tablets",
+     "ingredients": [
+      {
+       "name": "Naproxen",
+       "strength": "375mg"
+      },
+      {
+       "name": "Esomeprazole Magnesium Trihydrate",
+       "strength": "20mg"
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Naproxen IP 250/500mg + Pantoprazole IP 20mg hard gelatin Capsules or Tablets",
+     "ingredients": [
+      {
+       "name": "Naproxen IP",
+       "strength": "250/500mg"
+      },
+      {
+       "name": "Pantoprazole IP hard gelatin Capsules or",
+       "strength": "20mg"
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Naproxen ",
+      false
+     ],
+     [
+      "375mg",
+      true
+     ],
+     [
+      " + ",
+      false
+     ],
+     [
+      "Es",
+      true
+     ],
+     [
+      "o",
+      false
+     ],
+     [
+      "me",
+      true
+     ],
+     [
+      "prazole",
+      false
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "Magnesium",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "Trihydrate",
+      true
+     ],
+     [
+      " 20mg",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Naproxen ",
+      false
+     ],
+     [
+      "IP 250/500mg",
+      true
+     ],
+     [
+      " + ",
+      false
+     ],
+     [
+      "Pant",
+      true
+     ],
+     [
+      "o",
+      false
+     ],
+     [
+      "",
+      true
+     ],
+     [
+      "prazole",
+      false
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "IP",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "hard gelatin Capsules or",
+      true
+     ],
+     [
+      " 20mg",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-3266E-2024",
+   "field": "scope",
+   "pages": [
+    "SO-3266E-2024_p1.png",
+    "SO-3266E-2024_p2.png",
+    "SO-3266E-2024_p3.png",
+    "SO-3266E-2024_p4.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "limit_words: the copied order has words that limit it, and the scope does not show them (a second condition)",
+    "words_left: the copied order has words that neither the drugs nor the scope show (pantoprazole, indicated, adults, symptomatic, treatment, osteoarthritis, rheumatoid, arthritis, ankylosing, spondylitis, patients, who, are, risk, developing, non, steroidal, anti, inflammatory, nsaid, associated, gastric, duodenal, ulcers, reduce, guidelines, iii, bioequivalence, shown, given, separately, standard, package, insert, within, one, year, efficacy, safety, equivalence, demonstrated, international, innovator, indication)",
+    "words_left: the copied order has words that neither the drugs nor the scope show (hard, gelatin)",
+    "low_probability: the model was less sure than the threshold (0.276 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use",
+   "b": "Naproxen is in an enteric coated form",
+   "marked": {
+    "a": [
+     [
+      "for",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "human",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "use",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "Naproxen",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "is",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "in an enteric coated form",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-3284E-2024",
+   "field": "legal_section",
+   "pages": [
+    "SO-3284E-2024_p1.png",
+    "SO-3284E-2024_p2.png",
+    "SO-3284E-2024_p3.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.524 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "26A",
+   "b": "26A",
+   "marked": {
+    "a": [
+     [
+      "26A",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "26A",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-3284E-2024",
+   "field": "drugs",
+   "pages": [
+    "SO-3284E-2024_p1.png",
+    "SO-3284E-2024_p2.png",
+    "SO-3284E-2024_p3.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.534 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Etodolac + Paracetamol",
+     "ingredients": [
+      {
+       "name": "Etodolac",
+       "strength": null
+      },
+      {
+       "name": "Paracetamol",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "S(+) Etodolac + Paracetamol",
+     "ingredients": [
+      {
+       "name": "S",
+       "strength": null
+      },
+      {
+       "name": "Etodolac",
+       "strength": null
+      },
+      {
+       "name": "Paracetamol",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "",
+      true
+     ],
+     [
+      "Etodolac + Paracetamol",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "S + ",
+      true
+     ],
+     [
+      "Etodolac + Paracetamol",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-3284E-2024",
+   "field": "scope",
+   "pages": [
+    "SO-3284E-2024_p1.png",
+    "SO-3284E-2024_p2.png",
+    "SO-3284E-2024_p3.png"
+   ],
+   "reasons": [
+    "words_left: the copied order has words that neither the drugs nor the scope show (found, have, therapeutic, justification, may, involve, risk, beings)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use",
+   "b": "for human use",
+   "marked": {
+    "a": [
+     [
+      "for human use",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "for human use",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-697E-2019",
+   "field": "action",
+   "pages": [
+    "SO-697E-2019_p1.png",
+    "SO-697E-2019_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "other_words: the copied order also has words that speak of something else (hereby rescinds)",
+    "low_probability: the model was less sure than the threshold (0.346 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "suspend",
+   "b": "revoke",
+   "marked": {
+    "a": [
+     [
+      "Suspends",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "Cancels an earlier order",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-476E-2024",
+   "field": "action",
+   "pages": [
+    "SO-476E-2024_p1.png",
+    "SO-476E-2024_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.614 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "revoke",
+   "b": "revoke",
+   "marked": {
+    "a": [
+     [
+      "Cancels an earlier order",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Cancels an earlier order",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-476E-2024",
+   "field": "scope",
+   "pages": [
+    "SO-476E-2024_p1.png",
+    "SO-476E-2024_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.359 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "except as respects things done or omitted to be done before such rescission",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "except as respects things done or omitted to be done before such rescission",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-4338E-2025",
+   "field": "legal_section",
+   "pages": [
+    "SO-4338E-2025_p1.png",
+    "SO-4338E-2025_p2.png",
+    "SO-4338E-2025_p3.png",
+    "SO-4338E-2025_p4.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.492 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "10A, 26A",
+   "b": "10A,26A",
+   "marked": {
+    "a": [
+     [
+      "10A,",
+      false
+     ],
+     [
+      " ",
+      true
+     ],
+     [
+      "26A",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "10A,",
+      false
+     ],
+     [
+      "",
+      true
+     ],
+     [
+      "26A",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-4338E-2025",
+   "field": "action",
+   "pages": [
+    "SO-4338E-2025_p1.png",
+    "SO-4338E-2025_p2.png",
+    "SO-4338E-2025_p3.png",
+    "SO-4338E-2025_p4.png"
+   ],
+   "reasons": [
+    "ocr_shows_more: ordinary OCR of the same pages shows something that was not read (draft notification)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "prohibit",
+   "b": "prohibit",
+   "marked": {
+    "a": [
+     [
+      "Prohibits",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Prohibits",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-4338E-2025",
+   "field": "drugs",
+   "pages": [
+    "SO-4338E-2025_p1.png",
+    "SO-4338E-2025_p2.png",
+    "SO-4338E-2025_p3.png",
+    "SO-4338E-2025_p4.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "not_copied: reading A gives words that reading B did not copy (eravacycline)",
+    "low_probability: the model was less sure than the threshold (0.576 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Ureidopenicillins",
+     "ingredients": [
+      {
+       "name": "Ureidopenicillins",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Ceftobiprole",
+     "ingredients": [
+      {
+       "name": "Ceftobiprole",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Ceftaroline",
+     "ingredients": [
+      {
+       "name": "Ceftaroline",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Siderophore cephalosporins",
+     "ingredients": [
+      {
+       "name": "Siderophore cephalosporins",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Carbapenems",
+     "ingredients": [
+      {
+       "name": "Carbapenems",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Penems",
+     "ingredients": [
+      {
+       "name": "Penems",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Monobactams",
+     "ingredients": [
+      {
+       "name": "Monobactams",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Glycopeptides",
+     "ingredients": [
+      {
+       "name": "Glycopeptides",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Lipopeptides",
+     "ingredients": [
+      {
+       "name": "Lipopeptides",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Oxazolidinones",
+     "ingredients": [
+      {
+       "name": "Oxazolidinones",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Fidaxomicin",
+     "ingredients": [
+      {
+       "name": "Fidaxomicin",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Plazomicin",
+     "ingredients": [
+      {
+       "name": "Plazomicin",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Glycylcyclines",
+     "ingredients": [
+      {
+       "name": "Glycylcyclines",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Eravacycline",
+     "ingredients": [
+      {
+       "name": "Eravacycline",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Omadacycline",
+     "ingredients": [
+      {
+       "name": "Omadacycline",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "Ureidopenicillins\nCeftobiprole\nCeftaroline\nSiderophore cephalosporins\nCarbapenems\nPenems\nMonobactams\nGlycopeptides\nLipopeptides\nOxazolidinones\nFidaxomicin\nPlazomicin\nGlycylcyclines\nEravacycline\nOmadacycline",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-4338E-2025",
+   "field": "scope",
+   "pages": [
+    "SO-4338E-2025_p1.png",
+    "SO-4338E-2025_p2.png",
+    "SO-4338E-2025_p3.png",
+    "SO-4338E-2025_p4.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "words_left: the copied order has words that neither the drugs nor the scope show (antimicrobials, group, such, eraacycline)",
+    "low_probability: the model was less sure than the threshold (0.373 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use",
+   "b": "for animal use",
+   "marked": {
+    "a": [
+     [
+      "for ",
+      false
+     ],
+     [
+      "human",
+      true
+     ],
+     [
+      " use",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "for ",
+      false
+     ],
+     [
+      "animal",
+      true
+     ],
+     [
+      " use",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-4338E-2025",
+   "field": "acts_on",
+   "pages": [
+    "SO-4338E-2025_p1.png",
+    "SO-4338E-2025_p2.png",
+    "SO-4338E-2025_p3.png",
+    "SO-4338E-2025_p4.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.534 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "notification_no": "S.O. 2298 (E)",
+     "date": "2025-05-22"
+    }
+   ],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "S.O. 2298 (E) of 22 May 2025",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-5633E-2024",
+   "field": "drugs",
+   "pages": [
+    "SO-5633E-2024_p1.png",
+    "SO-5633E-2024_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.501 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Nimesulide",
+     "ingredients": [
+      {
+       "name": "Nimesulide",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "Nimesulide",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-5633E-2024",
+   "field": "scope",
+   "pages": [
+    "SO-5633E-2024_p1.png",
+    "SO-5633E-2024_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.625 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for animal use",
+   "b": "for animal use",
+   "marked": {
+    "a": [
+     [
+      "for animal use",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "for animal use",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-3448E-2023",
+   "field": "drugs",
+   "pages": [
+    "SO-3448E-2023_p1.png",
+    "SO-3448E-2023_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.622 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Ketoprofen and its formulations",
+     "ingredients": [
+      {
+       "name": "Ketoprofen",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Aceclofenac and its formulations",
+     "ingredients": [
+      {
+       "name": "Aceclofenac",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "(i) Ketoprofen and its formulations",
+     "ingredients": [
+      {
+       "name": "(i) Ketoprofen",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "",
+      true
+     ],
+     [
+      "Ketoprofen",
+      false
+     ],
+     [
+      "\nAceclofenac",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "(i) ",
+      true
+     ],
+     [
+      "Ketoprofen",
+      false
+     ],
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-3448E-2023",
+   "field": "scope",
+   "pages": [
+    "SO-3448E-2023_p1.png",
+    "SO-3448E-2023_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for animal use",
+   "b": "for animal use (ii) Aceclofenac and its formulations for animal use",
+   "marked": {
+    "a": [
+     [
+      "for animal use",
+      false
+     ],
+     [
+      "",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "for animal use",
+      false
+     ],
+     [
+      " (ii) Aceclofenac and its formulations for animal use",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-180E-2020",
+   "field": "action",
+   "pages": [
+    "GSR-180E-2020_p1.png",
+    "GSR-180E-2020_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.658 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "amend",
+   "b": "amend",
+   "marked": {
+    "a": [
+     [
+      "Changes an earlier order",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Changes an earlier order",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-180E-2020",
+   "field": "drugs",
+   "pages": [
+    "GSR-180E-2020_p1.png",
+    "GSR-180E-2020_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "words_left: the copied order has words that neither the drugs nor the scope show (extracted, prepared, porcine, sources)",
+    "low_probability: the model was less sure than the threshold (0.437 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Chenodeoxycholic acid extracted and prepared from porcine sources",
+     "ingredients": [
+      {
+       "name": "Chenodeoxycholic acid",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Ursodeoxycholic acid extracted and prepared from porcine sources",
+     "ingredients": [
+      {
+       "name": "Ursodeoxycholic acid",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "Chenodeoxycholic acid\nUrsodeoxycholic acid",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-180E-2020",
+   "field": "scope",
+   "pages": [
+    "GSR-180E-2020_p1.png",
+    "GSR-180E-2020_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "words_left: the copied order has words that neither the drugs nor the scope show (extracted, prepared, porcine, sources)",
+    "low_probability: the model was less sure than the threshold (0.449 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human beings and animals",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "for human beings and animals",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-180E-2020",
+   "field": "acts_on",
+   "pages": [
+    "GSR-180E-2020_p1.png",
+    "GSR-180E-2020_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "notification_no": "G.S.R. 577(E)",
+     "date": "1983-07-23"
+    },
+    {
+     "notification_no": "G.S.R. 52(E)",
+     "date": "2020-01-27"
+    }
+   ],
+   "b": [
+    {
+     "notification_no": "G.S.R. 577(E)",
+     "date": "1983-07-23"
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "G.S.R. 577(E) of 23 July 1983",
+      false
+     ],
+     [
+      "\nG.S.R. 52(E) of 27 January 2020",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "G.S.R. 577(E) of 23 July 1983",
+      false
+     ],
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-6091E-2025",
+   "field": "drugs",
+   "pages": [
+    "SO-6091E-2025_p1.png",
+    "SO-6091E-2025_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Nimesulide",
+     "ingredients": [
+      {
+       "name": "Nimesulide",
+       "strength": "100 mg"
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "oral formulations containing Nimesulide above 100 mg",
+     "ingredients": [
+      {
+       "name": "Nimesulide",
+       "strength": "above 100 mg"
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Nimesulide",
+      false
+     ],
+     [
+      "",
+      true
+     ],
+     [
+      " 100 mg",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Nimesulide",
+      false
+     ],
+     [
+      " above",
+      true
+     ],
+     [
+      " 100 mg",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-6091E-2025",
+   "field": "scope",
+   "pages": [
+    "SO-6091E-2025_p1.png",
+    "SO-6091E-2025_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "words_left: the copied order has words that neither the drugs nor the scope show (containing)",
+    "low_probability: the model was less sure than the threshold (0.647 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use",
+   "b": "in immediate release dosage form; oral formulations",
+   "marked": {
+    "a": [
+     [
+      "for",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "human",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "use",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "in",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "immediate",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "release dosage form; oral formulations",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-6161E-2018",
+   "field": "legal_section",
+   "pages": [
+    "SO-6161E-2018_p1.png",
+    "SO-6161E-2018_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.513 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "26A",
+   "b": "26A",
+   "marked": {
+    "a": [
+     [
+      "26A",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "26A",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-6161E-2018",
+   "field": "action",
+   "pages": [
+    "SO-6161E-2018_p1.png",
+    "SO-6161E-2018_p2.png"
+   ],
+   "reasons": [
+    "other_words: the copied order also has words that speak of something else (hereby necessary)",
+    "low_probability: the model was less sure than the threshold (0.530 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "restrict",
+   "b": "restrict",
+   "marked": {
+    "a": [
+     [
+      "Restricts",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Restricts",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-6161E-2018",
+   "field": "drugs",
+   "pages": [
+    "SO-6161E-2018_p1.png",
+    "SO-6161E-2018_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.636 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Buclizine",
+     "ingredients": [
+      {
+       "name": "Buclizine",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Buclizine and its formulations",
+     "ingredients": [
+      {
+       "name": "Buclizine",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Buclizine",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Buclizine",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-6161E-2018",
+   "field": "scope",
+   "pages": [
+    "SO-6161E-2018_p1.png",
+    "SO-6161E-2018_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "words_left: the copied order has words that neither the drugs nor the scope show (necessary, expedient, regulates)",
+    "low_probability: the model was less sure than the threshold (0.501 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human beings",
+   "b": "the manufacturer shall label the container of Buclizine and its formulation and also mention in conspicuous manner on the package insert and promotional literature of Buclizine and its formulation with the words \"Not to be used as appetite stimulant\"",
+   "marked": {
+    "a": [
+     [
+      "for",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "human",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "beings",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "the",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "manufacturer",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "shall label the container of Buclizine and its formulation and also mention in conspicuous manner on the package insert and promotional literature of Buclizine and its formulation with the words \"Not to be used as appetite stimulant\"",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2607E-2019",
+   "field": "drugs",
+   "pages": [
+    "SO-2607E-2019_p1.png",
+    "SO-2607E-2019_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.502 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Colistin and its formulations for food producing animals, poultry, aqua farming and animal feed supplements",
+     "ingredients": [
+      {
+       "name": "Colistin",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Colistin and its formulations",
+     "ingredients": [
+      {
+       "name": "Colistin",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "NOT TO BE USED",
+     "ingredients": [
+      {
+       "name": "NOT TO BE USED",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Colistin",
+      false
+     ],
+     [
+      "",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "Colistin",
+      false
+     ],
+     [
+      "\nNOT TO BE USED",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2607E-2019",
+   "field": "scope",
+   "pages": [
+    "SO-2607E-2019_p1.png",
+    "SO-2607E-2019_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "words_left: the copied order has words that neither the drugs nor the scope show (manufacturer, label, container, mention, words, not, used, conspicuous, manner, package, insert, promotional, literature)",
+    "low_probability: the model was less sure than the threshold (0.596 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for food producing animals, poultry, aqua farming and animal feed supplements",
+   "b": "for food producing animals, poultry, aqua farming and animal feed supplements; IN FOOD PRODUCING ANIMALS, POULTRY, AQUA FARMING AND ANIMAL FEED SUPPLEMENTS",
+   "marked": {
+    "a": [
+     [
+      "for food producing animals, poultry, aqua farming and animal feed ",
+      false
+     ],
+     [
+      "",
+      true
+     ],
+     [
+      "supplements",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "for food producing animals, poultry, aqua farming and animal feed ",
+      false
+     ],
+     [
+      "supplements; IN FOOD PRODUCING ANIMALS, POULTRY, AQUA FARMING AND ANIMAL FEED ",
+      true
+     ],
+     [
+      "SUPPLEMENTS",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-255E-2021",
+   "field": "drugs",
+   "pages": [
+    "GSR-255E-2021_p1.png",
+    "GSR-255E-2021_p2.png",
+    "GSR-255E-2021_p3.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "words_left: the copied order has words that neither the drugs nor the scope show (film, coated, modified, release, hard, gelatin)",
+    "low_probability: the model was less sure than the threshold (0.589 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Tamsulosin HCl 0.4 mg (as film coated modified release tablet) + Deflazacort 30 mg hard gelatin capsule",
+     "ingredients": [
+      {
+       "name": "Tamsulosin HCl",
+       "strength": "0.4 mg"
+      },
+      {
+       "name": "Deflazacort",
+       "strength": "30 mg"
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "corticosteroid with any other drug [excluding Fixed Dose Combination of Tamsulosin HCl 0.4 mg (as film coated modified release tablet) + Deflazacort 30mg in hard gelatin capsule]",
+     "ingredients": [
+      {
+       "name": "corticosteroid",
+       "strength": null
+      },
+      {
+       "name": "any other drug [excluding Fixed Dose Combination of Tamsulosin HCl (as film coated modified release tablet)",
+       "strength": "0.4 mg"
+      },
+      {
+       "name": "Deflazacort in hard gelatin capsule]",
+       "strength": "30mg"
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "",
+      true
+     ],
+     [
+      "Tamsulosin HCl",
+      false
+     ],
+     [
+      "",
+      true
+     ],
+     [
+      " 0.4 mg + Deflazacort ",
+      false
+     ],
+     [
+      "30",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "mg",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "corticosteroid + any other drug [excluding Fixed Dose Combination of ",
+      true
+     ],
+     [
+      "Tamsulosin HCl",
+      false
+     ],
+     [
+      " (as film coated modified release tablet)",
+      true
+     ],
+     [
+      " 0.4 mg + Deflazacort ",
+      false
+     ],
+     [
+      "in",
+      true
+     ],
+     [
+      " ",
+      false
+     ],
+     [
+      "hard gelatin capsule] 30mg",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-255E-2021",
+   "field": "scope",
+   "pages": [
+    "GSR-255E-2021_p1.png",
+    "GSR-255E-2021_p2.png",
+    "GSR-255E-2021_p3.png"
+   ],
+   "reasons": [
+    "words_left: the copied order has words that neither the drugs nor the scope show (film, coated, modified, release, hard, gelatin)",
+    "low_probability: the model was less sure than the threshold (0.498 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for internal use except for preparations meant for meter dose inhalers and dry powder inhalers",
+   "b": "for internal use except for preparations meant for meter dose inhalers and dry powder inhalers",
+   "marked": {
+    "a": [
+     [
+      "for internal use except for preparations meant for meter dose inhalers and dry powder inhalers",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "for internal use except for preparations meant for meter dose inhalers and dry powder inhalers",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-255E-2021",
+   "field": "acts_on",
+   "pages": [
+    "GSR-255E-2021_p1.png",
+    "GSR-255E-2021_p2.png",
+    "GSR-255E-2021_p3.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "notification_no": "G.S.R. 578(E)",
+     "date": "1983-07-23"
+    },
+    {
+     "notification_no": "G.S.R. 738(E)",
+     "date": "2009-10-09"
+    }
+   ],
+   "b": [
+    {
+     "notification_no": "G.S.R. 578(E)",
+     "date": "1983-07-23"
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "G.S.R. 578(E) of 23 July 1983",
+      false
+     ],
+     [
+      "\nG.S.R. 738(E) of 9 October 2009",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "G.S.R. 578(E) of 23 July 1983",
+      false
+     ],
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-390E-2018",
+   "field": "action",
+   "pages": [
+    "GSR-390E-2018_p1.png",
+    "GSR-390E-2018_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "other_words: the copied order also has words that speak of something else (inserted)",
+    "low_probability: the model was less sure than the threshold (0.691 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "amend",
+   "b": "prohibit",
+   "marked": {
+    "a": [
+     [
+      "Changes an earlier order",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "Prohibits",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-390E-2018",
+   "field": "drugs",
+   "pages": [
+    "GSR-390E-2018_p1.png",
+    "GSR-390E-2018_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.475 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Oxytocin and its formulation in any name or manner",
+     "ingredients": [
+      {
+       "name": "Oxytocin",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Oxytocin and its formulation",
+     "ingredients": [
+      {
+       "name": "Oxytocin",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Oxytocin",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Oxytocin",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-390E-2018",
+   "field": "scope",
+   "pages": [
+    "GSR-390E-2018_p1.png",
+    "GSR-390E-2018_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "limit_words: the copied order has words that limit it, and the scope does not show them (below)",
+    "words_left: the copied order has words that neither the drugs nor the scope show (below)",
+    "low_probability: the model was less sure than the threshold (0.601 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": null,
+   "b": "in any name or manner",
+   "marked": {
+    "a": [
+     [
+      "",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "in any name or manner",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-390E-2018",
+   "field": "acts_on",
+   "pages": [
+    "GSR-390E-2018_p1.png",
+    "GSR-390E-2018_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.507 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "notification_no": "G.S.R. 577(E)",
+     "date": "1983-07-23"
+    },
+    {
+     "notification_no": "G.S.R. 433(E)",
+     "date": "2012-06-07"
+    }
+   ],
+   "b": [
+    {
+     "notification_no": "G.S.R. 577(E)",
+     "date": "1983-07-23"
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "G.S.R. 577(E) of 23 July 1983",
+      false
+     ],
+     [
+      "\nG.S.R. 433(E) of 7 June 2012",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "G.S.R. 577(E) of 23 July 1983",
+      false
+     ],
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-4996E-2026-draft",
+   "field": "action",
+   "pages": [
+    "SO-4996E-2026-draft_p1.png",
+    "SO-4996E-2026-draft_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "other_words: the copied order also has words that speak of something else (hereby published)",
+    "ocr_shows_more: ordinary OCR of the same pages shows something that was not read (draft notification)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "prohibit",
+   "b": "draft",
+   "marked": {
+    "a": [
+     [
+      "Prohibits",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "Draft, not in force",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-4996E-2026-draft",
+   "field": "drugs",
+   "pages": [
+    "SO-4996E-2026-draft_p1.png",
+    "SO-4996E-2026-draft_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "words_left: the copied order has words that neither the drugs nor the scope show (antibiotics)",
+    "one_or_two: the order speaks of drugs and one combination was read, so these may be separate drugs (Antibiotics)",
+    "not_copied: reading A gives words that reading B did not copy (antibiotics)",
+    "low_probability: the model was less sure than the threshold (0.536 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Antibiotics",
+     "ingredients": [
+      {
+       "name": "Carboxypenicillins",
+       "strength": null
+      },
+      {
+       "name": "Phosphonic acid derivatives",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "Carboxypenicillins + Phosphonic acid derivatives",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-4996E-2026-draft",
+   "field": "scope",
+   "pages": [
+    "SO-4996E-2026-draft_p1.png",
+    "SO-4996E-2026-draft_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "words_left: the copied order has words that neither the drugs nor the scope show (consultation, technical, advisory, board, information, persons, likely, affected, thereby, notice, given, draft, taken, consideration, expiry, period, thirty, days, which, copies, containing, are, made, available, carbapenicillins)",
+    "words_left: the copied order has words that neither the drugs nor the scope show (antibiotics)",
+    "low_probability: the model was less sure than the threshold (0.357 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for animals",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "for animals",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-95E-2024",
+   "field": "action",
+   "pages": [
+    "GSR-95E-2024_p1.png",
+    "GSR-95E-2024_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "other_words: the copied order also has words that speak of something else (inserted)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "amend",
+   "b": "none",
+   "marked": {
+    "a": [
+     [
+      "Changes an earlier order",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "Not about stopping a drug",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-95E-2024",
+   "field": "drugs",
+   "pages": [
+    "GSR-95E-2024_p1.png",
+    "GSR-95E-2024_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.534 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Oseltamivir",
+     "ingredients": [
+      {
+       "name": "Oseltamivir",
+       "strength": null
+      }
+     ]
+    },
+    {
+     "text": "Zanamivir",
+     "ingredients": [
+      {
+       "name": "Zanamivir",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Oseltamivir 50. Zanamivir",
+     "ingredients": [
+      {
+       "name": "Oseltamivir 50. Zanamivir",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Oseltamivir",
+      false
+     ],
+     [
+      "\n",
+      true
+     ],
+     [
+      "Zanamivir",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Oseltamivir",
+      false
+     ],
+     [
+      " 50. ",
+      true
+     ],
+     [
+      "Zanamivir",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-95E-2024",
+   "field": "scope",
+   "pages": [
+    "GSR-95E-2024_p1.png",
+    "GSR-95E-2024_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.560 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "for human use",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "for human use",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-95E-2024",
+   "field": "acts_on",
+   "pages": [
+    "GSR-95E-2024_p1.png",
+    "GSR-95E-2024_p2.png"
+   ],
+   "reasons": [
+    "not_in_the_order: an earlier order is named on the page, but not in the words that give the order (G.S.R. 686 (E), G.S.R. 922 (E))",
+    "low_probability: the model was less sure than the threshold (0.470 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "notification_no": "G.S.R. 686 (E)",
+     "date": "2023-09-25"
+    },
+    {
+     "notification_no": "G.S.R. 922 (E)",
+     "date": "2023-12-28"
+    }
+   ],
+   "b": [
+    {
+     "notification_no": "G.S.R. 686 (E)",
+     "date": "2023-09-25"
+    },
+    {
+     "notification_no": "G.S.R. 922(E)",
+     "date": "2023-12-28"
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "G.S.R. 686 (E) of 25 September 2023\nG.S.R. ",
+      false
+     ],
+     [
+      "922",
+      false
+     ],
+     [
+      " ",
+      true
+     ],
+     [
+      "(E)",
+      false
+     ],
+     [
+      " of 28 December 2023",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "G.S.R. 686 (E) of 25 September 2023\nG.S.R. ",
+      false
+     ],
+     [
+      "922",
+      false
+     ],
+     [
+      "",
+      true
+     ],
+     [
+      "(E)",
+      false
+     ],
+     [
+      " of 28 December 2023",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-607E-2026",
+   "field": "action",
+   "pages": [
+    "GSR-607E-2026_p1.png",
+    "GSR-607E-2026_p2.png",
+    "GSR-607E-2026_p3.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "amend",
+   "b": "none",
+   "marked": {
+    "a": [
+     [
+      "Changes an earlier order",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "Not about stopping a drug",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-607E-2026",
+   "field": "drugs",
+   "pages": [
+    "GSR-607E-2026_p1.png",
+    "GSR-607E-2026_p2.png",
+    "GSR-607E-2026_p3.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "not_copied: reading A gives words that reading B did not copy (pregabalin)",
+    "low_probability: the model was less sure than the threshold (0.390 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Pregabalin",
+     "ingredients": [
+      {
+       "name": "Pregabalin",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "Pregabalin",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-607E-2026",
+   "field": "scope",
+   "pages": [
+    "GSR-607E-2026_p1.png",
+    "GSR-607E-2026_p2.png",
+    "GSR-607E-2026_p3.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.252 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "oral formulations containing more than 12% alcohol v/v (Ethyl Alcohol) packed and sold in packings or bottles of more than 30 milliliters",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "oral formulations containing more than 12% alcohol v/v (Ethyl Alcohol) packed and sold in packings or bottles of more than 30 milliliters",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "GSR-607E-2026",
+   "field": "acts_on",
+   "pages": [
+    "GSR-607E-2026_p1.png",
+    "GSR-607E-2026_p2.png",
+    "GSR-607E-2026_p3.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "not_in_the_order: an earlier order is named on the page, but not in the words that give the order (G.S.R. 760(E), G.S.R. 561(E))",
+    "low_probability: the model was less sure than the threshold (0.580 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "notification_no": "G.S.R. 760(E)",
+     "date": "2025-10-16"
+    },
+    {
+     "notification_no": "G.S.R. 561(E)",
+     "date": "2026-07-02"
+    }
+   ],
+   "b": [
+    {
+     "notification_no": "G.S.R. 760 (E)",
+     "date": "2025-10-16"
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "G.S.R. ",
+      false
+     ],
+     [
+      "760",
+      false
+     ],
+     [
+      "",
+      true
+     ],
+     [
+      "(E)",
+      false
+     ],
+     [
+      " of 16 October 2025",
+      false
+     ],
+     [
+      "\nG.S.R. 561(E) of 2 July 2026",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "G.S.R. ",
+      false
+     ],
+     [
+      "760",
+      false
+     ],
+     [
+      " ",
+      true
+     ],
+     [
+      "(E)",
+      false
+     ],
+     [
+      " of 16 October 2025",
+      false
+     ],
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2024-3342",
+   "field": "drugs",
+   "pages": [
+    "SO-2024-3342_p1.png",
+    "SO-2024-3342_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.577 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Evening Primrose Oil +Cod liver oil",
+     "ingredients": [
+      {
+       "name": "Evening Primrose Oil",
+       "strength": null
+      },
+      {
+       "name": "Cod liver oil",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Evening Primrose Oil +Cod liver oil",
+     "ingredients": [
+      {
+       "name": "Evening Primrose Oil",
+       "strength": null
+      },
+      {
+       "name": "Cod liver oil",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Evening Primrose Oil + Cod liver oil",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Evening Primrose Oil + Cod liver oil",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2024-3348",
+   "field": "drugs",
+   "pages": [
+    "SO-2024-3348_p1.png",
+    "SO-2024-3348_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.698 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Piracetam + Ginkgo biloba extracts + Vinpocetin",
+     "ingredients": [
+      {
+       "name": "Piracetam",
+       "strength": null
+      },
+      {
+       "name": "Ginkgo biloba extracts",
+       "strength": null
+      },
+      {
+       "name": "Vinpocetin",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Piracetam + Ginkgo biloba extracts + Vinpocetin",
+     "ingredients": [
+      {
+       "name": "Piracetam",
+       "strength": null
+      },
+      {
+       "name": "Ginkgo biloba extracts",
+       "strength": null
+      },
+      {
+       "name": "Vinpocetin",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Piracetam + Ginkgo biloba extracts + Vinpocetin",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Piracetam + Ginkgo biloba extracts + Vinpocetin",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2024-3393",
+   "field": "drugs",
+   "pages": [
+    "SO-2024-3393_p1.png",
+    "SO-2024-3393_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.572 < 0.7)",
+    "readings_agree: both readings give the same value"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "text": "Diethylcarbamazine Citrate + Levocetirizine HCl",
+     "ingredients": [
+      {
+       "name": "Diethylcarbamazine Citrate",
+       "strength": null
+      },
+      {
+       "name": "Levocetirizine HCl",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "text": "Diethylcarbamazine Citrate + Levocetirizine HCl",
+     "ingredients": [
+      {
+       "name": "Diethylcarbamazine Citrate",
+       "strength": null
+      },
+      {
+       "name": "Levocetirizine HCl",
+       "strength": null
+      }
+     ]
+    }
+   ],
+   "marked": {
+    "a": [
+     [
+      "Diethylcarbamazine Citrate + Levocetirizine HCl",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "Diethylcarbamazine Citrate + Levocetirizine HCl",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2026-3068",
+   "field": "acts_on",
+   "pages": [
+    "SO-2026-3068_p1.png",
+    "SO-2026-3068_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.508 < 0.7)",
+    "not_stated: both readings say that the page does not give this"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2026-3074",
+   "field": "acts_on",
+   "pages": [
+    "SO-2026-3074_p1.png",
+    "SO-2026-3074_p2.png"
+   ],
+   "reasons": [
+    "low_probability: the model was less sure than the threshold (0.650 < 0.7)",
+    "not_stated: both readings say that the page does not give this"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "",
+      false
+     ]
+    ],
+    "b": [
+     [
+      "",
+      false
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2026-3080",
+   "field": "publication_date",
+   "pages": [
+    "SO-2026-3080_p1.png",
+    "SO-2026-3080_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.696 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": "2026-06-11",
+   "b": null,
+   "marked": {
+    "a": [
+     [
+      "11 June 2026",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  },
+  {
+   "doc_id": "SO-2026-3080",
+   "field": "acts_on",
+   "pages": [
+    "SO-2026-3080_p1.png",
+    "SO-2026-3080_p2.png"
+   ],
+   "reasons": [
+    "readings_differ: reading A and reading B do not give the same value",
+    "low_probability: the model was less sure than the threshold (0.503 < 0.7)"
+   ],
+   "readings": [
+    "a",
+    "b"
+   ],
+   "a": [
+    {
+     "notification_no": "S.O. 3080(E)",
+     "date": "2024-12-28"
+    }
+   ],
+   "b": [],
+   "marked": {
+    "a": [
+     [
+      "S.O. 3080(E) of 28 December 2024",
+      true
+     ]
+    ],
+    "b": [
+     [
+      "",
+      true
+     ]
+    ]
+   },
+   "history": []
+  }
+ ]
+}

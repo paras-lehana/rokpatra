@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RokPatra in 3 minutes: the film</title>
+<meta name="description" content="RokPatra keeps the dated record of India's drug orders. Patram 1.5 reads the gazette page twice, code compares, a person decides where the readings differ.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f2a6b">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/rokpatra/app/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/rokpatra/app/img/icon-192.png">
+<script src="/rokpatra/boot.js"></script>
+<link rel="preload" href="/rokpatra/app/fonts/eczar-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/rokpatra/ui/tokens.css">
+<link rel="stylesheet" href="/rokpatra/ui/kit.css">
+<link rel="stylesheet" href="/rokpatra/site.css">
+<link rel="stylesheet" href="/rokpatra/video/film.css">
+<script type="module" src="/rokpatra/site.js"></script>
+</head>
+<body>
+<rp-shell><noscript><a class="brand" href="/rokpatra/">RokPatra</a></noscript></rp-shell>
+<main id="main" tabindex="-1" lang="en">
+  <div class="wrap film">
+    <h1>RokPatra in 3 minutes</h1>
+    <video controls preload="metadata" playsinline width="1920" height="1080" poster="/rokpatra/video/rokpatra.jpg" src="/rokpatra/video/rokpatra.mp4" aria-describedby="said"></video>
+    <p class="acts"><a class="btn main big" href="/rokpatra/app/">Check a medicine</a><a class="btn big" href="/rokpatra/">Front page</a><a class="btn big" href="/rokpatra/video/rokpatra.mp4" download>Save the film</a></p>
+    <h2>What is said</h2>
+    <div id="said">
+      <p>First 38 seconds, on screen without a voice:</p>
+      <p>Your doctor gives you this for fever: paracetamol with lignocaine. Is it banned? Ask the doctor? Ask the chemist? Ask Google? Only the Gazette is the law. The Gazette says yes: prohibited since 11 June 2026, order S.O. 3079(E), page 19 of 26. Did the doctor know? Did the chemist?</p>
+      <p>Who reads all of this? More than 6,000 orders came out in one Gazette series in 2025 alone. The 334 medicine orders dated 7 September 2018 fill 537 pages. The regulator’s own list of banned drugs stops in November 2021.</p>
+      <p>Then the answer changes. Chlorpheniramine with codeine, the mix in Pfizer’s Corex cough syrup: prohibited on 10 March 2016, lifted by the Delhi High Court on 1 December 2016, prohibited again on 2 June 2023. Last year’s answer can be wrong today.</p>
+      <p>Who gets hurt? The chemist: selling it can bring up to three years in prison. The patient, who takes a mix the government has called a risk. The doctor, who has no up-to-date official list to search. The company: dead stock, recalls, inspections, court cases.</p>
+      <p>An online pharmacy lists thousands of medicines. Who checks every order, every day? RokPatra reads them for you.</p>
+      <p>Then the voice:</p>
+      <p>In India, a printed order in the Gazette stops a medicine. This one is from 1991. The page says ethambutol.</p>
+      <p>Now search the official file for ethambutol. You find nothing. The hidden text says something else.</p>
+      <p>So we give the page itself to Patram, a model from BharatGen.</p>
+      <p>A model can be wrong and not tell you. On this page, Patram read the medicine correctly. But it left out one thing: the older order that this page changes. And it did not say so.</p>
+      <p>So Patram reads the page twice, in two different ways, and plain code compares. This order bans nimesulide above 100 mg. One reading lost the word “above”. The two did not agree, so a person decides.</p>
+      <p>We tested it on 40 orders that we had kept aside. Patram alone gave 60 wrong answers out of 320. With two readings and the checks, we accepted 209, and 3 of them were wrong. The other 111 went to a person, or were left empty.</p>
+      <p>Now anyone can ask. A family asks on a phone, in Hindi, with no network. The answer shows the order, the date, and where to find the page.</p>
+      <p>A chemist loads the stock list, and prints what must come off the shelf.</p>
+      <p>An inspector asks about the day of the bill. On that day this ban was not in force, but another order still limited the strength. Today, the ban is back.</p>
+      <p>And a poster puts the newest orders on the shop wall.</p>
+      <p>This voice is from BharatGen too. It is Sooktam 2.</p>
+      <p>Our system still gets things wrong, and we show you where. That is the point. Read the page twice, and ask a person when the two readings differ.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <p data-t="footWho">An independent project. Not a government website.</p>
+  <p data-t="footPriv">What you type or open stays on this device. No account, no tracking.</p>
+  <a href="/rokpatra/privacy.html" data-t="footPrivacy">Privacy</a>
+  <a href="/rokpatra/app/fonts/OFL-Eczar.txt" data-t="footFont">Typeface: Eczar, SIL Open Font License</a>
+</footer>
+</body>
+</html>

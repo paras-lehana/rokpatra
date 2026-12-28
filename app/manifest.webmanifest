@@ -1,0 +1,17 @@
+{
+  "name": "RokPatra: medicine order check",
+  "short_name": "RokPatra",
+  "description": "Check a medicine strip against India's gazette orders. Works without a network.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e8ecf2",
+  "theme_color": "#1f2a6b",
+  "lang": "en",
+  "categories": ["medical", "utilities"],
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

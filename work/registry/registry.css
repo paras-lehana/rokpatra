@@ -1,0 +1,131 @@
+/* The registry room. The kit gives the panels, chips, table, marks and quotes; this adds the opening sentence, the then-and-now pairs and the decade bars. */
+.page{min-height:100vh}                                         /* the foot is not pushed down when the registry arrives */
+.now{display:grid;gap:1rem;margin-bottom:1.5rem}
+.now h1{font-size:1.25rem;color:var(--ink-2)}
+.say>p:first-child{font:600 clamp(1.5rem,1.15rem + 1.5vw,2.375rem)/1.25 var(--display);max-width:26em;text-wrap:balance}
+:lang(hi) .say>p:first-child{line-height:1.45}
+.marks{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin-top:.75rem;font-size:1.125rem}
+.marks li{display:flex;align-items:center;gap:.5rem}
+.marks.then{font-size:1rem;margin-top:.375rem}
+p.then{margin-top:1rem}
+.say .small{margin-top:.875rem}
+.say .btn{margin-top:1rem}
+
+.toc ol{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem;border-top:1px solid var(--edge)}
+.toc a{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px;padding:.25rem 0;border-bottom:1px solid var(--foil-3);font-weight:600;font-size:var(--t-s);line-height:1.3;text-decoration:none}
+.toc a:hover span{text-decoration:underline}
+.toc li{display:grid}
+.toc b{color:var(--ink)}
+
+.panel h2{scroll-margin-top:80px}
+.panel{scroll-margin-top:76px}
+#body>.panel,#body>.pair{margin-top:.75rem}
+.head{align-items:center}
+.head>.btn{flex:none;max-width:100%}
+.two{max-width:68ch;margin-block:.5rem .875rem;color:var(--ink-2)}
+#waitlist{margin-top:.875rem}
+#waitlist .btn{margin-top:.875rem}
+#waitlist time{color:var(--ink-2);font-size:var(--t-s)}
+#waitlist .st{margin-inline-end:.25rem}
+q{quotes:none;font-family:var(--display);font-weight:500;background:var(--foil);padding:.0625rem .375rem;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.go a{display:inline-block;padding:.375rem 0;margin-top:-.375rem;font-weight:600}
+:is(.ord,.items,.pend) a,#diffcheck a{display:inline-block;padding:.125rem 0;margin:-.125rem 0}
+
+/* then and now */
+.turn{display:grid;gap:.75rem;padding:1.25rem 0;border-top:1px solid var(--line)}
+.turn:last-child{padding-bottom:.5rem}
+.turn h3{font:700 1.125rem/1.35 var(--body);display:flex;flex-wrap:wrap;align-items:center;gap:.125rem .5rem;margin-bottom:.5rem}
+.turn h3>span:first-child{flex-basis:100%;font-weight:600;font-size:var(--t-s);color:var(--ink-2)}
+.turn .is>p+p{margin-top:.25rem}
+.turn .is>.pend{margin-top:.75rem;padding-inline-start:.75rem;border-inline-start:3px solid var(--edge)}
+.was b{display:inline-block}
+.was b::first-letter{text-transform:uppercase}
+.items{margin-top:.75rem;display:grid;gap:.5rem 1.5rem}
+.items li{line-height:1.4;overflow-wrap:anywhere}
+.items .small{display:block}
+summary{cursor:pointer;font-weight:600;color:var(--carbon-2);padding:.625rem 0;min-height:44px}
+details{margin-top:.25rem}
+details .items{margin-top:.25rem}
+#diffcheck{border-top:1px solid var(--line);padding-top:.875rem}
+
+/* decades: a bar of shares beside the counts it is made of */
+.dec .share svg{display:block;width:100%;height:16px;stroke:var(--sheet);stroke-width:2;stroke-linejoin:miter}
+.dec .share rect{vector-effect:non-scaling-stroke}
+.key{width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-inline-end:.375rem;stroke:none}
+.s-text-layer,.s-text-layer rect{fill:#4455c4}
+.s-patram,.s-patram rect{fill:#2a9bc4}
+.s-ai-reader,.s-ai-reader rect{fill:#8a6bb0}
+.s-court,.s-court rect{fill:#20242f}
+.s-list,.s-list rect{fill:#bcc3d1}
+.s-patram-pending,.s-patram-pending rect{fill:#a8611a}
+.dec th[scope=row]{color:var(--ink);font-size:1rem;white-space:nowrap}
+.dec .none{color:var(--ink-2)}
+#decades+.small{margin-top:.875rem}
+
+.pair{display:grid;gap:.75rem}
+.pair>.panel+.panel{margin-top:0}
+.pair h2{margin-bottom:.625rem}
+.pair h3{font:700 1.0625rem/1.4 var(--body);margin-top:.75rem}
+.pairs{margin:.625rem 0}
+.pairs dt,.pairs dd{padding:.5rem 0}
+.pairs dt{border-top:1px solid var(--line);color:var(--ink-2)}
+.pairs dd{font-weight:600;padding-top:0;font-variant-numeric:tabular-nums}
+.pairs .small{display:block;font-weight:400}
+.notyet{font:600 1.375rem/1.3 var(--display);margin-bottom:.5rem}
+.four{margin-top:.5rem}
+.four li{border-top:1px solid var(--line);padding:.5rem 0}
+.four .small{display:block}
+
+.files li{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 0;border-top:1px solid var(--line)}
+.files .btn{flex:none}
+#note{display:grid;gap:.875rem}
+.found{padding-top:.375rem}
+.many{max-height:240px;overflow:auto;padding:.375rem 0}
+.many .chip{text-align:start;border-radius:var(--r-s);padding:.375rem .75rem}
+.sheet{font:400 12pt/1.5 var(--body);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+
+@media (max-width:759.98px){
+  #waitlist .med{font-weight:600}
+  #waitlist .same{display:none}
+  .dec tr{display:grid;grid-template-columns:auto 1fr;gap:.125rem .75rem;align-items:center}
+  .dec :is(td,th){display:block;border:0}
+  .dec th[scope=row]{grid-column:1}
+  .dec .share{grid-column:1/-1;grid-row:2;padding:.375rem 0}
+  .dec td.r{grid-column:1/-1}
+  .dec td.none{display:none}
+  .dec td.r:last-child{grid-column:2;grid-row:1;text-align:end}
+}
+@media (min-width:760px){
+  .lab,.dec tbody .key{display:none}
+  .toc ol{grid-template-columns:repeat(3,1fr)}
+  .turn{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2rem}
+  .items{grid-template-columns:1fr 1fr}
+  #waitlist .ord{width:13rem}
+  #waitlist .med{width:32%}
+  #waitlist .go{width:10rem;white-space:nowrap}
+  .dec .share{width:28%;vertical-align:middle}
+  .dec td.r{white-space:nowrap}
+  .dec th[scope=row]{padding:.625rem .75rem;border-bottom:1px solid var(--line)}
+  .dec thead td{background:var(--foil-2);border-bottom:1px solid var(--edge)}
+  .pairs{display:grid;grid-template-columns:1fr auto}
+  .pairs dd{border-top:1px solid var(--line);padding:.5rem 0 .5rem 1.5rem;text-align:end}
+}
+@media (min-width:1080px){
+  .now{grid-template-columns:minmax(0,1fr) 20rem;gap:1rem 4rem;margin-bottom:2rem}
+  .now h1{grid-column:1/-1}
+  .toc ol{grid-template-columns:1fr}
+  .toc a{min-height:40px}
+  .pair{grid-template-columns:1fr 1fr}
+}
+@media (forced-colors:active){.dec rect,.key rect{stroke:CanvasText}}
+@media print{
+  .toc,.chips,#more,#files,#report,.go,#waitlist th:last-child,#desk{display:none}
+  .pair{display:block}
+  .panel{break-inside:auto}
+  #body>*,.pair>.panel+.panel{margin-top:1.5rem!important}
+  h2,h3,.head{break-after:avoid}
+  .turn{break-inside:avoid}
+  .dec rect{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .print-note main>:not(#sheet){display:none}
+  body:not(.print-note) #sheet{display:none}
+}

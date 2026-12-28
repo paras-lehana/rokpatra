@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stock check: a whole list against India's drug ban orders</title>
+<meta name="description" content="Paste a stock list or open a CSV or Excel file. Every line gets the gazette order that stops or restricts it, with the date and the page. The file stays on your computer.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f2a6b">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../app/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../app/fonts/eczar-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../ui/tokens.css">
+<link rel="stylesheet" href="../../ui/kit.css">
+<link rel="stylesheet" href="stock.css">
+<link rel="modulepreload" href="../../app/engine.js">
+<link rel="modulepreload" href="lines.js">
+<link rel="modulepreload" href="strings.js">
+<script type="module" src="../../ui/shell.js"></script>
+<script type="module" src="stock.js"></script>
+</head>
+<body>
+<rp-shell room="stock"></rp-shell>
+<p id="stuck" class="stuck panel" role="alert">This page did not load fully. <span lang="hi">पेज पूरा नहीं खुला।</span> <a class="btn" href="./">Load it again <span lang="hi">फिर से खोलें</span></a></p>
+<noscript><p class="page">This page needs JavaScript. The official orders are on cdsco.gov.in. <span lang="hi">इस पेज के लिए JavaScript चाहिए।</span></p></noscript>
+<main id="main" class="page" tabindex="-1">
+
+<section id="start" inert>
+  <div class="head"><div><h1 data-t="h1">Check a whole list</h1><p data-t="lede">Every line gets its order, date and page.</p></div>
+    <button type="button" class="btn" id="back" data-t="back" hidden>Back to the result</button></div>
+  <div id="kept" class="hatch kept" hidden></div>
+  <div class="start-cols">
+    <form id="paste" class="book" novalidate>
+      <label for="lines" data-t="linesLabel">One medicine on each line</label>
+      <textarea id="lines" class="ruled" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="lines-err" placeholder="nimesulide 200 mg tablet&#10;cefuroxime + serratiopeptidase&#10;ketoprofen injection for cattle"></textarea>
+      <p class="err" id="lines-err" role="alert" hidden></p>
+      <button class="btn main big" data-t="go">Check these lines</button>
+    </form>
+    <div class="start-side">
+      <section class="panel drop" id="drop">
+        <h2 data-t="fileTitle">Or open a file</h2>
+        <p class="small" id="kinds"></p>
+        <input type="file" id="file" class="vh" aria-describedby="kinds priv" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/comma-separated-values,text/tab-separated-values,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+        <label for="file" class="btn big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.500h9l5 5v12H5zM14 3.500v5h5M12 18v-6m-2.500 2.500L12 12l2.500 2.500"/></svg><span data-t="choose">Choose a file</span></label>
+        <p class="small" id="priv" data-t="filePrivate">The file is read on this device. It is not sent anywhere.</p>
+        <p class="err" id="file-err" role="alert" hidden></p>
+      </section>
+      <section class="panel sample">
+        <h2 data-t="sampleTitle">Sample list</h2>
+        <p class="small" data-t="sampleText">Made-up shop lines with every kind of answer.</p>
+        <button type="button" class="btn" id="sample" data-t="sampleGo">Open the sample</button>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section id="columns" class="panel" hidden></section>
+
+<section id="busy" class="panel busy" hidden>
+  <p class="busy-t" id="busy-t" role="status"></p>
+  <progress id="bar" max="1" aria-labelledby="busy-t"></progress>
+  <p class="small num" id="busy-n"></p>
+  <button type="button" class="btn" id="halt" data-t="stop">Stop</button>
+</section>
+
+<section id="out" hidden>
+  <div id="top" tabindex="-1"></div>
+  <div class="cols">
+    <div class="rail">
+      <div id="groups" role="group" data-t-label="groups" aria-label="Show"></div>
+      <div class="f"><label for="find" data-t="find">Search</label><input id="find" type="search" class="in" autocomplete="off" spellcheck="false" data-t-ph="findPh"></div>
+      <div class="f"><label for="sort" data-t="sort">Sort by</label><select id="sort" class="in"></select></div>
+    </div>
+    <div id="list" aria-live="off"></div>
+  </div>
+</section>
+</main>
+<div id="sheet" class="print-only"></div>
+</body>
+</html>

@@ -1,0 +1,6 @@
+.film{padding-block:clamp(1rem,3vw,2.5rem)}
+.film h1{margin:0 0 1rem}
+.film video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#1f2a6b;border-radius:.75rem}
+.film .acts{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.25rem 0 2rem}
+.film #said{max-width:62ch}
+.film #said p{margin:0 0 .75rem}
