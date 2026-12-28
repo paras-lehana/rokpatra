@@ -29,7 +29,7 @@ _RUNHEAD = re.compile(r"(?:\d{1,4}\s+)?THE\s+GAZETTE\s+OF\s+INDIA\s*:\s*EXTRAORD
 def iso(m):
     mon = m["m"].lower()
     month = int(mon) if mon.isdigit() else next(i for k, i in MONTHS.items() if k.startswith(mon[:3]))
-    day = int(re.sub(r"\s", "", re.sub(r"[Ili]", "1", m["d"].replace("O", "0").replace("o", "0"))))
+    day = int(re.sub(r"\s", "", re.sub(r"[IilLıİ]", "1", m["d"].replace("O", "0").replace("o", "0"))))
     return f"{int(m['y'].replace('O', '0').replace('o', '0')):04d}-{month:02d}-{day:02d}" if 1 <= month <= 12 and 1 <= day <= 31 else None
 
 

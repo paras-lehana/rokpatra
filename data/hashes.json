@@ -1,5 +1,5 @@
 {
- "frozen_at": "2026-12-28T07:19:15+05:30",
+ "frozen_at": "2026-12-28T09:29:08+05:30",
  "images": {
   "data/pages/GSR-180E-2020_p1.png": "3a2e3d9c5fb0c97b0c12b0b959908bdb20ebdc0c8d83dac271276ad9a19840ff",
   "data/pages/GSR-180E-2020_p2.png": "e7fc69ee2e5bf991867a8107810bc2d88aae19960cecacf899013c4e3a7063c4",
@@ -372,8 +372,16 @@
   "rokpatra/normalise.py": "1052612e80153c2b4f46a852b832f6a446682b444d5df26544721fd4ab96542d",
   "rokpatra/parse.py": "e1ef8e41ec1f1028e707468a5ebe892f4e7f4415cc63dc0302280bd85a283a28",
   "rokpatra/prompts.py": "2fb3d5b22e1ca8ae44bdb374bc6a31f51c5a3c9d716051b7f68b7831d3d1cf07",
-  "rokpatra/rules.py": "5e36b7f6b43861edab06b9e21b2ef2cd349b9b0172491f57f77ba8abbee7c538",
+  "rokpatra/rules.py": "94c733c4fb68d54714a9315983cbc3169b9cdaa841455e6194cb7b1003c28cd0",
   "scripts/freeze.py": "e4fd7fb768a2c39df6c8a4d5a1ff6b593aa6fd0b6bb820a742324aaee7015ba1"
  },
- "history": []
+ "history": [
+  {
+   "frozen_at": "2026-12-28T07:19:15+05:30",
+   "replaced_because": "One line of rokpatra/rules.py. The program stopped with an error on a day that ordinary OCR (Tesseract, baseline B1) wrote as 'L0' on one photocopied stress page. The capital L is now read as 1, as the small l and the capital I already were. Found when the finished readings were scored for the first time; no table had been made. Of 1,106 saved texts, 1,103 give exactly the same fields before and after, and the 3 others, all from Tesseract, stopped the old line. No answer of Patram is touched.",
+   "changed": [
+    "code rokpatra/rules.py has changed"
+   ]
+  }
+ ]
 }

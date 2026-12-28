@@ -11,7 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from rokpatra.drugs import parse_combo, parse_strength  # noqa: E402
-from rokpatra.rules import FIELDS, extract_fields, split_orders  # noqa: E402
+from rokpatra.rules import FIELDS, extract_fields, find_date, split_orders  # noqa: E402
 
 ACT = "of the Drugs and Cosmetics Act, 1940 (23 of 1940), the Central Government hereby "
 G82 = """No. 71] NEW DELHI, THURSDAY, FEBRUARY 10, 2011/MAGHA 21, 1932
@@ -151,3 +151,8 @@ def test_a_copy_that_lost_hereby_is_still_read():
     assert f["action"] == "prohibit"
     told = "G.S.R. 2(E).—Whereas the Central Government in exercise of the powers conferred by Section 26A of the said Act prohibits the drug vide G.S.R. 1(E) with immediate effect;"
     assert extract_fields(told)["action"] != "prohibit"
+
+
+@pytest.mark.parametrize("text, day", [("the L0th March, 2020", "2020-03-10"), ("the 2lst March, 2020", "2020-03-21"), ("the I2th March, 2020", "2020-03-12")])
+def test_a_day_that_ocr_wrote_with_a_letter_is_a_day_and_not_a_crash(text, day):
+    assert find_date(text) == day
