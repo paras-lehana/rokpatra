@@ -73,5 +73,6 @@
   {"decade":2020,"text-layer":192,"list":14,"court":9,"patram":0,"patram-pending":0,"ai-reader":0}
  ],
  "first_page_read":{"date":"2013-05-23","before":{"text-layer":0,"list":5,"court":0,"patram":0,"patram-pending":13,"ai-reader":88}},
+ "patram_look":{"orders":579,"compared":2310,"accepted":1356,"accepted_other":0},
  "watch":{"looked_at":"2026-12-28T01:59:53+05:30","rows":589,"pages":[{"page":"gazette","url":"https://cdsco.gov.in/opencms/opencms/en/Notifications/Gazette-Notifications/","rows":509,"error":null},{"page":"banned_list","url":"https://cdsco.gov.in/opencms/opencms/en/consumer/List-Of-Banned-Drugs/","rows":1,"error":null},{"page":"fdc","url":"https://cdsco.gov.in/opencms/opencms/en/Drugs/FDC/","rows":79,"error":null}],"asked":74,"unchanged":74,"could_not_check":[{"what":"2018 october 30 GSR 1074E Prohibition of import of Rapid Diagnostic Tests for MalariaSection 10A","url":"https://cdsco.gov.in/opencms/opencms/system/modules/CDSCO.WEB/elements/download_file_division.jsp?num_id=MjA3NA==","reason":"the site answered with error 404"}],"relevant":74,"relevant_held":58,"cannot_tell":281}
 }

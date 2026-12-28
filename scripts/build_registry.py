@@ -652,7 +652,7 @@ def single_orders():
     one("2018-Aug-21_", "amend", "G.S.R. 794(E)", "2018-08-21", [{"key": oxy[0]["key"]}], 2, [("G.S.R. 411(E)", "2018-04-27")],
         what="Changed by G.S.R. 794(E): the clauses on whom the makers may supply and on retail chemists are replaced")
     one("2018-Aug-21_", "notice", "G.S.R. 795(E)", "2018-08-21", [{"key": oxy[0]["key"]}], 3, what="Noted: G.S.R. 795(E) moves oxytocin from Schedule H to Schedule H1 from 1 September 2018",
-        quote="In Schedule H the entry at serial number 382 relating to Oxytocin shall be omitted")
+        quote="In Schedule H the entry at serial number 382 relating to Oxytocin shall be omitted", effective="2018-09-01")
     imp = "Import only, under section 10A."
     ox_imp = one("GSR_390", "prohibit", "G.S.R. 390(E)", "2018-04-24", [dict(text="Oxytocin and its formulation in any name or manner", ings=["oxytocin"], match="class", species="both", cond=imp)], 2,
                  [("G.S.R. 577(E)", "1983-07-23")], what="Prohibited by G.S.R. 390(E): import only")

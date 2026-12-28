@@ -241,7 +241,7 @@ def evaluation(summary):
 
 
 # ---- both files ----------------------------------------------------------------------------------------------------------------------------------
-def build(registry, events, watch, summary, official):
+def build(registry, events, watch, summary, official, look=None):
     entries = {x["id"]: x for x in registry["entries"]} if registry else {}
     count = lambda key: dict(Counter(x[key] for x in entries.values()).most_common()) if registry else None  # noqa: E731
     years, decades, differences, unexplained, missing = defaultdict(lambda: defaultdict(set)), defaultdict(Counter), [], [], []
@@ -283,6 +283,7 @@ def build(registry, events, watch, summary, official):
             "rows": len(official["rows"]), "found": len(official["rows"]) - len(missing), "missing": [{k: m[k] for k in ("row", "page", "text", "orders")} for m in missing]},
         "decades": [{"decade": d, **{k: decades[d][k] for k in READER.values()}} for d in sorted(decades)],
         "first_page_read": first and {"date": first, "before": {k: before[k] for k in READER.values()}},
+        "patram_look": look and {"orders": look["read"], **{k: look["answers"]["all"][k] for k in ("compared", "accepted", "accepted_other")}},
         "watch": watch and {"looked_at": watch["looked_at"], "rows": sum(p["rows"] for p in watch["pages"]), "pages": [{k: p[k] for k in ("page", "url", "rows", "error")} for p in watch["pages"]],
                             "asked": watch["files_we_hold"]["asked"], "unchanged": watch["files_we_hold"]["unchanged"], "could_not_check": watch["could_not_check"],
                             "relevant": watch["coverage"]["likely_relevant"], "relevant_held": watch["coverage"]["likely_relevant_in_our_data"],
@@ -307,7 +308,7 @@ def main():
             sys.exit("CDSCO's list is not on this computer. Run scripts/watch_gazette.py --fetch first.")
         write(LIST, read_list(pdf))
     facts, room = build(load(ROOT / "registry/registry.json"), load(ROOT / "registry/events.jsonl", lines=True), load(ROOT / "results/watch.json"),
-                        load(ROOT / "results/summary.json"), load(LIST))
+                        load(ROOT / "results/summary.json"), load(LIST), load(ROOT / "results/witness.json"))
     write(ROOT / "ui/facts.json", facts)
     write(ROOT / "work/registry/room.json", room)
     show = lambda v: len(v) if isinstance(v, list) else v  # noqa: E731

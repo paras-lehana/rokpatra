@@ -9,6 +9,11 @@ action and drugs are compared with the registry's lines of that order. Every ord
   not_sure    no value speaks against the registry, but the gate does not accept one, or something is missing
   not_read    no answer yet, or an answer that holds none of the values
 
+"answers" counts the single answers behind that: how many of Patram's own (reading A) are another value than the registry's, and how many
+of the accepted ones are. It is an extra check, not a test. The registry is no hand-checked key: for these orders it holds what plain code
+read from the PDF's text, and the same code also sorts the words of reading B. "answers" has the Hindi check always on, as for anybody
+who has only the picture. The groups above leave it out where the only Hindi number on the page is known to be the next order's.
+
 A person decides about "differ" and "not_sure". Code settles nothing here and does not touch the registry.
 Usage: python scripts/compare_witness.py [--cache FOLDER] [--out results/witness.json]
 """
@@ -105,16 +110,19 @@ def judge_order(doc, slot, events, thresholds):
     # When the only Hindi number on these pages is the next order's, it says nothing about this one.
     off = () if doc.get("own_hindi_number", True) else ("hindi",)
     got = judge(slot, thresholds, off=off) if slot else {}
+    picture_only = judge(slot, thresholds) if slot and off else got
     if not any(patram_value(f, got[f][r]) is not None for f in FIELDS if got for r in "ab"):
         return dict(group="not_read", answered=bool(slot), fields=[])
     fields = [x for f in FIELDS if want[f] is not None for x in [compare_field(f, got[f], want[f])] if x]
+    answers = {f: dict(accepted=x["status"] == "accept", first_same=patram_value(f, x["a"]) == want[f], same=patram_value(f, x["value"]) == want[f])
+               for f, x in picture_only.items() if f in FIELDS and want[f] is not None}
     if not events:
         fields.append(dict(field="registry", registry=None, patram_a=shown(patram_value("drugs", got["drugs"]["a"])), patram_b=shown(patram_value("drugs", got["drugs"]["b"])),
                            gate=got["drugs"]["status"], group="not_sure", why=NO_LINE))
     group = "differ" if any(x["group"] == "differ" for x in fields) else "not_sure" if fields else "both_agree"
     printed = [{"text": s["text"]} for e in events for s in e["subjects"] if s.get("text")]
     same_words = want["drugs"] is None or norm_drugs(printed) == norm_drugs(got["drugs"]["value"])
-    return dict(group=group, answered=True, fields=fields, other_words=None if same_words or group != "both_agree" else
+    return dict(group=group, answered=True, fields=fields, answers=answers, other_words=None if same_words or group != "both_agree" else
                 dict(registry=[p["text"] for p in printed], patram=[d.get("text") for d in got["drugs"]["value"]]))
 
 
@@ -139,14 +147,39 @@ def load_answers(cache, docs, sources=REAL_SOURCES):
     return {d: max(sorted(runs.items()), key=lambda x: len(x[1])) for d, runs in found.items()}, dict(left)
 
 
+def lines_of(listed, by_order):
+    """(the registry's lines of an order, listed_as). CDSCO files some old orders under another day than the one printed on them;
+    then the registry's day counts, as long as it has only one day in that year for that number."""
+    key = listed["notification_no"], listed["date"]
+    days = {d for no, d in by_order if no == key[0] and d[:4] == key[1][:4]}
+    if key not in by_order and len(days) == 1:
+        listed = dict(listed, date=days.pop(), filed_under=key[1])
+    return by_order.get((key[0], listed["date"]), []), listed
+
+
+def count_answers(rows):
+    """Per field and in all: compared, patram_other (reading A gives another value than the registry), accepted, accepted_other,
+    held (for a person, or left empty) and held_same (reading A was the registry's value all the same: what the caution costs)."""
+    names = "compared", "patram_other", "accepted", "accepted_other", "held", "held_same"
+    n = {f: dict.fromkeys(names, 0) for f in (*FIELDS, "all")}
+    for f, x in ((f, x) for row in rows for f, x in row.items()):
+        for c in n[f], n["all"]:
+            for name, yes in zip(names, (True, not x["first_same"], x["accepted"], x["accepted"] and not x["same"], not x["accepted"], not x["accepted"] and x["first_same"])):
+                c[name] += yes
+    return n
+
+
 def report(docs, answers, by_order, thresholds):
     """The numbers and lists for one set of orders."""
+    single = []
     out = dict(asked=len(docs), read=0, **dict.fromkeys(GROUPS, 0), not_sure_because=Counter(), by_pdf={}, differences=[], unsure=[],
                empty_answers=[], agreed=[], agreed_in_other_words=[])
     for d in docs:
-        events = by_order.get((d["listed_as"]["notification_no"], d["listed_as"]["date"]), [])
+        events, listed = lines_of(d["listed_as"], by_order)
+        d = dict(d, listed_as=listed)
         run, slot = answers.get(d["doc_id"], (None, {}))
         r = judge_order(d, slot, events, thresholds)
+        single.append(r.get("answers", {}))
         out[r["group"]] += 1
         out["read"] += r["group"] != "not_read"
         pdf = out["by_pdf"].setdefault(Path(d["src"]).name, dict(asked=0, **dict.fromkeys(GROUPS, 0)))
@@ -166,7 +199,7 @@ def report(docs, answers, by_order, thresholds):
             if r["group"] == "not_sure":
                 out["not_sure_because"].update({c for x in r["fields"] for c in codes({"reasons": x["why"].split("; ")})})
     out["not_sure_because"] = dict(out["not_sure_because"].most_common())
-    return out
+    return dict(answers=count_answers(single), **out)
 
 
 def compare(base=ROOT, cache=None, sources=REAL_SOURCES):
@@ -193,6 +226,9 @@ def table(res):
     out += [row("single files", single)] if single else []
     out += [row("all orders that code read from text", res), row("old orders that exist only as pictures", res["old_orders"])]
     for name, r in (("text", res), ("old", res["old_orders"])):
+        n = r["answers"]["all"]
+        out.append(f"answers ({name}): {n['compared']} compared, {n['patram_other']} of Patram's own are another value; "
+                   f"{n['accepted']} accepted, {n['accepted_other']} of them another value; {n['held']} held back, {n['held_same']} of them were the same")
         if r["not_sure_because"]:
             out.append(f"not sure ({name}), orders by reason: " + ", ".join(f"{k} {n}" for k, n in r["not_sure_because"].items()))
     return "\n".join(out + [f"{why}: {n}" for why, n in res["left_out"].items()])

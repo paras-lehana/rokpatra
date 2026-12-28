@@ -76,6 +76,18 @@ On 40 test documents with 320 fields, RokPatra accepted 209 fields, 3 of them wr
 All tables, by field and by kind of page: [`results/tables.md`](results/tables.md). Rules, pages and gold answers were frozen at 07:19 IST on 28 December 2026, before Patram read a test page. One line was changed at 09:29, when the answers were already saved: scoring had stopped on a day that Tesseract wrote as "L0". No answer of Patram is touched ([`data/hashes.json`](data/hashes.json), last lines). Threshold 0.7.
 <!-- results:end -->
 
+<!-- witness:start -->
+**An extra look at the registry, not a test.** After the test Patram read page pictures of 579 more orders, in its 4-bit version and without the OCR check. We compared number, date, action and medicines with the registry,
+which plain code had made from the text inside the PDFs. Of 2,310 answers the checks accepted 1,356, and none of them differs. They held back 954: 90 did differ, 864 were the same after all.
+Read it with its limits:
+- 568 of the 579 orders come from four gazette files that our code was written on, and their wording repeats. The pictures are clean. The same code reads the PDF text and sorts Patram's second reading.
+- The other four fields are not compared. The three wrong answers of the test were in those. Of the medicine answers, 248 of 573 were accepted. Spellings and salts are brought to one name first, and dosage forms are not compared.
+- On 34 old orders that exist only as pictures, 5 of 71 accepted answers differ, all on whether an order "amends" or "prohibits".
+
+An AI reader then went through all 116 orders with a difference, with the PDF text and, where needed, the page picture. It found no wrong number, order date, action or medicine in the registry, but one wrong start day (G.S.R. 795(E) of 2018), now corrected.
+No line of the registry rests on Patram alone. `python scripts/compare_witness.py` counts again from the saved answers, and [`results/witness.json`](results/witness.json) lists every difference.
+<!-- witness:end -->
+
 Every answer of the test, one mark each (`python scripts/draw_answers.py` draws it from the saved answers):
 
 ![All 320 answers. Above, Patram alone: 60 wrong. Below, RokPatra: 209 accepted, 3 of them wrong, 111 to a person or left empty.](results/answers.svg)
@@ -136,7 +148,7 @@ The registry holds <!-- n:entries -->778<!-- /n --> medicines and combinations, 
 page was checked up to its file of <!-- n:until -->4 December 2026<!-- /n -->. Every line says who read it: plain code from the clean text of the PDF (<!-- n:code -->969<!-- /n --> lines), an AI reader
 that is not Patram from pictures of old pages (<!-- n:ai -->88<!-- /n -->), CDSCO's own lists where we hold no page (<!-- n:list -->24<!-- /n -->), court decisions (<!-- n:court -->25<!-- /n -->), and Patram (<!-- n:patram -->0<!-- /n -->). <!-- n:pending -->18<!-- /n --> lines were
 read once, by that AI reader, and wait for a second reading.
-<!-- witness:start --><!-- witness:end -->Each line names its order, its page where there is one, how it was read, and what changed it later. Orders and court decisions are separate dated events, so any past date can be asked.
+Each line names its order, its page where there is one, how it was read, and what changed it later. Orders and court decisions are separate dated events, so any past date can be asked.
 The date of an order is the day printed on it. The gazette issue can come some days later, and the source then names the day of the issue. The 156 orders of 2 August 2024 are in the issue of 12 August, which
 went online on 21 August 2024. For a sale between those days a lawyer has to say which day counts.
 

@@ -153,7 +153,7 @@ def test_small_readers_of_the_watch_file():
 
 # ---------------------------------------------------------------- the real files
 def test_the_facts_file_is_fresh():
-    facts, room = bf.build(read("registry/registry.json"), read("registry/events.jsonl", True), bf.load(ROOT / "results/watch.json"), bf.load(ROOT / "results/summary.json"), bf.load(bf.LIST))
+    facts, room = bf.build(read("registry/registry.json"), read("registry/events.jsonl", True), bf.load(ROOT / "results/watch.json"), bf.load(ROOT / "results/summary.json"), bf.load(bf.LIST), bf.load(ROOT / "results/witness.json"))
     again = "Out of date. Run: python scripts/build_facts.py"
     assert json.loads(json.dumps(facts)) == read("ui/facts.json"), again
     assert json.loads(json.dumps(room)) == read("work/registry/room.json"), again

@@ -62,7 +62,7 @@ Run at 390x844 and 1366x768.
 - Browser tests above, with screenshots looked at
 
 ## Known operational notes
-- After a registry change, in this order: `scripts/build_registry.py --check`, the same without `--check`, `node app/build.mjs`, `scripts/build_passages.py`, `work/orders/make_sources.py`, `scripts/build_facts.py`. The builder writes nothing while one of its own checks fails.
+- After a registry change, in this order: `scripts/build_registry.py --check`, the same without `--check`, `node app/build.mjs`, `scripts/build_passages.py`, `work/orders/make_sources.py`, `scripts/compare_witness.py`, `scripts/build_facts.py`. The builder writes nothing while one of its own checks fails.
 - `data/manifest_new.csv` lists the files in `data/gazettes/new/` that the registry uses. `fetch_gazettes.py` rewrites `manifest.csv`, so a file the watcher found does not belong there.
 - S.O. 4489(E) of 7 September 2018 was corrected on 25 September 2018 (chloramphenicol to clotrimazole). It has two entries, and the answer for each day is written down in `swapped()` in `scripts/build_registry.py`. A correction is never carried back to the first day of the order.
 - An order that a court stayed before its first day does not end the stay on that day (`held_back()` in `rokpatra/events.py`; oxytocin, G.S.R. 411(E)).

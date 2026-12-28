@@ -44,6 +44,7 @@ const STEPS_HI = [
   rule('Changed by NO: the clauses on whom the makers may supply and on retail chemists are replaced', m => `${m[1]} से बदलाव: कंपनियाँ किसे दवा दे सकती हैं और दवा दुकानों वाली बात, ये दोनों हिस्से बदले गए`),
   rule(`Changed by NO: the order starts on DAY, not on ${DAY}`, m => `${m[1]} से बदलाव: आदेश ${dayLong(m[2], 'hi')} से शुरू होगा, ${dayLong(m[3], 'hi')} से नहीं`),
   rule('Noted: NO was to start on this day, but the court has stayed it', m => `दर्ज: ${m[1]} इस दिन से शुरू होना था, लेकिन अदालत ने इसे स्थगित कर रखा है`),
+  rule('Noted: NO moves (.+) from Schedule (\\w+) to Schedule (\\w+) from DAY, printed on (\\d{4}-\\d\\d-\\d\\d)', m => `दर्ज: ${m[1]} ने दवा को ${dayLong(m[5], 'hi')} से शेड्यूल ${m[3]} की जगह शेड्यूल ${m[4]} में रखा, जो ${dayLong(m[6], 'hi')} को छपा था`),
   rule('Noted: NO moves (.+) from Schedule (\\w+) to Schedule (\\w+) from DAY', m => `दर्ज: ${m[1]} ने दवा को ${dayLong(m[5], 'hi')} से शेड्यूल ${m[3]} की जगह शेड्यूल ${m[4]} में रखा`),
   rule('Corrected by NO: the English half printed the number (\\d+), read (\\d+)', m => `${m[1]} से सुधार: अंग्रेज़ी हिस्से में नंबर ${m[2]} छप गया था, सही नंबर ${m[3]} है`),
   rule('Corrected by NO: for (.+) read (.+)', m => `${m[1]} से सुधार: ${m[2]} की जगह ${m[3]} पढ़ें`),

@@ -114,6 +114,9 @@ function decades() {
   const first = room.first_page_read;
   if (!room.decades.length) { $('readsay').textContent = t('readNil'); return; }
   if (first) $('readsay').textContent = t('readSay', { date: day(first.date), ai: first.before['ai-reader'], list: first.before.list, pending: first.before['patram-pending'] });
+  const look = room.patram_look;
+  $('looksay').hidden = !look || look.accepted_other > 0;                  // the sentence below is only true while no accepted answer differs
+  if (look) $('looksay').textContent = t('lookSay', { orders: look.orders, accepted: look.accepted.toLocaleString('en-IN'), compared: look.compared.toLocaleString('en-IN') });
   const total = d => READERS.reduce((n, r) => n + d[r], 0), key = r => `<svg class="key s-${r}" viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" rx="3"/></svg>\u2060`;
   const row = d => {
     let x = 0;
