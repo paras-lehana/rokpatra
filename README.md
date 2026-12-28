@@ -192,7 +192,7 @@ python scripts/watch_gazette.py --fetch       # look for new and silently replac
 
 ## Models, data and thanks
 
-- **Patram 1.5**, **Shrutam-2** and **Sooktam 2** by [BharatGen](https://bharatgen.com/). The weights are not in this repository; get them from the model pages under their terms. The model revision we used is in `kaggle/run_patram.py`.
+- **Patram 1.5**, **Shrutam-2** and **Sooktam 2** by [BharatGen](https://bharatgen.com/). Patram reads the pages, Sooktam 2 speaks the recorded sentences of the app, and Shrutam-2 checked those clips in the Indian languages (openai/whisper-small checked the English ones). The weights are not in this repository; get them from the model pages under their terms. The model revision we used is in `kaggle/run_patram.py`.
 - Gazette pages are public documents from [CDSCO](https://cdsco.gov.in/) and the [e-Gazette](https://egazette.gov.in/). Every order links to its official file. A few court steps rest on a news report or a copy, and say so.
 - Sample stock lists and packs are made up. There is no patient data in this repository.
 - Font: Eczar, SIL Open Font License.
