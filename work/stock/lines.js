@@ -1,6 +1,6 @@
 // From a table to answers, without a screen: which column holds what, what one line says, and which group its answer goes to.
 // The answer itself always comes from app/engine.js. Used by the worker, by the page and by the tests.
-import { check, parseQuery, parseStrength, knownNames, plainPack, eventStatus, TEST_KINDS } from '../../app/engine.js';
+import { check, parseQuery, parseStrength, knownNames, readNames, plainPack, eventStatus, TEST_KINDS } from '../../app/engine.js';
 import { answerKey } from '../../ui/status.js';
 import { standing } from '../orders/logic.js';
 import { excelDay } from '../lib/table_file.js';
@@ -41,7 +41,7 @@ export function reader(registry) {
   return text => {
     const t = tidy(text);
     if (!t || t.length > MAX_TEXT) return false;
-    const q = parseQuery(t, registry.aliases);
+    const q = readNames(t, registry, known);
     return !q.number && q.ingredients.length > 0 && q.ingredients.every(i => known.has(i.name));
   };
 }
@@ -165,7 +165,7 @@ export function readLine(row, { map, width, kind }, opts, ctx, fix = {}) {
   const line = { n: row.n, product, batch: col('batch'), qty: col('qty'), bill: col('bill'), supplier: col('supplier'), formRaw: col('form'), ageRaw: col('age'), dateRaw: col('date'), date: null, dateNote: null, note: null, unknown: [], parts: [], query: null };
   const day = parseDate(line.dateRaw, opts.order);
   if (day && day <= today) line.date = day; else if (line.dateRaw) line.dateNote = day ? 'future' : 'bad';   // today is used then, and the line says so
-  const read = text => parseQuery(tidy(text), registry.aliases), good = q => !q.number && q.ingredients.length && q.ingredients.every(i => known.has(i.name));
+  const read = text => readNames(tidy(text), registry, known), good = q => !q.number && q.ingredients.length && q.ingredients.every(i => known.has(i.name));
   let source = fix.text ?? written, q = null;
   if (!source && product) {                                                    // only a product name: it may be the generic name, or carry it in brackets
     const inside = /\(([^()]{4,})\)[^()]*$/.exec(product)?.[1];
@@ -229,8 +229,8 @@ export function answerer(registry, today) {
   const known = knownNames(registry), memo = new Map(), byId = new Map(registry.entries.map(e => [e.id, e])), part = narrow(registry);
   const ages = [...new Set(registry.entries.flatMap(e => [e.age_below, e.condition_fields?.age_from]).filter(x => x != null))].sort((a, b) => a - b);
   const unread = { key: 'unread', group: 'unread' }, read = new Map();
-  const nameOf = typed => {                                                    // the name parseQuery gives it: "multivitamin" is the group "vitamin"
-    if (!read.has(typed)) read.set(typed, parseQuery({ ingredients: [{ name: typed }] }, registry.aliases).ingredients[0].name);
+  const nameOf = typed => {                                                    // the name check() gives it: "multivitamin" is the group "vitamin", "b6" is pyridoxine
+    if (!read.has(typed)) read.set(typed, readNames({ ingredients: [{ name: typed }] }, registry, known).ingredients[0].name);
     return read.get(typed);
   };
   const one = (query, on) => {

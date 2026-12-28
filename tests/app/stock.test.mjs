@@ -225,7 +225,28 @@ test('a strength outside the conditions of a restriction is told', () => {
   assert.equal(x.group, 'cond'); assert.deepEqual(x.a.misses, ['strength']);
 });
 
+test('a group of medicines, an age in words and a bare M are read as the check page reads them', () => {
+  const groups = { 'Ibuprofen 400mg + Multivitamin': 'person', 'Pain killer + Diazepam 5mg': 'person', 'आयुर्वेदिक दवा + paracetamol': 'person', 'Vitamin B1 + B6 + B12': 'stop', 'Codeine 10mg+CPM4mg syrup 100 ml': 'stop',
+    'Nimesulide 50mg/5ml suspension for children below 12 years': 'stop', 'Nimesulide suspension for infants 60 ml': 'stop', 'Nimesulide 100 mg tablet for age above 12 years': 'outside', 'Nimesulide 100 mg tablet': 'ask',
+    'rosiglitazone for human & cattle': 'stop', 'chlorpheniramine + phenylephrine for human and cattle': 'cond' };
+  for (const [text, group] of Object.entries(groups)) assert.equal(one(text).group, group, text);
+  const aged = age => one(`Ingredients\tStrength\tForm\tPatient age\nNimesulide\t100 mg\tTablet\t${age}`).group;
+  for (const age of ['45 M', '45M', '45/M', '6M']) assert.equal(aged(age), 'ask', `${age} may be a man of 45`);
+  assert.deepEqual(['45 Y', '6 months', '६ माह'].map(aged), ['outside', 'stop', 'stop']);
+});
+
 /* ---------- the answers are the engine's answers ---------- */
+test('every pinned question that fits on one line gets the answer of check()', () => {
+  const cases = JSON.parse(readFileSync(new URL('../../data/lookup_cases.json', import.meta.url), 'utf8')).cases.filter(c => typeof c.query === 'string' && c.query.trim() && !c.on);
+  let n = 0;
+  for (const { query } of cases) {
+    const [x, more] = paste(query);
+    if (more || x.line.note) continue;                                          // several cells, or a name we do not know: then the line has no answer
+    const r = check(query, registry, TODAY); n++;
+    assert.equal(x.a.key, r.result === 'CONDITIONAL' && !r.ask.length ? 'outside' : answerKey(r), query);
+  }
+  assert.ok(n > 200);
+});
 test('the shortened registry gives the same answers as the whole one', () => {
   const part = narrow(registry), pool = [...new Set(registry.entries.flatMap(e => e.ingredients.map(i => i.name)))];
   let seed = 7;

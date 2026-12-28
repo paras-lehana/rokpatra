@@ -467,6 +467,12 @@ export function respelt(name, aliases, known) {
   const ways = [name.replaceAll('sulph', 'sulf'), ...(/^(?:[acek]|[bdk][0-9]{1,2})$/.test(name) ? [`vitamin ${name}`] : [])].map(x => canonical(x, aliases));
   return ways.find(x => known.has(x)) ?? name;
 }
+/** parseQuery(), with every name in the spelling of the registry: what check() reads. */
+export function readNames(query, registry, known = knownNames(registry)) {
+  const q = parseQuery(query, registry.aliases);
+  for (const i of q.ingredients) if (!known.has(i.name)) i.name = respelt(i.name, registry.aliases, known);
+  return q;
+}
 function suggestions(name, registry, known) {
   if (name.length < 4) return [];
   const limit = name.length < 6 ? 1 : 2;
@@ -762,10 +768,9 @@ function byNumber(q, registry, onDate) {
 }
 
 export function check(query, registry, onDate = null) {
-  const q = parseQuery(query, registry.aliases), { entries } = registry;
+  const known = knownNames(registry), q = readNames(query, registry, known), { entries } = registry;
   if (q.number) return byNumber(q, registry, onDate);
-  const ings = q.ingredients, known = knownNames(registry);
-  for (const i of ings) if (!known.has(i.name)) i.name = respelt(i.name, registry.aliases, known);
+  const ings = q.ingredients;
   const unknown = ings.filter(i => !known.has(i.name));
   if (!ings.length || unknown.length) {
     const names = unknown.map(i => i.typed), near = Object.fromEntries(unknown.map(i => [i.typed, suggestions(i.name, registry, known)]));

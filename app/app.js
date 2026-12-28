@@ -1,4 +1,4 @@
-import { ACTIVE, check, parseCombo, parseQuery, parseStrength, canonical, buildIndex, suggest, closest, plainPack, eventStatus, FORMS, GROUP_NAMES } from './engine.js';
+import { ACTIVE, check, parseCombo, parseQuery, parseStrength, canonical, buildIndex, suggest, closest, plainPack, eventStatus, respelt, FORMS, GROUP_NAMES } from './engine.js';
 import { LANGS, PRINTED, loadLang, translator, unitName } from './strings.js';
 import { SAMPLES } from './samples.js';
 import { amounts } from './amounts.js';
@@ -96,7 +96,7 @@ function setupLang() {
 }
 
 /* ---------- the strip ---------- */
-const isKnown = name => idx ? idx.known.has(canonical(name, reg.aliases)) : true;
+const isKnown = name => idx ? idx.known.has(respelt(canonical(name, reg.aliases), reg.aliases, idx.known)) : true;
 function addItems(list) {
   const fresh = [];
   for (const it of list) {
