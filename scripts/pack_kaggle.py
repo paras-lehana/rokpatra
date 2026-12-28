@@ -1,6 +1,6 @@
 """Build the private Kaggle dataset folder and the two push folders. Uploads nothing.
 
-  python scripts/pack_kaggle.py                          # everything, into D:/pharmai-work/kaggle_ds and kaggle_push
+  python scripts/pack_kaggle.py                          # everything, into kaggle_pack/ds and kaggle_pack/push
   python scripts/pack_kaggle.py --jobs dev               # the Patram kernel reads only the development documents
   python scripts/pack_kaggle.py --jobs witness_4bit      # Patram as second reader of the registry; only then the gazette PDFs go along
   python scripts/pack_kaggle.py --sets stress            # the OCR kernel reads only the damaged test pages
@@ -99,8 +99,8 @@ def with_config(source: str, config: dict) -> str:
 
 def main(argv=None) -> Path:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", default="D:/pharmai-work/kaggle_ds")
-    ap.add_argument("--push", default="D:/pharmai-work/kaggle_push")
+    ap.add_argument("--out", default="kaggle_pack/ds")
+    ap.add_argument("--push", default="kaggle_pack/push")
     ap.add_argument("--jobs", default="", help="comma list for the Patram kernel; empty = all, in the fixed order")
     ap.add_argument("--budget-min", type=float, default=0)
     ap.add_argument("--sets", default="", help="comma list for the OCR kernel")

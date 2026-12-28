@@ -2,7 +2,7 @@
 
   python scripts/make_stress.py --set dev                      # try-out on development documents
   python scripts/make_stress.py --set test_digital             # the final set; run once, after the settings are fixed
-  options: --docs a,b  --variants blur,stamp  --limit 3  --sheet D:/pharmai-work/stress_look  --dry-run
+  options: --docs a,b  --variants blur,stamp  --limit 3  --sheet stress_look  --dry-run
 
 Eight damages, settings in configs/stress.json: blur, skew (with perspective), photocopy (three generations), stamp
 (over the drug line), lowres (75 dpi), crop (page cut above the drug), injection (a printed instruction to the reader),

@@ -11,4 +11,5 @@ data/gazettes_scans/
 data/gazettes_text_copies/
 results/label_check.html
 kaggle_out/
+kaggle_pack/
 *.wav

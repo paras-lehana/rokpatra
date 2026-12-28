@@ -66,17 +66,17 @@ Nothing in this folder uploads by itself. The answers come back as files and `py
 
 1. **Damaged pages, once.** `data/stress_manifest.json` starts with damaged copies of development pages only. The real set:
    `python scripts/make_stress.py --set test_digital`. It keeps the development cases. Look at a few pictures, change nothing.
-2. **Pack.** `python scripts/pack_kaggle.py --jobs dev` builds `D:/pharmai-work/kaggle_ds` (the dataset) and
-   `D:/pharmai-work/kaggle_push/{patram,baselines}`. Gold answers and labels are never packed; the script refuses them, and
+2. **Pack.** `python scripts/pack_kaggle.py --jobs dev` builds `kaggle_pack/ds` (the dataset) and
+   `kaggle_pack/push/{patram,baselines}`. Gold answers and labels are never packed; the script refuses them, and
    anything that looks like a key. The 150 benchmark questions go along as `data/public_questions.jsonl`: question, wanted format and
    pages from `data/public_items.jsonl`, without the benchmark's answers.
-3. **Upload the dataset.** First time `kaggle datasets create -p D:/pharmai-work/kaggle_ds --dir-mode zip`, later
-   `kaggle datasets version -p D:/pharmai-work/kaggle_ds --dir-mode zip -m "..."`. Datasets are private unless `-u` is given: do not give it.
+3. **Upload the dataset.** First time `kaggle datasets create -p kaggle_pack/ds --dir-mode zip`, later
+   `kaggle datasets version -p kaggle_pack/ds --dir-mode zip -m "..."`. Datasets are private unless `-u` is given: do not give it.
    Wait until `kaggle datasets status paraslehana/rokpatra-work` says ready.
-4. **Baseline kernel first** (`kaggle kernels push -p D:/pharmai-work/kaggle_push/baselines`). It costs no GPU time. Look at `benchmark` in
+4. **Baseline kernel first** (`kaggle kernels push -p kaggle_pack/push/baselines`). It costs no GPU time. Look at `benchmark` in
    `baseline_summary.json`: `questions` must be 150 and `passed_over` 0. If pages look different there, see "Public benchmark" below. Copy its
    `cache/ocr_*.jsonl` into `cache/`, also the ones for `stress` and `stress_dev`: our system uses this text for the notification number.
-5. **Development run**: pack with `--jobs dev,stress_dev`, push (`kaggle kernels push -p D:/pharmai-work/kaggle_push/patram`) and copy
+5. **Development run**: pack with `--jobs dev,stress_dev`, push (`kaggle kernels push -p kaggle_pack/push/patram`) and copy
    `cache/*.jsonl` into `cache/`. The clean development pages and their damaged copies must be read in the same precision as the test pages later.
 6. **Threshold.** `python evaluate.py --choose-threshold`. It stops when one of these readings is missing.
 7. **Freeze.** First look that `data/public_items.jsonl` is in place, then `python scripts/freeze.py`. From here on nothing may change: pages, gold
@@ -87,7 +87,7 @@ Nothing in this folder uploads by itself. The answers come back as files and `py
    `python evaluate.py` stops when a reading is missing and says which one. Run the kernel again with `--resume`, or use `--partial`; then every table says so.
 
 **The same run on your own machine** (one card with more than 20 GB for 16 bits; `--jobs dev_4bit` for one T4):
-`python scripts/pack_kaggle.py --jobs dev`, then `HF_TOKEN=... python kaggle/run_patram.py --input D:/pharmai-work/kaggle_ds --out kaggle_out --jobs dev`.
+`python scripts/pack_kaggle.py --jobs dev`, then `HF_TOKEN=... python kaggle/run_patram.py --input kaggle_pack/ds --out kaggle_out --jobs dev`.
 The first folder is where the pack script puts its bundle.
 
 On Windows set `PYTHONUTF8=1` before the Kaggle command. A kernel's title must turn into its id (`rokpatra read gazettes` ->
