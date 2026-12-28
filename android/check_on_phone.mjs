@@ -59,7 +59,7 @@ async function openPage(old) {
   ports.push(port);
   const target = await until(async () => {
     try { return (await (await fetch(`http://127.0.0.1:${port}/json`, { signal: AbortSignal.timeout(2000) })).json()).find(t => t.type === 'page' && t.id !== old); } catch { return null; }
-  }, 20);
+  }, 60);        // a page that was ended can take over ten seconds to come back on a slow phone
   const socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise(open => { socket.onopen = open; });
   const waiting = new Map();
