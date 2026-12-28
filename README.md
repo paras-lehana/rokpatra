@@ -27,11 +27,16 @@ This is entry 33 of G.S.R. 69(E), 11 February 1991, in the official PDF:
 | 800 mg | `SOD mg` |
 
 Search that official PDF for ethambutol and you find nothing. Of 46 CDSCO gazettes dated 2002 to 2011 on its gazette page, 37 have no
-searchable text at all. Recent gazettes are different: their English text is clean, and ordinary code reads it well. We say so in the results.
+searchable text at all. Recent gazettes are different: their English text is clean, and our plain rules on that text make fewer mistakes than
+one reading by Patram. They still got 22 of 208 answers wrong in our test without any warning, all of them drug names or conditions.
 
 ## Why one reading is not enough
 
-In our first try in the Playground, Patram read the drug name on a 2009 page correctly, and all 29 orders in the footnote. It left out
+S.O. 6091(E) of December 2025 bans nimesulide **above** 100 mg. In our final test Patram's first reading gave "Nimesulide 100 mg". It was 76% sure,
+more than the threshold asks for. The second reading copied "above 100 mg". The two did not agree, so the field went to a person. A shop that trusted
+one reading would have the wrong strength.
+
+A mistake can also be something that is missing. In our first try in the Playground, Patram read the drug name on a 2009 page correctly, and all 29 orders in the footnote. It left out
 G.S.R. 578(E), the order being changed, and nothing in its answer said so
 ([`data/playground_first_tests.json`](data/playground_first_tests.json)). That try used another prompt than the one we use now, and with ours
 the saved answers for this page do give the number. An answer that leaves something out and does not say so is the error this project is built to catch.
@@ -53,7 +58,22 @@ It never gives an answer. It holds one back: a number that OCR does not show, or
 ## Results
 
 <!-- results:start -->
-**Not measured yet.** The numbers for Patram appear here only after the rules are frozen and the test pages are read once.
+On 40 test documents with 320 fields, RokPatra accepted 209 fields, 3 of them wrong, and sent the other 111 to a person or left them empty. That is 0.9 silent errors per 100 fields (95% interval 0.0 to 2.1, resampled by PDF file).
+
+| Reader | Accepted | Right among accepted | Silent errors per 100 fields (count) | Sent to a person |
+|---|---:|---:|---:|---:|
+| The PDF's own text | 224 of 320 | 89.7% | 7.2 (23) | 96 |
+| Tesseract, ordinary OCR | 320 of 320 | 80.0% | 20.0 (64) | 0 |
+| Patram, everything accepted | 320 of 320 | 81.3% | 18.8 (60) | 0 |
+| Patram, blanks left out | 281 of 320 | 79.7% | 17.8 (57) | 39 |
+| **RokPatra: two readings and code** | 209 of 320 | 98.6% | 0.9 (3) | 111 |
+
+- Real scans: 66 of 112 fields accepted, 1 wrong. Pages with a text layer: 143 of 208, 2 wrong.
+- If one reading of Patram may also answer only 209 fields, the ones it is surest of, 8 are wrong. With ours it is 3.
+- On 70 damaged copies (560 fields) ours accepted 303, 11 of them wrong. Patram alone gave 147 wrong values. At the same share the model's own certainty does just as well: 11 wrong.
+- On 150 questions of the public RealDoc-Bench ours accepted 53, 8 of them wrong; Patram alone gave 53 wrong answers. The comparison is our own, so this is not a leaderboard score.
+
+All tables, by field and by kind of page: [`results/tables.md`](results/tables.md). Rules, pages and gold answers were frozen at 07:19 IST on 28 December 2026, before Patram read a test page. One line was changed at 09:29, when the answers were already saved: scoring had stopped on a day that Tesseract wrote as "L0". No answer of Patram is touched ([`data/hashes.json`](data/hashes.json), last lines). Threshold 0.7.
 <!-- results:end -->
 
 Run it yourself. It replays the saved model answers and needs no graphics card and no network. It stops if a page, a gold answer, a benchmark
@@ -128,6 +148,10 @@ CDSCO's own lists. CDSCO's gazette page was checked up to its file of <!-- n:unt
 - **We had missed a correction.** S.O. 4973(E) of 2018 changes one ingredient of S.O. 4489(E), chloramphenicol to clotrimazole, but only in the opening words; the sentence that bans still prints chloramphenicol. Our own gazette watch found it. Both are listed, with an open question for a person.
 - **The gazette contradicts itself.** S.O. 4543(E) of 2018 names a codeine cough syrup in Hindi and on CDSCO's list, but its English sentence prints another product. Our first lookup hid that ban. Both products are now listed, with an open question for a person.
 <!-- failures:start -->
+- **Three wrong values got through on the 40 test documents, all for the same reason.** The order first retells an older order, and both readings took a fact of the older one as a fact of the new one: G.S.R. 498(E) of 2014 and S.O. 3284(E) of 2024 (the order they act on), G.S.R. 418(E) of 2011 (the section of the law). Two readings by one model can share a mistake. We did not change a rule after seeing this.
+- **The drug list mostly goes to a person.** It is the field that matters most, and it was accepted on only 7 of 40 documents. All 7 were right. Patram's first reading had it right on 28, but the checks could not tell which 28. No test document was accepted in full, and of the 111 fields sent to a person 54 were right already. Today this saves typing, not checking.
+- **On damaged pages the second reading did not help more than the model's own certainty.** Both let 11 wrong values through at the same share. Nine of our 11 come from two documents. In one of them the gazette misprints "Primerose", and both readings quietly corrected it to "Primrose".
+- **On the public questions ours is careful, not strong.** It accepted only 53 of 150, and 8 of those were wrong.
 <!-- failures:end -->
 
 ## We are not the first list
