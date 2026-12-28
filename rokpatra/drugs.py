@@ -23,6 +23,11 @@ _LEAD = re.compile(
     r"(?:\s*\((?:fdcs?|hereinafter[^)]*)\))?\s*(?:drugs?\s+)?(?:of|containing)?\s+(?:the\s+)?(?:drugs?\s+)?)*", re.I)
 
 
+def unit_name(unit):
+    """A unit as people write it. The registry keeps units in one word."""
+    return {"spunits": "SP units", "millionspores": "million spores"}.get(unit, unit)
+
+
 def clean(text):
     """One line, plain quotes and hyphens. U+FFFE is how pypdfium2 returns a hyphen at a line end."""
     text = (text or "").replace("￾", "-").replace("\xad", "").replace("\xa0", " ").replace("​", "")

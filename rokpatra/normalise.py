@@ -103,11 +103,16 @@ _MONTHS_EN = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oc
 _MONTHS_HI = {"जनवरी": 1, "फरवरी": 2, "मार्च": 3, "अप्रैल": 4, "मई": 5, "जून": 6, "जुलाई": 7, "अगस्त": 8,
               "सितंबर": 9, "अक्तूबर": 10, "अक्टूबर": 10, "नवंबर": 11, "दिसंबर": 12}
 _WORD = r"[A-Za-z]+|[\u0900-\u097F]+"
+# In the two forms with a month in words, a word is always a whole run of letters, and a run of signs is always taken whole. A shorter
+# piece can never lead to a date that the whole one misses, and trying each piece took 26 seconds on one word of 6,000 letters.
+# Hindi vowel signs count as letters of a word and also as signs (\W), so a word has to begin with a letter; a stray nukta may stand before it.
+_WHOLE = r"[A-Za-z]+(?![A-Za-z])|[\u0900-\u097F]+(?![\u0900-\u097F])"
+_SIGNS = r"\W*(?!\W)"
 _DATE_FORMS = (
     ("ymd", re.compile(r"(?<!\d)(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?!\d)")),
     ("dmy", re.compile(r"(?<!\d)(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})(?!\d)")),          # India writes the day first
-    ("dMy", re.compile(rf"(?<!\d)(\d{{1,2}})\s*(?:st|nd|rd|th)?\W*(?:(?:the|of|day of)\W+)?({_WORD})\W*(\d{{4}})(?!\d)", re.I)),
-    ("Mdy", re.compile(rf"({_WORD})\W*(\d{{1,2}})\s*(?:st|nd|rd|th)?\W+(\d{{4}})(?!\d)", re.I)),
+    ("dMy", re.compile(rf"(?<!\d)(\d{{1,2}})\s*(?:st|nd|rd|th)?{_SIGNS}(?:(?:the|of|day of)\W{_SIGNS})?({_WHOLE})\W*(\d{{4}})(?!\d)", re.I)),
+    ("Mdy", re.compile(rf"((?<![A-Za-z])[A-Za-z]+(?![A-Za-z])|(?<![\u0900-\u097F])(?=\u093c*\w)[\u0900-\u097F]+(?![\u0900-\u097F]))\W*(\d{{1,2}})\s*(?:st|nd|rd|th)?\W+(\d{{4}})(?!\d)", re.I)),
 )
 
 
