@@ -22,6 +22,7 @@ import sys
 import textwrap
 import traceback
 import unicodedata
+import warnings
 from datetime import date
 from pathlib import Path
 
@@ -81,6 +82,7 @@ WHY = {
     "own_number_given": ("Reading A gave the number of this order or of the next one as an earlier order", "पाठ A ने पुराने आदेश की जगह इसी आदेश की या अगले आदेश की संख्या दी"),
     "not_in_the_order": ("An earlier order is named on the page, but not in the words that give the order: {d}", "पन्ने पर पुराने आदेश का नाम है, पर आदेश देने वाले शब्दों में नहीं: {d}"),
     "ocr_lacks_number": ("This page can show the next order's number too, and ordinary OCR does not confirm this one", "इस पन्ने पर अगले आदेश की संख्या भी हो सकती है, और साधारण OCR इस संख्या की पुष्टि नहीं करता"),
+    "start_day": ("The order names the day from which it counts, and the limit does not show it", "आदेश में वह दिन लिखा है जिससे वह लागू है, और सीमा में वह नहीं दिखता"),
     "words_left": ("The copied order has words that neither the drugs nor the limit show: {d}", "उतारे गए आदेश में ऐसे शब्द हैं जो न दवाओं में हैं, न सीमा में: {d}"),
     "scope_of_some": ("The limit is printed with some entries of the list only: {d}", "सीमा सूची की कुछ ही प्रविष्टियों के साथ छपी है: {d}"),
     "one_or_two": ("These may be separate drugs and not one combination: {d}", "ये अलग-अलग दवाएँ हो सकती हैं, एक मिश्रण नहीं: {d}"),
@@ -205,6 +207,8 @@ def reasons(field, d, lang=EN):
             detail = detail.replace(field + " is", "it is") or "it has no known form"
         elif code == "hindi_differs" and field == "order_date":
             detail = day(detail, lang)
+        elif code == "words_left" and detail == "it does not start at once":
+            code = "start_day"
         sentence = WHY[code][lang].format(d=detail) if code in WHY else rest
         if sentence not in out:
             out.append(sentence)
@@ -467,7 +471,10 @@ def show(path, reader, out="/kaggle/working/answers", height=900, lang=EN, pages
     save(Path(out) / f"{name}.html", page)
     print(table(result, lang, 118) + f"\n\nSaved: {name}.html and {name}.json\n")
     page = page.replace('href="#page"', 'href="about:srcdoc#page"')         # inside a frame a plain #page would load the notebook into the frame
-    display(HTML(f'<iframe srcdoc="{html.escape(page)}" width="100%" height="{height}" title="{html.escape(path.name)}"></iframe>'))
+    with warnings.catch_warnings():                                          # IPython would tell the reader to use another call, under every report
+        warnings.simplefilter("ignore")
+        frame = HTML(f'<iframe srcdoc="{html.escape(page)}" width="100%" height="{height}" title="{html.escape(path.name)}"></iframe>')
+    display(frame)
 
 
 def _saved_hint(document):

@@ -559,6 +559,13 @@ def test_every_reason_has_words_in_both_languages():
     assert set(read_page.REMARK_HI) == set(onepage.REMARKS)
 
 
+def test_a_start_day_is_said_in_plain_words():
+    d = {"status": gate.REVIEW, "a": "for human use", "b": "for human use",
+         "reasons": ["words_left: the copied order has words that neither the drugs nor the scope show (it does not start at once)", "readings_agree: both readings give the same value"]}
+    assert read_page.reasons("scope", d) == ["Both readings say the same.", "The order names the day from which it counts, and the limit does not show it."]
+    assert "लागू" in read_page.reasons("scope", d, read_page.HI)[1]
+
+
 def test_words_we_do_not_use(page):
     made = [read_page.table(read(page, a, b), lang) for a, b in [ORDER, *(x[:2] for x in [*OTHER.values(), *WAITS.values()])] for lang in (0, 1)]
     text = " ".join([*made, (ROOT / "read_page.py").read_text(encoding="utf-8"), (ROOT / "scripts" / "make_judge_notebook.py").read_text(encoding="utf-8")])

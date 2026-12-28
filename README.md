@@ -108,6 +108,7 @@ python read_page.py order.pdf --html report.html
 
 You get accept, review or abstain for each field, with both readings beside it. No card: use
 [`kaggle/read_your_own_page.ipynb`](kaggle/read_your_own_page.ipynb) on Kaggle with the free T4 cards. Only the first order in a file is read, and the report says so.
+Tried there with two old scans from outside our test and a made-up school notice: all 11 values it accepted are what the scans print, 5 went to a person, and the notice got no answer about any drug.
 
 ## Try the product
 

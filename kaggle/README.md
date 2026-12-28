@@ -19,11 +19,13 @@ python read_page.py order.pdf --html report.html            # one card with more
 python read_page.py order.pdf --html report.html --4bit     # one T4 or another card with 16 GB: 4 bits
 python read_page.py order.pdf --pages 2-3 --json out.json   # chosen pages, answer as JSON
 python read_page.py front.jpg back.jpg --lang hi            # pictures of one document, table in Hindi
-python read_page.py data/pages/GSR-82E-2011_p1.png --reader cache    # a saved answer, no card; only after the cache folder holds Patram's answers
+python read_page.py data/pages/GSR-82E-2011_p1.png --reader cache    # one of our own pages with its saved answer, no card needed
 ```
 
 `--model-files FOLDER` uses files you already have. The command ends with 0 when every field is accepted, 3 when a person is needed, 2 on an error.
-We have not run it on a 24 GB card or on a T4 yet. **Speed and accuracy come only from `results/`, and none are measured so far.**
+On Kaggle's two T4 cards the notebook took 30 to 40 seconds a page for both readings, after about three minutes to start (28 December 2026). We gave it two
+old scans from outside our test, G.S.R. 395(E) of 1999 and G.S.R. 780(E) of 2003, and a made-up school notice. All 11 values it accepted on the scans are
+what the pages print, 5 went to a person, and the notice got no answer about any drug. We have not run it on a 24 GB card. Measured accuracy is in `results/`.
 
 **How it decides.** The two readings, the comparison and the checks are the functions that `evaluate.py` scores (`rokpatra/readers.py`, `gate.py`).
 One step comes on top, because people hand in anything (`rokpatra/onepage.py`): it takes answers back when
@@ -115,9 +117,8 @@ revision in each cache line is the one the files were fetched from; the runner d
 - It stops by itself before the time budget ends (500 minutes, `--budget-min`), after five failures in a row, or when an image differs from its hash.
 - After a memory error the page is shown smaller (fewer crops) and that is written to `calls.jsonl`.
 
-**Time.** 292 calls on our own documents with ten damaged base documents (70 damaged copies), plus 300 for the benchmark. Other teams
-published about 3.2 s plus 0.08 s per written token on T4 x2 in 16 bits, so roughly 4 to 6 hours. This is an estimate; the
-development run will give the real number.
+**Time.** The 40 test documents and 70 damaged copies, 220 readings, took 123.6 minutes on two T4 cards in 16 bits. Seconds per page, memory and the
+4-bit comparison are in `results/tables.md`.
 
 ## Output
 
