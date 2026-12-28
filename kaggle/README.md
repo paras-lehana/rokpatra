@@ -144,3 +144,21 @@ Both readings get the question and the wanted format, for example `Return exactl
 Case, spaces, quotes, thousands commas, and JSON instead of `key=value` do not count. Every digit and every word does. For a key that asks for a number, a
 currency or percent sign does not count. An answer without the wanted keys is not accepted by any system. The comparison is our own, so the
 result is not a leaderboard score.
+
+# Shrutam-2 and spoken medicine names
+
+A test of its own, apart from the pages: does Shrutam-2 write down a spoken medicine name well enough that the right one reaches the person?
+
+| File | What it does |
+|---|---|
+| `data/voice_names.json` | 72 sentences in 10 languages: 66 with medicines from the registry, 6 with none. Chosen before any result |
+| `run_voice_names.py` | One private T4 job. Sooktam 2 says every sentence in two voices, each is kept without noise and with light noise, Shrutam-2 writes down all 288 files |
+| `kernel-metadata.voice_names.json` | The kernel settings. The model files come from the private kernel `rokpatra-voice-weights`, so no token is needed |
+| `scripts/score_voice_names.py` | Counts on any PC with Node: the transcripts go through the matcher of the phone (`app/heard.js`). The measure is in its docstring |
+
+Without the models: `python kaggle/run_voice_names.py --dry FOLDER`, then `python scripts/score_voice_names.py FOLDER`. This shows only that the steps fit together.
+For Kaggle, put the content of `data/voice_names.json` in place of `__LIST__` in the script, because a kernel is a single file. Then
+`kaggle kernels push -p <folder> --accelerator NvidiaTeslaT4`. The job writes one line after each file and stops by itself after 80 minutes; about 40 are expected.
+
+**The speech is made by a computer.** It is clearer than a person in a shop, and Sooktam 2 may say a name badly. So the counts show how the parts work together,
+and never how well Shrutam-2 hears people. The counting script puts this into every text that it prints.
