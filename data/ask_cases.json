@@ -1291,6 +1291,443 @@
     ]
    },
    "why": "One order prints 'Fluconazole tablet' as a name. The form must not be lost with it."
+  },
+  {
+   "id": "two-packs",
+   "question": "nimesulide 100/200 mg tablet for adult",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "S.O. 6091(E)",
+    "text_has": [
+     "100 mg/200 mg",
+     "the strength"
+    ]
+   },
+   "why": "Two amounts for one name are two packs. The 200 is not dropped: the strength is asked for."
+  },
+  {
+   "id": "two-packs-words",
+   "question": "nimesulide 100 mg or 200 mg tablet for adult",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "S.O. 6091(E)",
+    "text_has": [
+     "the strength"
+    ]
+   },
+   "why": "The same in words."
+  },
+  {
+   "id": "two-packs-named-twice",
+   "question": "nimesulide 100 mg or nimesulide 200 mg tablet for adult",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "S.O. 6091(E)",
+    "text_has": [
+     "the strength"
+    ]
+   },
+   "why": "The same with the name said twice."
+  },
+  {
+   "id": "one-amount-for-each-name",
+   "question": "glimepiride + pioglitazone + metformin 2 mg/15 mg/850 mg tablet",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 4472(E)"
+   },
+   "why": "Three amounts behind three names belong to them in their order."
+  },
+  {
+   "id": "percent-by-weight-behind-two-names",
+   "question": "hydroquinone + octinoxate 2% w/w cream",
+   "expect": {
+    "kind": "check"
+   },
+   "why": "The stroke in w/w does not part two amounts."
+  },
+  {
+   "id": "bottle-size-is-no-strength",
+   "question": "chlorpheniramine + phenylephrine syrup 60 ml for child 3 years",
+   "expect": {
+    "kind": "check",
+    "key": "restricted",
+    "first": "S.O. 4595(E)"
+   },
+   "why": "The size of a bottle is not the strength."
+  },
+  {
+   "id": "thousands",
+   "question": "nimesulide 1,000 mg tablet for adult",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "text_has": [
+     "1000 mg"
+    ]
+   },
+   "why": "A comma between thousands."
+  },
+  {
+   "id": "no-zero-in-front",
+   "question": "chloroform .25% syrup",
+   "expect": {
+    "kind": "check",
+    "key": "outside",
+    "text_has": [
+     "0.25 %"
+    ]
+   },
+   "why": ".25% is a quarter per cent, not 25%."
+  },
+  {
+   "id": "comma-for-a-point",
+   "question": "chloroform 0,25% syrup",
+   "expect": {
+    "kind": "check",
+    "key": "outside",
+    "text_has": [
+     "0.25 %"
+    ]
+   },
+   "why": "The same with a comma."
+  },
+  {
+   "id": "day-that-does-not-exist",
+   "question": "nimesulide 200 mg tablet for adult 31.6.2024",
+   "expect": {
+    "kind": "none",
+    "key": "odd_day",
+    "rows": 0,
+    "text_has": [
+     "31.6.2024"
+    ]
+   },
+   "why": "June has 30 days. The answer for today would look like the answer for that day."
+  },
+  {
+   "id": "day-that-does-not-exist-iso",
+   "question": "nimesulide 200 mg tablet for adult on 2024-06-31",
+   "expect": {
+    "kind": "none",
+    "key": "odd_day",
+    "rows": 0,
+    "text_has": [
+     "2024-06-31"
+    ]
+   },
+   "why": "The same, written the other way round."
+  },
+  {
+   "id": "day-that-does-not-exist-words",
+   "question": "nimesulide 200 mg tablet for adult on 31 February 2020",
+   "expect": {
+    "kind": "none",
+    "key": "odd_day",
+    "rows": 0,
+    "text_has": [
+     "31 February 2020",
+     "15 June 2020"
+    ]
+   },
+   "why": "The same in words."
+  },
+  {
+   "id": "day-that-does-not-exist-hindi",
+   "question": "निमेसुलाइड 200 mg गोली 31 जून 2024 को",
+   "expect": {
+    "kind": "none",
+    "key": "odd_day",
+    "rows": 0,
+    "text_has": [
+     "31 जून 2024",
+     "15 जून 2020"
+    ]
+   },
+   "why": "The same in Hindi."
+  },
+  {
+   "id": "day-without-a-year",
+   "question": "nimesulide 200 mg tablet for adult on 15 June",
+   "expect": {
+    "kind": "none",
+    "key": "odd_day",
+    "rows": 0,
+    "text_has": [
+     "15 June",
+     "with the year"
+    ]
+   },
+   "why": "Without the year we would have to guess it."
+  },
+  {
+   "id": "short-year",
+   "question": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg 1/6/24",
+   "expect": {
+    "kind": "check",
+    "key": "restricted",
+    "first": "S.O. 4711(E)",
+    "starts": "On 1 Jun 2024: "
+   },
+   "why": "1/6/24 is a day."
+  },
+  {
+   "id": "day-still-to-come",
+   "question": "nimesulide 200 mg tablet for adult on 15 June 2090",
+   "expect": {
+    "kind": "none",
+    "key": "future",
+    "rows": 0,
+    "text_has": [
+     "15 Jun 2090",
+     "still to come"
+    ]
+   },
+   "why": "No order can be checked for a day that has not come."
+  },
+  {
+   "id": "year-still-to-come-hindi",
+   "question": "nimesulide 200 mg tablet 2090 me band hai kya",
+   "expect": {
+    "kind": "none",
+    "key": "future",
+    "rows": 0,
+    "text_has": [
+     "2090",
+     "अभी आया नहीं"
+    ]
+   },
+   "why": "The same for a year, in Hindi."
+  },
+  {
+   "id": "expiry-on-the-pack",
+   "question": "nimesulide 200 mg tablet for adult Exp. 31/12/2090 valid till 12/2090",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)"
+   },
+   "why": "The last day of a pack is not the day that is asked for."
+  },
+  {
+   "id": "one-day-of-one-product",
+   "question": "nimesulide 200 mg tablet for adult on 29 Dec 2025",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "starts": "On 29 Dec 2025: "
+   },
+   "why": "One product on one day is looked up for that day, also when an order was made on it."
+  },
+  {
+   "id": "day-before-the-order",
+   "question": "nimesulide 200 mg tablet for adult on 28 Dec 2025",
+   "expect": {
+    "kind": "check",
+    "key": "outside",
+    "text_has": [
+     "An order that came later may cover it: S.O. 6091(E) of 29 Dec 2025."
+    ]
+   },
+   "why": "The day before the ban: the orders of that day do not fit, and the one that came a day later is named."
+  },
+  {
+   "id": "day-before-the-order-hindi",
+   "question": "nimesulide 200 mg tablet for adult on 28 Dec 2025",
+   "lang": "hi",
+   "expect": {
+    "kind": "check",
+    "key": "outside",
+    "text_has": [
+     "बाद में आया एक आदेश",
+     "S.O. 6091(E)"
+    ]
+   },
+   "why": "The same in Hindi."
+  },
+  {
+   "id": "lifted-then-stopped-again",
+   "question": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg on 9 March 2016",
+   "expect": {
+    "kind": "check",
+    "key": "allowed_again",
+    "text_has": [
+     "An order that came later may cover it: S.O. 807(E) of 10 Mar 2016."
+    ]
+   },
+   "why": "An old order was lifted by then, and a new one came the next day."
+  },
+  {
+   "id": "dry-syrup",
+   "question": "amoxicillin 250 mg + potassium clavulanate 62.5 mg dry syrup",
+   "expect": {
+    "kind": "check",
+    "key": "restricted",
+    "first": "S.O. 4709(E)"
+   },
+   "why": "One word we do not know must not turn a lookup into a quotation from an order about another product."
+  },
+  {
+   "id": "bill-dated",
+   "question": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg bill dated 15/06/2024",
+   "expect": {
+    "kind": "check",
+    "key": "restricted",
+    "first": "S.O. 4711(E)",
+    "starts": "On 15 Jun 2024: "
+   },
+   "why": "The day of a bill is the day that is asked for."
+  },
+  {
+   "id": "bolus-for-cattle",
+   "question": "nimesulide bolus for cattle",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 5633(E)"
+   },
+   "why": "A bolus is a form, not a name."
+  },
+  {
+   "id": "cold-medicine-for-children",
+   "question": "which cold medicine is banned for children",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "first": "S.O. 4595(E)",
+    "status": "restricted"
+   },
+   "why": "A question of a family: the orders about children, not a quotation that holds the word cold."
+  },
+  {
+   "id": "cough-syrup-for-children",
+   "question": "which cough syrup is banned for children",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "first": "S.O. 4595(E)"
+   },
+   "why": "The same for cough syrup."
+  },
+  {
+   "id": "brand-for-children",
+   "question": "crocin banned for children",
+   "expect": {
+    "kind": "check",
+    "key": "unread",
+    "text_has": [
+     "crocin"
+    ]
+   },
+   "why": "A name we do not know is still asked for."
+  },
+  {
+   "id": "label-rule-for-every-age",
+   "question": "chlorpheniramine + phenylephrine syrup for adult",
+   "expect": {
+    "kind": "check",
+    "key": "restricted",
+    "first": "S.O. 4595(E)"
+   },
+   "why": "The order asks for a warning on every label. Who takes the medicine does not change that."
+  },
+  {
+   "id": "child-and-a-number",
+   "question": "nimesulide 50 mg child 5",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 82(E)"
+   },
+   "why": "A bare number after child is an age."
+  },
+  {
+   "id": "bachcha",
+   "question": "nimesulide 50 mg bachcha 5 saal",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 82(E)"
+   },
+   "why": "Spelled with two or three letters c."
+  },
+  {
+   "id": "under-twelve",
+   "question": "nimesulide 100 mg tablet below 12",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 82(E)"
+   },
+   "why": "The strength is there already, so the bare number is an age."
+  },
+  {
+   "id": "six-to-twelve",
+   "question": "nimesulide 100 mg tablet 6-12 years",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "text_has": [
+     "the age"
+    ]
+   },
+   "why": "Twelve itself is outside the order, so the age stays open."
+  },
+  {
+   "id": "six-to-ten",
+   "question": "nimesulide 100 mg tablet 6 to 10 years",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 82(E)"
+   },
+   "why": "The whole range lies below 12."
+  },
+  {
+   "id": "months",
+   "question": "nimesulide 50 mg syrup 18 months",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 82(E)"
+   },
+   "why": "18 months is one and a half years, not 18 years."
+  },
+  {
+   "id": "half-years",
+   "question": "nimesulide 50 mg syrup 2 1/2 years",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 82(E)"
+   },
+   "why": "Two and a half years."
+  },
+  {
+   "id": "infant",
+   "question": "nimesulide 50 mg syrup for infant",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 82(E)"
+   },
+   "why": "An infant is below every age an order names."
+  },
+  {
+   "id": "hindi-age-in-words",
+   "question": "निमेसुलाइड 50 mg ढाई साल के बच्चे को",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 82(E)"
+   },
+   "why": "Two and a half years in Hindi."
   }
  ]
 }
