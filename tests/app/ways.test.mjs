@@ -6,22 +6,26 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { availableParallelism } from 'node:os';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { check, knownNames, parseQuery, unitName } from '../../app/engine.js';
 import { WORDS_OF, ask } from '../../work/lib/ask.js';
 import { reply } from '../../work/lib/message.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url)), python = process.env.PYTHON || 'python', files = ['registry/registry.json', 'work/ask/passages.json'];
-const missing = !files.every(f => existsSync(root + f)) && 'no registry or passages yet', noPython = missing || (spawnSync(python, ['--version'], { timeout: 15000 }).status !== 0 && 'no Python');
+const missing = !files.every(f => existsSync(root + f)) && 'no registry or passages yet', noPython = missing || !isMainThread || (spawnSync(python, ['--version'], { timeout: 15000 }).status !== 0 && 'no Python');
 const [reg, passages] = missing ? [] : files.map(f => JSON.parse(readFileSync(root + f, 'utf8'))), known = missing ? null : knownNames(reg);
-const RUNS = Math.max(2, Math.min(10, availableParallelism() - 2));                 // Pythons at the same time
+const cores = availableParallelism(), WORKERS = Math.max(1, Math.min(4, cores >> 1)), PYTHONS = Math.max(2, Math.min(8, cores - WORKERS));      // thousands of lines in a few seconds
 const START = `import json, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, sys.argv[1])
 sys.stdin.reconfigure(encoding="utf-8"); sys.stdout.reconfigure(encoding="utf-8")
-from rokpatra import search
+from rokpatra import lookup, search
 from rokpatra.messages import reply
-from rokpatra.lookup import _known
+def once(module, name):                         # the four brand names are looked for hundreds of times
+    real, seen = getattr(module, name), {}
+    setattr(module, name, lambda word, *rest: seen[word] if word in seen else seen.setdefault(word, real(word, *rest)))
+once(lookup, "_suggest"); once(search, "near")
 reg, passages = (json.load(open(sys.argv[1] + f, encoding="utf-8")) for f in sys.argv[2:])
 `;
 const LINES = `def short(q):
@@ -102,32 +106,35 @@ function wrong({ answer, brand }, a, m) {
   return asks(got) || strong(got) >= strong(answer) ? null : `${got.result} ${got.status} is weaker than ${answer.result} ${answer.status}`;
 }
 
-test('stopped medicines, however they are written: never "not found", never weaker, never a part, and the same in both languages', { skip: missing }, async () => {
-  const lines = everyLine(), bad = [], other = {}, count = {}, mine = [], part = Math.ceil(lines.length / RUNS);
-  const theirs = noPython ? null : Promise.all(Array.from({ length: RUNS }, (_, n) => inPython(LINES, lines.slice(n * part, (n + 1) * part).map(x => x.line))));
-  theirs?.catch(() => {});                                                  // looked at below, after our own answers
-  for (const [n, x] of lines.entries()) {
-    if (n % 25 === 0) await new Promise(setImmediate);                      // lets Python send its answers meanwhile
-    const a = ask(x.line, reg, passages), m = reply(x.line, reg), why = wrong(x, a, m);
-    mine.push(short(a, m));
-    if (why) bad.push(`${x.way}: ${JSON.stringify(x.line)}: ${why}`);
-    const same = a.check?.result === x.answer.result && a.check.status === x.answer.status;
-    const c = count[x.way] ??= [0, 0];
+/** One share of the lines, answered here: [[what is wrong or null, the same as the clean line?, the answers], ...]. */
+const answers = lines => lines.map(x => {
+  const a = ask(x.line, reg, passages), m = reply(x.line, reg);
+  return [wrong(x, a, m), a.check?.result === x.answer.result && a.check.status === x.answer.status, short(a, m)];
+});
+const share = (lines, n, of) => lines.slice(Math.floor(n * lines.length / of), Math.floor((n + 1) * lines.length / of));
+const inWorker = n => new Promise((done, failed) => { new Worker(new URL(import.meta.url), { workerData: { ways: n } }).once('message', done).once('error', failed); });
+
+if (!isMainThread) parentPort.postMessage(answers(share(everyLine(), workerData.ways, WORKERS)));
+else test('stopped medicines, however they are written: never "not found", never weaker, never a part, and the same in both languages', { skip: missing }, async () => {
+  const theirs = lines => noPython ? null : Promise.all(Array.from({ length: PYTHONS }, (_, n) => inPython(LINES, share(lines, n, PYTHONS).map(x => x.line))));
+  const lines = everyLine(), [mine, others] = (await Promise.all([Promise.all(Array.from({ length: WORKERS }, (_, n) => inWorker(n))), theirs(lines)])).map(x => x?.flat());
+  const bad = [], other = {}, count = {};
+  for (const [n, { way, line, answer }] of lines.entries()) {
+    const [why, same, [, key, text]] = mine[n], c = count[way] ??= [0, 0];
+    if (why) bad.push(`${way}: ${JSON.stringify(line)}: ${why}`);
     c[0] += same; c[1]++;
-    if (!same) (other[x.way] ??= []).push(`${JSON.stringify(x.line)} ${x.answer.result} ${x.answer.status} -> ${a.key} ${a.check?.unknown_names ?? ''}`);
+    if (!same) (other[way] ??= []).push(`${JSON.stringify(line)} ${answer.result} ${answer.status} -> ${key}: ${text.slice(0, 120)}`);
   }
   if (process.env.WAYS) for (const [way, [same, all]] of Object.entries(count)) console.log(`${way}: ${same} of ${all}${(other[way] ?? []).slice(0, Number(process.env.WAYS)).map(x => `\n  ${x}`).join('')}`);
   assert.ok(lines.length > 6000, `${lines.length} lines`);
   assert.deepEqual(bad.slice(0, 20), [], `${bad.length} of ${lines.length} lines`);
   for (const [way, [same, all]] of Object.entries(count)) if (way !== 'a brand in front') assert.ok(same / all >= (STRENGTHLESS.has(way) ? 0.9 : 0.98), `${way}: only ${same} of ${all} get the answer of the clean line`);
-  if (theirs) {
-    const got = (await theirs).flat(), at = mine.findIndex((x, n) => JSON.stringify(x) !== JSON.stringify(got[n]));
-    assert.deepEqual(at < 0 ? null : [lines[at].line, got[at]], at < 0 ? null : [lines[at].line, mine[at]], 'Python and JavaScript differ');
-  }
+  const at = others ? mine.findIndex((x, n) => JSON.stringify(x[2]) !== JSON.stringify(others[n])) : -1;
+  if (at >= 0) assert.deepEqual([lines[at].line, others[at]], [lines[at].line, mine[at][2]], 'Python and JavaScript differ');
 });
 
-test('the word lists are the same in both languages, and no ordinary word is the name of a medicine', { skip: noPython }, async () => {
-  const theirs = await inPython('json.dump({k: sorted(getattr(search, k)) for k in json.load(sys.stdin)} | {"known": sorted(_known(reg))}, sys.stdout, ensure_ascii=False)', Object.keys(WORDS_OF));
+if (isMainThread) test('the word lists are the same in both languages, and no ordinary word is the name of a medicine', { skip: noPython }, async () => {
+  const theirs = await inPython('json.dump({k: sorted(getattr(search, k)) for k in json.load(sys.stdin)} | {"known": sorted(lookup._known(reg))}, sys.stdout, ensure_ascii=False)', Object.keys(WORDS_OF));
   const plain = list => [...new Set(list)].sort((a, b) => a < b ? -1 : 1);      // Python and JavaScript sort letters in another order
   for (const k of Object.keys(WORDS_OF)) assert.deepEqual(plain(WORDS_OF[k]), plain(theirs[k]), k);
   assert.deepEqual(plain(known), plain(theirs.known), 'the known names');
