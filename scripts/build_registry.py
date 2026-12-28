@@ -5,8 +5,10 @@
     python scripts/build_registry.py --proof    also cut the proof images into app/proof/
 Nothing is written while one of its own checks fails. Both files are then replaced together.
 
-Reading rules: `text-layer` is code reading the PDF's own text; `cdsco-list` is a row of a CDSCO list; `patram-pending` was read once
+Reading rules: `text-layer` is code reading the PDF's own text; `cdsco-list` is a row of a CDSCO list; `ai-reader` is an order of 1983 to 2008
+whose page picture an AI reader read and compared with its row of CDSCO's list (no person, and not Patram); `patram-pending` was read once
 by eye from a scan and waits for the model's reading, so it stays in status "review"; `court-record` comes from data/court_events.json.
+The date of an order is the day printed on the order. The gazette issue that carries it can be some days younger.
 The extraction rules in rokpatra/ are frozen. Where they misread a page, the correction is written down here, never in the rules.
 """
 import argparse
@@ -19,6 +21,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 from datetime import date
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import pdfplumber
@@ -86,19 +89,23 @@ def subject(k, text, ings=None, match="exact", form=None, species="human", age=N
 events = []
 
 
-def add(action, no, day, subjects, src, read_by, status="accepted", acts_on=None, effective=None, what=None, note=None, question=None, eid=None):
+def add(action, no, day, subjects, src, read_by, status="accepted", acts_on=None, effective=None, what=None, note=None, question=None, eid=None, listed_as=None):
+    """listed_as: [number, date] under which CDSCO's list has this order, when that is not what the order itself prints."""
     events.append({"event_id": eid or make_key(no, day), "date": day, "effective": effective or day, "notification_no": no, "action": action,
                    "subjects": subjects, "acts_on": acts_on or [], "source": src, "read_by": read_by, "status": status, "note": note,
-                   "what": what, "open_question": question})
+                   "what": what, "open_question": question, **({"listed_as": listed_as} if listed_as else {})})
 
 
 # ---- 1. batch gazettes, read by the frozen rules ---------------------------------------------------------------------------------
 BATCHES = {                                   # printed number range, title for the phone
     "2018": ("2018-Sep-07_", 4379, 4712, "Gazette of India, S.O. 4379(E) to 4712(E), 7 September 2018"),
     "2019": ("2019-Jan-11_", 180, 259, "Gazette of India, S.O. 180(E) to 259(E), 11 January 2019"),
-    "2024": ("2024-Aug-12_2024_08_12_DR_S_O_3285", 3285, 3440, "Gazette of India, S.O. 3285(E) to 3440(E), 2 August 2024"),
-    "2026": ("2026-Jun-11_", 3068, 3083, "Gazette of India, S.O. 3068(E) to 3083(E), 11 June 2026"),
+    "2024": ("2024-Aug-12_2024_08_12_DR_S_O_3285", 3285, 3440, "Gazette of India of 12 August 2024, S.O. 3285(E) to 3440(E), orders dated 2 August 2024"),
+    "2026": ("2026-Jun-11_", 3068, 3083, "Gazette of India of 15 June 2026, S.O. 3068(E) to 3083(E), orders dated 11 June 2026"),
 }
+# These orders stop a product "with immediate effect" and are printed in an issue some days younger. (order, issue, online): the first page prints the day of the issue and a
+# number that carries the day it went online, CG-DL-E-21082024-256531 and CG-DL-E-19062026-273649. Which day counts in law is not ours to say, so no first day is moved.
+ISSUES = {"2024": ("2 August 2024", "12 August 2024", "21 August 2024"), "2026": ("11 June 2026", "15 June 2026", "19 June 2026")}
 # Pages checked by eye. Bold text is stored twice in some files, so the text layer repeats words that the page prints once.
 TEXT_FIX = {
     ("S.O. 4490(E)", "2018-09-07"): "Chloramphennicol + Lignocaine + Betamethasone + Clotrimazole + Ofloxacin + Antipyrine",
@@ -206,6 +213,10 @@ def batch(year):
             problems.append(f"{o['no']} of {o['date']}: the opening words name {said!r}, the entry has {text!r}")
         if len(r["drugs"]) != 1:
             problems.append(f"{o['no']} of {o['date']}: {len(r['drugs'])} drugs read, one expected")
+        if year in ISSUES:
+            signed, issue, online = ISSUES[year]
+            events[-1]["open_question"] = (f"The order is dated {signed}. It is printed in the gazette issue of {issue}, which went online on {online}. "
+                                           "For a sale between those days a lawyer has to say which day counts.")
     missing = [n for n in range(first, last + 1) if n not in seen]
     twice = [n for n, c in seen.items() if c > 1]
     outside = [n for n in seen if not first <= n <= last]
@@ -290,35 +301,165 @@ PRINTED = {"F ixed": "Fixed", "Parenteal": "Parenteal", "1000mg": " 1000 mg", "a
            "Vitamin B1Vitamin B6": "Vitamin B1 Vitamin B6", "DiphenoxylateLorloperamide": "Diphenoxylate Lorloperamide", "metabolitesHyoscyamine": "metabolites Hyoscyamine"}
 
 
+# Rows 1 to 78 again, from the orders themselves. CDSCO's list names the wrong order for four of them, prints a wrong day for two and never says when a ban starts.
+# An AI reader looked at every one of these page pictures on 28 December 2026 and compared the row with it: number, day, first day, words, strengths, people or animals.
+# (number, day printed on the order): (part of the file name, {page: rows}). `carries` below compares our words with the machine text under the picture, where there is one.
+PAGES = {
+    ("G.S.R. 578(E)", "1983-07-23"): ("G_S_R_578_E", {2: [*range(1, 13), 14, *range(17, 23)]}), ("G.S.R. 49(E)", "1984-01-31"): ("G_S_R_49_E", {2: [23]}),
+    ("G.S.R. 322(E)", "1984-05-03"): ("G_S_R_322_E", {2: [24, 25]}), ("G.S.R. 1057(E)", "1988-11-03"): ("G_S_R_1057_E", {3: [15]}),
+    ("G.S.R. 743(E)", "1989-08-10"): ("G_S_R_743_E", {3: [27]}), ("G.S.R. 999(E)", "1990-12-26"): ("G_S_R_999_E", {2: [28, 30, 31, 32]}),
+    ("G.S.R. 69(E)", "1991-02-11"): ("G_S_R_69_E", {2: [33, 34, 35, 37, 39, 40, 41, 42]}), ("G.S.R. 304(E)", "1991-06-07"): ("G_S_R_304_E", {3: [16, 43]}),
+    ("G.S.R. 731(E)", "1994-09-30"): ("G_S_R_731_E", {3: [46, 47, 48, 49], 4: [50, 51]}), ("G.S.R. 57(E)", "1995-02-07"): ("G_S_R_57_E", {3: [52]}),
+    ("G.S.R. 633(E)", "1995-09-13"): ("G_S_R_633_E", {2: [53, 55, 56]}), ("G.S.R. 793(E)", "1995-12-13"): ("G_S_R_793_E", {2: [13]}),
+    ("G.S.R. 93(E)", "1997-02-25"): ("G_S_R_93_E", {2: [62]}), ("G.S.R. 499(E)", "1998-08-14"): ("G_S_R_499_E_dt_14_08_1998", {2: [57, 58, 59]}),
+    ("G.S.R. 395(E)", "1999-05-19"): ("G_S_R_395_E", {2: []}), ("G.S.R. 702(E)", "1999-10-14"): ("G_S_R_702_E", {2: [63]}),
+    ("G.S.R. 814(E)", "1999-12-16"): ("G_S_R_814_E", {1: [64, 65]}), ("G.S.R. 169(E)", "2001-03-12"): ("G_S_R_169_E", {2: [60]}),
+    ("G.S.R. 170(E)", "2001-03-12"): ("G_S_R_170_E", {2: [*range(66, 74)]}), ("G.S.R. 603(E)", "2001-08-24"): ("G_S_R_603_E", {2: [38]}),
+    ("G.S.R. 100(E)", "2003-02-11"): ("G_S_R_100_E", {2: [29]}), ("G.S.R. 191(E)", "2003-03-05"): ("G_S_R_191_E", {2: [74, 75]}),
+    ("G.S.R. 780(E)", "2003-10-01"): ("G_S_R_780_E", {1: [76]}), ("G.S.R. 810(E)", "2004-12-13"): ("G_S_R_810_E", {1: [77]}),
+    ("G.S.R. 510(E)", "2005-07-25"): ("G_S_R_510_E", {1: [78]}), ("G.S.R. 290(E)", "2008-04-16"): ("G_S_R_290_E", {2: [36]}),
+    ("G.S.R. 738(E)", "2009-10-09"): ("G_S_R_738_E", {2: []}),
+}
+OWN_PAGE = {row: (*order, page) for order, (_, pages) in PAGES.items() for page, rows in pages.items() for row in rows}
+NO_PAGE = {26, 44, 45, 54, 61}          # the orders of these five rows are not in our folders, so the list is all we have
+# First days printed on the orders themselves. CDSCO's list gives only the day of the order. G.S.R. 603(E) rewrites an entry that was in force since 1991.
+STARTS = {"G.S.R. 93(E)": "1998-01-01", "G.S.R. 702(E)": "2001-01-01", "G.S.R. 814(E)": "2000-09-01", "G.S.R. 170(E)": "2002-01-01", "G.S.R. 603(E)": "2002-09-01"}
+FOR_PEOPLE = set(range(63, 79))         # their pages say "for human use"
+LIST_SLIP = {54: ("G.S.R. 405(E)", "1999-06-03")}       # the list prints 3 June 1996; the notes under G.S.R. 290(E) of 2008 and G.S.R. 738(E) of 2009 print 3 June 1999
+# The words of the page, where CDSCO's list prints others. A plain slip of the press inside a word (Phenecatin, cathetric) is written the usual way and named in `SLIPS`.
+WORDS = {
+    12: "Fixed dose combinations of Tetracycline with Vitamin C.",
+    14: "Fixed Dose Combination of corticosteroid with any other drug [excluding Fixed Dose Combination of Tamsulosin HCI 0.4 mg (as film coated modified release tablet) + "
+        "Deflazacort 30mg in hard gelatin capsule] for internal use except for preparations meant for meter dose inhalers and dry powder inhalers.",
+    27: "Fixed dose combination of Oestrogen and Progestin (other than oral contraceptive) containing per tablet estrogen content of more than 50 mcg (equivalent to Ethinyl Estradiol) and of "
+        "progestin content of more than 3 mg. (equivalent to Norethisterone Acetate) and all fixed dose combination injectable preparations containing synthetic oestrogen and progesterone.",
+    29: "Fixed dose combination of Rifampicin, Isoniazid and Pyrazinamide, except those which provide daily adult dose given below: Drugs Minimum Maximum Rifampicin 450 mg. 600 mg. "
+        "Isoniazid 300 mg. 400 mg. Pyrazinamide 1000 mg. 1500 mg.",
+    33: "Fixed dose combination of Ethambutol with INH other than the following: INH 200 mg. with Ethambutol 600 mg.; INH 300 mg. with Ethambutol 800 mg.",
+    35: "Fixed dose combination of anthelmintic with cathartic/purgative except for piperazine.",
+    36: "Fixed dose combination of Salbutamol or any other drug having primarily bronchodilatory activity with centrally acting anti-tussive and/or antihistamine.",
+    38: "Fixed dose combination of Metoclopramide with other drugs except combination of Metoclopramide with Aspirin/Paracetamol.",
+    41: "Liquid oral tonic preparations containing glycerophosphates and/or other phosphates and/or central nervous system stimulant and such preparations containing alcohol more than 20° proof.",
+    47: "Antidiarrhoeal formulations containing Phthalyl Sulphathiazole or Sulphaguanidine or Succinyl Sulphathiazole.",
+    49: "Liquid Oral antidiarrhoeals or any other dosage form for paediatric use containing Diphenoxylate or Loperamide or Atropine or Belladonna including their salts or esters or metabolites "
+        "Hyoscyamine or their extracts or their alkaloids.",
+    52: "Patent and Proprietary Oral Rehydration Salts other than those conforming to the following parameters: (a) Patent and Proprietary Oral Rehydration Salts on reconstitution to one litre shall "
+        "contain: Sodium 50 to 90 millimoles; Total osmolarity 240 to 290 milli osmoles; Dextrose : Sodium molar ratio not less than 1 : 1 and not more than 3 : 1. (b) Patent and Proprietary cereal "
+        "based Oral Rehydration Salts on reconstitution to one litre shall contain: Sodium 50 to 90 millimoles; Total osmolarity not more than 290 milli osmoles; Precooked rice equivalent to not less "
+        "than 50 gms and not more than 80 gms as total replacement of Dextrose. (c) Patent and Proprietary Oral Rehydration Salts (ORS) may contain amino-acids in addition to Oral Rehydration Salt "
+        "conforming to the parameters specified above and labelled with the indication for \"Adult Choleratic Diarrhoea only\". (d) Patent and Proprietary Oral Rehydration Salts shall not contain mono or "
+        "Polysaccharides or saccharin sweetening agent.",
+    55: "Fixed dose combination of dextropropoxyphene with any other drug other than anti-spasmodics and/or non-steroidal anti-inflammatory drugs (NSAIDS).",
+    62: "Parenteral preparations containing fixed dose combination of streptomycin with penicillins", 63: "Fixed dose combination of Vitamin B1, Vitamin B6 and Vitamin B12 for human use",
+    76: "Phenformin for human use", 77: "Rofecoxib and its formulations for human use", 78: "Valdecoxib and its formulations for human use",
+}
+OTHER_WORDS = {12, 27, 35, 36, 38, 41, 49, 52}          # rows where the list says something else than the page. In the others of WORDS only spelling, spacing or layout differs.
+SLIPS = {2: "cobinations, anti-inflamatory", 6: "Arsanic", 8: "Phenecatin", 27: "Ethinyle Estradiol", 35: "cathetric", 57: "Hydrocholride", 53: "Phynylbutazone", 67: "anti-asthamatic", 68: "Hyoscin", 69: "Belladona",
+         70: "Propentheline"}
+NUMBERS = {58: "The order prints both drugs as one entry, number 58.", 59: "The order prints both drugs as one entry, number 58.", 60: "The order gives it number 59."}
+# What the entry said before the present words, from the pages of the older orders: (number, day, action, words). Two of them left out a combination that the present
+# words cover, and a pack of that kind must not be called prohibited for those years. So these years are "not settled", with the reason in the line.
+BEFORE = {
+    13: [("G.S.R. 578(E)", "1983-07-23", "prohibit", "Fixed dose combinations of Hydroxyquinoline group of Drugs except preparations which are used for the treatment of diarrhoea and dysentry and for external use only")],
+    15: [("G.S.R. 578(E)", "1983-07-23", "unclear", "Fixed dose combinations of Chloramphenicol for internal use except combination of Chloramphanicol and Streptomycin")],
+    16: [("G.S.R. 578(E)", "1983-07-23", "prohibit", "Fixed dose combinations of Ergot")],
+    29: [("G.S.R. 999(E)", "1990-12-26", "prohibit", "Fixed dose combination of Pyrazinamide with other anti tuberculer drugs except combination of Pyrazinamide with Rifampicin and INH as per recommended daily dose given below")],
+    36: [("G.S.R. 69(E)", "1991-02-11", "prohibit", "Fixed dose combination of Salbutamol or any other bronchodilator with centrally acting anti-tussive and/or a antihistamine")],
+    38: [("G.S.R. 69(E)", "1991-02-11", "prohibit", "Fixed dose combination of Metoclopramide with other drugs except for preparations containing metoclopramide and aspirin/paracetamol"),
+         ("G.S.R. 395(E)", "1999-05-19", "prohibit", "Fixed dose combination of Metoclopramide with systemically absorbed drugs except fixed dose combination of Metoclopramide with Aspirin/Paracetamol")],
+    54: [("G.S.R. 633(E)", "1995-09-13", "unclear", "Fixed dose combination of Analgin with any other drug other than anti-spasmodics")],
+}
+LEFT_OUT = {15: "Not settled: G.S.R. 578(E) prohibits chloramphenicol with other drugs for internal use, but leaves out chloramphenicol with streptomycin",
+            54: "Not settled: G.S.R. 633(E) prohibits analgin with other drugs, but leaves out analgin with antispasmodics"}
+FIRST_14 = "Fixed dose combinations of Steroids for internal use except combination of Steroids with other drugs for the treatment of Asthma"            # the page prints Staroids once
+AFTER_14 = [("G.S.R. 1057(E)", "1988-11-03", 3, "Fixed dose combination of corticosteroids with any other drug for internal use"),
+            ("G.S.R. 738(E)", "2009-10-09", 2, "Fixed dose combination of corticosteroid with any other drug for internal use except for preparations meant for meter dose inhalers and dry powder inhalers")]
+MOVED = ("CDSCO's list prints G.S.R. 395(E) of 19 May 1999 for this entry. The page of that order prints entry 38 only. This entry is printed on page 2 of G.S.R. 69(E) of 11 February 1991.")
+CORRIGENDUM = ("Later gazettes list G.S.R. 612(E) as a corrigendum, right after G.S.R. 111(E) of 22 February 1994. We have read neither, so this ban may be older than the date shown.")
+TWO_DAYS = ("This order stopped manufacture on 5 March 2003, and sale and distribution only on 1 April 2003. It changes G.S.R. 732(E) of 29 October 2002, which we have not read and which had set 1 August 2003 "
+            "for all of them.")
+ABOUT = {27: "This order rewrote entry 27. We have not read the order that first made it, so the ban may be older than the date shown.", **{n: MOVED for n in (39, 40, 41, 42)},
+         14: "The words shown are those of G.S.R. 255(E) of 7 April 2021. The history below gives the words of the earlier orders.",
+         44: CORRIGENDUM, 45: CORRIGENDUM, 74: TWO_DAYS, 75: TWO_DAYS,
+         54: "CDSCO's list prints 3 June 1996 for G.S.R. 405(E). Two later gazettes, of 2008 and 2009, print 3 June 1999, and we use that day. We have not read G.S.R. 405(E) itself.",
+         61: "We have not read G.S.R. 444(E) itself. We have read G.S.R. 443(E) of the same day: it stops tooth pastes and tooth powders with tobacco that are made under an Ayurvedic licence.",
+         78: "The order is dated 25 July 2005. CDSCO's list prints 28 July 2005, the day of the gazette issue."}
+
+
+def carries(words, file, page):
+    """How like these words the machine text under the picture is, at the place where it fits best, 0 to 1. None for a page without text. That text is full of mistakes, so it can only support a reading."""
+    flat = lambda t: re.sub(r"[^a-z0-9]+", "", t.lower())       # noqa: E731
+    printed, want = flat(pages_of(file)[page - 1]), flat(words)
+    if len(printed) < 300:
+        return None
+    starts = {max(0, m.start() - i) for i in range(0, len(want) - 3, 4) for m in re.finditer(want[i:i + 4], printed)}
+    return max((SequenceMatcher(None, printed[at:at + len(want)], want, autojunk=False).ratio() for at in starts), default=0)
+
+
+def order_page(no, day, page):
+    """The source of a line that rests on the order's own old page."""
+    return source(find(PAGES[no, day][0]), page, f"Gazette of India, {no}, {int(day[8:])} {date.fromisoformat(day):%B %Y}")
+
+
 def old_rows(file, rows):
     """Rows 1 to 78. The item number inside the order is not in the list, so the list's own row number is the item."""
+    no_text, moved = [], []
+
+    def check(row, words, src):
+        part = carries(words, Path(src["file"]).name, src["page"])
+        if part is None:
+            no_text.append(row)
+        elif part < .7:
+            problems.append(f"row {row}: these words are only {part:.2f} like the text of page {src['page']} of {src['file']}: {words}")
     for r in rows[:95]:
-        if r["sr"] in OWN:
+        sr = r["sr"]
+        if sr in OWN:
             continue
         nos, days = list_ref(r["ref"])
         if not nos or not days:
-            problems.append(f"2018 list row {r['sr']}: no number or date read from {r['ref']!r}")
+            problems.append(f"2018 list row {sr}: no number or date read from {r['ref']!r}")
             continue
-        text = re.sub(r"(?<=[a-z])- (?=[a-z])", "-", r["text"])
+        listed = re.sub(r"(?<=[a-z])- (?=[a-z])", "-", r["text"])
         for a, b in PRINTED.items():
-            text = text.replace(a, b)
-        no, day = nos[0], days[0]
-        how = ROWS[r["sr"]]
+            listed = listed.replace(a, b)
+        no, day, page = OWN_PAGE.get(sr) or (*LIST_SLIP.get(sr, (nos[0], days[0])), None)
+        if (sr in NO_PAGE) == bool(page):
+            problems.append(f"2018 list row {sr}: our tables do not say whether we hold the page of {no}")
+        text, src, by = WORDS.get(sr, listed), order_page(no, day, page) if page else source(file, r["page"], LIST_TITLE), "ai-reader" if page else "cdsco-list"
+        slip = [no, day] != [nos[0], days[0]] and [nos[0], days[0]]
+        if slip and sr != 14:
+            moved.append(f"{sr} ({nos[0]} of {days[0]} is {no} of {day})")
+        note = " ".join(filter(None, [f"Row {sr} of CDSCO's list of 2018.", f"The list prints: {listed}" if sr in WORDS else "",
+                                      f"The page prints {SLIPS[sr]}." if sr in SLIPS else "", NUMBERS.get(sr, ""), f"The list prints {nos[0]} of {days[0]}." if slip and sr != 14 else ""]))
+        how = ROWS[sr]
         how = how if isinstance(how, list) else [how]
-        question = "CDSCO's list gives only the order that rewrote this entry, not the first one." if "ubstituted" in r["ref"] else None
+        what = f"Prohibited by {no}, in these words: “{FIRST_14}”" if sr == 14 else f"Prohibited by {no}, which rewrote the entry" if sr in BEFORE or sr == 27 else None
+        if page:
+            check(sr, FIRST_14 if sr == 14 else text, src)
         for n, h in enumerate(how):
-            item = f"{r['sr']}{'ab'[n] if len(how) > 1 else ''}"
-            if r["sr"] == 14:           # G.S.R. 255(E) of 2021 tells the whole story of this entry
-                no, day, question = "G.S.R. 578(E)", "1983-07-23", None
-            s = subject(make_key(no, day, item), text, h["ings"], h["match"], h.get("form"), h.get("species", "both"), ours=h.get("ours", False))
-            extra = NAMES if h.get("ours") else NO_NAME if h["match"] == "class" and not h["ings"] else None
-            add("prohibit", no, day, [s], source(file, r["page"], LIST_TITLE), "cdsco-list", question=" ".join(x for x in (extra, question) if x) or None,
-                eid=make_key(no, day, item), note=f"Row {r['sr']} of the list.")
-        if r["sr"] == 14:
-            add("amend", nos[0], days[0], [{"key": s["key"]}], source(file, r["page"], LIST_TITLE), "cdsco-list", what=f"Changed by {nos[0]}: the entry is rewritten")
-            f = find("GSR_255")
-            add("amend", "G.S.R. 255(E)", "2021-04-07", [{"key": s["key"]}], source(f, 3), "text-layer", what="Changed by G.S.R. 255(E): one combination, tamsulosin 0.4 mg + deflazacort 30 mg, is taken out",
+            k = make_key(no, day, f"{sr}{'ab'[n] if len(how) > 1 else ''}")
+            s = subject(k, text, h["ings"], h["match"], h.get("form"), "human" if sr in FOR_PEOPLE else "both", ours=h.get("ours", False))
+            if h.get("ours") or h["match"] == "class" and not h["ings"]:
+                s["question"] = NAMES
+            for old, made, action, words in BEFORE.get(sr, []):
+                before = order_page(old, made, 2)
+                check(sr, words, before)
+                add(action, old, made, [{"key": k}], before, "ai-reader", what=LEFT_OUT.get(sr) or f"Prohibited by {old}, in these words: “{words}”", note=f"Entry {sr} of the table, as printed: {words}.",
+                    eid=make_key(old, made, sr))
+            add("prohibit", no, day, [s], src, by, what=what, effective=STARTS.get(no), question=ABOUT.get(sr), eid=k, note=note, listed_as=slip if slip and sr != 14 else None)
+        if sr == 14:                # G.S.R. 255(E) of 2021 tells the whole story of this entry, so it stands under the first order, with the words of the last one
+            for new, made, at, words in AFTER_14:
+                src = order_page(new, made, at)
+                check(sr, words, src)
+                add("amend", new, made, [{"key": k}], src, "ai-reader", what=f"Changed by {new}, in these words: “{words}”")
+            s["shown_from"] = source(find("GSR_255"), 3)
+            check(sr, text, s["shown_from"])
+            add("amend", "G.S.R. 255(E)", "2021-04-07", [{"key": k}], s["shown_from"], "text-layer", what="Changed by G.S.R. 255(E): one combination, tamsulosin 0.4 mg + deflazacort 30 mg, is taken out",
                 acts_on=[{"notification_no": "G.S.R. 578(E)", "date": "1983-07-23"}])
+    done = [sr for sr in range(1, 79) if sr in OWN_PAGE]
+    report.append(f"2018 list, rows 1 to 78: {len(done)} compared with the order's own page, {len(NO_PAGE)} known only from the list ({', '.join(map(str, sorted(NO_PAGE)))}); "
+                  f"the list has other words than the page in rows {', '.join(map(str, sorted(OTHER_WORDS)))}; another order or another day in rows {', '.join(moved)}")
+    report.append(f"    read on the picture alone, because the page has no text under it: rows {', '.join(map(str, dict.fromkeys(no_text)))}")
 
 
 LIST_TITLE = "CDSCO, List of Banned Drugs, 1 January 2018"
@@ -328,44 +469,81 @@ def names(text):
     return tuple(sorted(i["name"] for i in ingredients(text)))
 
 
-# All differing names were compared by eye. These two rows are not a matter of spelling: the list names other drugs than the order of 2018.
-# A third, S.O. 826(E), was a misprint in S.O. 4489(E), which S.O. 4973(E) corrects (see `swapped`).
-OTHER_DRUGS = {"S.O. 881(E)", "S.O. 1009(E)"}
+# These two orders of 2016 name other drugs than the English operative sentence of the order of 2018 that replaces them. The opening words of the order of 2018 name the right ones, so the
+# order of 2016 belongs to that entry (see ALSO_PRINTED). A third, S.O. 826(E), was a misprint in S.O. 4489(E), which S.O. 4973(E) corrects (see `swapped`).
+SECOND = {"S.O. 881(E)", "S.O. 1009(E)"}
+NO_PLUS = {"S.O. 1043(E)": "Levothyroxine + pyridoxine + nicotinamide"}        # row 434 of the list leaves out the first plus sign
+GAZETTE_2016 = "Gazette of India, S.O. 705(E) to 1048(E), 10 March 2016"
+
+
+def gazette_2016():
+    """{number: (page, words)} of the 344 orders of 10 March 2016, read by the frozen rules from the text of their own gazette."""
+    file, out = find("2016-Mar-10_2016_03_10_S_O_705"), {}
+    for o in split_orders(pages_of(file)):
+        r = extract_fields(o["text"])
+        no, page = o["no"], operative_page(file, o)
+        if no == "S.O. 827(E)" and "927(अ)" in pages_of(file)[o["pages"][0] - 1]:
+            no = "S.O. 927(E)"
+            report.append(f"S.O. 927(E) of 2016: the English half of page {page} misprints it as S.O. 827(E); the Hindi half and CDSCO's list say 927.")
+        if no in out or o["date"] != "2016-03-10" or r["action"] != "prohibit" or len(r["drugs"]) != 1:
+            problems.append(f"{no} of {o['date']}: not one prohibition of 10 March 2016, or there twice")
+        # three slips of the text layer: a word of the sentence before the first drug, and one letter too many
+        text = re.sub(r"^(?:ixed dose combination of|fixed dose) ", "", r["drugs"][0]["text"]).replace("Furazolidonee", "Furazolidone")
+        out[no] = (page, re.sub(r"\s*\+\s*", " + ", text))
+    if (missing := set(range(705, 1049)) - {int(re.search(r"\d+", n)[0]) for n in out}) or len(out) != 344:
+        problems.append(f"gazette of 10 March 2016: {len(out)} orders read, missing {sorted(missing)}")
+    return file, out
+
+
+def alike(a, b):
+    """Do two texts name the same drugs? Spelling, spacing and capital I read as small l do not count."""
+    flat = lambda t: [re.sub(r"[^a-z]", "", x.lower()).replace("lodo", "iodo") for x in re.split(r"\+|&|,|\band\b", re.sub(r"^(?:Combikit|Fixed Dose Combinations) Of ", "", t, flags=re.I))]      # noqa: E731
+    near = lambda x, ys: any(x in y or y in x or SequenceMatcher(None, x, y).ratio() > .75 for y in ys)      # noqa: E731
+    a, b = [x for x in flat(a) if x], [x for x in flat(b) if x]
+    return len(a) == len(b) and all(near(x, b) for x in a) and all(near(x, a) for x in b)
 
 
 def link_2016(file, rows, list_2023):
-    """The 349 orders of 2016 and 2017 each belong to the chain of the order that replaced them."""
-    later = {a["notification_no"]: e["subjects"][0]["key"] for e in events if e["date"] == "2018-09-07" for a in e["acts_on"]}
-    text_2018 = {e["subjects"][0]["key"]: e["subjects"][0]["text"] for e in events if e["date"] == "2018-09-07"}
+    """The 344 orders of 2016 and the five of 2017 each belong to the chain of the order that replaced them. The orders of 2016 are read from their own gazette and compared with the list."""
+    later = {a["notification_no"]: e["subjects"] for e in events if e["date"] == "2018-09-07" for a in e["acts_on"]}
     by_names = {names(t): k for k, t in list_2023}
-    left, differ, fifteen, unlike = [], [], [], []
-
-    got = set()
+    held, gazette = gazette_2016()
+    left, differ, fifteen, spelled, got = [], [], [], 0, set()
     for r in rows[95:]:
         (no, *_), (day, *_) = list_ref(r["ref"])
         got.add(int(re.search(r"\d+", no)[0]))
-        k = later.get(no)
-        other = False
-        if k and names(text_2018[k]) != names(r["text"].replace("Fixed Dose Combinations Of", "")):
-            differ.append((no, r["text"], k.split("|")[0], text_2018[k]))
-            other = no in OTHER_DRUGS
+        page, text = gazette.get(no, (None, r["text"]))
+        if page and day != "2016-03-10":
+            problems.append(f"{no}: the list prints {day}, the gazette 10 March 2016")
+        if not alike(text, NO_PLUS.get(no, r["text"])):
+            problems.append(f"{no}: the list names {r['text']!r}, the order names {text!r}")
+        spelled += names(text) != names(r["text"])
+        into = later.get(no, [])
+        k = into[no in SECOND]["key"] if into else None
+        if into and not alike(text, into[no in SECOND]["text"]):
+            differ.append((no, text, k.split("|")[0], into[no in SECOND]["text"]))
         if not k:
             fifteen.append(no)
             k = by_names.get(names(r["text"])) or MORE_2023.get(no)
         if not k:
-            left.append((no, r))
+            left.append((no, text))
             k = make_key(no, day)
-        s = {"key": k} if k != make_key(no, day) else subject(k, r["text"], scope="for human use")
-        add("prohibit", no, day, [s], source(file, r["page"], LIST_TITLE), "cdsco-list", note=f"Row {r['sr']} of the list: {r['text']}",
-            question=f"CDSCO's list of 2018 prints another combination for {no} of {day[:4]}, the order this one cites: {r['text']}." if other else None)
-        if other:
-            unlike.append(f"{no}: list row {r['sr']} prints \"{r['text']}\", {k.split('|')[0]} of 2018 prints \"{text_2018[k]}\"")
+        s = {"key": k} if k != make_key(no, day) else subject(k, text, scope="for human use")
+        note = f"Row {r['sr']} of CDSCO's list of 2018: {r['text']}"
+        if page:
+            add("prohibit", no, day, [s], source(held, page, GAZETTE_2016), "text-layer", note=note)
+        else:
+            add("prohibit", no, day, [s], source(file, r["page"], LIST_TITLE), "cdsco-list", note=note)
+        if no in SECOND:
+            into[0]["question"] = f"{no} of 2016, the order this one replaces, names another combination: {text}."
     want = set(range(705, 1049)) | set(range(1851, 1856))
     report.append(f"2018 list, rows 96 to 444: S.O. 705 to 1048 and 1851 to 1855 = {len(want)} orders, read {len(got)}, missing {sorted(want - got) or 'none'}")
+    report.append(f"    {len(gazette)} of them compared with their own gazette of 10 March 2016: number and date the same in all, the same drugs in all, {spelled} spelled differently; "
+                  f"known only from the list: {len(got) - len(gazette)}")
     report.append(f"orders of 2016 that no order of 2018 cites: {len(fifteen)} ({', '.join(re.search(r'[0-9]+', n)[0] for n in fifteen)}); back in 2023: {len(fifteen) - len(left)}; "
-                  f"left: {', '.join(n + ' ' + r['text'] for n, r in left) or 'none'}")
-    report.append(f"spelled differently in the list row and in the order of 2018 that cites it: {len(differ) - len(unlike)}; another combination altogether: {len(unlike)}")
-    report.extend("    " + u for u in unlike)
+                  f"left: {', '.join(n + ' ' + t for n, t in left) or 'none'}")
+    report.append(f"another combination in the order of 2016 than in the order of 2018 that cites it: {len(differ)}")
+    report.extend(f"    {no}: \"{old}\"; {new_no}: \"{new}\"" for no, old, new_no, new in differ)
     return fifteen, differ
 
 
@@ -532,7 +710,8 @@ def single_orders():
         match=X, form="oral, immediate release", scope="for human use")], 2)
     one("S_O_4595", "restrict", "S.O. 4595(E)", "2026-08-18", [dict(
         text="all formulations of fixed dose combinations containing Chlorpheniramine Maleate and Phenylephrine Hydrochloride", ings=["chlorpheniramine", "phenylephrine"], match=X,
-        scope="for human use", age=4, cond=UNDER_4)], 3, [("S.O. 1717(E)", "2025-04-15")])
+        scope="for human use", age=4, cond=UNDER_4)], 3, [("S.O. 1717(E)", "2025-04-15")],
+        question="This order starts on the day it was published. The gazette issue is dated 19 August 2026 and went online on 21 August 2026. The Delhi High Court counts from 18 August 2026, the date on the order, and so do we.")
     animals = [dict(text=t, ings=[t.split("/")[0]], match=X, species="animal", item=f"{p}.{r}") for p, L in ANIMAL_DRUGS.items() for r, t in L]
     animals += [dict(text=t, ings=[d], match=X, species="animal", item=f"1.{r}-{d}", ours=True) for r, t, L in ANIMAL_GROUPS for d in L]
     subs = []
@@ -595,12 +774,14 @@ def scans():
     f = "GSR-498E-2014.pdf"
     add("prohibit", "G.S.R. 498(E)", "2014-07-11", [subject(make_key("G.S.R. 498(E)", "2014-07-11"), "Fixed dose combination of Flupenthixol and Melitracen for human use", ["flupenthixol", "melitracen"])],
         source(f, 2, "Gazette of India, G.S.R. 498(E), 11 July 2014"), "text-layer", acts_on=[{"notification_no": "G.S.R. 377(E)", "date": "2013-06-18"}])
-    # Withdrawals known from the footnotes of the 2018 list, and one from the notes.
-    lst = find("2018-Jan-01_")
-    add("revoke", "G.S.R. 86(E)", "2014-02-13", [{"key": "G.S.R. 378(E)|2013-06-18"}], source(lst, 7, LIST_TITLE), "cdsco-list", what="Withdrawn by G.S.R. 86(E), with conditions")
+    add("revoke", "G.S.R. 86(E)", "2014-02-13", [{"key": "G.S.R. 378(E)|2013-06-18"}], source(find("G_S_R_86_E"), 2, "Gazette of India, G.S.R. 86(E), 13 February 2014"), "text-layer",
+        acts_on=[{"notification_no": "G.S.R. 378(E)", "date": "2013-06-18"}], what="Withdrawn by G.S.R. 86(E), with conditions",
+        note="The makers have to print in the pack insert and in their literature that the drug is for severe pain or pain due to tumour, and for bringing down the temperature when other antipyretics fail.")
     add("suspend", "G.S.R. 332(E)", "2013-05-23", [subject("G.S.R. 332(E)|2013-05-23", "Dextropropoxyphene and formulations containing Dextropropoxyphene for human use", ["dextropropoxyphene"], X,
-                                                           cond="For cancer pain only, not more than 300 mg a day (G.S.R. 367(E) of 13 April 2017).")], source(lst, 7, LIST_TITLE), "cdsco-list")
-    add("revoke", "G.S.R. 367(E)", "2017-04-13", [{"key": "G.S.R. 332(E)|2013-05-23"}], source(lst, 27, LIST_TITLE), "cdsco-list", what="Withdrawn by G.S.R. 367(E), for cancer pain only and not more than 300 mg a day")
+                                                           cond="For cancer pain only, not more than 300 mg a day (G.S.R. 367(E) of 13 April 2017).")],
+        source(find("G_S_R_332_E"), 1, "Gazette of India, G.S.R. 332(E), 23 May 2013"), "text-layer", note="The page prints the first word as Dextyropropoxyphene.")
+    add("revoke", "G.S.R. 367(E)", "2017-04-13", [{"key": "G.S.R. 332(E)|2013-05-23"}], source(find("G_S_R_367_E"), 2, "Gazette of India, G.S.R. 367(E), 13 April 2017"), "text-layer",
+        acts_on=[{"notification_no": "G.S.R. 332(E)", "date": "2013-05-23"}], what="Withdrawn by G.S.R. 367(E), for cancer pain only and not more than 300 mg a day", note="The conditions are on page 3.")
     add("revoke", "G.S.R. 145(E)", "2017-02-17", [{"key": "G.S.R. 752(E)|2011-10-12"}], source(find("G_S_R_145_E"), 2, "Gazette of India, G.S.R. 145(E), 17 February 2017"), "text-layer",
         acts_on=[{"notification_no": "G.S.R. 752(E)", "date": "2011-10-12"}], note="Read on the page in Hindi (pages 1 and 2) and English (page 2): the notification of 2011 is rescinded with immediate effect. "
         "CDSCO's list with the status of 22 November 2021 still prints the order of 2011 in row 89 (page 7) and does not name this one.")
@@ -614,6 +795,8 @@ def courts(fifteen):
         "S.O. 705(E) to S.O. 1048(E) of 2016-03-10": keys(lambda e: e["date"] == "2016-03-10"),
         "S.O. 1851(E) to S.O. 1855(E) of 2017-06-08": keys(lambda e: e["date"] == "2017-06-08"),
         "the 15 orders of 2016 for drugs said to be made before 21 September 1988": keys(lambda e: e["notification_no"] in fifteen and e["date"] == "2016-03-10"),
+        "S.O. 2394(E) to S.O. 2407(E) of 2023-06-02": keys(lambda e: e["date"] == "2023-06-02"),
+        "S.O. 3285(E) to S.O. 3440(E) of 2024-08-02": keys(lambda e: e["date"] == "2024-08-02"),
         "S.O. 2394(E) to S.O. 2407(E) of 2023-06-02 and S.O. 3285(E) to S.O. 3440(E) of 2024-08-02": keys(lambda e: e["date"] in ("2023-06-02", "2024-08-02")),
     }
     own = {e["date"] for e in events}
@@ -639,7 +822,12 @@ def field_fixes():
 
     Each row names the entry, the field, the value found so far, the right value, and the words on the page. A row that no longer fits stops the build."""
     letters = lambda t: re.sub(r"[\W_]+", "", t).lower()        # noqa: E731
-    subjects = {s["key"]: s for e in events for s in e["subjects"] if "text" in s}
+    subjects, order = {}, {}
+    for e in events:
+        for s in e["subjects"]:
+            if "text" in s:
+                subjects[s["key"]], order[s["key"]] = s, e
+    added = defaultdict(list)
     rows = json.loads((ROOT / "data/field_fixes.json").read_text(encoding="utf-8"))["rows"]
     for r in rows:
         s, (field, _, drug) = subjects.get(r["key"]), r["field"].partition(":")
@@ -652,7 +840,11 @@ def field_fixes():
         if not any(letters(r["printed"]) in letters(t) for t in (s["text"], s["condition_text"] or "", pages_of(find(r["file"]))[r["page"] - 1] if r["file"] else r["printed"])):
             problems.append(f"field_fixes.json: {r['key']}: the words {r['printed']!r} are not on page {r['page']}")
         part[field] = r["now"]
-    report.append(f"fields added from the page by data/field_fixes.json: {len(rows)}")
+        added[id(order[r["key"]])].append(f"{r['field']} ({r['key']})")
+    for e in events:                    # the line itself says which fields its reader had missed
+        if id(e) in added:
+            e["note"] = " ".join(filter(None, [e["note"], f"Added from the page picture by an AI reader, see data/field_fixes.json: {', '.join(added[id(e)])}."]))
+    report.append(f"fields added from the page by data/field_fixes.json: {len(rows)}, in {len({r['key'] for r in rows})} entries")
 
 
 def entries(today):
@@ -681,9 +873,10 @@ def entries(today):
         extra = ["The order names only the group. That this drug belongs to it is our reading."] if s["names_added"] and s["match"] != "class" else []
         extra += [s["question"]] if s.get("question") else []
         no, rest = k.split("|")
+        shown = s.get("shown_from") or e["source"]          # the page that prints the words of the entry
         out.append({"id": k, "no": no, "date": rest.split("#")[0], "action": e["action"], "text": s["text"], "ingredients": s["ingredients"], "match": s["match"], "form": s["form"], "species": s["species"],
                     "age_below": s["age_below"], "condition_text": s["condition_text"], "status": now["status"], "status_since": now["since"], "chain": chain,
-                    "open_questions": now["open_questions"] + extra, "proof": {"img": None, "url": e["source"]["url"], "page": e["source"]["page"]}}
+                    "open_questions": now["open_questions"] + extra, "proof": {"img": None, "url": shown["url"], "page": shown["page"]}}
                    | {f: s[f] for f in ("animals", "condition_fields", "by_use") if s.get(f)})
     num = lambda x: (x["date"], int(re.search(r"\d+", x["no"])[0]), x["id"])        # noqa: E731
     return sorted(out, key=num, reverse=True)
@@ -803,7 +996,7 @@ def cut_proofs():
 
 def orders_read():
     """Orders whose own gazette page we read. Orders known only from a CDSCO list or a court paper are not counted."""
-    return {(e["notification_no"], e["date"]) for e in events if e["read_by"] in ("text-layer", "patram-pending", "patram") and e["source"]["file"]
+    return {(e["notification_no"], e["date"]) for e in events if e["read_by"] in ("text-layer", "ai-reader", "patram-pending", "patram") and e["source"]["file"]
             and not (e["notification_no"] == "G.S.R. 144(E)")}
 
 
@@ -841,9 +1034,10 @@ def main():
             e["proof"]["img"] = f"proof/{img.name}"
     reg = {"built_on": today, "covers_until": COVERS_UNTIL, "sources_count": len(orders_read()), "entries": ents, "aliases": ALIASES}
     keep = ("event_id", "date", "effective", "notification_no", "action", "subjects", "acts_on", "source", "read_by", "status", "note", "open_question")
+    keep += ("listed_as",)
     if not problems and not args.check:
         args.out.mkdir(parents=True, exist_ok=True)
-        made = {"events.jsonl": "".join(json.dumps({k: e[k] for k in keep}, ensure_ascii=False) + "\n" for e in events), "registry.json": json.dumps(reg, ensure_ascii=False, separators=(",", ":"))}
+        made = {"events.jsonl": "".join(json.dumps({k: e[k] for k in keep if k in e}, ensure_ascii=False) + "\n" for e in events), "registry.json": json.dumps(reg, ensure_ascii=False, separators=(",", ":"))}
         for name, text in made.items():
             (args.out / (name + ".tmp")).write_text(text, encoding="utf-8", newline="\n")
         for name in made:                       # both are complete before either is replaced

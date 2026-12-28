@@ -492,18 +492,19 @@
    "why": "A long name and a form did not fit in two parts and the reply left the medicine out. The day is said once instead."
   },
   {
-   "id": "number-hindi-any-other-drug",
-   "text": "G.S.R. 1057(E) 1988 hindi",
+   "id": "number-hindi-later-start",
+   "text": "G.S.R. 93(E) 1997 hindi",
    "expect": {
     "result": "MATCH",
     "has": [
-     "G.S.R. 1057(E)",
+     "G.S.R. 93(E)",
+     "1.1.1998 से",
      "प्रतिबंधित",
      "इंजेक्शन",
      "डॉक्टर"
     ]
    },
-   "why": "This reply needed three parts."
+   "why": "A number, a long name, a form and a start day later than the order still fit in two parts. G.S.R. 1057(E), asked here before, rewrote two entries, 14 and 15."
   },
   {
    "id": "number-many",

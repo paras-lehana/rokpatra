@@ -124,6 +124,25 @@ def test_reading_the_list():
     assert bf.orders_in("S.O. 4706 (E) Dated 07.09.2018 and 12(E) dated 1-1-2019") == [["S.O. 4706(E)", "2018-09-07"], ["S.O. 12(E)", "2019-01-01"]]
 
 
+def test_a_row_is_found_under_the_number_the_list_prints():
+    """The list gives entries 39 to 42 to another order than the gazette does. Our entry has the true number and keeps the printed one beside it."""
+    e = event("G.S.R. 69(E)", "1991-02-11", "prohibit", "G.S.R. 69(E)|1991-02-11#39") | {"listed_as": ["G.S.R. 395(E)", "1999-05-19"]}
+    x = entry("G.S.R. 69(E)", "1991-02-11", "A + B", "prohibited", "a", "b") | {"id": "G.S.R. 69(E)|1991-02-11#39"}
+    assert made([e], [x], [listed(39, "A + B", "G.S.R. 395(E)", "1999-05-19")]) == ([], [], [])
+    assert not made([e], [x], [listed(39, "A + B", "G.S.R. 69(E)", "1991-02-11")])[2]
+
+
+def test_only_a_petition_in_the_supreme_court_is_called_waiting():
+    """The room says "issued notice on a petition". A news report about interim orders for a whole year of orders is not that."""
+    for d in read("work/registry/room.json")["differences"]:
+        assert all(p["no"].startswith("SLP") for p in d["pending"]), d["id"]
+
+
+def test_every_row_of_the_list_has_its_entry():
+    room = read("work/registry/room.json")
+    assert room["list"]["found"] == room["list"]["rows"] == 518 and room["list"]["missing"] == []
+
+
 def test_small_readers_of_the_watch_file():
     assert bf.mentioned("S.O. 4972 to 4974 of 2018-09-25") == {(f"S.O. {n}(E)", "2018-09-25") for n in (4972, 4973, 4974)}
     assert bf.mentioned(None) == set()
@@ -144,7 +163,7 @@ def test_the_facts_add_up():
     f, reg, events = read("ui/facts.json"), read("registry/registry.json"), read("registry/events.jsonl", True)
     assert list(f) == KEYS
     assert f["entries"] == len(reg["entries"]) == sum(f["by_status"].values()) == sum(f["by_species"].values())
-    assert sum(f["lines_by_reader"].values()) == len(events) and set(f["lines_by_reader"]) == {"text-layer", "list", "court", "patram", "patram-pending"}
+    assert sum(f["lines_by_reader"].values()) == len(events) and set(f["lines_by_reader"]) == {"text-layer", "list", "court", "patram", "patram-pending", "ai-reader"}
     assert all(list(y) == ["year", "prohibit", "suspend", "restrict", "revoke", "court"] for y in f["by_year"])
     room = read("work/registry/room.json")
     assert sum(sum(v for k, v in d.items() if k != "decade") for d in room["decades"]) == len(events)
