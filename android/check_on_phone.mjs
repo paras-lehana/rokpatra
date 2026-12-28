@@ -135,10 +135,10 @@ await shot('3-pack-code');
 await page.run(`document.querySelector('#pcok .btn-main').click()`);
 check('a confirmed pack code leads to the normal answer', await until(() => page.run(`return location.hash.includes('answer') && document.querySelector('#v-answer .strip-mini').innerText.includes('Nimesulide 200 mg')`)));
 
-// Reading aloud and the watch list, with the page's own buttons.
-await page.run(`document.querySelector('#read').click()`);
-const read = await until(() => page.run(`const all = seen.filter(e => e.type === 'speak' && (e.state === 'done' || e.state === 'fail')); return !document.querySelector('#read').dataset.on && all.length && all.map(e => e.reason ?? e.state).join() + ' | ' + document.querySelector('#said').innerText`), 60);
-check('the answer is read to the end, or a line says why not', /^done,done,done \| $|\| \S/.test(read ?? ''), read);
+// Reading aloud and the watch list, with the page's own buttons. The result and the safety line are recorded sentences; the phone's voice reads the names between them.
+await page.run(`window.clips = 0; const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { this.addEventListener('ended', () => window.clips++); return play.call(this); }; document.querySelector('#read').click()`);
+const read = await until(() => page.run(`const all = seen.filter(e => e.type === 'speak' && (e.state === 'done' || e.state === 'fail')); return !document.querySelector('#read').dataset.on && all.length && all.map(e => e.reason ?? e.state).join() + ', recordings heard to the end: ' + window.clips + ' | ' + document.querySelector('#said').innerText`), 60);
+check('the answer is read to the end, or a line says why not', /^done, recordings heard to the end: 2 \| $|\| \S/.test(read ?? ''), read);
 await page.run(`document.querySelector('#watchit').click()`);
 check('a name goes on the watch list', await page.run(`return JSON.parse(localStorage.getItem('rp-watch')).names.join() === 'nimesulide'`));
 await page.run(`location.hash = '#/how'`);
