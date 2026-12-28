@@ -3498,6 +3498,47 @@
     "message_has": "'C'"
    },
    "why": "A bare letter is a vitamin only beside a vitamin."
+  },
+  {
+   "id": "year-old",
+   "query": "nimesulide 100 mg tablet for a 5 year old",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "\"for a\" before an age is no part of the name."
+  },
+  {
+   "id": "month-old",
+   "query": "nimesulide 100 mg tablet for a 3 month old",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "\"for a\" before an age is no part of the name."
+  },
+  {
+   "id": "half-a-year-more",
+   "query": "nimesulide 100 mg tablet for my 11 and a half year old",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "\"for a\" before an age is no part of the name."
+  },
+  {
+   "id": "adult-for-two-years",
+   "query": "nimesulide 100 mg tablet adult for 2 years",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask_include": [
+     "age"
+    ]
+   },
+   "why": "How old and how long cannot be told apart, so the age is asked."
   }
  ]
 }

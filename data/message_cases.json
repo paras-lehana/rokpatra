@@ -1673,6 +1673,35 @@
     ]
    },
    "why": "The K of \"diclofenac K\" is potassium, never vitamin K."
+  },
+  {
+   "id": "asks-for-the-form-of-the-order",
+   "text": "aloe vera + vitamin e",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "soap"
+    ],
+    "lacks": [
+     "TABLET"
+    ]
+   },
+   "why": "The order is about a soap: the reply must not ask for a tablet."
+  },
+  {
+   "id": "asks-for-both-forms",
+   "text": "ofloxacin 50 mg + ornidazole 125 mg",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "suspension",
+     "injection"
+    ],
+    "lacks": [
+     "TABLET"
+    ]
+   },
+   "why": "Two orders name two forms: both are told."
   }
  ]
 }
