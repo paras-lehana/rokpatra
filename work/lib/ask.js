@@ -1,6 +1,6 @@
 // Answers a question from the orders, by rules. Mirrors rokpatra/search.py, where the result is described; both must pass data/ask_cases.json.
 // No language model: a medicine goes to check(), a list comes from the registry, and everything else is the exact words of an order or no answer.
-import { ACTIVE, GROUP_NAMES, GROUP_WORDS, canonical, check, clean, distance, entryStatus, forChildren, formsSaid, knownNames, limitsOf, madeOn, orderThen, parseQuery, plainUnits, readAge, respelt, unitName, withoutDosePack, withoutPack } from '../../app/engine.js';
+import { ACTIVE, GROUP_NAMES, GROUP_WORDS, canonical, check, clean, distance, entryStatus, forChildren, formsSaid, knownNames, limitsOf, madeOn, namesVitamin, orderThen, parseQuery, plainUnits, readAge, respelt, unitName, withoutDosePack, withoutPack } from '../../app/engine.js';
 import { limits, whole } from '../../app/amounts.js';
 import { PRINTED } from '../../app/strings.js';
 import { standing } from '../orders/logic.js';
@@ -281,6 +281,7 @@ export function read(line, registry) {
     .replace(/(?<![a-z\d-])([a-z]{2,3}|vit(?:amin)?\s+[ace])-?(?=\d+(?:\.\d+)? (?:mg|mcg|gm|g|iu|%)(?![a-z]))/gi, '$1 ');      // CPM4mg, PCM325mg, vitamin C500mg
   const tokens = split(t), low = tokens.map(x => x.toLowerCase()), at = k => low[k] ?? '', isUnit = x => Object.hasOwn(UNITS, x), bareAmount = s => s.replace(/^[<>]+/, ''), isNumber = k => NUMBER.test(at(k));
   const names = [], rest = [], spare = [];
+  const vitamins = namesVitamin(t);
   let unsaid = false, first = null, end = 0;
   for (let i = 0; i < tokens.length;) {
     let hit = null;
@@ -289,7 +290,7 @@ export function read(line, registry) {
       if (part.some(x => MARKS.has(x)) || (n === 1 && ((/^\d/.test(part[0]) && !/^\d-[a-z]{4}/.test(part[0])) || STOP.has(part[0])))) continue;
       const phrase = part.join(' '), beside = JOINS.has(at(i - 1)) || JOINS.has(at(i + n));
       let name = canonical(phrase, aliases);
-      if (n === 1 && beside && !known.has(name)) name = respelt(name, aliases, known);
+      if (n === 1 && beside && !known.has(name)) name = respelt(name, aliases, known, vitamins && JOINS.has(at(i - 1)));      // "vitamin C + E", but not "diclofenac K + vitamin C"
       if (!known.has(name) && [at(i - 1), at(i + n)].some(s => ['+', '&', 'with', 'plus'].includes(s))) name = GROUP_WORDS.find(([, rx]) => rx.test(phrase))?.[0] ?? name;      // "pain killer + diazepam" names a group; "which pain killer is banned" does not
       // "nac" and "cpm" are names beside another one or an amount
       if ((n > 1 && GROUP_NAMES.has(name)) || (known.has(name) && (phrase.length > 3 || (tokens[i] === tokens[i].toUpperCase() && tokens[i] !== low[i]) || beside || isNumber(i + n)))) hit = { n, name, phrase };
@@ -394,7 +395,7 @@ export function lookUp(product, extra, registry, on = null) {
   const ingredients = [...product.names.map(({ typed: name, strength }) => ({ name, strength })), ...extra.map(name => ({ name, strength: null }))];
   for (const n of ingredients) n.strength = n.strength?.replace(/^>/, 'above ').replace(/^</, 'below ') ?? null;      // ">100 mg" is "above 100 mg" for the lookup
   const { form, release, coat, age, ages, species, animal } = product;
-  const a = check({ ingredients, form, release, coat, age, ages, species, animal }, registry, on);
+  const a = check({ ingredients, odd: extra, form, release, coat, age, ages, species, animal }, registry, on);
   for (const [word, offered] of product.offers) if (Object.hasOwn(a.suggestions, word)) a.suggestions[word] = offered;
   return a;
 }

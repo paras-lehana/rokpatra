@@ -2812,6 +2812,29 @@
     ]
    },
    "why": "This needs a doctor now, not an order."
+  },
+  {
+   "id": "vitamin-c-and-a-letter",
+   "question": "glucosamine + vitamin c + e",
+   "expect": {
+    "kind": "check",
+    "key": "similar",
+    "first": "S.O. 232(E)"
+   },
+   "why": "A bare letter behind a joiner is a vitamin when the list names one."
+  },
+  {
+   "id": "potassium-is-no-vitamin",
+   "question": "diclofenac K + vitamin c",
+   "expect": {
+    "kind": "check",
+    "key": "unread",
+    "text_has": [
+     " k"
+    ],
+    "rows": 0
+   },
+   "why": "The K of \"diclofenac K\" is potassium, never vitamin K."
   }
  ]
 }

@@ -3480,6 +3480,24 @@
     "message_has": "G.S.R. 578(E), 1983-07-23"
    },
    "why": "The same on the check page."
+  },
+  {
+   "id": "potassium-is-no-vitamin",
+   "query": "diclofenac K + paracetamol",
+   "expect": {
+    "result": "NEED_MORE",
+    "message_has": "diclofenac K"
+   },
+   "why": "The K of \"diclofenac K\" is potassium, never vitamin K."
+  },
+  {
+   "id": "bare-letter-is-no-vitamin",
+   "query": "penicillin V + C",
+   "expect": {
+    "result": "NEED_MORE",
+    "message_has": "'C'"
+   },
+   "why": "A bare letter is a vitamin only beside a vitamin."
   }
  ]
 }

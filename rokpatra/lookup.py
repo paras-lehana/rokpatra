@@ -553,9 +553,14 @@ def _known(registry):
     return _listed(registry) | set(TEST_KINDS) | set(TEST_KINDS.values()) | set().union(*GROUPS.values())
 
 
-def respelt(name, aliases, known):
-    """ "b6" in a list of names is vitamin B6, and "sulph" is the older spelling of "sulf". Another spelling of one name, never another name."""
-    ways = (name.replace("sulph", "sulf"), *(["vitamin " + name] if re.fullmatch(r"[acek]|[bdk][0-9]{1,2}", name) else []))
+def names_vitamin(text):
+    return bool(re.search(r"\bvit|विट", text, re.I))
+
+
+def respelt(name, aliases, known, vitamins=False):
+    """ "b6" in a list of names is vitamin B6, and "sulph" is the older spelling of "sulf". Another spelling of one name, never another name:
+    a bare letter is a vitamin only when the list names a vitamin. The K of "diclofenac K" is potassium."""
+    ways = (name.replace("sulph", "sulf"), *(["vitamin " + name] if re.fullmatch(r"[acek]|[bdk][0-9]{1,2}" if vitamins else r"[bdk][0-9]{1,2}", name) else []))
     return next((c for w in ways if (c := canonical(w, aliases)) in known), name)
 
 
@@ -920,9 +925,9 @@ def check(query, registry, on_date=None, suggest=None):
     if q["number"]:
         return _by_number(q, registry, on_date)
     ings = q["ingredients"]
-    known = _known(registry)
-    for i in ings:
-        i["name"] = i["name"] if i["name"] in known else respelt(i["name"], registry["aliases"], known)
+    known, vitamins, odd = _known(registry), any(names_vitamin(i["typed"]) for i in ings), query.get("odd", ()) if isinstance(query, dict) else ()
+    for i in ings:                                                                      # odd: words that the caller has read and did not understand
+        i["name"] = i["name"] if i["name"] in known else respelt(i["name"], registry["aliases"], known, vitamins and i["typed"] not in odd)
     unknown = [i for i in ings if i["name"] not in known]
     if not ings or unknown:
         names = [i["typed"] for i in unknown]

@@ -1647,6 +1647,32 @@
     "lang_is": "hi"
    },
    "why": "The same in Hinglish."
+  },
+  {
+   "id": "vitamin-c-and-a-letter",
+   "text": "glucosamine + vitamin c + e",
+   "expect": {
+    "result": "SIMILAR",
+    "has": [
+     "S.O. 232(E)"
+    ]
+   },
+   "why": "A bare letter behind a joiner is a vitamin when the list names one."
+  },
+  {
+   "id": "potassium-is-no-vitamin",
+   "text": "diclofenac K + vitamin c",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     " k"
+    ],
+    "lacks": [
+     "not found",
+     "PROHIBITED"
+    ]
+   },
+   "why": "The K of \"diclofenac K\" is potassium, never vitamin K."
   }
  ]
 }

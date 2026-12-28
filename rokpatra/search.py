@@ -21,7 +21,7 @@ from datetime import date, timedelta
 
 from .drugs import canonical, clean, unit_name
 from .lookup import (ACTIVE, GROUP_NAMES, _DOSE_PACK, _GROUP_WORDS, _PACK, _UNITS, _forms_said, _known, check, distance, entry_status, for_children, limits, limits_of, made_on, order_then, parse_query,
-                     read_age, respelt, whole)
+                     names_vitamin, read_age, respelt, whole)
 from .spoken import find_names
 
 LIMIT = 100                                 # rows in one answer
@@ -310,7 +310,7 @@ def read(text, registry):
     t = re.sub(r"(?<![a-z\d-])([a-z]{2,3}|vit(?:amin)?\s+[ace])-?(?=\d+(?:\.\d+)? (?:mg|mcg|gm|g|iu|%)(?![a-z]))", r"\1 ", t, flags=_RX)      # CPM4mg, PCM325mg, vitamin C500mg
     tokens = t.split()
     low = [w.lower() for w in tokens]
-    names, rest, spare, unsaid, first, end, i = [], [], [], False, None, 0, 0
+    names, rest, spare, unsaid, first, end, i, vitamins = [], [], [], False, None, 0, 0, names_vitamin(t)
     at = lambda k: low[k] if 0 <= k < len(low) else ""
     is_number = lambda k: bool(_NUMBER.fullmatch(at(k)))
     while i < len(tokens):
@@ -322,7 +322,7 @@ def read(text, registry):
             phrase = " ".join(part)
             name, beside = canonical(phrase, aliases), at(i - 1) in JOINS or at(i + n) in JOINS
             if n == 1 and beside and name not in known:
-                name = respelt(name, aliases, known)
+                name = respelt(name, aliases, known, vitamins and at(i - 1) in JOINS)                 # "vitamin C + E", but not "diclofenac K + vitamin C"
             if name not in known and {at(i - 1), at(i + n)} & {"+", "&", "with", "plus"}:             # "pain killer + diazepam" names a group; "which pain killer is banned" does not
                 name = next((g for g, rx in _GROUP_WORDS if rx.fullmatch(phrase)), name)
             if name in GROUP_NAMES and n > 1 or name in known and (len(phrase) > 3 or tokens[i].isupper() or beside or is_number(i + n)):      # "nac" and "cpm" are names beside another one or an amount
@@ -452,7 +452,7 @@ def look_up(product, extra, registry, on=None):
     for n in names:                                                                      # ">100 mg" is "above 100 mg" for the lookup
         if n["strength"] and n["strength"][0] in "<>":
             n["strength"] = ("above " if n["strength"][0] == ">" else "below ") + n["strength"][1:]
-    a = check({"ingredients": names, **{k: product[k] for k in ("form", "release", "coat", "age", "ages", "species", "animal")}}, registry, on)
+    a = check({"ingredients": names, "odd": extra, **{k: product[k] for k in ("form", "release", "coat", "age", "ages", "species", "animal")}}, registry, on)
     for word, offered in product["offers"].items():
         if word in a["suggestions"]:
             a["suggestions"][word] = offered

@@ -462,15 +462,17 @@ const once = make => { const kept = new WeakMap(); return registry => kept.get(r
 /** Names that orders or our spelling list use. Only these are offered while typing. */
 const listedNames = once(registry => new Set([...registry.entries.flatMap(e => e.ingredients.map(i => i.name)), ...Object.values(registry.aliases)]));
 export const knownNames = once(registry => new Set([...listedNames(registry), ...Object.entries(TEST_KINDS).flat(), ...Object.values(GROUPS).flatMap(g => [...g])]));
-/** "b6" in a list of names is vitamin B6, and "sulph" is the older spelling of "sulf". Another spelling of one name, never another name. */
-export function respelt(name, aliases, known) {
-  const ways = [name.replaceAll('sulph', 'sulf'), ...(/^(?:[acek]|[bdk][0-9]{1,2})$/.test(name) ? [`vitamin ${name}`] : [])].map(x => canonical(x, aliases));
+export const namesVitamin = text => /\bvit|विट/i.test(text);
+/** "b6" in a list of names is vitamin B6, and "sulph" is the older spelling of "sulf". Another spelling of one name, never another name:
+ *  a bare letter is a vitamin only when the list names a vitamin. The K of "diclofenac K" is potassium. */
+export function respelt(name, aliases, known, vitamins = false) {
+  const ways = [name.replaceAll('sulph', 'sulf'), ...((vitamins ? /^(?:[acek]|[bdk][0-9]{1,2})$/ : /^[bdk][0-9]{1,2}$/).test(name) ? [`vitamin ${name}`] : [])].map(x => canonical(x, aliases));
   return ways.find(x => known.has(x)) ?? name;
 }
 /** parseQuery(), with every name in the spelling of the registry: what check() reads. */
 export function readNames(query, registry, known = knownNames(registry)) {
-  const q = parseQuery(query, registry.aliases);
-  for (const i of q.ingredients) if (!known.has(i.name)) i.name = respelt(i.name, registry.aliases, known);
+  const q = parseQuery(query, registry.aliases), vitamins = q.ingredients.some(i => namesVitamin(i.typed)), odd = query?.odd ?? [];      // odd: words that the caller has read and did not understand
+  for (const i of q.ingredients) if (!known.has(i.name)) i.name = respelt(i.name, registry.aliases, known, vitamins && !odd.includes(i.typed));
   return q;
 }
 function suggestions(name, registry, known) {
