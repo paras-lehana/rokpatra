@@ -91,6 +91,8 @@ events = []
 
 def add(action, no, day, subjects, src, read_by, status="accepted", acts_on=None, effective=None, what=None, note=None, question=None, eid=None, listed_as=None):
     """listed_as: [number, date] under which CDSCO's list has this order, when that is not what the order itself prints."""
+    if (no, day) in ISSUED and src["title"] and "issue of" not in src["title"]:
+        src = src | {"title": f"{src['title'].rstrip('. ')}, in the gazette issue of {ISSUED[no, day]}"}
     events.append({"event_id": eid or make_key(no, day), "date": day, "effective": effective or day, "notification_no": no, "action": action,
                    "subjects": subjects, "acts_on": acts_on or [], "source": src, "read_by": read_by, "status": status, "note": note,
                    "what": what, "open_question": question, **({"listed_as": listed_as} if listed_as else {})})
@@ -98,7 +100,7 @@ def add(action, no, day, subjects, src, read_by, status="accepted", acts_on=None
 
 # ---- 1. batch gazettes, read by the frozen rules ---------------------------------------------------------------------------------
 BATCHES = {                                   # printed number range, title for the phone
-    "2018": ("2018-Sep-07_", 4379, 4712, "Gazette of India, S.O. 4379(E) to 4712(E), 7 September 2018"),
+    "2018": ("2018-Sep-07_", 4379, 4712, "Gazette of India of 8 September 2018, S.O. 4379(E) to 4712(E), orders dated 7 September 2018"),
     "2019": ("2019-Jan-11_", 180, 259, "Gazette of India, S.O. 180(E) to 259(E), 11 January 2019"),
     "2024": ("2024-Aug-12_2024_08_12_DR_S_O_3285", 3285, 3440, "Gazette of India of 12 August 2024, S.O. 3285(E) to 3440(E), orders dated 2 August 2024"),
     "2026": ("2026-Jun-11_", 3068, 3083, "Gazette of India of 15 June 2026, S.O. 3068(E) to 3083(E), orders dated 11 June 2026"),
@@ -106,6 +108,10 @@ BATCHES = {                                   # printed number range, title for 
 # These orders stop a product "with immediate effect" and are printed in an issue some days younger. (order, issue, online): the first page prints the day of the issue and a
 # number that carries the day it went online, CG-DL-E-21082024-256531 and CG-DL-E-19062026-273649. Which day counts in law is not ours to say, so no first day is moved.
 ISSUES = {"2024": ("2 August 2024", "12 August 2024", "21 August 2024"), "2026": ("11 June 2026", "15 June 2026", "19 June 2026")}
+# Single orders printed in a younger issue. The day of the order counts here as everywhere; the title of the source names the day of the issue (first page of each file, seen by eye).
+ISSUED = {("G.S.R. 69(E)", "1991-02-11"): "13 February 1991", ("G.S.R. 395(E)", "1999-05-19"): "27 May 1999", ("G.S.R. 810(E)", "2004-12-13"): "15 December 2004",
+          ("G.S.R. 499(E)", "2008-07-04"): "5 July 2008", ("G.S.R. 255(E)", "2021-04-07"): "9 April 2021", ("S.O. 3448(E)", "2023-07-31"): "1 August 2023",
+          ("S.O. 6091(E)", "2025-12-29"): "30 December 2025"}
 # Pages checked by eye. Bold text is stored twice in some files, so the text layer repeats words that the page prints once.
 TEXT_FIX = {
     ("S.O. 4490(E)", "2018-09-07"): "Chloramphennicol + Lignocaine + Betamethasone + Clotrimazole + Ofloxacin + Antipyrine",
@@ -353,7 +359,7 @@ WORDS = {
     62: "Parenteral preparations containing fixed dose combination of streptomycin with penicillins", 63: "Fixed dose combination of Vitamin B1, Vitamin B6 and Vitamin B12 for human use",
     76: "Phenformin for human use", 77: "Rofecoxib and its formulations for human use", 78: "Valdecoxib and its formulations for human use",
 }
-OTHER_WORDS = {12, 27, 35, 36, 38, 41, 49, 52}          # rows where the list says something else than the page. In the others of WORDS only spelling, spacing or layout differs.
+OTHER_WORDS = {12, 27, 35, 36, 38, 41, 49, 52}          # rows where the list says something else than the page. Rows 64 to 78 of the list also leave out "for human use" (FOR_PEOPLE). In the others of WORDS only spelling, spacing or layout differs.
 SLIPS = {2: "cobinations, anti-inflamatory", 6: "Arsanic", 8: "Phenecatin", 27: "Ethinyle Estradiol", 35: "cathetric", 57: "Hydrocholride", 53: "Phynylbutazone", 67: "anti-asthamatic", 68: "Hyoscin", 69: "Belladona",
          70: "Propentheline"}
 NUMBERS = {58: "The order prints both drugs as one entry, number 58.", 59: "The order prints both drugs as one entry, number 58.", 60: "The order gives it number 59."}
@@ -601,7 +607,7 @@ def one(part, action, no, day, items, page, acts_on=None, quote=None, **kw):
     return subs
 
 
-UNDER_4 = "The label must carry the warning \"fixed dose combination shall not be used in children below four years of age\"."
+UNDER_4 = "The manufacturer must print the warning \"fixed dose combination shall not be used in children below four years of age\" on the label and package insert or the promotional literature."
 FOOD_ANIMALS = "For food producing animals, poultry, aqua farming and animal feed supplements."
 ANIMAL_GROUPS = [                       # S.O. 4338(E), part 1: the group as printed and the drugs we know in it
     ("i", "Ureidopenicillins", ["piperacillin"]), ("iv", "Siderophore cephalosporins", ["cefiderocol"]), ("v", "Carbapenems", ["meropenem", "imipenem", "ertapenem", "doripenem"]),

@@ -7,15 +7,15 @@ export const READY = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18
 export const N = {
   en: {
     fresh: 'Data up to {covers}. English and Hindi. The check works without a network once you have opened it.',
-    lines: 'In the registry today: {text} lines read by plain code from clean text in newer gazettes, {ai} read from old page pictures by an AI reader, {list} from official lists, {court} on court decisions, {patram} read by Patram, and {pending} old scans waiting for it. Every line says which.',
-    lines0: 'In the registry today: {text} lines read by plain code from clean text in newer gazettes, {ai} read from old page pictures by an AI reader, {list} from official lists and {court} on court decisions. {pending} old scans wait for Patram. Every line says which.',
+    lines: 'In the registry today: {text} lines read by plain code from clean text in newer gazettes, {ai} read from old page pictures by an AI reader, {list} from official lists, {court} on court decisions, {patram} read by Patram, and {pending} old scans that wait for a second reading. Every line says which.',
+    lines0: 'In the registry today: {text} lines read by plain code from clean text in newer gazettes, {ai} read from old page pictures by an AI reader, {list} from official lists and {court} on court decisions. {pending} old scans wait for a second reading. Every line says which.',
     l6t: 'This data runs up to {covers}. Every answer carries that date.',
     a2: 'No. It means the name was not found in the {sources} orders we have read, up to {covers}. A newer order may exist, or the mix may never have been licensed. Ask a pharmacist.',
   },
   hi: {
     fresh: '{covers} तक का डेटा। हिंदी और अंग्रेज़ी में। जाँच एक बार खोलने के बाद बिना नेटवर्क के भी चलती है।',
-    lines: 'आज रजिस्टर में: नए राजपत्रों के साफ़ पाठ से कोड की पढ़ी {text} पंक्तियाँ, पुराने पन्नों के चित्र से AI रीडर की पढ़ी {ai}, सरकारी सूचियों से {list}, अदालती फ़ैसलों की {court}, Patram की पढ़ी {patram}, और {pending} पुराने स्कैन, जिन्हें Patram का पढ़ना बाक़ी है। हर पंक्ति पर लिखा है कि वह कहाँ से आई।',
-    lines0: 'आज रजिस्टर में: नए राजपत्रों के साफ़ पाठ से कोड की पढ़ी {text} पंक्तियाँ, पुराने पन्नों के चित्र से AI रीडर की पढ़ी {ai}, सरकारी सूचियों से {list} और अदालती फ़ैसलों की {court}। {pending} पुराने स्कैन हैं, जिन्हें Patram का पढ़ना बाक़ी है। हर पंक्ति पर लिखा है कि वह कहाँ से आई।',
+    lines: 'आज रजिस्टर में: नए राजपत्रों के साफ़ पाठ से कोड की पढ़ी {text} पंक्तियाँ, पुराने पन्नों के चित्र से AI रीडर की पढ़ी {ai}, सरकारी सूचियों से {list}, अदालती फ़ैसलों की {court}, Patram की पढ़ी {patram}, और {pending} पुराने स्कैन, जिन्हें दूसरी बार पढ़ना बाक़ी है। हर पंक्ति पर लिखा है कि वह कहाँ से आई।',
+    lines0: 'आज रजिस्टर में: नए राजपत्रों के साफ़ पाठ से कोड की पढ़ी {text} पंक्तियाँ, पुराने पन्नों के चित्र से AI रीडर की पढ़ी {ai}, सरकारी सूचियों से {list} और अदालती फ़ैसलों की {court}। {pending} पुराने स्कैन हैं, जिन्हें दूसरी बार पढ़ना बाक़ी है। हर पंक्ति पर लिखा है कि वह कहाँ से आई।',
     l6t: 'यह डेटा {covers} तक का है। हर जवाब पर यह तारीख़ लिखी रहती है।',
     a2: 'नहीं। इसका मतलब है कि {covers} तक हमारे पढ़े {sources} आदेशों में यह नाम नहीं मिला। हो सकता है नया आदेश आया हो, या इस मेल को कभी लाइसेंस ही न मिला हो। फ़ार्मासिस्ट से पूछें।',
   },
@@ -56,7 +56,7 @@ export const HI = {
   tH: 'अलग रखे 40 आदेशों पर जाँच', t1n: '320 में से 209', t1: 'जवाब स्वीकार हुए, उनमें 3 ग़लत', t2: 'किसी व्यक्ति के पास गए या खाली छोड़े, अंदाज़ा नहीं लगाया', t3: 'ग़लत जवाब होते, अगर एक ही पाठ पर भरोसा करते',
   tEnd: 'दवाओं की सूची सबसे मुश्किल हिस्सा है। 40 में से 33 आदेशों में वह अब भी किसी व्यक्ति के पास जाती है।',
   how3H: 'फिर तीन में से एक बात होती है',
-  p1: 'स्वीकार', p1t: 'दोनों पाठ एक जैसे हैं और जानकारी सही रूप में है।', p2: 'किसी व्यक्ति से पूछें', p2t: 'पाठ अलग हैं, या मॉडल को भरोसा कम था। पंक्ति पर निशान रहता है और उसकी जाँच बाक़ी रहती है।', p3: 'खाली छोड़ें', p3t: 'पन्ना वहाँ पढ़ा नहीं जा सकता। हम अंदाज़ा नहीं लगाते।',
+  p1: 'स्वीकार', p1t: 'दोनों पाठ एक जैसे हैं और जानकारी सही रूप में है।', p2: 'किसी व्यक्ति से पूछें', p2t: 'पाठ अलग हैं, या मॉडल को भरोसा कम था। पंक्ति पर निशान रहता है और उसकी जाँच बाक़ी रहती है।', p3: 'खाली छोड़ें', p3t: 'पन्ने पर यह लिखा नहीं है, या पढ़ा नहीं जा सका। हम अंदाज़ा नहीं लगाते।',
   lines: 'नए राजपत्रों में साफ़ पाठ होता है, इसलिए उन्हें साधारण कोड पढ़ लेता है। रजिस्टर की हर पंक्ति पर लिखा है कि वह कैसे पढ़ी गई।',
   m1: 'पन्ना पढ़ता है', m2: 'बोले हुए नाम सुनता है, जहाँ सर्वर में ग्राफ़िक्स कार्ड हो', m3: 'जवाब बोलकर सुनाता है', soon: 'बन रहा है',
   mBy: 'तीनों मॉडल BharatGen के हैं, Apache 2.0 लाइसेंस में। दवा पर रोक है या नहीं, यह इनमें से कोई तय नहीं करता: साधारण कोड उसे आदेशों में खोजता है।',
@@ -96,7 +96,7 @@ export const HI = {
   q6: 'क्या जवाब कोई AI मॉडल तय करता है?', a6: 'नहीं। स्कैन किया हुआ पन्ना मॉडल पढ़ सकता है। जवाब साधारण कोड देता है, जो हर घटक को आदेशों से मिलाता है और स्रोत दिखाता है।',
   q7: 'मैं जो लिखता हूँ, उसका क्या होता है?', a7: 'जाँच आपके डिवाइस पर ही चलती है। आप यहाँ जो लिखते हैं, वह हमें नहीं भेजा जाता। न खाता, न निगरानी।', a7a: 'निजता का पन्ना पढ़ें',
   q8: 'क्या मैं यह डेटा इस्तेमाल कर सकता हूँ?', a8: 'हाँ। रजिस्टर डाउनलोड करें और हर पंक्ति के साथ स्रोत और तारीख़ रखें, ताकि आपके पाठक भी उसे जाँच सकें।', a8a: 'रजिस्टर वाला पन्ना खोलें',
-  q9: 'ग़लती कैसे बताऊँ?', a9: 'रजिस्टर वाले पन्ने पर एक नोट बनाएँ: आदेश की संख्या, क्या ग़लत है और आपने उसे कहाँ देखा। सुधार नई तारीख़ की पंक्ति बनकर जुड़ता है, पुरानी पंक्ति दिखती रहती है।', a9a: 'नोट लिखें',
+  q9: 'ग़लती कैसे बताऊँ?', a9: 'रजिस्टर वाले पन्ने पर एक नोट बनाएँ: आदेश की संख्या, क्या ग़लत है और आपने उसे कहाँ देखा। हमारी ग़लती उसी पंक्ति में सुधारी जाती है। बाद का आदेश या अदालती फ़ैसला नई तारीख़ की पंक्ति बनकर जुड़ता है, और पुरानी पंक्ति दिखती रहती है।', a9a: 'नोट लिखें',
 
   endH: 'हाथ में दवा का पत्ता है?',
   footWho: 'यह एक स्वतंत्र प्रोजेक्ट है, सरकारी वेबसाइट नहीं।', footPriv: 'आप जो लिखते या खोलते हैं, वह इसी डिवाइस में रहता है। न खाता, न निगरानी।', footPrivacy: 'निजता', footFont: 'अक्षर: Eczar, SIL Open Font License', footHome: 'पहला पन्ना', phone: 'इसे फ़ोन पर खोलें',

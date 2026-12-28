@@ -68,6 +68,9 @@ Nothing in this folder uploads by itself. The answers come back as files and `py
 
 1. **Damaged pages, once.** `data/stress_manifest.json` starts with damaged copies of development pages only. The real set:
    `python scripts/make_stress.py --set test_digital`. It keeps the development cases. Look at a few pictures, change nothing.
+   This step needs the gazette PDFs, which are not in the repository; `scripts/fetch_gazettes.py`, `scripts/fetch_scans.py` and
+   `scripts/fetch_text_copies.py` get them from the official sites. The damaged pages of our run are already in `data/stress/`, so you can
+   go on with step 2.
 2. **Pack.** `python scripts/pack_kaggle.py --jobs dev` builds `kaggle_pack/ds` (the dataset) and
    `kaggle_pack/push/{patram,baselines}`. Gold answers and labels are never packed; the script refuses them, and
    anything that looks like a key. The 150 benchmark questions go along as `data/public_questions.jsonl`: question, wanted format and

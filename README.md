@@ -78,7 +78,7 @@ All tables, by field and by kind of page: [`results/tables.md`](results/tables.m
 
 Every answer of the test, one mark each (`python scripts/draw_answers.py` draws it from the saved answers):
 
-![All 320 answers. Above, Patram alone: 60 wrong. Below, RokPatra: 209 accepted, 3 of them wrong, 111 for a person.](results/answers.svg)
+![All 320 answers. Above, Patram alone: 60 wrong. Below, RokPatra: 209 accepted, 3 of them wrong, 111 to a person or left empty.](results/answers.svg)
 
 Run it yourself. It replays the saved model answers and needs no graphics card and no network. It stops if a page, a gold answer, a benchmark
 question, a prompt, the threshold or the code that decides has changed since the freeze, and it stops if an answer is missing:
@@ -132,19 +132,19 @@ python -m server                     # the site, the app, every room, the API an
 | Regulator | What is in force, and what waits for a person? | `work/registry/` and the review desk in `desk/` |
 | Software, AI assistants | The status with its source | API at `/api/docs/`, feeds, open data, and `rokpatra_mcp.py` |
 
-The registry holds <!-- n:entries -->778<!-- /n --> medicines and combinations, from <!-- n:orders -->1,012<!-- /n --> orders read in the gazette itself. CDSCO's gazette
+The registry holds <!-- n:entries -->778<!-- /n --> medicines and combinations, from <!-- n:orders -->1,012<!-- /n --> orders read in the gazette itself, two of them still drafts. CDSCO's gazette
 page was checked up to its file of <!-- n:until -->4 December 2026<!-- /n -->. Every line says who read it: plain code from the clean text of the PDF (<!-- n:code -->969<!-- /n --> lines), an AI reader
 that is not Patram from pictures of old pages (<!-- n:ai -->88<!-- /n -->), CDSCO's own lists where we hold no page (<!-- n:list -->24<!-- /n -->), court decisions (<!-- n:court -->25<!-- /n -->), and Patram (<!-- n:patram -->0<!-- /n -->). <!-- n:pending -->18<!-- /n --> lines were
-read once and wait for Patram.
+read once, by that AI reader, and wait for a second reading.
 <!-- witness:start --><!-- witness:end -->Each line names its order, its page where there is one, how it was read, and what changed it later. Orders and court decisions are separate dated events, so any past date can be asked.
-The date of an order is the day printed on it. The gazette issue can come some days later: the 156 orders of 2 August 2024 are in the issue of 12 August, which
+The date of an order is the day printed on it. The gazette issue can come some days later, and the source then names the day of the issue. The 156 orders of 2 August 2024 are in the issue of 12 August, which
 went online on 21 August 2024. For a sale between those days a lawyer has to say which day counts.
 
 ## What is real, and what is not
 
 | | |
 |---|---|
-| Works today | Everything in the table above, in English and Hindi. The review desk is in English only |
+| Works today | Everything in the table above, in English and Hindi. The review desk, the feeds and the tool for AI assistants are in English only |
 | Needs a graphics card | Reading a new page with Patram, and speech through Shrutam-2 on the server (not yet tested with real speakers) |
 | Drafts | Ten more languages, translated by machine and marked as drafts. No native reader has checked them |
 | Not connected | The text message reply has no phone number behind it |
@@ -156,11 +156,11 @@ went online on 21 August 2024. For a sale between those days a lawyer has to say
 - **Patram left out an order and did not say so.** See above. The second reading exists because of it.
 - **We had missed a correction.** S.O. 4973(E) of 2018 changes one ingredient of S.O. 4489(E), chloramphenicol to clotrimazole, but only in the opening words; the sentence that bans still prints chloramphenicol. Our own gazette watch found it. Both are listed, with an open question for a person.
 - **Plain code left out details that the page prints.** A form, a strength, which animals, or the limits inside a condition were missing in 23 entries. We added them from the page pictures. The list, with the printed words and the page, is in [`data/field_fixes.json`](data/field_fixes.json).
-- **CDSCO's list is not always what the page prints, and we had copied it.** We compared 73 of its 78 oldest rows with the gazette pages. Four name another order, two give another day and eight use other words. Twelve rows have a later start day that the list does not give. We had also marked 18 entries as covering animals where the page says human use. All of it now follows the page, and each entry says where the list differs.
+- **CDSCO's list is not always what the page prints, and we had copied it.** We compared 73 of its first 78 rows with the gazette pages. Four name another order, one gives another day and eight use other words. Thirteen have a later start day that the list does not give, and for two more only the sale stopped later. Fifteen leave out "for human use", and we had marked their 18 entries as covering animals too. These 73 rows now follow the page. For the other five we hold no page. The day of one of them, G.S.R. 405(E), is 1999 and not 1996: two later gazettes print it. Where the order or the day differs, the entry says so. Where the words differ, the note in `registry/events.jsonl` gives the words of the list.
 - **The gazette contradicts itself.** S.O. 4543(E) of 2018 names a codeine cough syrup in Hindi and on CDSCO's list, but its English sentence prints another product. Our first lookup hid that ban. Both products are now listed, with an open question for a person.
 <!-- failures:start -->
 - **Three wrong values got through on the 40 test documents, all for the same reason.** The order first retells an older order, and both readings took a fact of the older one as a fact of the new one: G.S.R. 498(E) of 2014 and S.O. 3284(E) of 2024 (the order they act on), G.S.R. 418(E) of 2011 (the section of the law). Two readings by one model can share a mistake. We did not change a rule after seeing this.
-- **The drug list mostly goes to a person.** It is the field that matters most, and it was accepted on only 7 of 40 documents. All 7 were right. Patram's first reading had it right on 28, but the checks could not tell which 28. No test document was accepted in full, and of the 111 fields sent to a person 54 were right already. Today this saves typing, not checking.
+- **The drug list mostly goes to a person.** It is the field that matters most, and it was accepted on only 7 of 40 documents. All 7 were right. Patram's first reading had it right on 28, but the checks could not tell which 28. No test document was accepted in full, and of the 111 fields that were not accepted 54 were right already. Today this saves typing, not checking.
 - **On damaged pages the second reading did not help more than the model's own certainty.** Both let 11 wrong values through at the same share. Nine of our 11 come from two documents. In one of them the gazette misprints "Primerose", and both readings quietly corrected it to "Primrose".
 - **On the public questions ours is careful, not strong.** It accepted only 53 of 150, and 8 of those were wrong.
 <!-- failures:end -->
@@ -185,6 +185,7 @@ judgment, and the answer for the day of a bill can differ from the answer today.
 ```
 python -m pytest -q                           # Python tests
 node --test "tests/app/*.test.mjs"            # the same lookup cases in the phone's own code
+python serve.py --write-queue                 # writes the list of the review desk, needed before the next line
 python scripts/build_web.py --out <folder>    # a copy for any plain web host
 python scripts/watch_gazette.py --fetch       # look for new and silently replaced files on CDSCO's site
 ```

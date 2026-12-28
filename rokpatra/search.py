@@ -525,7 +525,7 @@ ASK_KIND = {"form": ("the form (the order names: {form})", "रूप (आदे
 OTHER = {"strength": ("another strength", "दूसरी मात्रा"), "form": ("another form", "दूसरे रूप"), "age": ("another age", "दूसरी उम्र"), "species": ("another kind of patient", "दूसरे मरीज़ (इंसान या पशु)")}
 # Our Hindi for a condition, the same as PRINTED in app/strings.js. A condition that is not here is a legal text: it stays as printed, and the answer says so.
 CONDITION_HI = {
-    'The label must carry the warning "fixed dose combination shall not be used in children below four years of age".': 'लेबल पर यह चेतावनी होनी चाहिए: "यह मिश्रित दवा चार साल से कम उम्र के बच्चों को नहीं देनी है"।',
+    'The manufacturer must print the warning "fixed dose combination shall not be used in children below four years of age" on the label and package insert or the promotional literature.': 'निर्माता को लेबल और पैकेज इंसर्ट या प्रचार सामग्री पर यह चेतावनी छापनी होगी: "यह मिश्रित दवा चार साल से कम उम्र के बच्चों को नहीं देनी है"।',
     'The label must say "Not to be used as appetite stimulant".': 'लेबल पर लिखा होना चाहिए: "भूख बढ़ाने के लिए इस्तेमाल न करें"।',
     "Retail sale only on the conditions for Schedule H1 drugs: a prescription, and a record kept by the shop.": "दुकान से बिक्री सिर्फ़ शेड्यूल H1 की शर्तों पर: डॉक्टर की पर्ची ज़रूरी है और दुकान को रिकॉर्ड रखना है।",
     "the manufacture, sale or distribution of the said drug shall be for suspension only": "यह दवा सिर्फ़ सस्पेंशन के रूप में बनाई, बेची या बाँटी जा सकती है।",

@@ -65,12 +65,12 @@ def _panel(a, name, y, head):
 def svg(a):
     n, o, w = count(a["alone"]), count(a["ours"]), LEFT + len(a["docs"]) * PX + 20
     step = 28 + len(a["rows"]) * PY + 20
-    alt = f"{n['fields']} answers. Patram alone: {n['silent']} wrong. RokPatra: {o['accepted']} accepted, {o['silent']} of them wrong, {o['person']} for a person."
+    alt = f"{n['fields']} answers. Patram alone: {n['silent']} wrong. RokPatra: {o['accepted']} accepted, {o['silent']} of them wrong, {o['person']} to a person or left empty."
     body = _panel(a, "alone", 30, f"One reading of Patram, everything accepted: {n['silent']} of {n['fields']} wrong")
-    body += _panel(a, "ours", 30 + step, f"RokPatra: {o['accepted']} accepted, {o['silent']} of them wrong, {o['person']} for a person")
+    body += _panel(a, "ours", 30 + step, f"RokPatra: {o['accepted']} accepted, {o['silent']} of them wrong, {o['person']} to a person or left empty")
     y = 30 + 2 * step
     body.append(f'<text x="16" y="{y}" font-size="13" fill="{GREY}">One column is one order; left of the dashed line {a["scans"]} real scans. '
-                "Dot: accepted. Red cross: accepted and wrong. Amber: a person looks at it.</text>")
+                "Dot: accepted. Red cross: accepted and wrong. Amber: a person looks at it, or it is left empty.</text>")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {y + 16}" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="{alt}"><title>{alt}</title>'
             f'<rect width="{w}" height="{y + 16}" fill="#fff"/>' + "".join(body) + "</svg>\n")
 

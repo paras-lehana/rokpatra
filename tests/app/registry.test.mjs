@@ -12,8 +12,8 @@ test('the page says that its waiting list and the review desk are two lists, and
   const page = read('work/registry/index.html');
   assert.ok(page.includes(S.en.twoLists), 'the note stands in the page itself, so it is there before the script runs');
   assert.ok(page.indexOf('data-t="twoLists"') < page.indexOf('id="waitlist"'), 'and above the list');
-  assert.match(S.en.twoLists, /two different things.+settled when.+registry\. The desk is for other pages.+a person answers there/);
-  assert.match(S.hi.twoLists, /दो अलग चीज़ें.+रजिस्टर में जोड़.+समीक्षा में दूसरे पन्ने.+कोई व्यक्ति/);
+  assert.match(S.en.twoLists, /two different things.+settled when.+registry\. The desk holds pages that Patram read.+a person answers there/);
+  assert.match(S.hi.twoLists, /दो अलग चीज़ें.+रजिस्टर में जोड़.+समीक्षा में वे पन्ने.+कोई व्यक्ति/);
   for (const s of [S.en.twoLists, S.hi.twoLists]) assert.doesNotMatch(s, /\d/, 'no count that the next build of the data would make wrong');
 });
 

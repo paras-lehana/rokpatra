@@ -1,10 +1,11 @@
 # AGENTS.md: RokPatra
 
 ## Scope
-A dated, cited registry of drug bans, restrictions, suspensions and reversals in India, read from Gazette of India pages with Patram 1.5, checked field by field, and carried on a phone that works offline. Entry for the Patram Innovision Hackathon 2026, Track 3 (zero silent errors).
+A dated, cited registry of drug bans, restrictions, suspensions and reversals in India, read from Gazette of India pages by plain code and, for old scans, by an AI reader that is not Patram, and carried on a phone that works offline. Patram 1.5 reads scanned pages in the evaluation and in `read_page.py`, and every field of its reading is checked. Entry for the Patram Innovision Hackathon 2026, Track 3 (zero silent errors).
 
 ## Architecture
-Page images -> `rokpatra/prompts.py` (two readings) -> Patram on a GPU (`kaggle/run_patram.py`) -> `cache/*.jsonl` -> `parse.py`, `normalise.py`, `gate.py` with `copied.py` (accept, review, abstain) -> `registry/events.jsonl` -> `events.py` (status on a date) -> `registry/registry.json` -> `app/` (static, offline).
+Page images -> `rokpatra/prompts.py` (two readings) -> Patram on a GPU (`kaggle/run_patram.py`) -> `cache/*.jsonl` -> `parse.py`, `normalise.py`, `gate.py` with `copied.py` (accept, review, abstain) -> the review desk and the evaluation.
+The registry has its own path: `scripts/build_registry.py` (PDF text, the AI reader's rows, CDSCO's lists, court decisions) -> `registry/events.jsonl` -> `events.py` (status on a date) -> `registry/registry.json` -> `app/` (static, offline).
 `evaluate.py` replays the cache. It needs no GPU and no network.
 
 ## Critical project rules
@@ -67,7 +68,7 @@ Run at 390x844 and 1366x768.
 - An order that a court stayed before its first day does not end the stay on that day (`held_back()` in `rokpatra/events.py`; oxytocin, G.S.R. 411(E)).
 - The printed text sometimes names a form, strength, age, use or animal that the fields built from it do not carry. Those rows are in `data/field_fixes.json` (`was` and `now` for each field, the printed words, the file and page); the builder stops if `was` no longer matches. Add a row only after reading the page image.
 - `read_by` in `registry/events.jsonl` says who read a line: `text-layer` (code, from the PDF text), `cdsco-list` (we hold no page of the order), `ai-reader` (an AI reader, from the page picture; compared with CDSCO's list), `patram`, `patram-pending`, `court-record`. A new value needs its label in `app/strings.js`, `server/state.py`, `work/orders/words.js`, `work/registry/strings.js` and `scripts/build_facts.py`.
-- The date of an order is the day printed on the order, not the day of the gazette issue. When the two differ, the source title and a line on the entry name both. An order that starts later carries `effective`, and its step ends with "printed on <day>".
+- The date of an order is the day printed on the order, not the day of the gazette issue. When the two differ, the source title names the day of the issue (`ISSUED` for single orders, the titles in `BATCHES` for whole issues, both in `scripts/build_registry.py`). An order that starts later carries `effective`, and its step ends with "printed on <day>".
 - CDSCO's list of 2018, rows 1 to 78, is not always right: rows 39 to 42 belong to G.S.R. 69(E) of 1991, row 54 is of 1999, row 78 of 25 July 2005, start days and "for human use" are missing. The tables above `old_rows()` in `scripts/build_registry.py` hold what the pages print; `listed_as` in the event keeps the number and day of the list. The build compares our words with the text under the page where there is one.
 - Rows 26, 44, 45, 54, 61 of that list and S.O. 2394(E) to 2407(E) of 2023 still rest on lists only. Gazette footnotes name amending orders that nobody here has read, among them G.S.R. 700(E) of 1988, 111(E) and 848(E) of 1994, 590(E) and 704(E) of 1999, 648(E) and 732(E) of 2002.
 - A court step taken from a news report says "as news reports say" in the step itself, has `source_kind` `secondary` and waits in review.
@@ -81,7 +82,7 @@ Run at 390x844 and 1366x768.
 - The counts in `README.md` between `<!-- n:... -->` marks come from `ui/facts.json`. Change them there after every registry change.
 - `node tests/app/browser.cjs kinds` runs browser tests 17 to 22, `rooms` 23 to 28 and `front` 29 to 34 (`PLAYWRIGHT` names the module folder, `PYTHON` the interpreter; `rooms` and `front` build the copy themselves).
 - The language of a first visit is one rule in four places: `lang()` in `ui/shell.js`, `site/boot.js`, `app/boot.js` and `app/app.js`. `tests/app/language.test.mjs` runs the same cases through all four. The Android app carries a copy of `app/`, so it has the rule after its next build.
-- "What is waiting" in the registry room comes from the registry (`scripts/build_facts.py`); the questions of the review desk come from pages Patram read in the tests. They share no item.
+- "What is waiting" in the registry room comes from the registry (`scripts/build_facts.py`); the questions of the review desk come from pages Patram read in the tests. Eleven orders are in both; an answer at the desk does not change the registry.
 - For a past day the answer names the order that stood on that day: `order_then()` in `rokpatra/lookup.py`, `orderThen()` in `app/engine.js`. Search, messages, orders room and stock room use these two and no copy of their own.
 - A day in a question or a text message is found by `asked_day()` in `rokpatra/search.py` and `askedDay()` in `work/lib/ask.js`; it wins over the `on` that was set, the answer says it first and returns it as `on`. A day from the last order day on gets today's answer. A number before a unit ("2000 iu") is no year.
 - Hindi for a condition stands in `PRINTED` (`app/strings.js`) and, for conditions of orders that restrict, again in `CONDITION_HI` (`rokpatra/search.py`); `tests/test_search.py` compares the two. A legal text without Hindi stays as printed, and the answer says that it is one.
