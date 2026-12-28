@@ -1,7 +1,7 @@
 // The answer above the list: when the search box holds medicine names, the shared lookup of app/engine.js is asked for the chosen day.
 // No page in here, so the tests can run it. The sentences are those of the phone app (app/strings.js); only what is about a day is our own.
 import { amounts } from '../../app/amounts.js';
-import { GROUP_NAMES, check, hear, orderThen, parseQuery, plainPack } from '../../app/engine.js';
+import { GROUP_NAMES, check, hear, orderThen, parseQuery, plainPack, readNames } from '../../app/engine.js';
 import { unitName } from '../../app/strings.js';
 import { answerKey } from '../../ui/status.js';
 
@@ -25,7 +25,7 @@ function unitless(text, aliases, index) {
  *  inWords: whether the plain word search finds the text. A name we do not know is reported only when that finds nothing either.
  *  -> { r: check(), typed, names: the names we know, ids: every entry the answer names, best first, near: { typed name: [names we know] } } */
 export function lookUp(q, registry, index, on, inWords) {
-  const text = unitless(plainPack(amounts(q)), registry.aliases, index), typed = parseQuery(text, registry.aliases);
+  const text = unitless(plainPack(amounts(q)), registry.aliases, index), typed = readNames(text, registry, index.known);
   if (typed.number || !typed.ingredients.some(i => /\p{L}/u.test(i.typed))) return null;
   const odd = typed.ingredients.filter(i => !index.known.has(i.name));
   if (odd.length && inWords()) return null;
@@ -52,7 +52,8 @@ export function sayAnswer({ r, typed, near }, { registry, app, own, day, on }) {
   const odd = Object.keys(near);
   if (odd.length) return out('unread', [own('odd', { name: odd.join('”, “') }), app('checkNameT')], { entry: null });
   if (r.result === 'MATCH') return out(answerKey(r), [
-    r.status === 'prohibited' && importOnly(entry) ? app('s_import', vars) : SENTENCE[r.status] ? app(SENTENCE[r.status], vars) : own('aUnknown', vars), app.notes(r)]);
+    r.status === 'prohibited' && importOnly(entry) ? app('s_import', vars) : SENTENCE[r.status] ? app(SENTENCE[r.status], vars) : own(top.left_out ? 'aLeftOut' : 'aUnknown', vars),
+    top.sale_from && app('n_sale', { date: day(top.sale_from) }), app.notes(r)]);
   if (r.result === 'CONDITIONAL') {
     const names = entry.match === 'class' ? entry.text : entry.ingredients.map(i => cap(i.name)).join(' + ');
     if (!r.ask.length) return out('outside', [app('s_outside'), app.notes(r)]);

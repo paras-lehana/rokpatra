@@ -1142,6 +1142,1848 @@
     ]
    },
    "why": "A name with digits in it is one name."
+  },
+  {
+   "id": "glued-cpm",
+   "text": "Codeine 10mg+CPM4mg syrup 100 ml",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 2398(E)"
+    ]
+   },
+   "why": "The amount is glued to the short name. It was dropped, and codeine alone was \"not found\"."
+  },
+  {
+   "id": "glued-msm",
+   "text": "Glucosamine 500mg + MSM250mg",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 239(E)"
+    ]
+   },
+   "why": "The same with MSM250mg."
+  },
+  {
+   "id": "glued-cpm-ppa",
+   "text": "Paracetamol 500mg + CPM2mg + PPA 25mg",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 3406(E)"
+    ]
+   },
+   "why": "Two short names, one of them glued to its amount."
+  },
+  {
+   "id": "vitamins-by-number",
+   "text": "Vitamin B1 + B6 + B12",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by G.S.R. 702(E)"
+    ]
+   },
+   "why": "B6 and B12 behind a vitamin are vitamins too, not leftovers."
+  },
+  {
+   "id": "short-name-we-do-not-know",
+   "text": "Ibuprofen 400mg + XYM325mg",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "xym"
+    ],
+    "lacks": [
+     "not found",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A glued short name that is on no list is named back."
+  },
+  {
+   "id": "brand-before-a-plus",
+   "text": "Nicip 100 + Tizanidine 2 tab for adult",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "nicip"
+    ],
+    "lacks": [
+     "not found",
+     "PROHIBITED"
+    ]
+   },
+   "why": "The brand name was dropped and tizanidine alone was \"not found\"."
+  },
+  {
+   "id": "brand-azee",
+   "text": "Azee 500 + Cefixime 200 tablet kit",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "azee"
+    ],
+    "lacks": [
+     "not found",
+     "PROHIBITED"
+    ]
+   },
+   "why": "The same: half of the product is not known."
+  },
+  {
+   "id": "brand-oflox",
+   "text": "Oflox 200 + Ornidazole 500 tab",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "oflox"
+    ],
+    "lacks": [
+     "not found",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A brand name that looks like a medicine is not taken for it."
+  },
+  {
+   "id": "brand-for-a-reason",
+   "text": "Voveran 50 + Paracetamol 500 tab for back pain",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "voveran"
+    ],
+    "lacks": [
+     "not found",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Ordinary words behind it do not hide the unknown name."
+  },
+  {
+   "id": "hindi-brand",
+   "text": "क्या डोलो पर रोक है",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "डोलो"
+    ],
+    "lacks": [
+     "प्रतिबंधित"
+    ]
+   },
+   "why": "A Hindi brand name is named back."
+  },
+  {
+   "id": "hindi-brand-and-a-name",
+   "text": "डोलो और एमोक्सिसिलिन की गोली",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "डोलो"
+    ],
+    "lacks": [
+     "प्रतिबंधित"
+    ]
+   },
+   "why": "The answer is not about amoxicillin alone."
+  },
+  {
+   "id": "group-in-two-words",
+   "text": "Pain killer + Diazepam 5mg",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "name of a group",
+     "G.S.R. 999(E)"
+    ]
+   },
+   "why": "Two words that name a group together."
+  },
+  {
+   "id": "for-cold",
+   "text": "cetirizine + pseudoephedrine for cold",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 4614(E)"
+    ]
+   },
+   "why": "\"for cold\" is no reason to quote another order."
+  },
+  {
+   "id": "for-cold-three",
+   "text": "glucosamine + calcium carbonate + vitamin d3 for cold",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 3430(E)"
+    ]
+   },
+   "why": "The same with three names."
+  },
+  {
+   "id": "for-cold-similar",
+   "text": "ibuprofen + paracetamol for cold",
+   "expect": {
+    "result": "SIMILAR",
+    "has": [
+     "S.O. 186(E)"
+    ]
+   },
+   "why": "A close product is told, not quoted from another order."
+  },
+  {
+   "id": "for-cough-and-fever",
+   "text": "oxytetracycline syrup for cough and fever",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by G.S.R. 322(E)"
+    ]
+   },
+   "why": "What it is taken for does not turn a stopped medicine into a question for advice."
+  },
+  {
+   "id": "storage-line",
+   "text": "Composition: Nimesulide 200 mg Tablets. Store below 25 C. Keep out of reach of children",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 6091(E)"
+    ]
+   },
+   "why": "A temperature is no strength, and \"children\" here is no patient."
+  },
+  {
+   "id": "bullock-hindi",
+   "text": "बैल के लिए डाइक्लोफेनाक इंजेक्शन",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "प्रतिबंधित",
+     "G.S.R. 499(E)"
+    ]
+   },
+   "why": "The Hindi word for a bullock was dropped."
+  },
+  {
+   "id": "camel-hindi",
+   "text": "ऊंट के लिए कीटोप्रोफेन इंजेक्शन",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "प्रतिबंधित",
+     "S.O. 3448(E)"
+    ]
+   },
+   "why": "The same for a camel."
+  },
+  {
+   "id": "bullock-and-strength",
+   "text": "बैल के लिए निमेसुलाइड 100 मिग्रा",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "प्रतिबंधित",
+     "S.O. 5633(E)"
+    ]
+   },
+   "why": "The order for animals has no strength in it."
+  },
+  {
+   "id": "camels-in-a-place",
+   "text": "is diclofenac injection banned for camels in rajasthan",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by G.S.R. 499(E)"
+    ]
+   },
+   "why": "The name of a state is no part of the product."
+  },
+  {
+   "id": "human-and-cattle",
+   "text": "rosiglitazone for human & cattle",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by G.S.R. 910(E)"
+    ]
+   },
+   "why": "Both are named, so the order for people applies."
+  },
+  {
+   "id": "human-and-cattle-label",
+   "text": "chlorpheniramine + phenylephrine for human and cattle",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "RESTRICTED by S.O. 4595(E)"
+    ]
+   },
+   "why": "The same with \"and\"."
+  },
+  {
+   "id": "iv-infusion",
+   "text": "Ofloxacin 200mg + Ornidazole 500mg IV infusion 100 ml",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 4703(E)"
+    ]
+   },
+   "why": "An infusion is an injection; its volume is no strength."
+  },
+  {
+   "id": "susp-with-a-dot",
+   "text": "ofloxacin 50mg + ornidazole 125mg/5ml susp.",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 4684(E)"
+    ]
+   },
+   "why": "Amounts per 5 ml and a short word for the form."
+  },
+  {
+   "id": "sr-in-brackets",
+   "text": "Metformin (SR) 850 mg + Glimepiride 2 mg + Pioglitazone 15 mg tab",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 4472(E)"
+    ]
+   },
+   "why": "The release stands in brackets behind the name."
+  },
+  {
+   "id": "sustained-release-behind-a-salt",
+   "text": "Metformin hydrochloride sustained release 850 mg + Glimepiride 2 mg + Pioglitazone 15 mg tab",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 4472(E)"
+    ]
+   },
+   "why": "The release stands behind the salt."
+  },
+  {
+   "id": "sr-before-the-amount",
+   "text": "Aceclofenac SR 200 mg + paracetamol 325 mg",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 4420(E)"
+    ]
+   },
+   "why": "SR stands between the name and its amount."
+  },
+  {
+   "id": "oral-drops",
+   "text": "tetracycline oral drops",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by G.S.R. 578(E)"
+    ]
+   },
+   "why": "Drops that are swallowed are an oral liquid."
+  },
+  {
+   "id": "bathing-bar",
+   "text": "aloe vera + vitamin e bathing bar",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 3307(E)"
+    ]
+   },
+   "why": "A bathing bar is a soap."
+  },
+  {
+   "id": "sulph-spelling",
+   "text": "silver sulphadiazine + chlorhexidine + allantoin + aloe vera + vitamin e",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 3335(E)"
+    ]
+   },
+   "why": "The older spelling of sulfadiazine."
+  },
+  {
+   "id": "year-old",
+   "text": "nimesulide 100 mg tablet for a 5 year old",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by G.S.R. 82(E)"
+    ]
+   },
+   "why": "\"5 year old\" is an age."
+  },
+  {
+   "id": "eleven-and-a-half",
+   "text": "nimesulide 100 mg tablet for my 11 and a half year old",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by G.S.R. 82(E)"
+    ]
+   },
+   "why": "Not a child of half a year, and not of 12."
+  },
+  {
+   "id": "adult-for-two-years",
+   "text": "adult taking nimesulide 100 mg tablet for 2 years",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "G.S.R. 82(E)"
+    ]
+   },
+   "why": "Two years of taking it are no age: a flat ban for children would be wrong here."
+  },
+  {
+   "id": "children-below-12",
+   "text": "Nimesulide 50mg/5ml suspension for children below 12 years",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by G.S.R. 82(E)"
+    ]
+   },
+   "why": "The age in words."
+  },
+  {
+   "id": "thousand-no-unit",
+   "text": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1,000",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 4471(E)"
+    ]
+   },
+   "why": "A comma inside 1,000 joins nothing."
+  },
+  {
+   "id": "thousand-without-unit",
+   "text": "nimesulide 1,000 tablet adult",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 6091(E)"
+    ]
+   },
+   "why": "Above 100 mg, whatever way it is written."
+  },
+  {
+   "id": "above-100-no-unit",
+   "text": "nimesulide above 100 tablet adult",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 6091(E)"
+    ]
+   },
+   "why": "\"above 100\" without a unit is an amount above 100 mg."
+  },
+  {
+   "id": "above-100-sign",
+   "text": "nimesulide > 100 tablet adult",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 6091(E)"
+    ]
+   },
+   "why": "The same with a sign."
+  },
+  {
+   "id": "above-100-hinglish",
+   "text": "nimesulide 100 se upar tablet adult",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 6091(E)"
+    ]
+   },
+   "why": "The same in Hinglish."
+  },
+  {
+   "id": "hundred-plus",
+   "text": "nimesulide 100+ mg tablet adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 6091(E)",
+     "strength"
+    ]
+   },
+   "why": "100+ may be 100 or more: the strength is asked."
+  },
+  {
+   "id": "swallowed",
+   "text": "my child swallowed 10 tablets of nimesulide",
+   "expect": {
+    "result": "ADVICE",
+    "has": [
+     "hospital"
+    ]
+   },
+   "why": "This needs a doctor now, not an order."
+  },
+  {
+   "id": "swallowed-hinglish",
+   "text": "bacche ne galti se codeine syrup pi li",
+   "expect": {
+    "result": "ADVICE",
+    "has": [
+     "अस्पताल"
+    ],
+    "lang_is": "hi"
+   },
+   "why": "The same in Hinglish."
+  },
+  {
+   "id": "vitamin-c-and-a-letter",
+   "text": "glucosamine + vitamin c + e",
+   "expect": {
+    "result": "SIMILAR",
+    "has": [
+     "S.O. 232(E)"
+    ]
+   },
+   "why": "A bare letter behind a joiner is a vitamin when the list names one."
+  },
+  {
+   "id": "potassium-is-no-vitamin",
+   "text": "diclofenac K + vitamin c",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     " k"
+    ],
+    "lacks": [
+     "not found",
+     "PROHIBITED"
+    ]
+   },
+   "why": "The K of \"diclofenac K\" is potassium, never vitamin K."
+  },
+  {
+   "id": "asks-for-the-form-of-the-order",
+   "text": "aloe vera + vitamin e",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "soap"
+    ],
+    "lacks": [
+     "TABLET"
+    ]
+   },
+   "why": "The order is about a soap: the reply must not ask for a tablet."
+  },
+  {
+   "id": "asks-for-both-forms",
+   "text": "ofloxacin 50 mg + ornidazole 125 mg",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "suspension",
+     "injection"
+    ],
+    "lacks": [
+     "TABLET"
+    ]
+   },
+   "why": "Two orders name two forms: both are told."
+  },
+  {
+   "id": "strength-as-date-1",
+   "text": "pioglitazone + metformin 7.5/1000 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 4470(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Strengths written with slashes are no day."
+  },
+  {
+   "id": "strength-as-date-2",
+   "text": "glimepiride + pioglitazone + metformin 1/7.5/1000 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 4467(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Strengths written with slashes are no day."
+  },
+  {
+   "id": "strength-as-date-3",
+   "text": "glimepiride + pioglitazone + metformin 2/7.5/1000 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 4467(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Strengths written with slashes are no day."
+  },
+  {
+   "id": "count-as-year-1",
+   "text": "cefadroxil + probenecid tablet 2000 nos",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3082(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A count, a price or the number of a bill, a licence or a batch is no year."
+  },
+  {
+   "id": "count-as-year-2",
+   "text": "cefadroxil + probenecid tablet Rs 2000",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3082(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A count, a price or the number of a bill, a licence or a batch is no year."
+  },
+  {
+   "id": "count-as-year-3",
+   "text": "cefadroxil + probenecid tablet ₹2000",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3082(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A count, a price or the number of a bill, a licence or a batch is no year."
+  },
+  {
+   "id": "pack-day-1",
+   "text": "cefadroxil + probenecid tablet expired may 2026",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3082(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A day printed on the pack is not the day the question is about."
+  },
+  {
+   "id": "pack-day-2",
+   "text": "cefadroxil + probenecid tablet expired 05/2026",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3082(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A day printed on the pack is not the day the question is about."
+  },
+  {
+   "id": "pack-day-3",
+   "text": "cefadroxil + probenecid tablet exp in may 2026",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3082(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A day printed on the pack is not the day the question is about."
+  },
+  {
+   "id": "three-products-1",
+   "text": "cefadroxil + probenecid tab; pantoprazole tab; metformin tab",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3082(E)",
+     "PROHIBITED",
+     "You sent 3 products"
+    ]
+   },
+   "why": "Each product has its own form word: joined, they would be another product and the ban would be missed."
+  },
+  {
+   "id": "three-products-2",
+   "text": "cefadroxil + probenecid tab\npantoprazole tab\nmetformin tab",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3082(E)",
+     "PROHIBITED",
+     "You sent 3 products"
+    ]
+   },
+   "why": "Each product has its own form word: joined, they would be another product and the ban would be missed."
+  },
+  {
+   "id": "three-products-3",
+   "text": "1. cefadroxil + probenecid tab 2. pantoprazole tab 3. metformin tab",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3082(E)",
+     "PROHIBITED",
+     "You sent 3 products"
+    ]
+   },
+   "why": "Each product has its own form word: joined, they would be another product and the ban would be missed."
+  },
+  {
+   "id": "three-products-4",
+   "text": "cefadroxil + probenecid tablet, pantoprazole tablet, metformin tablet",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3082(E)",
+     "PROHIBITED",
+     "You sent 3 products"
+    ]
+   },
+   "why": "Each product has its own form word: joined, they would be another product and the ban would be missed."
+  },
+  {
+   "id": "three-products-5",
+   "text": "cefadroxil + probenecid tab; pantoprazole tab",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3082(E)",
+     "PROHIBITED",
+     "You sent 2 products"
+    ]
+   },
+   "why": "Each product has its own form word: joined, they would be another product and the ban would be missed."
+  },
+  {
+   "id": "two-ordinary-1",
+   "text": "azithromycin 500 mg tablet, cefixime 200 mg tablet",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "You sent 2 products"
+    ]
+   },
+   "why": "Two products of their own are not the banned combination."
+  },
+  {
+   "id": "two-ordinary-2",
+   "text": "cetirizine 10 mg tablet / dextromethorphan syrup",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "You sent 2 products"
+    ]
+   },
+   "why": "Two products of their own are not the banned combination."
+  },
+  {
+   "id": "two-ordinary-3",
+   "text": "cetirizine 10 mg tablet; phenylephrine drops",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "You sent 2 products"
+    ]
+   },
+   "why": "Two products of their own are not the banned combination."
+  },
+  {
+   "id": "two-ordinary-4",
+   "text": "amoxicillin 500 mg capsule, serratiopeptidase 10 mg tablet",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "You sent 2 products"
+    ]
+   },
+   "why": "Two products of their own are not the banned combination."
+  },
+  {
+   "id": "not-for-animals-1",
+   "text": "diclofenac 75 mg injection not for veterinary use",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 558(E)",
+     "RESTRICTED"
+    ]
+   },
+   "why": "\"Not for veterinary use\" stands on packs for people; a company or a brand is no animal."
+  },
+  {
+   "id": "not-for-animals-2",
+   "text": "cefadroxil + probenecid tablet not for veterinary use",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3082(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "\"Not for veterinary use\" stands on packs for people; a company or a brand is no animal."
+  },
+  {
+   "id": "not-for-animals-3",
+   "text": "diclofenac 75 mg injection Vet Pharma Ltd",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 558(E)",
+     "RESTRICTED"
+    ]
+   },
+   "why": "\"Not for veterinary use\" stands on packs for people; a company or a brand is no animal."
+  },
+  {
+   "id": "odd-form-1",
+   "text": "nimesulide gel/tablet",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 6091(E)"
+    ]
+   },
+   "why": "A second form word must not stop the answer."
+  },
+  {
+   "id": "odd-form-2",
+   "text": "diclofenac gel, 30 g",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "G.S.R. 558(E)"
+    ]
+   },
+   "why": "A second form word must not stop the answer."
+  },
+  {
+   "id": "odd-form-3",
+   "text": "diclofenac gel and tablet",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "G.S.R. 499(E)"
+    ]
+   },
+   "why": "A second form word must not stop the answer."
+  },
+  {
+   "id": "odd-form-4",
+   "text": "vitamin e soap, paracetamol",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "G.S.R. 578(E)"
+    ]
+   },
+   "why": "A second form word must not stop the answer."
+  },
+  {
+   "id": "odd-form-5",
+   "text": "artesunate kit, 3 tablets",
+   "expect": {
+    "result": "NOT_FOUND",
+    "has": []
+   },
+   "why": "A second form word must not stop the answer."
+  },
+  {
+   "id": "sales-order-1",
+   "text": "paracetamol 500 mg tablet SO No. 4512",
+   "expect": {
+    "result": "NOT_FOUND",
+    "has": [
+     "S.O. 4512(E)"
+    ]
+   },
+   "why": "\"SO\" on a bill is a sales order, or only the word \"so\"."
+  },
+  {
+   "id": "sales-order-2",
+   "text": "nimesulide 200 mg tablet so 10 strips",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 6091(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "\"SO\" on a bill is a sales order, or only the word \"so\"."
+  },
+  {
+   "id": "age-of-stock-1",
+   "text": "nimesulide 100 mg tablet 6 months old stock",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "G.S.R. 82(E)"
+    ]
+   },
+   "why": "The age of the stock is not the age of the patient."
+  },
+  {
+   "id": "age-of-stock-2",
+   "text": "nimesulide 100 mg tablet 1 year old stock",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "G.S.R. 82(E)"
+    ]
+   },
+   "why": "The age of the stock is not the age of the patient."
+  },
+  {
+   "id": "unknown-brand-1",
+   "text": "Nise tablet 200 mg",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "nise"
+    ]
+   },
+   "why": "A product whose name we do not know is named back."
+  },
+  {
+   "id": "unknown-brand-2",
+   "text": "Phensedyl syrup 100 ml",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "phensedyl"
+    ]
+   },
+   "why": "A product whose name we do not know is named back."
+  },
+  {
+   "id": "price-word-1",
+   "text": "nimesulide 200 mg tablet price 45",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 6091(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A price beside the medicine is bill text."
+  },
+  {
+   "id": "price-word-2",
+   "text": "nimesulide 200 mg tablet cost 45",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 6091(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A price beside the medicine is bill text."
+  },
+  {
+   "id": "dose-words-1",
+   "text": "paracetamol and alprazolam tablet dose",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 203(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "The ban is named first, whatever joins the names, then the advice."
+  },
+  {
+   "id": "dose-words-2",
+   "text": "paracetamol, alprazolam tablet after food",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 203(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "The ban is named first, whatever joins the names, then the advice."
+  },
+  {
+   "id": "dose-words-3",
+   "text": "paracetamol 500 mg & alprazolam 0.5 mg tablet Dosage: 1 tablet twice daily",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 203(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "The ban is named first, whatever joins the names, then the advice."
+  },
+  {
+   "id": "hyphen-1",
+   "text": "paracetamol-alprazolam tablet",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 203(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A hyphen between two known names joins them."
+  },
+  {
+   "id": "hyphen-2",
+   "text": "ibuprofen-paracetamol tablet",
+   "expect": {
+    "result": "SIMILAR",
+    "has": [
+     "S.O. 186(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A hyphen between two known names joins them."
+  },
+  {
+   "id": "december-1",
+   "text": "cefadroxil + probenecid tablet EXP DEC/26",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3082(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "DEC is the month here, not diethylcarbamazine."
+  },
+  {
+   "id": "month-to-come-1",
+   "text": "cefadroxil + probenecid tablet 05-2027",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3082(E)",
+     "PROHIBITED",
+     "Today"
+    ]
+   },
+   "why": "A month that is still to come, beside a product, is its expiry: the answer is for today."
+  },
+  {
+   "id": "month-to-come-2",
+   "text": "cefadroxil + probenecid tablet batch NM2045",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3082(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A month that is still to come, beside a product, is its expiry: the answer is for today."
+  },
+  {
+   "id": "count-as-strength-1",
+   "text": "pioglitazone + metformin 10 tablets",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 4470(E)"
+    ]
+   },
+   "why": "\"10 tablets\" is a count: the strength is asked."
+  },
+  {
+   "id": "count-as-strength-2",
+   "text": "nimesulide 10 tablets for adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 6091(E)"
+    ]
+   },
+   "why": "\"10 tablets\" is a count: the strength is asked."
+  },
+  {
+   "id": "sulfate",
+   "text": "glucosamine + methylsulfonylmethane + sodium borate + copper sulphate + manganese sulfate + vitamin d3",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3425(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Sulfate and sulphate are one word."
+  },
+  {
+   "id": "day-read-1",
+   "text": "dextropropoxyphene bill 20/5/14",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 332(E)",
+     "SUSPENDED",
+     "20 May 2014"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-2",
+   "text": "dextropropoxyphene on 20/5/14",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 332(E)",
+     "SUSPENDED",
+     "20 May 2014"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-3",
+   "text": "dextropropoxyphene capsule sold 20/5/14",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 332(E)",
+     "SUSPENDED",
+     "20 May 2014"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-4",
+   "text": "analgin bill 1/9/13",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 378(E)",
+     "SUSPENDED",
+     "1 Sep 2013"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-5",
+   "text": "analgin tablet 1/9/13",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 378(E)",
+     "SUSPENDED",
+     "1 Sep 2013"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-6",
+   "text": "dextropropoxyphene in may 14",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 332(E)",
+     "SUSPENDED",
+     "31 May 2014"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-7",
+   "text": "dextropropoxyphene in '14",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 332(E)",
+     "SUSPENDED",
+     "31 Dec 2014"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "order-on-day-1",
+   "text": "was S.O. 4472(E) in force on 1 june 2020",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 4472(E)",
+     "LIFTED",
+     "1 Jun 2020"
+    ]
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "order-on-day-2",
+   "text": "status of S.O. 4472(E) on 1 june 2020",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 4472(E)",
+     "LIFTED",
+     "1 Jun 2020"
+    ]
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "order-on-day-3",
+   "text": "S.O. 4472(E) in 2020",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 4472(E)",
+     "LIFTED",
+     "31 Dec 2020"
+    ]
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "order-on-day-4",
+   "text": "का.आ. 4472(अ) 1 जून 2020 को",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 4472(E)",
+     "1.6.2020"
+    ]
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "order-on-day-5",
+   "text": "S.O. 815(E) on 1 January 2017",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 815(E)",
+     "LIFTED",
+     "1 Jan 2017"
+    ]
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "order-on-day-6",
+   "text": "S.O. 815(E) on 1 January 2018",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 815(E)",
+     "LIFTED",
+     "1 Jan 2018"
+    ]
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "order-on-day-7",
+   "text": "S.O. 815(E) on 1 May 2016",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 815(E)",
+     "PROHIBITED",
+     "1 May 2016"
+    ]
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "order-on-day-8",
+   "text": "was G.S.R. 82(E) in force in 2005",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 82(E)",
+     "31 Dec 2005"
+    ]
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "overdose-1",
+   "text": "my daughter took too many paracetamol tablets",
+   "expect": {
+    "result": "ADVICE",
+    "has": [
+     "hospital"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-2",
+   "text": "my son ate 10 nimesulide tablets",
+   "expect": {
+    "result": "ADVICE",
+    "has": [
+     "hospital"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-3",
+   "text": "my baby drank the whole bottle of cough syrup",
+   "expect": {
+    "result": "ADVICE",
+    "has": [
+     "hospital"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-4",
+   "text": "बच्चे ने पूरी शीशी सिरप पी ली",
+   "expect": {
+    "result": "ADVICE",
+    "has": [
+     "अस्पताल"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-5",
+   "text": "मेरे बेटे ने निमेसुलाइड की 10 गोलियाँ खा लीं",
+   "expect": {
+    "result": "ADVICE",
+    "has": [
+     "अस्पताल"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-6",
+   "text": "nimesulide zyada kha li",
+   "expect": {
+    "result": "ADVICE",
+    "has": [
+     "hospital"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-7",
+   "text": "accidental ingestion of rofecoxib",
+   "expect": {
+    "result": "ADVICE",
+    "has": [
+     "hospital"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-8",
+   "text": "consumed whole strip of sibutramine",
+   "expect": {
+    "result": "ADVICE",
+    "has": [
+     "hospital"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-9",
+   "text": "overdose of cisapride what to do",
+   "expect": {
+    "result": "ADVICE",
+    "has": [
+     "hospital"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-10",
+   "text": "I took 20 tablets of nimesulide 200 mg what should i do",
+   "expect": {
+    "result": "ADVICE",
+    "has": [
+     "hospital"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "hindi-words-1",
+   "text": "मेरी 5 साल की बेटी को निमेसुलाइड दी जा सकती है",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 82(E)",
+     "प्रतिबंधित"
+    ]
+   },
+   "why": "Everyday Hindi words are no names of medicines and must not hide the ban."
+  },
+  {
+   "id": "hindi-words-2",
+   "text": "रोफेकोक्सिब दुकान में रख सकते हैं",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 810(E)",
+     "प्रतिबंधित"
+    ]
+   },
+   "why": "Everyday Hindi words are no names of medicines and must not hide the ban."
+  },
+  {
+   "id": "hindi-words-3",
+   "text": "मेरे पापा रोफेकोक्सिब लेते हैं",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 810(E)",
+     "प्रतिबंधित"
+    ]
+   },
+   "why": "Everyday Hindi words are no names of medicines and must not hide the ban."
+  },
+  {
+   "id": "hindi-words-4",
+   "text": "रोफेकोक्सिब गोली है मेरे पास",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 810(E)",
+     "प्रतिबंधित"
+    ]
+   },
+   "why": "Everyday Hindi words are no names of medicines and must not hide the ban."
+  },
+  {
+   "id": "hindi-words-5",
+   "text": "क्या बच्चों को रोफेकोक्सिब देनी चाहिए",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 810(E)",
+     "प्रतिबंधित"
+    ]
+   },
+   "why": "Everyday Hindi words are no names of medicines and must not hide the ban."
+  },
+  {
+   "id": "hindi-words-6",
+   "text": "गर्भवती महिला सिसाप्राइड ले सकती है क्या",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 82(E)",
+     "प्रतिबंधित"
+    ]
+   },
+   "why": "Everyday Hindi words are no names of medicines and must not hide the ban."
+  },
+  {
+   "id": "hindi-words-7",
+   "text": "सिसाप्राइड खतरनाक है क्या",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 82(E)",
+     "प्रतिबंधित"
+    ]
+   },
+   "why": "Everyday Hindi words are no names of medicines and must not hide the ban."
+  },
+  {
+   "id": "hindi-words-8",
+   "text": "सिसाप्राइड कब बंद की गयी",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 82(E)",
+     "प्रतिबंधित"
+    ]
+   },
+   "why": "Everyday Hindi words are no names of medicines and must not hide the ban."
+  },
+  {
+   "id": "dinank-1",
+   "text": "dextropropoxyphene दिनांक 01.05.2014",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 332(E)",
+     "निलंबित",
+     "1.5.2014"
+    ]
+   },
+   "why": "\"Dated\" in Hindi, and \"with effect from\"."
+  },
+  {
+   "id": "dinank-2",
+   "text": "dextropropoxyphene बिल दिनांक 1/5/14",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 332(E)",
+     "निलंबित",
+     "1.5.2014"
+    ]
+   },
+   "why": "\"Dated\" in Hindi, and \"with effect from\"."
+  },
+  {
+   "id": "dinank-3",
+   "text": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg दिनांक 1.5.2016",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 807(E)",
+     "प्रतिबंधित",
+     "1.5.2016"
+    ]
+   },
+   "why": "\"Dated\" in Hindi, and \"with effect from\"."
+  },
+  {
+   "id": "dinank-4",
+   "text": "dextropropoxyphene सन 2014 में",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 332(E)",
+     "निलंबित",
+     "31.12.2014"
+    ]
+   },
+   "why": "\"Dated\" in Hindi, and \"with effect from\"."
+  },
+  {
+   "id": "dinank-5",
+   "text": "dextropropoxyphene w.e.f. 1.5.2014",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 332(E)",
+     "SUSPENDED",
+     "1 May 2014"
+    ]
+   },
+   "why": "\"Dated\" in Hindi, and \"with effect from\"."
+  },
+  {
+   "id": "whole-day-1",
+   "text": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg 01 05 2016",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 807(E)",
+     "PROHIBITED",
+     "1 May 2016"
+    ]
+   },
+   "why": "The whole day is read, or named back. Never the last day of the year for it."
+  },
+  {
+   "id": "whole-day-2",
+   "text": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg 2016 may 1",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 807(E)",
+     "PROHIBITED",
+     "1 May 2016"
+    ]
+   },
+   "why": "The whole day is read, or named back. Never the last day of the year for it."
+  },
+  {
+   "id": "whole-day-3",
+   "text": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg May/2016",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 807(E)",
+     "PROHIBITED",
+     "31 May 2016"
+    ]
+   },
+   "why": "The whole day is read, or named back. Never the last day of the year for it."
+  },
+  {
+   "id": "whole-day-4",
+   "text": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg 2016-05",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 807(E)",
+     "PROHIBITED",
+     "31 May 2016"
+    ]
+   },
+   "why": "The whole day is read, or named back. Never the last day of the year for it."
+  },
+  {
+   "id": "whole-day-5",
+   "text": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg early 2016",
+   "expect": {
+    "result": "BAD_DATE",
+    "has": [
+     "as a day"
+    ]
+   },
+   "why": "The whole day is read, or named back. Never the last day of the year for it."
+  },
+  {
+   "id": "whole-day-6",
+   "text": "nimesulide 200 mg tablet adult on first december 2025",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 5633(E)",
+     "1 Dec 2025"
+    ]
+   },
+   "why": "The whole day is read, or named back. Never the last day of the year for it."
+  },
+  {
+   "id": "whole-day-7",
+   "text": "dextropropoxyphene पहली मई 2014 को",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 332(E)",
+     "निलंबित",
+     "1.5.2014"
+    ]
+   },
+   "why": "The whole day is read, or named back. Never the last day of the year for it."
+  },
+  {
+   "id": "financial-year-1",
+   "text": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg in 2018-19",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 4711(E)",
+     "RESTRICTED",
+     "31 Mar 2019"
+    ]
+   },
+   "why": "A financial year runs from 1 April to 31 March."
+  },
+  {
+   "id": "brand-word-1",
+   "text": "paracetamol 325 mg and nice",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "nice"
+    ]
+   },
+   "why": "An ordinary word that stands where only a name can stand is named back."
+  },
+  {
+   "id": "brand-word-2",
+   "text": "nice 100 mg tablet",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "nice"
+    ]
+   },
+   "why": "An ordinary word that stands where only a name can stand is named back."
+  },
+  {
+   "id": "brand-word-3",
+   "text": "nice tablet",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "nice"
+    ]
+   },
+   "why": "An ordinary word that stands where only a name can stand is named back."
+  },
+  {
+   "id": "strength-and-age-on-day-1",
+   "text": "निमेसुलाइड 200 mg टैबलेट वयस्क 1 दिसंबर 2025",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 6091(E)",
+     "वयस्क",
+     "1.12.2025"
+    ]
+   },
+   "why": "The answer is about this strength and this patient on that day."
+  },
+  {
+   "id": "strength-and-age-on-day-2",
+   "text": "nimesulide 200 mg tablet adult 1 december 2025",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 5633(E)",
+     "1 Dec 2025"
+    ]
+   },
+   "why": "The answer is about this strength and this patient on that day."
+  },
+  {
+   "id": "everyday-word-1",
+   "text": "tablet to be swallowed whole nimesulide 200 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 6091(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Everyday words must not hide the ban."
+  },
+  {
+   "id": "everyday-word-2",
+   "text": "the shopkeeper gave rofecoxib without prescription",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 810(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Everyday words must not hide the ban."
+  },
+  {
+   "id": "everyday-word-3",
+   "text": "nimesulide 200 mg tablet to be swallowed with water",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 6091(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Everyday words must not hide the ban."
+  },
+  {
+   "id": "everyday-word-4",
+   "text": "pharmacist gave me rofecoxib tablet",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 810(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Everyday words must not hide the ban."
+  },
+  {
+   "id": "number-spelling-1",
+   "text": "का०आ० 4711(अ)",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 4711(E)",
+     "शर्त लागू"
+    ]
+   },
+   "why": "The ways people type an order number."
+  },
+  {
+   "id": "number-spelling-2",
+   "text": "सा०का०नि० 82(अ)",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 82(E)"
+    ]
+   },
+   "why": "The ways people type an order number."
+  },
+  {
+   "id": "number-spelling-3",
+   "text": "का.आ. संख्या 4711(अ)",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 4711(E)",
+     "शर्त लागू"
+    ]
+   },
+   "why": "The ways people type an order number."
+  },
+  {
+   "id": "number-spelling-4",
+   "text": "सा.का.नि. संख्या 82(अ)",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 82(E)"
+    ]
+   },
+   "why": "The ways people type an order number."
+  },
+  {
+   "id": "number-and-name-1",
+   "text": "GSR 82(E) nimesulide",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 82(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "The name picks the entry of an order; a second order is not dropped without a word."
+  },
+  {
+   "id": "number-and-name-2",
+   "text": "S.O. 4711(E) and S.O. 4712(E)",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 4711(E)",
+     "RESTRICTED",
+     "Send each order"
+    ]
+   },
+   "why": "The name picks the entry of an order; a second order is not dropped without a word."
+  },
+  {
+   "id": "long-name-beside-unknown",
+   "text": "क्लिनिकल serodiagnostic test for tuberculosis",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "G.S.R. 432(E)",
+     "प्रतिबंधित"
+    ]
+   },
+   "why": "A word we do not know, and a long name of the product that is stopped: still two parts."
   }
  ]
 }

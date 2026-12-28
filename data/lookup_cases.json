@@ -3251,6 +3251,444 @@
     "message_has": "(G.S.R. 633(E), 1995-09-13)"
    },
    "why": "In 1996 the order of 1995 stood, not the one of 1999 that rewrote it."
+  },
+  {
+   "id": "multi-vitamin-in-two-words",
+   "query": "ibuprofen 400 mg + multi vitamin",
+   "expect": {
+    "result": "NEED_MORE",
+    "ids_include": [
+     "G.S.R. 578(E)|1983-07-23#11"
+    ]
+   },
+   "why": "Written apart it is the same group."
+  },
+  {
+   "id": "pain-killer-with-a-hyphen",
+   "query": "pain-killer + diazepam 5 mg",
+   "expect": {
+    "result": "NEED_MORE",
+    "first": "G.S.R. 999(E)|1990-12-26#28"
+   },
+   "why": "The same with a hyphen."
+  },
+  {
+   "id": "hindi-painkiller",
+   "query": "दर्द निवारक + diazepam",
+   "expect": {
+    "result": "NEED_MORE",
+    "first": "G.S.R. 999(E)|1990-12-26#28"
+   },
+   "why": "The Hindi word for the same group."
+  },
+  {
+   "id": "premix",
+   "query": "nimesulide premix for poultry",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 5633(E)|2024-12-30"
+   },
+   "why": "A form that is given to animals is a form, not a second name."
+  },
+  {
+   "id": "oral-powder",
+   "query": "nimesulide oral powder for poultry",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 5633(E)|2024-12-30"
+   },
+   "why": "A form that is given to animals is a form, not a second name."
+  },
+  {
+   "id": "bolus-hindi",
+   "query": "निमेसुलाइड बोलस गाय के लिए",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 5633(E)|2024-12-30"
+   },
+   "why": "A form that is given to animals is a form, not a second name."
+  },
+  {
+   "id": "sulph-spelling",
+   "query": "silver sulphadiazine + chlorhexidine + allantoin + aloe vera + vitamin e",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3335(E)|2024-08-02"
+   },
+   "why": "The older spelling of sulfadiazine."
+  },
+  {
+   "id": "thousand-hindi-unit",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1,000 मिग्रा",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4471(E)|2018-09-07"
+   },
+   "why": "1,000 mg in another way of writing; it was read as 1."
+  },
+  {
+   "id": "thousand-hindi-unit-dots",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1,000 मि.ग्रा.",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4471(E)|2018-09-07"
+   },
+   "why": "1,000 mg in another way of writing; it was read as 1."
+  },
+  {
+   "id": "thousand-hindi-unit-word",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1,000 मिलीग्राम",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4471(E)|2018-09-07"
+   },
+   "why": "1,000 mg in another way of writing; it was read as 1."
+  },
+  {
+   "id": "thousand-hindi-mg",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1,000 एमजी",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4471(E)|2018-09-07"
+   },
+   "why": "1,000 mg in another way of writing; it was read as 1."
+  },
+  {
+   "id": "thousand-milligram",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1,000 milligram",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4471(E)|2018-09-07"
+   },
+   "why": "1,000 mg in another way of writing; it was read as 1."
+  },
+  {
+   "id": "thousand-m-g",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1,000 m.g.",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4471(E)|2018-09-07"
+   },
+   "why": "1,000 mg in another way of writing; it was read as 1."
+  },
+  {
+   "id": "thousand-space-in-1000",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1 000 mg",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4471(E)|2018-09-07"
+   },
+   "why": "1,000 mg in another way of writing; it was read as 1."
+  },
+  {
+   "id": "thousand-hindi-gram",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1 ग्राम",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4471(E)|2018-09-07"
+   },
+   "why": "1,000 mg in another way of writing; it was read as 1."
+  },
+  {
+   "id": "part-of-a-gram",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 0.85 ग्राम",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4472(E)|2018-09-07"
+   },
+   "why": "0.85 g are 850 mg."
+  },
+  {
+   "id": "terfenadine-only-making",
+   "query": "terfenadine",
+   "on_date": "2003-03-15",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "message_has": "2003-04-01"
+   },
+   "why": "G.S.R. 191(E) stops the sale from 1 Apr 2003 only."
+  },
+  {
+   "id": "terfenadine-sale-too",
+   "query": "terfenadine",
+   "on_date": "2003-04-01",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "message_lacks": "2003-04-01"
+   },
+   "why": "From that day on there is nothing more to say."
+  },
+  {
+   "id": "astemizole-only-making",
+   "query": "astemizole",
+   "on_date": "2003-03-15",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "message_has": "2003-04-01"
+   },
+   "why": "G.S.R. 191(E) stops the sale from 1 Apr 2003 only."
+  },
+  {
+   "id": "astemizole-sale-too",
+   "query": "astemizole",
+   "on_date": "2003-04-01",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "message_lacks": "2003-04-01"
+   },
+   "why": "From that day on there is nothing more to say."
+  },
+  {
+   "id": "number-before-its-start",
+   "query": "G.S.R. 603(E)",
+   "on_date": "2002-05-01",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "message_has": [
+     "had not started",
+     "G.S.R. 395(E)"
+    ]
+   },
+   "why": "The same on the check page."
+  },
+  {
+   "id": "left-out-by-the-words",
+   "query": "chloramphenicol + streptomycin capsules",
+   "on_date": "1985-06-01",
+   "expect": {
+    "result": "MATCH",
+    "status": "unknown",
+    "first": "G.S.R. 1057(E)|1988-11-03#15",
+    "message_has": "G.S.R. 578(E), 1983-07-23"
+   },
+   "why": "The same on the check page."
+  },
+  {
+   "id": "potassium-is-no-vitamin",
+   "query": "diclofenac K + paracetamol",
+   "expect": {
+    "result": "NEED_MORE",
+    "message_has": "diclofenac K"
+   },
+   "why": "The K of \"diclofenac K\" is potassium, never vitamin K."
+  },
+  {
+   "id": "bare-letter-is-no-vitamin",
+   "query": "penicillin V + C",
+   "expect": {
+    "result": "NEED_MORE",
+    "message_has": "'C'"
+   },
+   "why": "A bare letter is a vitamin only beside a vitamin."
+  },
+  {
+   "id": "year-old",
+   "query": "nimesulide 100 mg tablet for a 5 year old",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "\"for a\" before an age is no part of the name."
+  },
+  {
+   "id": "month-old",
+   "query": "nimesulide 100 mg tablet for a 3 month old",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "\"for a\" before an age is no part of the name."
+  },
+  {
+   "id": "half-a-year-more",
+   "query": "nimesulide 100 mg tablet for my 11 and a half year old",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "\"for a\" before an age is no part of the name."
+  },
+  {
+   "id": "adult-for-two-years",
+   "query": "nimesulide 100 mg tablet adult for 2 years",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask_include": [
+     "age"
+    ]
+   },
+   "why": "How old and how long cannot be told apart, so the age is asked."
+  },
+  {
+   "id": "not-for-veterinary-use",
+   "query": "diclofenac 75 mg injection not for veterinary use",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "G.S.R. 558(E)|2015-07-17",
+    "ask": []
+   },
+   "why": "These words stand on packs for people."
+  },
+  {
+   "id": "not-for-animal-use",
+   "query": "diclofenac 75 mg injection (not for animal use)",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "G.S.R. 558(E)|2015-07-17",
+    "ask": []
+   },
+   "why": "The same in other words."
+  },
+  {
+   "id": "non-veterinary",
+   "query": "diclofenac 75 mg injection non-veterinary",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "G.S.R. 558(E)|2015-07-17",
+    "ask": []
+   },
+   "why": "The same in one word."
+  },
+  {
+   "id": "not-for-animals-hindi",
+   "query": "diclofenac 75 mg injection पशुओं के लिए नहीं",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "G.S.R. 558(E)|2015-07-17",
+    "ask": []
+   },
+   "why": "The same in Hindi."
+  },
+  {
+   "id": "not-for-veterinary-use-prohibited",
+   "query": "cefadroxil + probenecid tablet not for veterinary use",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3082(E)|2026-06-11",
+    "ask": []
+   },
+   "why": "An order for people stays an order for this product."
+  },
+  {
+   "id": "not-for-human-use",
+   "query": "diclofenac 75 mg injection not for human use",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 499(E)|2008-07-04",
+    "ask": []
+   },
+   "why": "The other way round: a pack for animals."
+  },
+  {
+   "id": "vet-company",
+   "query": "diclofenac 75 mg injection Vet Pharma Ltd",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "G.S.R. 558(E)|2015-07-17"
+   },
+   "why": "The name of a company is no animal."
+  },
+  {
+   "id": "bull-brand",
+   "query": "nimesulide 200 mg tablet bull brand",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29",
+    "ask": []
+   },
+   "why": "The name of a brand is no animal."
+  },
+  {
+   "id": "cat-number",
+   "query": "nimesulide 200 mg tablet CAT 4512",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29",
+    "ask": []
+   },
+   "why": "A catalogue number is no cat."
+  },
+  {
+   "id": "sales-order",
+   "query": "paracetamol 500 mg tablet SO No. 4512",
+   "expect": {
+    "result": "NOT_FOUND"
+   },
+   "why": "A sales order. S.O. 4512(E) is about another medicine, and its ban must not be told for this one."
+  },
+  {
+   "id": "number-of-another-order",
+   "query": "nimesulide 200 mg tablet S.O. 4512(E)",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29",
+    "ask": []
+   },
+   "why": "The medicine is answered, not the order that does not name it."
+  },
+  {
+   "id": "number-and-its-medicine",
+   "query": "S.O. 6091(E) of 29 Dec 2025 nimesulide 200 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29",
+    "ask": []
+   },
+   "why": "The number and a medicine that it names: the order is answered."
+  },
+  {
+   "id": "store-for-years",
+   "query": "nimesulide 100 mg tablet store for 3 years",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask_include": [
+     "age"
+    ]
+   },
+   "why": "How long to keep it is not the age of the patient."
+  },
+  {
+   "id": "sulfate-is-sulphate",
+   "query": "glucosamine + methylsulfonylmethane + sodium borate + copper sulfate + manganese sulfate + vitamin d3",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3425(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "Two spellings of one word."
   }
  ]
 }

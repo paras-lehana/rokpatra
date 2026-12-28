@@ -219,6 +219,7 @@ const parts = {
     await at('#/answer?q=nimesulide+100+mg+%2B+paracetamol+325+mg&who=adult&form=dispersible+tablet&coat=none'); ok(/Dispersible tablet, Not enteric coated/.test(await mini()), 'form and coating are on the strip');
     await p.goto(url + '#/'); await p.click('[data-noform]'); ok(!/oated|ispersible/.test(await cells()), 'one press takes away both');
     await at('#/answer?q=serratiopeptidase+10000+sp+units&who=adult'); await p.goto(url + '#/'); await p.click('[data-edit="0"]'); ok(await p.locator('[name=u]').inputValue() === 'SP units', 'the unit of the pack stays in the box'); await p.click('#ed .btn-main'); ok(/10000 SP units/.test(await cells()), 'and after saving');
+    await at('#/answer?q=nimesulide+above+100+mg&who=adult'); await p.goto(url + '#/'); await p.click('[data-edit="0"]'); await p.click('#ed .btn-main'); ok(/(above|over|more than) 100 mg/i.test(await cells()), 'an amount "above 100 mg" is still one after saving', (await cells()).replace(/\n+/g, ' '));
     await p.goto(url + '#/watch'); await p.fill('#wn', 'vitamin'); await p.click('#wf .btn'); ok(/name of a group/.test(await p.locator('#werr').innerText()), 'the name of a group cannot be watched');
     await p.selectOption('#lang', 'bn'); await p.waitForFunction(() => document.documentElement.lang === 'bn'); await at('#/answer?q=antihistamine+%2B+bronchodilator'); ok(await p.locator('#verdict p span[lang=en]').count() === 2, 'a line that the Bengali draft does not have is marked as English');
     ok(!p.errs.length, 'no errors', p.errs.join(' | '));

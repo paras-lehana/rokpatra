@@ -42,7 +42,7 @@ en: {
   s_use: '{no} covers {drug} for some uses only, or leaves some uses out. A pharmacist or drug inspector has to decide if it covers this pack.',
   s_form: '{no} covers {drug} in one kind of form only: {form}. A pharmacist or drug inspector has to decide if this pack is of that kind.',
   s_kind: '{no} covers one kind of this test only. A pharmacist or drug inspector has to decide if this pack is of that kind.',
-  s_group: '{drug}: the name of a group, not of a medicine. Type every name printed on the pack.', n_group: '{no} of {date} covers whole groups of medicines.',
+  s_group: '{drug}: the name of a group, not of a medicine. Type every name printed on the pack.', n_group: '{no} of {date} covers whole groups of medicines.', n_sale: 'On that day only making was stopped; sale and distribution stopped on {date}.',
   s_then: '{no} of {date}: {did}.', s_after: 'After that: {steps}.',
   m_strength: 'The conditions name only certain strengths, and the one you entered is not among them.', m_form: 'The conditions name another form than the one you entered.', m_age: 'The conditions name adults only.',
   n_strength: 'Orders that name it in other strengths only: {list}.', n_form: 'Orders that name it in another form only: {list}.', n_age: 'Orders that name it for another age only: {list}.', n_species: 'Orders that name it for another kind of patient only: {list}.',
@@ -138,7 +138,7 @@ hi: {
   s_use: '{no} {drug} के कुछ ही इस्तेमाल पर है, या कुछ इस्तेमाल छोड़ देता है। यह पैक उसमें आता है या नहीं, यह फ़ार्मासिस्ट या औषधि निरीक्षक ही तय करेंगे।',
   s_form: '{no} {drug} के एक ही रूप पर है: {form}। यह पैक उस रूप का है या नहीं, यह फ़ार्मासिस्ट या औषधि निरीक्षक ही तय करेंगे।',
   s_kind: '{no} इस टेस्ट की एक ही क़िस्म पर है। यह पैक उस क़िस्म का है या नहीं, यह फ़ार्मासिस्ट या औषधि निरीक्षक ही तय करेंगे।',
-  s_group: '{drug}: यह वर्ग का नाम है, दवा का नहीं। पैक पर छपे सभी नाम लिखें।', n_group: '{date} का {no} दवाओं के पूरे वर्गों पर है।',
+  s_group: '{drug}: यह वर्ग का नाम है, दवा का नहीं। पैक पर छपे सभी नाम लिखें।', n_group: '{date} का {no} दवाओं के पूरे वर्गों पर है।', n_sale: 'उस दिन सिर्फ़ बनाना बंद था; बिक्री और वितरण {date} से बंद हुए।',
   s_then: '{date} का {no}: {did}।', s_after: 'इसके बाद: {steps}।',
   m_strength: 'शर्तों में कुछ ही मात्राओं का नाम है, और आपकी लिखी मात्रा उनमें नहीं है।', m_form: 'शर्तों में किसी दूसरे रूप का नाम है, आपके बताए रूप का नहीं।', m_age: 'शर्तों में सिर्फ़ वयस्कों का नाम है।',
   n_strength: 'इन आदेशों में इसकी दूसरी मात्राओं का ही नाम है: {list}।', n_form: 'इन आदेशों में इसके दूसरे रूप का ही नाम है: {list}।', n_age: 'इन आदेशों में इसका नाम दूसरी उम्र के लिए ही है: {list}।', n_species: 'इन आदेशों में इसका नाम दूसरी तरह के मरीज़ (इंसान या पशु) के लिए ही है: {list}।',
@@ -282,6 +282,7 @@ export function translator(lang) {
     }
     if (have === 'tablet' && has(/^dispersible tablet$/)) return [t('qForm'), [[t('fDispersible'), { form: 'dispersible tablet' }], [t('fNotDispersible'), { form: 'plain tablet' }]], false];
     if (have === 'drops' && has(/drops$/)) return kinds('ear drops', 'eye drops', 'nasal drops');
+    if (have === 'drops' && has(/^oral liquid$/)) return yes('oral liquid', { form: 'oral liquid' }, { form: 'eye drops' });
     if (have === 'ointment' && has(/ointment$/)) return kinds('eye ointment', 'skin ointment');
     if (have === 'spray' && has(/spray$/)) return kinds('topical spray', 'nasal spray');
     if (!release && has(/^sustained release$/)) return yes('sustained release', { release: 'modified' }, { release: 'immediate' });

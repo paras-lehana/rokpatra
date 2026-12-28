@@ -37,8 +37,11 @@ def _w(words):
     return re.compile(_B + "(?:" + words + ")" + _E, re.I)
 
 
-_UNITS = [(_w(r"मि\.?\s?ग्रा\.?|मिग्रा|मिलीग्राम|एमजी"), "mg"), (re.compile(r"(?<=\d)\s*(?:मि\.?\s?ग्रा\.?|मिग्रा|मिलीग्राम|एमजी)"), " mg"),
-          (_w(r"milligrams?|mgs|m\.g\."), "mg"), (_w(r"micrograms?|ug"), "mcg"), (_w(r"grams?|gms?"), "g")]
+# Units as people write them, also glued to the number: "500 mgs", "५०० मि.ग्रा.", "500mgm".
+_UNITS = [(re.compile(rf"(?:(?<=[0-9])\s*|{_B})(?:{p}){_E}", re.I), " " + unit) for p, unit in (
+    (r"मि\.?\s?ग्रा\.?|मिग्रा|मि(?:ली|लि)ग्राम|एम\.?\s?जी\.?|m\.\s?g\.?|mi+l+i[\s-]?gra+m+e?s?|mgs|mgms?", "mg"),
+    (r"माइक्रो\s?ग्राम|एम\.?\s?सी\.?\s?जी\.?|mi+cro[\s-]?gra+m+e?s?|mcgs|[uµμ]gs?", "mcg"), (r"ग्राम|ग्रा\.?|gra+m+e?s?|gms?", "g"),
+    (r"मि\.?\s?ली\.?|मिली(?:लीटर)?|एम\.?\s?एल\.?|mi+l+i[\s-]?lit(?:re|er)s?", "ml"), (r"आई\.?\s?यू\.?|i\.\s?u\.?", "iu"), (r"यूनिट", "units"))]
 _AND = _w(r"और|व|एवं|तथा|प्लस|plus|aur")
 _FOR = r"(?:(?:for|in|to|given\s+to)\s+)?(?:(?:(?<!vitamin\s)a|an|the|my|small|young|elderly)\s+)*"
 _BABY = r"new[\s-]?borns?|neonat(?:es?|al)|infants?|nava?ja+t|shishu(?:on)?|नवजात|शिशु(?:ओं)?"
@@ -46,14 +49,20 @@ _KID = r"child(?:ren)?|kids?|ba+(?:c+h+)+[aeio]n?|बच्चा|बच्च�
 _CHILD = _w(_FOR + rf"(?:{_KID}|boys?|girls?|baby|babies|{_BABY}|toddlers?|paediatric|pediatric)(?:\s+(?:of|aged?|ages))?")
 _ADULT = _w(_FOR + r"(?:adults?|grown[\s-]?up|man|woman|वयस्क|बड़ों|बड़े)")
 _HUMAN = _w(_FOR + r"(?:human(?:s|\s+beings?|\s+use)?|person|people|patient|son|daughter|mother|father|wife|husband|बेटा|बेटे|बेटी|माँ|पिता|इंसान|मनुष्य|मानव)(?:\s+use)?")
-_FOOD = (r"food[\s-]+(?:producing\s+)?animals?|cattle|cows?|calf|calves|bull|buffalo(?:es)?|goats?|sheep|pigs?|poultry|chickens?|hens?|fish(?!\s+oil)|shrimps?|prawns?|livestock|"
-         r"गाय|भैंस|बकरी|मुर्गी|बछड़ा|मछली")
-_PET = r"dogs?|cats?|कुत्ता|कुत्ते|बिल्ली"
-_ANIMAL = _w(_FOR + rf"(?:{_FOOD}|{_PET}|animals?|veterinary|vet|horses?|pashu(?:on|o)?|jaa?nwar(?:on|o)?|पशु|पशुओं?|जानवर|जानवरों)(?:\s+use)?")
+_FOOD = (r"food[\s-]+(?:producing\s+)?animals?|cattle|cows?|calf|calves|bull|bullocks?|ox(?:en)?(?!\s+bile)|heifers?|buffalo(?:es)?|goats?|sheep|pigs?|poultry|chickens?|hens?|fish(?!\s+oil)|shrimps?|prawns?|livestock|"
+         r"गाय|भैंस|बकरी|मुर्गी|बछड़ा|मछली|बैल(?:ों)?|सांड|साँड|भे(?:ड\u093c?|\u095c)(?:ें|ों)?|मुर्ग(?:ा|े|ों)|सूअर|सुअर")
+_PET = r"dogs?|cats?|pupp(?:y|ies)|kittens?|कुत्ता|कुत्ते|बिल्ली"
+_ANIMAL = _w(_FOR + rf"(?:{_FOOD}|{_PET}|animals?|veterinary|vet|horses?|camels?|donkeys?|elephants?|rabbits?|pashu(?:on|o)?|jaa?nwar(?:on|o)?|पशु|पशुओं?|जानवर|जानवरों|घो(?:ड\u093c?|\u095c)(?:ा|े|ी|ों)|ऊ[ंँ]ट(?:ों)?|गध(?:ा|े|ों)|हाथी)(?:\s+use)?")
+# "Not for veterinary use" stands on packs for people, "not for human use" on packs for animals. "Bull brand", "CAT 4512" and "Vet Pharma Ltd" are names, not patients.
+_NOT_FOR_USE = r"(?:(?<!or )(?:not|never)\s+(?:(?:to\s+be\s+used|meant|intended|suitable|for\s+use)\s+)?(?:(?:for|in|on)\s+)?(?:the\s+)?|non[\s-]*)"
+_PATIENTS = [(_w(rf"{_NOT_FOR_USE}(?:vet(?:erinary)?|animals?)(?:\s+(?:use|purposes?))?|no\s+(?:vet(?:erinary)?|animals?)\s+use|(?:पशु|पशुओं|जानवर|जानवरों)\s+के\s+लिए\s+नहीं|(?:pashu(?:on|o)?|jaa?nwar(?:on|o)?)\s+ke\s+liye\s+nahin?"), " human "),
+             (_w(rf"{_NOT_FOR_USE}(?:humans?|people|persons?)(?:\s+(?:use|consumption|beings?))*|no\s+human\s+use|(?:इंसान|इंसानों|मनुष्य|मनुष्यों|मानव)\s+के\s+लिए\s+नहीं|insa+n(?:on|o)?\s+ke\s+liye\s+nahin?"), " animal "),
+             (_w(rf"(?:{_FOOD}|{_PET}|horses?|camels?|elephants?|हाथी)\s+(?:brand|marka|chha+p|ब्रांड|मार्का|छाप)|cat\.?\s*(?:(?:no\.?|number|#)\s*[0-9]+|[0-9]{{3,6}})(?!\s*(?:%|mg|mcg|gm?|ml|iu|kg))|"
+                 r"vet(?:erinary)?\s+(?:pharma(?:ceuticals?)?|labs?|laborator(?:y|ies)|biotech|life\s?sciences?|health\s?care|remedies)(?:\s+(?:pvt|private|ltd|limited|india|co)\.?)*"), " ")]
 _FOOD, _PET = _w(_FOOD), _w(_PET)
 _PER_5_ML = re.compile(r"(?:/|\bper)\s*5\s*ml\b", re.I)                  # one spoon: the way the orders print liquid strengths
 _PER_ML = re.compile(r"\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:/|per)\s*(?:\d+(?:\.\d+)?\s*)?ml\b", re.I)   # cannot be compared, so the strength stays open
-_FILL = _w(r"dry(?!\s+extract)|bolus(?:es)?|granules?|sachets?|pouch(?:es)?|infusion|feed\s+supplements?|can\s+(?:i|we|you)\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\s+liye|के\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\s+india|given\s+to|aged?|of\s+age|years?\s+old|umra?|umar|band|bill|rx|ds|forte|tabs?|caps?|पर|रोक|rok")
+_FILL = _w(r"dry(?!\s+extract)|bolus(?:es)?|बोलस|premix(?:es)?|(?:oral\s+)?(?<!dovers\s)powders?|पाउडर|granules?|sachets?|pouch(?:es)?|feed\s+supplements?|can\s+(?:i|we|you)\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\s+liye|के\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\s+india|given\s+to|aged?|of\s+age|years?\s+old|umra?|umar|band|bill|rx|ds|forte|tabs?|caps?|पर|रोक|rok")
 _MODIFIED = _w(r"(?:sustained|extended|modified|controlled|prolonged)(?:[\s-]*release)?|sr|er|xr|cr|pr")
 _IMMEDIATE = _w(r"(?:immediate|normal|plain)[\s-]*release|ir")
 # Forms. The first that fits is taken, so a kind ("eye drops") stands before the form it belongs to ("drops").
@@ -61,19 +70,20 @@ _T = r"(?:tablets?|tabs?|गोली|गोलियां|गोलिया�
 _COATED = _w(r"(?P<no>(?:not|non)[\s-]*)?(?:(?:enteric|gastro)[\s-]+(?:coated|resistant)|ec)")
 _SAID = [(_w(rf"(?:not|non)[\s-]*(?:a\s+)?dispersible(?:\s+{_T})?"), " plain tablet "),
          (_w(rf"(?:oro[\s-]?dispersible|mouth[\s-]+(?:dissolving|dispersible)|orally?[\s-]+disintegrating)(?:\s+{_T})?"), " tablet "),      # another kind than "dispersible"
-         (_w(r"(?:(?:eye|ear|nasal|nose)\s*(?:/|,|&|\+|and|or)\s*)+(?:eye|ear|nasal|nose)\s+drops?"), " drops ")]
+         (_w(r"(?:(?:eye|ear|nasal|nose)\s*(?:/|,|&|\+|and|or)\s*)+(?:eye|ear|nasal|nose)\s+drops?"), " drops "),
+         (_w(r"oral\s+drops?"), " oral liquid ")]
 _LAST = r"(?=(?:\s+(?:umra?|umar|aged?|उम्र|आयु|is|are|ban|banned|prohibited|allowed|band|kya|hai|for|ke\s+liye|है|क्या|बंद|प्रतिबंधित|पर|रोक|के\s+लिए))*\s*[?!।]*\s*$)"       # "gel" and "soap" are forms at the end, and parts of names before it
 _FORMS = [("eye ointment", r"(?:eye|ophthalmic)\s+ointment"), ("skin ointment", r"skin\s+ointment"),
           ("ear drops", r"ear\s+drops?|कान\s+(?:की|के|का)\s+(?:ड्रॉप्स?|ड्राप्स?|बूंदें?|बूँदें?)"),
           ("eye drops", r"(?:eye|ophthalmic)\s+drops?|(?:आँख|आंख|आँखों|आंखों)\s+(?:की|के|का)\s+(?:ड्रॉप्स?|ड्राप्स?|बूंदें?|बूँदें?)"),
-          ("nasal drops", r"(?:nasal|nose)\s+drops?"), ("drops", r"drops"), ("oral liquid", r"oral\s+(?:liquid|solution)"), ("tonic", r"tonics?|टॉनिक"),
+          ("nasal drops", r"(?:nasal|nose)\s+drops?"), ("drops", r"drops?|ड्रॉप्स?|ड्राप्स?"), ("oral liquid", r"oral\s+(?:liquid|solution)"), ("tonic", r"tonics?|टॉनिक"),
           ("dispersible tablet", rf"(?:(?:uncoated|chewable|film[\s-]+coated)\s+)?(?:dispersible|घुलनशील|डिस्पर्सिबल)(?:\s+(?:uncoated|chewable|film[\s-]+coated))?(?:\s+{_T})?|{_T}\s+dispersible|dt(?:\s+{_T})?"),
           ("plain tablet", rf"(?:(?:film|sugar|enteric)[\s-]+coated|chewable|plain|ordinary|conventional)\s+{_T}"),
-          ("tablet", rf"(?:uncoated\s+)?{_T}"), ("capsule", r"capsules?|caps?|कैप्सूल"), ("syrup", r"syrups?|सिरप"),
-          ("suspension", r"suspensions?|सस्पेंशन"), ("injection", r"injections?|inj|injectable|vial|ampoule|इंजेक्शन|सुई"),
-          ("ointment", r"ointment"), ("cream", r"cream"), ("lotion", r"lotion"), ("topical spray", r"(?:topical|skin)\s+spray"), ("nasal spray", r"(?:nasal|nose)\s+spray"),
+          ("tablet", rf"(?:uncoated\s+)?{_T}"), ("capsule", r"capsules?|caps?|कैप्सूल"), ("syrup", r"syrups?|syp|syr|सिरप"),
+          ("suspension", r"suspensions?|susp|सस्पेंशन"), ("injection", r"(?:i\.?\s?v\.?\s+)?(?:injections?|inj|injectable|infusion|vial|ampoule)|इंजेक्शन|सुई"),
+          ("ointment", r"ointments?|oint|मरहम"), ("cream", r"creams?|क्रीम"), ("lotion", r"lotion"), ("topical spray", r"(?:topical|skin)\s+spray"), ("nasal spray", r"(?:nasal|nose)\s+spray"),
           ("spray", r"spray"), ("kit", r"(?:combi\s?)?kit"),
-          ("inhaler", r"inhalers?|rotacaps?"), ("gel", rf"gel{_LAST}"), ("soap", rf"soap{_LAST}"), ("oral", r"oral(?!\s+rehydration)|by\s+mouth")]
+          ("inhaler", r"inhalers?|rotacaps?"), ("gel", rf"gel{_LAST}"), ("soap", rf"(?:soap|bathing\s+bar){_LAST}"), ("oral", r"oral(?!\s+rehydration)|by\s+mouth")]
 _FORMS = [(n, _w(p)) for n, p in _FORMS]
 _KIND = {"eye ointment": "ointment", "skin ointment": "ointment", "ear drops": "drops", "eye drops": "drops", "nasal drops": "drops", "dispersible tablet": "tablet", "plain tablet": "tablet",
          "topical spray": "spray", "nasal spray": "spray"}
@@ -83,11 +93,16 @@ _TB, _MALARIA = _w(r"tb|t\.b\.|tuberculosis|tubercular|टीबी|टी\.?\s?
 _TEST = _w(r"tests?|testing|rdts?|diagnostics?|diagnosis|sero[\s-]?diagnostics?|serological|serology|elisa|जांच|जाँच|टेस्ट")
 _SERO = _w(r"sero[\s-]?diagnostics?|serological|serology|antibod(?:y|ies)|igg|igm|एंटीबॉडी|एंटीबाडी")
 _KIT_REST = _w(r"kits?|rapid|cards?|strips?|devices?|blood|serum|based|detecting|detection|routine|commercial|antigens?|pf|pv|pan|ag|ab|on|for|of|the|or|किट|रैपिड|खून|ब्लड|ip|bp|usp")
-_NUMBER = re.compile(_B + r"(?:(?P<g>g\.?\s?s\.?\s?r|सा\.?\s?का\.?\s?नि|जी\.?\s?एस\.?\s?आर)|s\.?\s?o|का\.?\s?आ|एस\.?\s?ओ)\.?\s*(?:no\.?|number|सं\.?)?\s*(?P<n>\d{1,5})\s*(?:\(\s*(?:e|अ|ई)\s*\))?(?=[\s,.;)]|$)", re.I)      # the Hindi half prints सा.का.नि. and का.आ.
+# The Hindi half prints सा.का.नि. and का.आ. "SO-4711(E)" and "so4711e" are the same number, and "so 10 strips" is none.
+_NUMBER = re.compile(_B + r"(?:(?P<g>g\.?\s?s\.?\s?r|सा\.?\s?का\.?\s?नि|जी\.?\s?एस\.?\s?आर)|s\.?\s?o|का\.?\s?आ|एस\.?\s?ओ)\.?\s*(?:no\.?|number|संख्या|सं\.?)?\s*[-–:]?\s*(?P<n>\d{1,5})(?:\s*\(?\s*(?:e|अ|ई)\s*\)?|"
+                     r"(?!\s*(?:%|(?:mg|mcg|gm?|ml|iu|kg|units?|tab(?:let)?s?|cap(?:sule)?s?|strips?|box(?:es)?|packs?|packets?|nos|pcs|pieces?|bottles?|vials?|sachets?|goli(?:ya+n?)?|times|days?|months?|years?|yrs?|गोली|गोलियां|गोलियाँ|पत्ते|डिब्बे|दिन|महीने|साल)(?![a-z\u0900-\u097F])))\s*)(?=[\s,.;)]|$)", re.I)
+_SIGN = re.compile(r"(?<=[\u0904-\u0963])०(?![०-९0-9])")                   # "का०आ०": the sign for a shortened word, typed as a zero
 _YEAR = re.compile(r"(?<!\d)((?:19|20)\d\d)(?!\d)")
 _DOSE_PACK = _w(r"(?:single|multi(?:ple)?|unit)[\s-]*(?:unit[\s-]+)?(?:dose|use)(?:[\s-]*(?:packs?|packing|containers?|units?))?")      # words for the size of a pack, never a name
-_PACK = _w(r"(?:(?:mrp|price|rate)\s*:?\s*)?(?:rs\.?|inr|₹)\s*[0-9]+(?:,[0-9]{2,3})*(?:\.[0-9]+)?(?:\s*/-)?|mrp\s*:?\s*[0-9]+(?:\.[0-9]+)?|"      # "MRP Rs. 45", "strip of 10", "x 10", "10's"
-           r"(?:(?:strips?|packs?|box(?:es)?|blisters?)\s+of\s+|(?:[0-9]{1,4}\s*)?x\s*)[0-9]{1,4}(?:\s*x\s*[0-9]{1,4})?(?![0-9.,]*\s*(?:%|[µμg]|m(?!rp|f[gd])|i\.?u|units?|sp\b|मि|एम|माइ))|[0-9]{1,4}\s*['’]\s*s")
+_COSTS = r"(?:m\.?r\.?p|prices?|cost|rate|कीमत|दाम|मूल्य|ki+mat|ke+mat|da+m)"
+_RUPEES, _SUM = r"(?:rs\.?|inr|rupees?|rupa?ye|₹|रु\.?|रुपये|रुपए|रुपया)", r"[0-9]+(?:,[0-9]{2,3})*(?:\.[0-9]+)?(?![./-]?[0-9])"
+_PACK = _w(rf"(?:{_COSTS}(?:\s|[.:=(-])*)?{_RUPEES}(?:\s|[):=-])*{_SUM}(?:\s*/-)?|{_COSTS}(?:\s|[.:=-])*{_SUM}(?!\s*(?:%|(?:mg|mcg|gm?|ml|iu|days?|weeks?|months?|years?|yrs?)(?![a-z])))(?:\s*(?:/-|{_RUPEES}))?|{_SUM}\s*(?:/-|{_RUPEES})|"      # "MRP Rs. 45", "price 45", "strip of 10", "x 10", "10's"
+           r"(?:(?:strips?|packs?|box(?:es)?|blisters?|cartons?|packets?|bottles?|jars?)\s+of\s+|(?:[0-9]{1,4}\s*)?x\s*)[0-9]{1,4}(?:\s*x\s*[0-9]{1,4})?(?![0-9.,]*\s*(?:%|[µμg]|m(?!rp|f[gd])|i\.?u|units?|sp\b|मि|एम|माइ))|[0-9]{1,4}\s*['’]\s*s")
 _LABEL = re.compile(r"\b(?:(?:each\s+(?:\d+\s*(?:ml|gm?)\s+)?(?:of\s+)?)?contains?|composition)\b\s*:?|\bexcipients?\b(?:\s*q\.?\s*s\b\.?)?", re.I)   # pack words
 ORAL = ("tablet", "capsule", "syrup", "suspension", "oral liquid", "tonic", "oral")
 LIQUID = ("syrup", "suspension", "oral liquid", "tonic")
@@ -134,8 +149,9 @@ _AGE_THEN_KID = re.compile(rf"(?:({_B}{_ABOVE}|>)|({_B}{_BELOW}|<))[\s-]*{_AGE_N
 _AGE_UNDER = re.compile(rf"{_B}{_BELOW}\s+{_AGE_N}{_NO_AMOUNT}(?!\s*(?:orders?|conditions?|rules?|sections?|schedules?|acts?|names?|brands?|entries){_E})|(?<![A-Za-z0-9.,]){_AGE_N}\s*(?:से|se)\s+(?:कम|छोट(?:े|ा|ी|ों)|नीचे|kam|chh?ot(?:e|a|i|on)|ni+che|neeche){_E}", re.I)
 _HAS_AMOUNT = re.compile(rf"[0-9]\s*(?:%|(?:mg|mgs|mcg|µg|μg|ug|gm?|gms|grams?|iu|एमजी|मिग्रा){_E})", re.I)
 _BABY_ONLY, _WITH_BABY = _w(rf"({_BABY})|toddlers?"), _w(rf"(?:{_KID}|adults?|वयस्क|ब(?:ड\u093c?|\u095c)े)\s*(?:and|or|&|,|/|और|या|aur|ya)\s*(?:{_BABY}|toddlers?)|(?:{_BABY}|toddlers?)\s*(?:and|or|&|,|/|और|या|aur|ya)\s*(?:{_KID}|adults?|वयस्क|ब(?:ड\u093c?|\u095c)े)")
-_NO_AGE_BEFORE = re.compile(r"\s*" + _B + r"(?:best\s+before|use\s+(?:before|within)|shelf[\s-]+life|expir(?:y|es)|exp|valid(?:ity)?|within|warranty|last|past|previous)" + _E + r"[^0-9]{0,12}$", re.I)
-_NO_AGE_AFTER = re.compile(r"^\s*(?:ago|back|from\s+(?:the\s+)?(?:date|day|mfg|manufactur|packing)|पहले|pehle)", re.I)
+_NO_AGE_BEFORE = re.compile(r"\s*" + _B + r"(?:best\s+before|use\s+(?:before|within)|shelf(?:[\s-]+life)?|expir(?:y|es)|exp|valid(?:ity)?|within|warranty|stor(?:e|ed|age)|last|past|previous)" + _E + r"[^0-9]{0,12}$", re.I)
+_NO_AGE_AFTER = re.compile(r"^[\s,-]*(?:ago|back|from\s+(?:the\s+)?(?:date|day|mfg|manufactur|packing)|पहले|pehle|"                 # the age of the stock, not of the patient
+                           r"(?:stock|expiry|exp|shelf|left(?!\s+(?:ear|eye|leg|knee|hand|arm|foot|side|shoulder))|remaining|warranty|valid(?:ity)?|to\s+expir[ey]|पुरान[ाेी]|purana|purane|purani|बचे|बाकी|बाक़ी)" + _E + ")", re.I)
 _NOT_FOR = re.compile(_B + r"(?:not|never|except|avoid)" + _E + r"[^.;:]{0,40}$", re.I)            # "not for children below 12", copied from a label, is no age of a patient
 
 _ONES = {n: i for i, names in enumerate(("one एक ek", "two दो do", "three तीन teen tin", "four चार chaar char", "five पांच पाँच paanch panch", "six छह छः छे chhah chhe chah che",
@@ -221,13 +237,16 @@ def read_age(text):
     if len(found) != 1 or found[0] == (0, None):
         return text, None, None
     low, high = found[0]
+    if low == high and low < 18 and _ADULT.search(text) and not _CHILD.search(text):      # "adult for 2 years": how old and how long cannot be told apart, so the age is asked
+        return _ADULT.sub(" person ", text), None, None
     return (text, int(low) if low == int(low) else low, None) if low == high else (text, None, (low, high))
 
 
 # ---- amounts ---------------------------------------------------------------------------------------------------------------
 _UNIT = r"(?:%|(?:mg|mcg|µg|μg|gm|g|i\.?u\.?|miu|sp\s+units?|units?|crores?|million|billion|meq|mmol)(?![a-z]))"
 _NUM = r"[0-9][0-9,]*(?:\.[0-9]+)?"
-_COMMAS = re.compile(rf"(?<![0-9.,])([0-9]+(?:,[0-9]+)+)(?=(?:\.[0-9]+)?\s*(?:{_UNIT}|ml(?![a-z])))", re.I)
+_WRITTEN = r"(?:ml(?![a-z])|mi+l+i|mi+cro|m\.\s?g|mgm?s?(?![a-z])|mcgs|[uµμ]g|gra+m|gms|मि|माइक्रो|एम|ग्रा|आई|यूनिट)"        # units that _UNITS puts in one spelling later
+_COMMAS = re.compile(rf"(?<![0-9.,])(?:[0-9]+(?:,[0-9]+)+(?=(?:\.[0-9]+)?\s*(?:{_UNIT}|{_WRITTEN}))|[0-9]{{1,3}}(?:,[0-9]{{3}})*,000(?![0-9.,]))", re.I)
 _THOUSANDS = re.compile(r"[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,2}(?:,[0-9]{2})+,[0-9]{3}")
 
 
@@ -236,10 +255,11 @@ def amounts(text):
     becomes "2/5 mg" and the strength stays open. "1,000 mg" and "1,00,000 IU" are left as they are. The twin is app/amounts.js."""
     text = re.sub(r"(^|[\s(+/,;:=<>-])\.(?=[0-9])", r"\g<1>0.", text)
     text = re.sub(r"(?<![0-9.,])0,(?=[0-9])", "0.", text)
+    text = re.sub(rf"(?<![0-9.,])([0-9]{{1,3}})\s(?=000\s*(?:{_UNIT}|{_WRITTEN}))", r"\1", text, flags=re.I)                             # "1 000 mg"
     alone = bool(re.search(r"[+&]|\s(?:and|with)\s", text, re.I)) and len(re.findall(rf"{_NUM}\s*{_UNIT}", text, re.I)) == 1         # "glimepiride + metformin 2,500 mg"
 
     def one(m):
-        s = m[1]
+        s = m[0]
         lone = re.fullmatch(r"[0-9]{3},[0-9]{3}", s) or alone and re.fullmatch(r"[0-9]{1,2},[0-9]{3}", s)
         return s if _THOUSANDS.fullmatch(s) and (s.endswith("000") or not lone) else s.replace(",", "/")
     return _COMMAS.sub(one, text)
@@ -247,13 +267,14 @@ def amounts(text):
 
 def whole(text):
     """ "1,000 mg" without the comma."""
-    return _COMMAS.sub(lambda m: m[1].replace(",", ""), amounts(text))
+    return _COMMAS.sub(lambda m: m[0].replace(",", ""), amounts(text))
 
 
 _AMOUNT = rf"({_NUM}\s*{_UNIT})"
 _MORE = r"(?:(?:ज\u093c?|\u095b)्यादा|अधिक|ऊपर|zya+da|jya+da|u+par|oopar|adhik)"
 _OPEN_END = re.compile(rf"(?:{_B}(?:{_UPTO}|at\s+least|min(?:imum)?\.?|not\s+(?:above|over|below|under|exceeding|(?:more|less)\s+than))|>=|<=|≥|≤)\s*{_AMOUNT}|"
-                       rf"{_AMOUNT}\s*(?:(?:and|or|&)\s+(?:above|over|more|higher|below|under|less|lower)|तक|tak){_E}", re.I)
+                       rf"{_AMOUNT}\s*(?:(?:and|or|&)\s+(?:above|over|more|higher|below|under|less|lower)|तक|tak){_E}|"
+                       rf"{_NUM}(?:\s?\+\s*{_UNIT}|(?:\s*{_UNIT})?\+(?=\s*(?:$|[,.;)?!]|(?:tab(?:let)?s?|cap(?:sule)?s?|गोली){_E})))", re.I)      # "100+ mg", "100mg+ tablet"
 _OVER = re.compile(rf"(?:{_B}(?:above|over|exceeding|(?:more|greater|higher)\s+than)\s*|>\s*){_AMOUNT}|{_AMOUNT}\s+(?:(?:से|के|se|ke)\s+)?{_MORE}{_E}", re.I)
 _LESS = re.compile(rf"(?:{_B}(?:below|under|(?:less|lower)\s+than)\s*|<\s*){_AMOUNT}|{_AMOUNT}\s+(?:(?:से|के|se|ke)\s+)?(?:कम|नीचे|kam|ni+che|neeche){_E}", re.I)
 _VOLUME = re.compile(rf"(?<![A-Za-z0-9.,/]){_NUM}\s*ml(?![a-z])(?:\s+(?:bottles?|vials?|ampoules?|packs?){_E})?", re.I)
@@ -271,10 +292,17 @@ def limits(text):
     return _FROM_TO.sub(lambda m: re.sub(rf"(?<=[0-9a-z%µμ.]){_EITHER}(?=[0-9])", "/", m[0], flags=re.I), text)
 
 
+def patients(text):
+    """The text with "human" for "not for veterinary use" and "animal" for "not for human use", and without animals that are only part of a brand, a company or a code."""
+    for rx, plain in _PATIENTS:
+        text = rx.sub(plain, text)
+    return text
+
+
 def parse_query(query, aliases):
     """Pull form, release, coat, age and species out of the words, and read what is left as ingredients with strengths."""
     q = dict(query) if isinstance(query, dict) else {"text": query}
-    text = clean(q.get("text") or "").translate(_DIGITS)
+    text = _SIGN.sub(".", clean(q.get("text") or "")).translate(_DIGITS)
     out = {"number": None, "year": None, "form": q.get("form") or None, "release": q.get("release") or None, "coat": q.get("coat") or None,
            "age": q.get("age"), "ages": q.get("ages"), "species": q.get("species") or None, "animal": q.get("animal") or None, "child": False, "ingredients": []}
     m = _NUMBER.search(text)
@@ -291,7 +319,7 @@ def parse_query(query, aliases):
             text = text[:hit.start()] + " " + text[hit.end():]
         return hit
 
-    text, age, ages = read_age(_PACK.sub(" ", text))
+    text, age, ages = read_age(patients(_PACK.sub(" ", text)))
     if age is not None:
         out["age"], out["ages"] = age, None
     elif ages and out["age"] is None:
@@ -310,7 +338,7 @@ def parse_query(query, aliases):
     out["child"], human = child, human or child or adult
     if adult and not child and out["age"] is None and out["ages"] is None:
         out["age"] = 18
-    if not out["animal"] and food != pet:
+    if not out["animal"] and food != pet and not human:
         out["animal"] = "food" if food else "other"
     if not out["species"] and human != (animal or bool(q.get("animal"))):
         out["species"] = "human" if human else "animal"
@@ -335,7 +363,7 @@ def parse_query(query, aliases):
     take(_COATED)
     text = re.sub(r"[?!।]", " ", _FILL.sub(" ", _LABEL.sub(" ", text)))
     text = re.sub(r"\(\s*\)", " ", text)
-    text = re.sub(r"(?:(?:^|\s)(?:for|in|to|and|or|not|with|से|se))+\s*$", " ", text, flags=re.I)
+    text = re.sub(r"(?:(?:^|\s)(?:for\s+(?:an?|the|my|our|his|her)|for|in|to|and|or|not|with|से|se))+\s*$", " ", text, flags=re.I)
     if len(re.findall(_AMOUNT, text, re.I)) > 0:                 # "125 mg ... 60 ml bottle": the size of the bottle is no part of a name
         text = _VOLUME.sub(" ", text)
     text = _LISTED.sub(lambda m: re.sub(r"\s*(?:\+|,|;|&|and)\s*(?=[0-9])", "/", m[0], flags=re.I), text)         # "100 mg, 200 mg": two packs, so nothing is dropped
@@ -441,7 +469,7 @@ def _one_of(named, q):
             return "yes"
         if n == "dispersible tablet" and q["release"] == "modified":        # a sustained release tablet is not a dispersible one
             continue
-        if _KIND.get(n) == have or (n in LIQUID and kind in LIQUID) or (have == "oral" and _KIND.get(n, n) in ORAL):
+        if _KIND.get(n) == have or (n in LIQUID and (kind in LIQUID or have == "drops")) or (have == "oral" and _KIND.get(n, n) in ORAL):
             best = "depends"
     return best
 
@@ -544,6 +572,44 @@ def _known(registry):
     return _listed(registry) | set(TEST_KINDS) | set(TEST_KINDS.values()) | set().union(*GROUPS.values())
 
 
+def names_vitamin(text):
+    return bool(re.search(r"\bvit|विट", text, re.I))
+
+
+# The day of an order right behind its number.
+_ITS_DAY = re.compile(r"^[\s.,:/()-]*(?:of|dated?|dt|दिनांक)?[\s.,:/-]*(?:[0-9]{1,2}(?:st|nd|rd|th)?[\s.,/-]*(?:[a-z]{3,9}|[0-9]{1,2})[\s.,/-]+)?(?:19|20)[0-9][0-9](?![0-9])", re.I)
+
+
+def read_query(query, registry, known):
+    """parse_query(), but a number beside a medicine that this order does not name is left out: "paracetamol 500 mg tablet SO No. 4512" is a sales order."""
+    q = parse_query(query, registry["aliases"])
+    if not q["number"]:
+        return q
+    ask = query if isinstance(query, dict) else {"text": query}
+    text = _SIGN.sub(".", clean(ask["text"])).translate(_DIGITS)
+    m = _NUMBER.search(text)
+    rest = parse_query({**ask, "text": text[:m.start()] + " " + _ITS_DAY.sub(" ", text[m.end():])}, registry["aliases"])
+    names = {i["name"] for i in rest["ingredients"]} & known
+    named = [e for e in registry["entries"] if names <= {i["name"] for i in e["ingredients"]} and numbered_in(e, q["number"], q["year"]) is not None]
+    return rest if names and not named else q
+
+
+def respelt(name, aliases, known, vitamins=False):
+    """ "b6" in a list of names is vitamin B6, and "sulph" and "sulf" are two spellings of one word: the orders print both. Another spelling of one name, never another name:
+    a bare letter is a vitamin only when the list names a vitamin. The K of "diclofenac K" is potassium."""
+    ways = (name.replace("sulph", "sulf"), name.replace("sulph", "sulf").replace("sulf", "sulph"), *(["vitamin " + name] if re.fullmatch(r"[acek]|[bdk][0-9]{1,2}" if vitamins else r"[bdk][0-9]{1,2}", name) else []))
+    return next((c for w in ways if (c := canonical(w, aliases)) in known), name)
+
+
+def read_names(query, registry, known):
+    """The query as it is typed, with each name spelt as the orders spell it."""
+    q = read_query(query, registry, known)
+    vitamins, odd = any(names_vitamin(i["typed"]) for i in q["ingredients"]), query.get("odd", ()) if isinstance(query, dict) else ()
+    for i in q["ingredients"]:                                                          # odd: words that the caller has read and did not understand
+        i["name"] = i["name"] if i["name"] in known else respelt(i["name"], registry["aliases"], known, vitamins and i["typed"] not in odd)
+    return q
+
+
 def _suggest(name, registry, known):
     limit = 1 if len(name) < 6 else 2
     if len(name) < 4:
@@ -615,7 +681,7 @@ _MORE_GROUPS = {
 }
 # The words for a group, when they are typed in place of a name. They find the orders about the group and never a product.
 _GROUP_WORDS = [(g, _w(p)) for g, p in {
-    "vitamin": r"(?:multi)?vitamins?|विटामिन", "analgesic": r"analgesics?|anti[\s-]?inflammator(?:y|ies)|nsaids?|pain\s?killers?|antipyretics?", "sedative": r"sedatives?|tranquilli[sz]ers?|hypnotics?|anxiolytics?",
+    "vitamin": r"(?:multi[\s-]?)?vitamins?|विटामिन", "analgesic": r"analgesics?|anti[\s-]?inflammator(?:y|ies)|nsaids?|pain[\s-]?killers?|दर्द[\s-]?(?:निवारक|नाशक)|antipyretics?", "sedative": r"sedatives?|tranquilli[sz]ers?|hypnotics?|anxiolytics?",
     "antihistamine": r"anti[\s-]?histamin(?:es?|ics?)", "cough suppressant": r"anti[\s-]?tussives?|cough\s+suppressants?", "antidiarrhoeal": r"anti[\s-]?diarrh?o?eals?", "electrolyte": r"electrolytes?",
     "h2 blocker": r"h[\s-]?2\s+(?:blockers?|(?:receptor\s+)?antagonists?)", "antacid": r"antacids?", "tb drug": r"anti[\s-]?(?:tb|tubercular)(?:\s+(?:drugs?|medicines?))?|tb\s+(?:drugs?|medicines?)",
     "worm medicine": r"anthelmintics?|de?worm(?:ing|er)s?(?:\s+medicines?)?|worm\s+medicines?", "laxative": r"laxatives?|purgatives?|cathartics?", "antispasmodic": r"anti[\s-]?spasmodics?", "enzyme": r"(?:digestive\s+)?enzymes?",
@@ -667,6 +733,9 @@ def _in_class(entry, names, form=None):
 _SAYS = {"prohibited": "is prohibited", "suspended": "is suspended", "restricted": "is restricted: it may be sold only on the conditions in the order",
          "allowed_again": "was stopped earlier; that order was later withdrawn or set aside", "stayed": "was stopped, and a court has put that order on hold",
          "unknown": "was stopped, and its position {day} is not settled"}
+_LEFT_OUT = "is left out by the words of that order, and its position {day} is not settled"
+# G.S.R. 191(E) stopped the making of astemizole and terfenadine on 5 March 2003, and their sale only on 1 April 2003. The registry gives one day for both.
+_SALE_FROM = {"G.S.R. 191(E)|2003-03-05#74": "2003-04-01", "G.S.R. 191(E)|2003-03-05#75": "2003-04-01"}
 _QUESTION = {"strength": "What strength is printed on the pack?", "form": "Which form is it: tablet, SR tablet, syrup, injection?",
              "age": "How old is the patient?", "species": "Is it for a person or for an animal?",
              "date": "Which year is the order from?", "name": "Please check the spelling, or type the ingredients printed on the pack (not the brand name)."}
@@ -696,7 +765,7 @@ def limits_of(e):
 
 
 def _says(m, on_date):
-    said = "may not be imported" if m["import_only"] and m["status"] == "prohibited" else _SAYS[m["status"]]
+    said = "may not be imported" if m["import_only"] and m["status"] == "prohibited" else _LEFT_OUT if m["left_out"] else _SAYS[m["status"]]
     return said.replace("{day}", f"on {on_date}" if on_date else "today")
 
 
@@ -712,12 +781,15 @@ def made_on(step):
     return printed[1] if printed else step["date"]
 
 
+def starts_on(entry):
+    """The day on which the entry's own order took force. G.S.R. 603(E) of 24 August 2001 starts on 1 September 2002."""
+    return next((s["date"] for s in entry["chain"] if s["no"] == entry["no"] and made_on(s) == entry["date"]), entry["date"])
+
+
 def order_then(entry, on_date=None):
     """(number, date) of the order that carried this entry on that day. Before S.O. 4471(E) of 2018 it was S.O. 806(E) of 2016.
     Every answer about a past day takes the number and the date from here: check(), search.py and messages.py. The twin is orderThen() in app/engine.js."""
-    # An order that was made before the day and starts after it does not carry the entry yet: G.S.R. 603(E) of 24 August 2001 starts on 1 September 2002.
-    starts = next((s["date"] for s in entry["chain"] if s["no"] == entry["no"] and made_on(s) == entry["date"]), entry["date"])
-    if on_date and on_date < starts:
+    if on_date and on_date < starts_on(entry):                             # an order that was made before the day and starts after it does not carry the entry yet
         for s in reversed(entry["chain"]):
             if s["date"] <= on_date and str(s["no"]).startswith(("S.O.", "G.S.R.")) and s["what"].startswith(("Prohibited", "Suspended", "Restricted", "Not settled")):
                 return s["no"], made_on(s)
@@ -815,11 +887,14 @@ def _match(entry, applies, ask, on_date, why_not=(), decide=None, misses=(), via
     """The conditions printed on a phone are those of the present order, so a past day with another status shows none."""
     status, since = entry_status(entry, on_date)
     condition = entry["condition_text"] if status == entry["status"] else None
+    last = next((s["what"] for s in reversed(entry["chain"]) if not on_date or s["date"] <= on_date), "")
     return {"id": entry["id"], "text": entry["text"], "action": entry["action"], "applies": applies, "ask": ask, "why_not": list(why_not),
             "decide": "group" if applies == "class" and not decide else decide, "misses": list(misses) if status == entry["status"] else [], "status": status, "since": since,
             "strengths": [i["strength"] for i in entry["ingredients"]], "form": entry["form"], "age_below": entry["age_below"],
             "species": entry["species"], "animals": entry.get("animals"), "condition_text": condition,
             "import_only": (entry["condition_text"] or "").startswith("Import only"), "open_questions": entry["open_questions"],
+            "left_out": status == "unknown" and "leaves out" in last,             # G.S.R. 578(E) stops chloramphenicol with other drugs, except with streptomycin
+            "sale_from": _SALE_FROM.get(entry["id"]) if status and on_date and on_date < _SALE_FROM.get(entry["id"], "") else None,
             "via": via and {k: via[k] for k in ("no", "date", "what")},
             "later": [{k: c[k] for k in ("no", "date", "what")} for c in entry["chain"] if via and c["date"] > via["date"] and not (on_date and c["date"] > on_date)]}
 
@@ -873,7 +948,7 @@ def _by_number(q, registry, on_date):
         return _answer("MATCH", early or f"{printed} of {days[0]} covers {len(hits)} entries. Read the one for your product.", registry, q,
                        matches=matches, status=matches[0]["status"] if len(states) == 1 else None)
     (e, via), m = hits[0], matches[0]
-    if via and not early and on_date and on_date < via["date"]:
+    if not early and on_date and on_date < (via["date"] if via else starts_on(e)):
         early = f"{printed} of {days[0]} had not started yet on {on_date}."
     more = dict(matches=matches, status=m["status"], since=m["since"])
     said = _scoped(m)
@@ -891,12 +966,11 @@ def _by_number(q, registry, on_date):
 
 def check(query, registry, on_date=None, suggest=None):
     """suggest(name): close names for a name we do not know, when the caller has a quicker way or a limit (rokpatra/bulk.py). It must follow _suggest()."""
-    q = parse_query(query, registry["aliases"])
-    entries = registry["entries"]
+    entries, known = registry["entries"], _known(registry)
+    q = read_names(query, registry, known)
     if q["number"]:
         return _by_number(q, registry, on_date)
     ings = q["ingredients"]
-    known = _known(registry)
     unknown = [i for i in ings if i["name"] not in known]
     if not ings or unknown:
         names = [i["typed"] for i in unknown]
@@ -946,7 +1020,8 @@ def check(query, registry, on_date=None, suggest=None):
         more = dict(matches=allm, status=top["status"], since=top["since"], similar=near, came_later=after)
         if top["applies"] == "yes":
             stopped = top["status"] in ("prohibited", "suspended")
-            said = [f"{first} {_says(top, on_date)}, since {top['since']}.", *(_MISS[k] for k in top["misses"]), _stop(top["condition_text"]), "" if stopped else _otherwise(allm, by_id, on_date), _later(after), "" if stopped else _NOT_CLEARANCE]
+            sale = f"On that day only making was stopped; sale and distribution stopped on {top['sale_from']}." if top["sale_from"] else ""
+            said = [f"{first} {_says(top, on_date)}, since {top['since']}.", sale, *(_MISS[k] for k in top["misses"]), _stop(top["condition_text"]), "" if stopped else _otherwise(allm, by_id, on_date), _later(after), "" if stopped else _NOT_CLEARANCE]
             return _answer("MATCH", " ".join(filter(None, said)), registry, q, **more)
         if top["applies"] == "class":
             covers = {"use": "An order covers this drug for some uses only, or leaves some uses out", "form": "An order covers this product in one kind of form only", "kind": "An order covers one kind of this test only"}.get(

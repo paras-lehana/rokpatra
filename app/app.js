@@ -1,4 +1,4 @@
-import { ACTIVE, check, parseCombo, parseQuery, parseStrength, canonical, buildIndex, suggest, closest, plainPack, eventStatus, FORMS, GROUP_NAMES } from './engine.js';
+import { ACTIVE, check, parseCombo, parseQuery, parseStrength, canonical, buildIndex, suggest, closest, plainPack, eventStatus, namesVitamin, respelt, FORMS, GROUP_NAMES } from './engine.js';
 import { LANGS, PRINTED, loadLang, translator, unitName } from './strings.js';
 import { SAMPLES } from './samples.js';
 import { amounts } from './amounts.js';
@@ -52,7 +52,9 @@ const strengthText = s => {
   const n = `${s.value} ${unitName(s.unit)}`;
   return s.op === '>' ? t('above', { n }) : s.op === '<' ? t('below', { n }) : n;
 };
-const comboText = items => items.map(i => cap(i.shown || i.name) + (i.strength ? ' ' + (typeof i.strength === 'string' ? i.strength : strengthText(i.strength)) : '')).join(' + ');
+/** An amount as it was typed. "above 100 mg" is said in the language of the page. */
+const asTyped = s => { const p = parseStrength(s); return p?.op && p.op !== '=' ? strengthText(p) : s; };
+const comboText = items => items.map(i => cap(i.shown || i.name) + (i.strength ? ' ' + (typeof i.strength === 'string' ? asTyped(i.strength) : strengthText(i.strength)) : '')).join(' + ');
 const drugOf = e => e.match !== 'class' && e.ingredients?.length ? e.ingredients.map(i => cap(i.name) + (i.strength ? ' ' + strengthText(i.strength) : '')).join(' + ') : e.text;
 
 const namesOf = e => e.match === 'class' ? e.text : e.ingredients.map(i => cap(i.name)).join(' + ');
@@ -94,7 +96,7 @@ function setupLang() {
 }
 
 /* ---------- the strip ---------- */
-const isKnown = name => idx ? idx.known.has(canonical(name, reg.aliases)) : true;
+const isKnown = name => idx ? idx.known.has(respelt(canonical(name, reg.aliases), reg.aliases, idx.known, state.items.some(i => namesVitamin(i.name)))) : true;
 function addItems(list) {
   const fresh = [];
   for (const it of list) {
@@ -114,7 +116,7 @@ function drawStrip(fresh = []) {
     cells.innerHTML = state.items.map((it, i) => {
       const known = isKnown(it.name);
       return `<li class="${known ? '' : 'odd'}${fresh.includes(i) ? ' new' : ''}">
-        <button type="button" class="cell-main" data-edit="${i}" aria-label="${esc(t('editName', { drug: it.name }))}"><b>${esc(cap(it.name))}</b><span>${esc(it.strength || t('noStrength'))}</span></button>
+        <button type="button" class="cell-main" data-edit="${i}" aria-label="${esc(t('editName', { drug: it.name }))}"><b>${esc(cap(it.name))}</b><span>${esc(it.strength ? asTyped(it.strength) : t('noStrength'))}</span></button>
         <button type="button" class="cell-x" data-del="${i}" aria-label="${esc(t('removeName', { drug: it.name }))}">${ICON.x}</button></li>`;
     }).join('') + extra.map(([word, label, off]) => `<li class="kind"><p class="cell-kind"><b>${told(word)}</b><span>${esc(t(label))}</span></p>
         <button type="button" class="cell-x" data-${off} aria-label="${esc(t('removeName', { drug: word }))}">${ICON.x}</button></li>`).join('');
@@ -197,7 +199,8 @@ function editDialog(i) {
   $('#ed').onsubmit = e => {
     e.preventDefault();
     const f = new FormData(e.target), n = f.get('n').trim();
-    if (n) state.items[i] = { name: n, strength: f.get('v') ? `${Number(f.get('v'))} ${f.get('u')}` : null };
+    const same = one && (one !== s || one.op !== '=') && Number(f.get('v')) === one.value && f.get('u') === unitName(one.unit);      // untouched: "above 100 mg" and "100/200 mg" stay as they were
+    if (n) state.items[i] = { name: n, strength: same ? it.strength : f.get('v') ? `${Number(f.get('v'))} ${f.get('u')}` : null };
     dlg.close(); drawStrip([i]);
   };
 }
@@ -438,7 +441,7 @@ function showAnswer(params) {
   const x = explain(check(toQuery(q), reg), q);
   x.names = q.no ? [] : toWatch(q.items.map(i => i.name));
   x.whole = !q.no && WHOLE.includes(x.kind) && (x.kind !== 'depends' || x.asks.length > 0);
-  const tags = q.no ? `<li>${esc(q.no)}</li>` : q.items.map(i => `<li>${esc(cap(i.name))}${i.strength ? ' ' + esc(i.strength) : ''}</li>`).join('');
+  const tags = q.no ? `<li>${esc(q.no)}</li>` : q.items.map(i => `<li>${esc(cap(i.name))}${i.strength ? ' ' + esc(asTyped(i.strength)) : ''}</li>`).join('');
   box.innerHTML = `<div class="strip-mini"><ul>${tags}${[whoText(q), q.no ? '' : formText(q)].filter(Boolean).map(w => `<li class="for">${told(w)}</li>`).join('')}</ul><a class="btn" href="#/">${esc(t('change'))}</a></div>
     ${cardHtml({ ...x, asks: askHtml(x, q) })}
     <a class="btn-main as-link" href="#/" id="fresh-start">${esc(t('again'))}</a>`;

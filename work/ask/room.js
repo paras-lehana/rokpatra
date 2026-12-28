@@ -3,7 +3,7 @@ import { translate, loadRegistry, lang, esc, url } from '../../ui/shell.js';
 import { answerKey, statusHtml } from '../../ui/status.js';
 import { listen, voiceSupported } from '../../app/voice.js';
 import { unitName } from '../../app/engine.js';
-import { ask, cap, day as dayIn, language, limitWords, period, read, terms } from '../lib/ask.js';
+import { ask, cap, day as dayIn, language, limitWords, opened, period, read, terms, tidy } from '../lib/ask.js';
 import { reply, measure } from '../lib/message.js';
 import { ours } from '../orders/words.js';
 import { WORDS, QUESTIONS, MESSAGES } from './words.js';
@@ -47,9 +47,10 @@ function table(rows, registry, on) {
 
 /** The address of the check page with everything the question said: names, strengths, form and person or animal. */
 function checkPage(a, question, registry) {
-  const { form, release, coat, age, species, animal, child } = read(period(question, registry.built_on)[1], registry);
+  const { form, release, coat, age, species, animal, child } = read(period(opened(tidy(question), registry)[0], registry.built_on)[1], registry);      // the same line that ask() reads
   const who = species === 'animal' ? 'animal' : age >= 18 ? 'adult' : age != null || child ? 'child' : null;
-  const said = { q: a.check.ingredients.map(i => i.name + (i.strength ? ` ${i.strength.value} ${unitName(i.strength.unit)}` : '')).join(' + '), who, age: who === 'child' && age != null ? Math.floor(age) : null, form, rel: release, coat, animal: who === 'animal' ? animal : null };
+  const amount = s => Array.isArray(s) ? s.map(amount).join('/') : `${s.op === '=' ? '' : `${s.op} `}${s.value} ${unitName(s.unit)}`;      // "above 100 mg" stays above
+  const said = { q: a.check.ingredients.map(i => i.name + (i.strength ? ` ${amount(i.strength)}` : '')).join(' + '), who, age: who === 'child' && age != null ? Math.floor(age) : null, form, rel: release, coat, animal: who === 'animal' ? animal : null };
   return 'app/#/answer?' + new URLSearchParams(Object.entries(said).filter(([, x]) => x != null));
 }
 
@@ -70,7 +71,7 @@ function show(a, question, registry, held, said) {
   const wanted = key === 'word' ? w => word.includes(w.toLowerCase()) : w => stems.has(terms(w)[0]) || [...stems].some(s => s.length > 5 && w.toLowerCase().startsWith(s));
   const sure = kind === 'check' && a.check.result === 'MATCH' && a.check.matches.some(m => m.applies !== 'yes') ? new Set(a.check.matches.filter(m => m.applies === 'yes').map(m => m.id)) : null;
   const main = sure ? rows.filter(r => sure.has(r.id)) : rows, others = sure ? rows.filter(r => !sure.has(r.id)) : [];
-  const from = key === 'word' ? t('word') : key === 'advice' ? t('person') : kind === 'none' ? t('no_answer') : ['unread', 'quote'].includes(key) ? '' : lines.length ? t('quoted', { no: lines[0].no }) : t('from');
+  const from = key === 'word' ? t('word') : key === 'advice' ? t('person') : ['unread', 'quote', 'several', 'odd_day'].includes(key) ? '' : kind === 'none' ? t('no_answer') : lines.length ? t('quoted', { no: lines[0].no }) : t('from');
   const mark = kind === 'check' && !['twice', 'many', 'outside'].includes(key) ? statusHtml(answerKey(a.check), page) : '';
   out.innerHTML = `${from && `<p class="from">${esc(from)}</p>`}${mark}<p class="say" lang="${said}">${esc(a.text)}</p>
 ${lines.length ? `${key === 'word' ? `<h3>${t('used')}</h3>` : ''}<div>${lines.map(q => quote(q, registry, wanted)).join('')}</div>` : ''}

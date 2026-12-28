@@ -81,8 +81,11 @@ const ASK_ORDER = ['name', 'date', 'strength', 'form', 'age', 'species'];
 const B = '(?<![\\p{L}\\p{N}_\\u0900-\\u097F])', E = '(?![\\p{L}\\p{N}_\\u0900-\\u097F])';   // word edges that also hold for Hindi
 const w = words => new RegExp(B + '(?:' + words + ')' + E, 'iu');
 const all = rx => new RegExp(rx.source, rx.flags + 'g');
-const UNITS = [[w('मि\\.?\\s?ग्रा\\.?|मिग्रा|मिलीग्राम|एमजी'), 'mg'], [/(?<=\d)\s*(?:मि\.?\s?ग्रा\.?|मिग्रा|मिलीग्राम|एमजी)/u, ' mg'],
-  [w('milligrams?|mgs|m\\.g\\.'), 'mg'], [w('micrograms?|ug'), 'mcg'], [w('grams?|gms?'), 'g']];
+// Units as people write them, also glued to the number: "500 mgs", "५०० मि.ग्रा.", "500mgm".
+const UNITS = [['मि\\.?\\s?ग्रा\\.?|मिग्रा|मि(?:ली|लि)ग्राम|एम\\.?\\s?जी\\.?|m\\.\\s?g\\.?|mi+l+i[\\s\\-]?gra+m+e?s?|mgs|mgms?', 'mg'],
+  ['माइक्रो\\s?ग्राम|एम\\.?\\s?सी\\.?\\s?जी\\.?|mi+cro[\\s\\-]?gra+m+e?s?|mcgs|[uµμ]gs?', 'mcg'], ['ग्राम|ग्रा\\.?|gra+m+e?s?|gms?', 'g'],
+  ['मि\\.?\\s?ली\\.?|मिली(?:लीटर)?|एम\\.?\\s?एल\\.?|mi+l+i[\\s\\-]?lit(?:re|er)s?', 'ml'], ['आई\\.?\\s?यू\\.?|i\\.\\s?u\\.?', 'iu'], ['यूनिट', 'units']]
+  .map(([p, unit]) => [new RegExp(`(?:(?<=[0-9])\\s*|${B})(?:${p})${E}`, 'iu'), ` ${unit}`]);
 /** A strength in the units the orders use: "100 milligrams" is 100 mg. */
 export const plainUnits = text => UNITS.reduce((s, [rx, unit]) => s.replace(all(rx), unit), text);
 const AND = w('और|व|एवं|तथा|प्लस|plus|aur');
@@ -92,14 +95,22 @@ const KID = 'child(?:ren)?|kids?|ba+(?:c+h+)+[aeio]n?|बच्चा|बच्�
 const CHILD = w(`${FOR}(?:${KID}|boys?|girls?|baby|babies|${BABY}|toddlers?|paediatric|pediatric)(?:\\s+(?:of|aged?|ages))?`);
 const ADULT = w(FOR + '(?:adults?|grown[\\s\\-]?up|man|woman|वयस्क|बड़ों|बड़े)');
 const HUMAN = w(FOR + '(?:human(?:s|\\s+beings?|\\s+use)?|person|people|patient|son|daughter|mother|father|wife|husband|बेटा|बेटे|बेटी|माँ|पिता|इंसान|मनुष्य|मानव)(?:\\s+use)?');
-const FOOD_WORDS = 'food[\\s\\-]+(?:producing\\s+)?animals?|cattle|cows?|calf|calves|bull|buffalo(?:es)?|goats?|sheep|pigs?|poultry|chickens?|hens?|fish(?!\\s+oil)|shrimps?|prawns?|livestock|' +
-  'गाय|भैंस|बकरी|मुर्गी|बछड़ा|मछली', PET_WORDS = 'dogs?|cats?|कुत्ता|कुत्ते|बिल्ली';
-const ANIMAL = w(`${FOR}(?:${FOOD_WORDS}|${PET_WORDS}|animals?|veterinary|vet|horses?|pashu(?:on|o)?|jaa?nwar(?:on|o)?|पशु|पशुओं?|जानवर|जानवरों)(?:\\s+use)?`);
+const FOOD_WORDS = 'food[\\s\\-]+(?:producing\\s+)?animals?|cattle|cows?|calf|calves|bull|bullocks?|ox(?:en)?(?!\\s+bile)|heifers?|buffalo(?:es)?|goats?|sheep|pigs?|poultry|chickens?|hens?|fish(?!\\s+oil)|shrimps?|prawns?|livestock|' +
+  'गाय|भैंस|बकरी|मुर्गी|बछड़ा|मछली|बैल(?:ों)?|सांड|साँड|भे(?:ड\\u093c?|\\u095c)(?:ें|ों)?|मुर्ग(?:ा|े|ों)|सूअर|सुअर', PET_WORDS = 'dogs?|cats?|pupp(?:y|ies)|kittens?|कुत्ता|कुत्ते|बिल्ली';
+const ANIMAL = w(`${FOR}(?:${FOOD_WORDS}|${PET_WORDS}|animals?|veterinary|vet|horses?|camels?|donkeys?|elephants?|rabbits?|pashu(?:on|o)?|jaa?nwar(?:on|o)?|पशु|पशुओं?|जानवर|जानवरों|घो(?:ड\\u093c?|\\u095c)(?:ा|े|ी|ों)|ऊ[ंँ]ट(?:ों)?|गध(?:ा|े|ों)|हाथी)(?:\\s+use)?`);
 const FOOD = w(FOOD_WORDS), PET = w(PET_WORDS);
+// "Not for veterinary use" stands on packs for people, "not for human use" on packs for animals. "Bull brand", "CAT 4512" and "Vet Pharma Ltd" are names, not patients.
+const NOT_FOR_USE = '(?:(?<!or )(?:not|never)\\s+(?:(?:to\\s+be\\s+used|meant|intended|suitable|for\\s+use)\\s+)?(?:(?:for|in|on)\\s+)?(?:the\\s+)?|non[\\s\\-]*)';
+const PATIENTS = [[`${NOT_FOR_USE}(?:vet(?:erinary)?|animals?)(?:\\s+(?:use|purposes?))?|no\\s+(?:vet(?:erinary)?|animals?)\\s+use|(?:पशु|पशुओं|जानवर|जानवरों)\\s+के\\s+लिए\\s+नहीं|(?:pashu(?:on|o)?|jaa?nwar(?:on|o)?)\\s+ke\\s+liye\\s+nahin?`, ' human '],
+  [`${NOT_FOR_USE}(?:humans?|people|persons?)(?:\\s+(?:use|consumption|beings?))*|no\\s+human\\s+use|(?:इंसान|इंसानों|मनुष्य|मनुष्यों|मानव)\\s+के\\s+लिए\\s+नहीं|insa+n(?:on|o)?\\s+ke\\s+liye\\s+nahin?`, ' animal '],
+  [`(?:${FOOD_WORDS}|${PET_WORDS}|horses?|camels?|elephants?|हाथी)\\s+(?:brand|marka|chha+p|ब्रांड|मार्का|छाप)|cat\\.?\\s*(?:(?:no\\.?|number|#)\\s*[0-9]+|[0-9]{3,6})(?!\\s*(?:%|mg|mcg|gm?|ml|iu|kg))|`
+    + 'vet(?:erinary)?\\s+(?:pharma(?:ceuticals?)?|labs?|laborator(?:y|ies)|biotech|life\\s?sciences?|health\\s?care|remedies)(?:\\s+(?:pvt|private|ltd|limited|india|co)\\.?)*', ' ']].map(([p, plain]) => [new RegExp(w(p).source, 'giu'), plain]);
+/** The text with "human" for "not for veterinary use" and "animal" for "not for human use", and without animals that are only part of a brand, a company or a code. */
+export const patients = text => PATIENTS.reduce((s, [rx, plain]) => s.replace(rx, plain), text);
 const PER_5_ML = /(?:\/|\bper)\s*5\s*ml\b/gi;                      // one spoon: the way the orders print liquid strengths
 const PER_ML = /\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:\/|per)\s*(?:\d+(?:\.\d+)?\s*)?ml\b/gi;   // cannot be compared, so the strength stays open
 const perVolume = text => text.replace(PER_5_ML, ' ').replace(PER_ML, ' ');
-const FILL = w('dry(?!\\s+extract)|bolus(?:es)?|granules?|sachets?|pouch(?:es)?|infusion|feed\\s+supplements?|can\\s+(?:i|we|you)\\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\\s+liye|के\\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\\s+india|given\\s+to|aged?|of\\s+age|years?\\s+old|umra?|umar|band|bill|rx|ds|forte|tabs?|caps?|पर|रोक|rok');
+const FILL = w('dry(?!\\s+extract)|bolus(?:es)?|बोलस|premix(?:es)?|(?:oral\\s+)?(?<!dovers\\s)powders?|पाउडर|granules?|sachets?|pouch(?:es)?|feed\\s+supplements?|can\\s+(?:i|we|you)\\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\\s+liye|के\\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\\s+india|given\\s+to|aged?|of\\s+age|years?\\s+old|umra?|umar|band|bill|rx|ds|forte|tabs?|caps?|पर|रोक|rok');
 const MODIFIED = w('(?:sustained|extended|modified|controlled|prolonged)(?:[\\s\\-]*release)?|sr|er|xr|cr|pr');
 const IMMEDIATE = w('(?:immediate|normal|plain)[\\s\\-]*release|ir');
 const LAST = '(?=(?:\\s+(?:umra?|umar|aged?|उम्र|आयु|is|are|ban|banned|prohibited|allowed|band|kya|hai|for|ke\\s+liye|है|क्या|बंद|प्रतिबंधित|पर|रोक|के\\s+लिए))*\\s*[?!।]*\\s*$)';      // "gel" and "soap" are forms at the end, and parts of names before it
@@ -108,18 +119,18 @@ const T = '(?:tablets?|tabs?|गोली|गोलियां|गोलिय�
 const COATED = w('((?:not|non)[\\s\\-]*)?(?:(?:enteric|gastro)[\\s\\-]+(?:coated|resistant)|ec)');
 const SAID = [[w(`(?:not|non)[\\s\\-]*(?:a\\s+)?dispersible(?:\\s+${T})?`), ' plain tablet '],
   [w(`(?:oro[\\s\\-]?dispersible|mouth[\\s\\-]+(?:dissolving|dispersible)|orally?[\\s\\-]+disintegrating)(?:\\s+${T})?`), ' tablet '],      // another kind than "dispersible"
-  [w('(?:(?:eye|ear|nasal|nose)\\s*(?:\\/|,|&|\\+|and|or)\\s*)+(?:eye|ear|nasal|nose)\\s+drops?'), ' drops ']];
+  [w('(?:(?:eye|ear|nasal|nose)\\s*(?:\\/|,|&|\\+|and|or)\\s*)+(?:eye|ear|nasal|nose)\\s+drops?'), ' drops '], [w('oral\\s+drops?'), ' oral liquid ']];
 export const FORMS = [['eye ointment', '(?:eye|ophthalmic)\\s+ointment'], ['skin ointment', 'skin\\s+ointment'],
   ['ear drops', 'ear\\s+drops?|कान\\s+(?:की|के|का)\\s+(?:ड्रॉप्स?|ड्राप्स?|बूंदें?|बूँदें?)'],
   ['eye drops', '(?:eye|ophthalmic)\\s+drops?|(?:आँख|आंख|आँखों|आंखों)\\s+(?:की|के|का)\\s+(?:ड्रॉप्स?|ड्राप्स?|बूंदें?|बूँदें?)'],
-  ['nasal drops', '(?:nasal|nose)\\s+drops?'], ['drops', 'drops'], ['oral liquid', 'oral\\s+(?:liquid|solution)'], ['tonic', 'tonics?|टॉनिक'],
+  ['nasal drops', '(?:nasal|nose)\\s+drops?'], ['drops', 'drops?|ड्रॉप्स?|ड्राप्स?'], ['oral liquid', 'oral\\s+(?:liquid|solution)'], ['tonic', 'tonics?|टॉनिक'],
   ['dispersible tablet', `(?:(?:uncoated|chewable|film[\\s\\-]+coated)\\s+)?(?:dispersible|घुलनशील|डिस्पर्सिबल)(?:\\s+(?:uncoated|chewable|film[\\s\\-]+coated))?(?:\\s+${T})?|${T}\\s+dispersible|dt(?:\\s+${T})?`],
   ['plain tablet', `(?:(?:film|sugar|enteric)[\\s\\-]+coated|chewable|plain|ordinary|conventional)\\s+${T}`],
-  ['tablet', `(?:uncoated\\s+)?${T}`], ['capsule', 'capsules?|caps?|कैप्सूल'], ['syrup', 'syrups?|सिरप'],
-  ['suspension', 'suspensions?|सस्पेंशन'], ['injection', 'injections?|inj|injectable|vial|ampoule|इंजेक्शन|सुई'],
-  ['ointment', 'ointment'], ['cream', 'cream'], ['lotion', 'lotion'], ['topical spray', '(?:topical|skin)\\s+spray'], ['nasal spray', '(?:nasal|nose)\\s+spray'],
+  ['tablet', `(?:uncoated\\s+)?${T}`], ['capsule', 'capsules?|caps?|कैप्सूल'], ['syrup', 'syrups?|syp|syr|सिरप'],
+  ['suspension', 'suspensions?|susp|सस्पेंशन'], ['injection', '(?:i\\.?\\s?v\\.?\\s+)?(?:injections?|inj|injectable|infusion|vial|ampoule)|इंजेक्शन|सुई'],
+  ['ointment', 'ointments?|oint|मरहम'], ['cream', 'creams?|क्रीम'], ['lotion', 'lotion'], ['topical spray', '(?:topical|skin)\\s+spray'], ['nasal spray', '(?:nasal|nose)\\s+spray'],
   ['spray', 'spray'], ['kit', '(?:combi\\s?)?kit'],
-  ['inhaler', 'inhalers?|rotacaps?'], ['gel', 'gel' + LAST], ['soap', 'soap' + LAST], ['oral', 'oral(?!\\s+rehydration)|by\\s+mouth']].map(([n, p]) => [n, w(p)]);
+  ['inhaler', 'inhalers?|rotacaps?'], ['gel', 'gel' + LAST], ['soap', '(?:soap|bathing\\s+bar)' + LAST], ['oral', 'oral(?!\\s+rehydration)|by\\s+mouth']].map(([n, p]) => [n, w(p)]);
 const KIND = { 'eye ointment': 'ointment', 'skin ointment': 'ointment', 'ear drops': 'drops', 'eye drops': 'drops', 'nasal drops': 'drops', 'dispersible tablet': 'tablet', 'plain tablet': 'tablet',
   'topical spray': 'spray', 'nasal spray': 'spray' };
 const kindOf = form => KIND[form] ?? form;
@@ -129,12 +140,17 @@ const TB = w('tb|t\\.b\\.|tuberculosis|tubercular|टीबी|टी\\.?\\s?ब
 const TEST = w('tests?|testing|rdts?|diagnostics?|diagnosis|sero[\\s\\-]?diagnostics?|serological|serology|elisa|जांच|जाँच|टेस्ट');
 const SERO = w('sero[\\s\\-]?diagnostics?|serological|serology|antibod(?:y|ies)|igg|igm|एंटीबॉडी|एंटीबाडी');
 const KIT_REST = w('kits?|rapid|cards?|strips?|devices?|blood|serum|based|detecting|detection|routine|commercial|antigens?|pf|pv|pan|ag|ab|on|for|of|the|or|किट|रैपिड|खून|ब्लड|ip|bp|usp');
-const NUMBER = new RegExp(B + '(?:(g\\.?\\s?s\\.?\\s?r|सा\\.?\\s?का\\.?\\s?नि|जी\\.?\\s?एस\\.?\\s?आर)|s\\.?\\s?o|का\\.?\\s?आ|एस\\.?\\s?ओ)\\.?\\s*(?:no\\.?|number|सं\\.?)?\\s*(\\d{1,5})\\s*(?:\\(\\s*(?:e|अ|ई)\\s*\\))?(?=[\\s,.;)]|$)', 'iu');      // the Hindi half prints सा.का.नि. and का.आ.
+// The Hindi half prints सा.का.नि. and का.आ. "SO-4711(E)" and "so4711e" are the same number, and "so 10 strips" is none.
+export const NUMBER = new RegExp(B + '(?:(g\\.?\\s?s\\.?\\s?r|सा\\.?\\s?का\\.?\\s?नि|जी\\.?\\s?एस\\.?\\s?आर)|s\\.?\\s?o|का\\.?\\s?आ|एस\\.?\\s?ओ)\\.?\\s*(?:no\\.?|number|संख्या|सं\\.?)?\\s*[\\-–:]?\\s*(\\d{1,5})(?:\\s*\\(?\\s*(?:e|अ|ई)\\s*\\)?|'
+  + '(?!\\s*(?:%|(?:mg|mcg|gm?|ml|iu|kg|units?|tab(?:let)?s?|cap(?:sule)?s?|strips?|box(?:es)?|packs?|packets?|nos|pcs|pieces?|bottles?|vials?|sachets?|goli(?:ya+n?)?|times|days?|months?|years?|yrs?|गोली|गोलियां|गोलियाँ|पत्ते|डिब्बे|दिन|महीने|साल)(?![a-z\\u0900-\\u097F])))\\s*)(?=[\\s,.;)]|$)', 'iu');
+/** "का०आ०": the sign for a shortened word, typed as a zero. */
+export const signs = text => text.replace(/(?<=[\u0904-\u0963])०(?![०-९0-9])/g, '.');
 const YEAR = /(?<!\d)((?:19|20)\d\d)(?!\d)/;
 const DOSE_PACK = w('(?:single|multi(?:ple)?|unit)[\\s\\-]*(?:unit[\\s\\-]+)?(?:dose|use)(?:[\\s\\-]*(?:packs?|packing|containers?|units?))?');      // words for the size of a pack, never a name
 export const withoutDosePack = text => text.replace(all(DOSE_PACK), ' ');
-const PACK = w('(?:(?:mrp|price|rate)\\s*:?\\s*)?(?:rs\\.?|inr|₹)\\s*[0-9]+(?:,[0-9]{2,3})*(?:\\.[0-9]+)?(?:\\s*/-)?|mrp\\s*:?\\s*[0-9]+(?:\\.[0-9]+)?|'      // "MRP Rs. 45", "strip of 10", "x 10", "10's"
-  + '(?:(?:strips?|packs?|box(?:es)?|blisters?)\\s+of\\s+|(?:[0-9]{1,4}\\s*)?x\\s*)[0-9]{1,4}(?:\\s*x\\s*[0-9]{1,4})?(?![0-9.,]*\\s*(?:%|[µμg]|m(?!rp|f[gd])|i\\.?u|units?|sp\\b|मि|एम|माइ))|[0-9]{1,4}\\s*[\'’]\\s*s');
+const COSTS = '(?:m\\.?r\\.?p|prices?|cost|rate|कीमत|दाम|मूल्य|ki+mat|ke+mat|da+m)', RUPEES = '(?:rs\\.?|inr|rupees?|rupa?ye|₹|रु\\.?|रुपये|रुपए|रुपया)', SUM = '[0-9]+(?:,[0-9]{2,3})*(?:\\.[0-9]+)?(?![./\\-]?[0-9])';
+const PACK = w(`(?:${COSTS}(?:\\s|[.:=(\\-])*)?${RUPEES}(?:\\s|[):=\\-])*${SUM}(?:\\s*/-)?|${COSTS}(?:\\s|[.:=\\-])*${SUM}(?!\\s*(?:%|(?:mg|mcg|gm?|ml|iu|days?|weeks?|months?|years?|yrs?)(?![a-z])))(?:\\s*(?:/-|${RUPEES}))?|${SUM}\\s*(?:/-|${RUPEES})|`      // "MRP Rs. 45", "price 45", "strip of 10", "x 10", "10's"
+  + '(?:(?:strips?|packs?|box(?:es)?|blisters?|cartons?|packets?|bottles?|jars?)\\s+of\\s+|(?:[0-9]{1,4}\\s*)?x\\s*)[0-9]{1,4}(?:\\s*x\\s*[0-9]{1,4})?(?![0-9.,]*\\s*(?:%|[µμg]|m(?!rp|f[gd])|i\\.?u|units?|sp\\b|मि|एम|माइ))|[0-9]{1,4}\\s*[\'’]\\s*s');
 export const withoutPack = text => text.replace(all(PACK), ' ');
 const LABEL = /\b(?:(?:each\s+(?:\d+\s*(?:ml|gm?)\s+)?(?:of\s+)?)?contains?|composition)\b\s*:?|\bexcipients?\b(?:\s*q\.?\s*s\b\.?)?/gi;   // pack words
 const ORAL = ['tablet', 'capsule', 'syrup', 'suspension', 'oral liquid', 'tonic', 'oral'];
@@ -178,8 +194,9 @@ const AGE_UNDER = rx(r`${B}${UNDER}\s+${AGE_N}${NO_AMOUNT}(?!\s*(?:orders?|condi
 const HAS_AMOUNT = rx(r`[0-9]\s*(?:%|(?:mg|mgs|mcg|µg|μg|ug|gm?|gms|grams?|iu|एमजी|मिग्रा)${E})`);
 const GROWN = r`adults?|वयस्क|ब${DOTTED.ड}े`, LITTLE = r`${BABY}|toddlers?`, JOIN = r`\s*(?:and|or|&|,|/|और|या|aur|ya)\s*`;
 const BABY_ONLY = w(`(${BABY})|toddlers?`), WITH_BABY = w(`(?:${KID}|${GROWN})${JOIN}(?:${LITTLE})|(?:${LITTLE})${JOIN}(?:${KID}|${GROWN})`);
-const NO_AGE_BEFORE = rx(r`\s*${B}(?:best\s+before|use\s+(?:before|within)|shelf[\s-]+life|expir(?:y|es)|exp|valid(?:ity)?|within|warranty|last|past|previous)${E}[^0-9]{0,12}$`);
-const NO_AGE_AFTER = rx(r`^\s*(?:ago|back|from\s+(?:the\s+)?(?:date|day|mfg|manufactur|packing)|पहले|pehle)`);
+const NO_AGE_BEFORE = rx(r`\s*${B}(?:best\s+before|use\s+(?:before|within)|shelf(?:[\s-]+life)?|expir(?:y|es)|exp|valid(?:ity)?|within|warranty|stor(?:e|ed|age)|last|past|previous)${E}[^0-9]{0,12}$`);
+const NO_AGE_AFTER = rx(r`^[\s,-]*(?:ago|back|from\s+(?:the\s+)?(?:date|day|mfg|manufactur|packing)|पहले|pehle|`                 // the age of the stock, not of the patient
+  + r`(?:stock|expiry|exp|shelf|left(?!\s+(?:ear|eye|leg|knee|hand|arm|foot|side|shoulder))|remaining|warranty|valid(?:ity)?|to\s+expir[ey]|पुरान[ाेी]|purana|purane|purani|बचे|बाकी|बाक़ी)${E})`);
 const NOT_FOR = rx(r`${B}(?:not|never|except|avoid)${E}[^.;:]{0,40}$`);            // "not for children below 12", copied from a label, is no age of a patient
 
 const counted = (first, step, ...names) => Object.fromEntries(names.flatMap((line, i) => line.split(' ').map(n => [n, first + step * i])));
@@ -256,12 +273,13 @@ export function readAge(text) {
   if (little && !WITH_BABY.test(text) && !ADULT.test(text)) found.push(little[1] ? [0, 2] : [1, 4]);
   if (found.length !== 1 || (found[0][0] === 0 && found[0][1] === null)) return [text, null, null];
   const [low, high] = found[0];
+  if (low === high && low < 18 && ADULT.test(text) && !CHILD.test(text)) return [text.replace(all(ADULT), ' person '), null, null];      // "adult for 2 years": how old and how long cannot be told apart, so the age is asked
   return low === high ? [text, low, null] : [text, null, [low, high]];
 }
 
 export function parseQuery(query, aliases) {
   const q = typeof query === 'string' ? { text: query } : { ...query };
-  let text = clean(q.text || '').replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x966));
+  let text = signs(clean(q.text || '')).replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x966));
   const out = { number: null, year: null, form: q.form || null, release: q.release || null, coat: q.coat || null, age: q.age ?? null, ages: q.ages ?? null, species: q.species || null,
     animal: q.animal || null, child: false, ingredients: [] };
   const m = NUMBER.exec(text);
@@ -277,7 +295,7 @@ export function parseQuery(query, aliases) {
     return hit;
   };
   let age, ages;
-  [text, age, ages] = readAge(withoutPack(text));
+  [text, age, ages] = readAge(patients(withoutPack(text)));
   if (age !== null) Object.assign(out, { age, ages: null }); else if (ages && out.age === null) out.ages = ages;
   text = perVolume(limits(whole(plainUnits(text)))).replace(all(AND), ' + ').replace(/(?<=[A-Za-z]{4})\s*\/\s*(?=[A-Za-z]{4})/g, ' + ');
   // "for adults & children", "human / cattle", "SR and IR", "drops, tablets": two answers to one question leave the question open.
@@ -287,7 +305,7 @@ export function parseQuery(query, aliases) {
   const human = person || child || adult;
   out.child = child;
   if (adult && !child && out.age === null && !out.ages) out.age = 18;
-  if (!out.animal && food !== pet) out.animal = food ? 'food' : 'other';
+  if (!out.animal && food !== pet && !human) out.animal = food ? 'food' : 'other';
   if (!out.species && human !== (animal || Boolean(q.animal))) out.species = human ? 'human' : 'animal';
   const modified = Boolean(take(MODIFIED)), immediate = Boolean(take(IMMEDIATE));
   if (!out.release && modified !== immediate) out.release = modified ? 'modified' : 'immediate';
@@ -305,7 +323,7 @@ export function parseQuery(query, aliases) {
     break;
   }
   take(COATED);
-  text = text.replace(LABEL, ' ').replace(all(FILL), ' ').replace(/[?!।]/g, ' ').replace(/\(\s*\)/g, ' ').replace(/(?:(?:^|\s)(?:for|in|to|and|or|not|with|से|se))+\s*$/i, ' ');
+  text = text.replace(LABEL, ' ').replace(all(FILL), ' ').replace(/[?!।]/g, ' ').replace(/\(\s*\)/g, ' ').replace(/(?:(?:^|\s)(?:for\s+(?:an?|the|my|our|his|her)|for|in|to|and|or|not|with|से|se))+\s*$/i, ' ');
   text = listed(withoutVolume(text)).replace(/[\s+]+$/, '');         // "a, b plus tablet"
   if (text.includes('+')) text = text.replace(/,(?!\d)/g, ' + ');       // "a, b + c" are three names
   let parts = q.ingredients?.length ? q.ingredients : [...test ? [{ name: test }] : [], ...parseCombo(text)];
@@ -385,7 +403,7 @@ function oneOf(named, q) {
   for (const n of named) {
     if (n === have || n === kind || (n === 'oral' && ORAL.includes(kind)) || (n === 'oral liquid' && LIQUID.includes(kind))) return 'yes';
     if (n === 'dispersible tablet' && q.release === 'modified') continue;        // a sustained release tablet is not a dispersible one
-    if (KIND[n] === have || (LIQUID.includes(n) && LIQUID.includes(kind)) || (have === 'oral' && ORAL.includes(kindOf(n)))) best = 'depends';
+    if (KIND[n] === have || (LIQUID.includes(n) && (LIQUID.includes(kind) || have === 'drops')) || (have === 'oral' && ORAL.includes(kindOf(n)))) best = 'depends';
   }
   return best;
 }
@@ -453,9 +471,37 @@ export function distance(a, b, limit = 2) {
   return row[b.length];
 }
 const byText = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+/** Worked out once for each registry. */
+const once = make => { const kept = new WeakMap(); return registry => kept.get(registry) ?? kept.set(registry, make(registry)).get(registry); };
 /** Names that orders or our spelling list use. Only these are offered while typing. */
-const listedNames = registry => new Set([...registry.entries.flatMap(e => e.ingredients.map(i => i.name)), ...Object.values(registry.aliases)]);
-export const knownNames = registry => new Set([...listedNames(registry), ...Object.entries(TEST_KINDS).flat(), ...Object.values(GROUPS).flatMap(g => [...g])]);
+const listedNames = once(registry => new Set([...registry.entries.flatMap(e => e.ingredients.map(i => i.name)), ...Object.values(registry.aliases)]));
+export const knownNames = once(registry => new Set([...listedNames(registry), ...Object.entries(TEST_KINDS).flat(), ...Object.values(GROUPS).flatMap(g => [...g])]));
+export const namesVitamin = text => /\bvit|विट/i.test(text);
+/** "b6" in a list of names is vitamin B6, and "sulph" and "sulf" are two spellings of one word: the orders print both. Another spelling of one name, never another name:
+ *  a bare letter is a vitamin only when the list names a vitamin. The K of "diclofenac K" is potassium. */
+export function respelt(name, aliases, known, vitamins = false) {
+  const sulf = name.replaceAll('sulph', 'sulf'), ways = [sulf, sulf.replaceAll('sulf', 'sulph'), ...((vitamins ? /^(?:[acek]|[bdk][0-9]{1,2})$/ : /^[bdk][0-9]{1,2}$/).test(name) ? [`vitamin ${name}`] : [])].map(x => canonical(x, aliases));
+  return ways.find(x => known.has(x)) ?? name;
+}
+/** parseQuery(), with every name in the spelling of the registry: what check() reads. */
+// The day of an order right behind its number.
+const ITS_DAY = /^[\s.,:/()-]*(?:of|dated?|dt|दिनांक)?[\s.,:/-]*(?:[0-9]{1,2}(?:st|nd|rd|th)?[\s.,/-]*(?:[a-z]{3,9}|[0-9]{1,2})[\s.,/-]+)?(?:19|20)[0-9][0-9](?![0-9])/i;
+/** parseQuery(), but a number beside a medicine that this order does not name is left out: "paracetamol 500 mg tablet SO No. 4512" is a sales order. */
+function readQuery(query, registry, known) {
+  const q = parseQuery(query, registry.aliases);
+  if (!q.number) return q;
+  const ask = typeof query === 'string' ? { text: query } : query, text = signs(clean(ask.text)).replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x966)), m = NUMBER.exec(text);
+  const rest = parseQuery({ ...ask, text: `${text.slice(0, m.index)} ${text.slice(m.index + m[0].length).replace(ITS_DAY, ' ')}` }, registry.aliases);
+  const names = rest.ingredients.map(i => i.name).filter(n => known.has(n));
+  const named = registry.entries.some(e => names.every(n => e.ingredients.some(i => i.name === n)) && numberedIn(e, q.number, q.year));
+  return names.length && !named ? rest : q;
+}
+/** The query as it is typed, with each name spelt as the orders spell it. */
+export function readNames(query, registry, known = knownNames(registry)) {
+  const q = readQuery(query, registry, known), vitamins = q.ingredients.some(i => namesVitamin(i.typed)), odd = query?.odd ?? [];      // odd: words that the caller has read and did not understand
+  for (const i of q.ingredients) if (!known.has(i.name)) i.name = respelt(i.name, registry.aliases, known, vitamins && !odd.includes(i.typed));
+  return q;
+}
 function suggestions(name, registry, known) {
   if (name.length < 4) return [];
   const limit = name.length < 6 ? 1 : 2;
@@ -492,6 +538,9 @@ const SAYS = {
   allowed_again: 'was stopped earlier; that order was later withdrawn or set aside', stayed: 'was stopped, and a court has put that order on hold',
   unknown: 'was stopped, and its position {day} is not settled',
 };
+const LEFT_OUT = 'is left out by the words of that order, and its position {day} is not settled';
+// G.S.R. 191(E) stopped the making of astemizole and terfenadine on 5 March 2003, and their sale only on 1 April 2003. The registry gives one day for both.
+const SALE_FROM = { 'G.S.R. 191(E)|2003-03-05#74': '2003-04-01', 'G.S.R. 191(E)|2003-03-05#75': '2003-04-01' };
 const QUESTION = {
   strength: 'What strength is printed on the pack?', form: 'Which form is it: tablet, SR tablet, syrup, injection?', age: 'How old is the patient?',
   species: 'Is it for a person or for an animal?', date: 'Which year is the order from?',
@@ -516,7 +565,7 @@ export function limitsOf(e) {
     e.age_below && e.action !== 'restrict' && !said.includes('children') ? `for children below ${e.age_below} years` : '', formsSaid([...forms].filter(([, there]) => !there).map(([p]) => p).join(', ')),
     e.import_only || (e.condition_text ?? '').startsWith('Import only') ? 'import only' : ''].filter(Boolean).join(', ') || null;
 }
-const says = (m, onDate) => (m.import_only && m.status === 'prohibited' ? 'may not be imported' : SAYS[m.status]).replace('{day}', onDate ? `on ${onDate}` : 'today');
+const says = (m, onDate) => (m.import_only && m.status === 'prohibited' ? 'may not be imported' : m.left_out ? LEFT_OUT : SAYS[m.status]).replace('{day}', onDate ? `on ${onDate}` : 'today');
 /** The words of the order with what they leave out: "Colistin and its formulations, for food producing animals". */
 function scoped(m) {
   const limits = (limitsOf(m) ?? '').split(', ').filter(p => p && p !== 'import only');            // says() names the import
@@ -524,12 +573,12 @@ function scoped(m) {
 }
 /** The date of the order behind a step of a chain. A step stands on the day the order took force; when the order is older, the step says ", printed on 2001-03-12". */
 export const madeOn = step => /printed on ([0-9]{4}-[0-9]{2}-[0-9]{2})/.exec(step.what ?? '')?.[1] ?? step.date;
+/** The day on which the entry's own order took force. G.S.R. 603(E) of 24 August 2001 starts on 1 September 2002. */
+const startsOn = entry => entry.chain.find(s => s.no === entry.no && madeOn(s) === entry.date)?.date ?? entry.date;
 /** [number, date] of the order that carried this entry on that day. Before S.O. 4471(E) of 2018 it was S.O. 806(E) of 2016.
  *  Every answer about a past day takes the number and the date from here: check(), the rooms and the messages. The twin is order_then() in rokpatra/lookup.py. */
 export function orderThen(entry, onDate = null) {
-  // An order that was made before the day and starts after it does not carry the entry yet: G.S.R. 603(E) of 24 August 2001 starts on 1 September 2002.
-  const starts = entry.chain.find(s => s.no === entry.no && madeOn(s) === entry.date)?.date ?? entry.date;
-  const step = onDate && onDate < starts && entry.chain.findLast(s => s.date <= onDate && /^(?:S\.O\.|G\.S\.R\.)/.test(s.no) && /^(?:Prohibited|Suspended|Restricted|Not settled)/.test(s.what));
+  const step = onDate && onDate < startsOn(entry) && entry.chain.findLast(s => s.date <= onDate && /^(?:S\.O\.|G\.S\.R\.)/.test(s.no) && /^(?:Prohibited|Suspended|Restricted|Not settled)/.test(s.what));      // an order that was made before the day and starts after it does not carry the entry yet
   return step ? [step.no, madeOn(step)] : [entry.no, entry.date];
 }
 /** The words of the order, then its number and date: "Colistin and its formulations, for food producing animals (S.O. 2607(E), 2019-07-19)". */
@@ -602,18 +651,20 @@ function answer(result, message, registry, q, more = {}) {
 }
 /** The conditions shown are those of the present order, so a past day with another status shows none. */
 function asMatch(e, fits, ask, onDate, whyNot = [], decide = null, misses = [], via = null) {
-  const [status, since] = entryStatus(e, onDate), step = ({ no, date, what }) => ({ no, date, what });
+  const [status, since] = entryStatus(e, onDate), step = ({ no, date, what }) => ({ no, date, what }), last = e.chain.findLast(s => !onDate || s.date <= onDate)?.what ?? '';
   return { id: e.id, text: e.text, action: e.action, applies: fits, ask, why_not: whyNot, decide: fits === 'class' ? decide ?? 'group' : decide, misses: status === e.status ? misses : [], status, since,
     strengths: e.ingredients.map(i => i.strength), form: e.form, age_below: e.age_below, species: e.species, animals: e.animals ?? null, condition_text: status === e.status ? e.condition_text : null,
-    import_only: (e.condition_text ?? '').startsWith('Import only'), open_questions: e.open_questions, via: via && step(via),
+    import_only: (e.condition_text ?? '').startsWith('Import only'), open_questions: e.open_questions,
+    left_out: status === 'unknown' && last.includes('leaves out'),             // G.S.R. 578(E) stops chloramphenicol with other drugs, except with streptomycin
+    sale_from: status && onDate && onDate < (SALE_FROM[e.id] ?? '') ? SALE_FROM[e.id] : null, via: via && step(via),
     later: via ? e.chain.filter(c => c.date > via.date && !(onDate && c.date > onDate)).map(step) : [] };
 }
 /* ---------- orders that name only groups of drugs ("vitamins with analgesics") ---------- */
 // Members are ours, not the order's, so a hit is never a verdict: the answer is always that a pharmacist has to decide.
 // The words for a group, when they are typed in place of a name. They find the orders about the group and never a product.
-const GROUP_WORDS = Object.entries({
-  'vitamin': '(?:multi)?vitamins?|विटामिन',
-  'analgesic': 'analgesics?|anti[\\s\\-]?inflammator(?:y|ies)|nsaids?|pain\\s?killers?|antipyretics?',
+export const GROUP_WORDS = Object.entries({
+  'vitamin': '(?:multi[\\s-]?)?vitamins?|विटामिन',
+  'analgesic': 'analgesics?|anti[\\s\\-]?inflammator(?:y|ies)|nsaids?|pain[\\s-]?killers?|दर्द[\\s-]?(?:निवारक|नाशक)|antipyretics?',
   'sedative': 'sedatives?|tranquilli[sz]ers?|hypnotics?|anxiolytics?',
   'antihistamine': 'anti[\\s\\-]?histamin(?:es?|ics?)',
   'cough suppressant': 'anti[\\s\\-]?tussives?|cough\\s+suppressants?',
@@ -734,7 +785,7 @@ function byNumber(q, registry, onDate) {
     return answer('MATCH', early || `${printed} of ${days[0]} covers ${hits.length} entries. Read the one for your product.`, registry, q, { matches, status: states.size === 1 ? matches[0].status : null });
   }
   const [e, via] = hits[0], m = matches[0], more = { matches, status: m.status, since: m.since };
-  if (via && !early && onDate && onDate < via.date) early = `${printed} of ${days[0]} had not started yet on ${onDate}.`;
+  if (!early && onDate && onDate < (via ? via.date : startsOn(e))) early = `${printed} of ${days[0]} had not started yet on ${onDate}.`;
   const words = scoped(m), stands = m.status ? `${words}${words === m.text ? '' : ','} ${says(m, onDate)}` : `${e.no} of ${e.date} had not started yet on ${onDate}`, said = (...parts) => parts.filter(Boolean).join(' ');
   if (early) {                                  // the number is of a later day; an older order may have stood for the same product
     const [old, made] = orderThen(e, onDate);
@@ -746,9 +797,10 @@ function byNumber(q, registry, onDate) {
 }
 
 export function check(query, registry, onDate = null) {
-  const q = parseQuery(query, registry.aliases), { entries } = registry;
+  const known = knownNames(registry), q = readNames(query, registry, known), { entries } = registry;
   if (q.number) return byNumber(q, registry, onDate);
-  const ings = q.ingredients, known = knownNames(registry), unknown = ings.filter(i => !known.has(i.name));
+  const ings = q.ingredients;
+  const unknown = ings.filter(i => !known.has(i.name));
   if (!ings.length || unknown.length) {
     const names = unknown.map(i => i.typed), near = Object.fromEntries(unknown.map(i => [i.typed, suggestions(i.name, registry, known)]));
     const text = names.length ? `We do not know the name ${names.map(n => `'${n}'`).join(', ')}.` : 'Type the ingredients printed on the pack.';
@@ -796,7 +848,7 @@ export function check(query, registry, onDate = null) {
     const say = (...parts) => parts.filter(Boolean).join(' ');
     if (top.applies === 'yes') {
       const open = !['prohibited', 'suspended'].includes(top.status);
-      return answer('MATCH', say(`${first} ${says(top, onDate)}, since ${top.since}.`, ...top.misses.map(k => MISS[k]), stop(top.condition_text), open && otherwise(found, entries, onDate), laterSaid(after), open && NOT_CLEARANCE), registry, q, more);
+      return answer('MATCH', say(`${first} ${says(top, onDate)}, since ${top.since}.`, top.sale_from && `On that day only making was stopped; sale and distribution stopped on ${top.sale_from}.`, ...top.misses.map(k => MISS[k]), stop(top.condition_text), open && otherwise(found, entries, onDate), laterSaid(after), open && NOT_CLEARANCE), registry, q, more);
     }
     if (top.applies === 'class') {
       const covers = { use: 'An order covers this drug for some uses only, or leaves some uses out', form: 'An order covers this product in one kind of form only', kind: 'An order covers one kind of this test only' }[top.decide]

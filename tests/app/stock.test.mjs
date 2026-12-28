@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
 import { check } from '../../app/engine.js';
+import { ask } from '../../work/lib/ask.js';
 import { answerKey } from '../../ui/status.js';
 import { readTable, readText, excelDay, LIMITS } from '../../work/lib/table_file.js';
 import { answerer, bodyRows, csv, csvCell, dateOrder, differs, groupOf, GROUPS, guessColumns, isStop, narrow, orderBehind, parseDate, reader, readLine, roleOf, stopsNow, twoAnswers } from '../../work/stock/lines.js';
@@ -187,6 +188,43 @@ test('a product name is used only when it is the generic name or carries it in b
   assert.equal(one('Item\tBatch\nSample item forte\t1').group, 'unread');
   assert.equal(one('Item\tIngredients\nNimesulide 200 mg\tParacetamol + Unknownium').group, 'unread', 'an unknown ingredient is not skipped by reading the product name');
 });
+test('several products in one cell are never read as one combination', () => {
+  for (const text of ['cefadroxil + probenecid tab; pantoprazole tab; metformin tab', '1. cefadroxil + probenecid tab 2. pantoprazole tab 3. metformin tab', 'cefadroxil + probenecid tablet, pantoprazole tablet, metformin tablet']) {
+    const x = one(text);
+    assert.equal(x.group, 'stop', text); assert.equal(x.now.order.no, 'S.O. 3082(E)', text); assert.equal(x.line.said.length, 3, text);
+  }
+  assert.equal(run(readText('Ingredients;Batch\n"cefadroxil + probenecid tab\npantoprazole tab";1\n'))[0].now.order.no, 'S.O. 3082(E)');      // a new line inside the cell
+  for (const text of ['azithromycin 500 mg tablet, cefixime 200 mg tablet', 'cetirizine 10 mg tablet / dextromethorphan syrup', 'cetirizine 10 mg tablet; phenylephrine drops', 'amoxicillin 500 mg capsule, serratiopeptidase 10 mg tablet']) {
+    const x = one(text);
+    assert.equal(x.group, 'ask', text); assert.equal(x.line.note, 'several', text);
+  }
+  for (const text of ['paracetamol 500 mg, alprazolam 0.5 mg tablet', 'Each tablet contains: Paracetamol 500 mg; Alprazolam 0.5 mg']) assert.equal(one(text).line.note, null, text);
+});
+test('a product cell that names another medicine than the ingredients is asked, a trade name is not', () => {
+  for (const row of ['Nimesulide 200 mg + Paracetamol 325 mg Tablet\tParacetamol 325 mg', 'NIMULID (Nimesulide 200 mg)\tParacetamol 500 mg']) {
+    const x = one(`Product\tComposition\n${row}`);
+    assert.equal(x.group, 'ask', row); assert.equal(x.line.note, 'cells', row); assert.deepEqual(x.line.said, ['nimesulide'], row);
+  }
+  for (const row of ['Dolo 650 Tab\tParacetamol 650 mg', 'Iron + Folic Acid Tab\tFerrous ascorbate 100 mg + Folic acid 1.5 mg', 'Vitamin B12 Inj\tMethylcobalamin 1500 mcg', 'Calcium + Vitamin D3 Tab\tCalcium carbonate 1250 mg + Cholecalciferol 250 IU', 'Multivitamin Tab\tVitamin A 5000 IU + Vitamin C 75 mg'])
+    assert.equal(one(`Product\tComposition\n${row}`).line.note, null, row);
+  assert.equal(paste('Product\tComposition\nNIMULID (Nimesulide 200 mg)\tParacetamol 500 mg', {}, { 2: { text: 'Nimesulide 200 mg tablet' } })[0].now.key, 'prohibited', 'what a person types wins');
+});
+test('"not for veterinary use" and "non-vet" are for people, "not for human use" for animals', () => {
+  const at = (drug, species) => one(`Composition\tForm\tSpecies\n${drug}\t${species}`);
+  for (const s of ['Not for veterinary use', 'Non-vet', 'Human (not for animal use)', 'Human']) {
+    assert.equal(at('Diclofenac 75 mg\tInjection', s).now.order.no, 'G.S.R. 558(E)', s); assert.equal(at('Diclofenac 75 mg\tInjection', s).line.query.species, 'human', s);
+  }
+  for (const s of ['Not for human use', 'Veterinary', 'Vet', 'Cattle']) assert.equal(at('Diclofenac 75 mg\tInjection', s).line.query.species, 'animal', s);
+  assert.equal(at('Diclofenac 75 mg\tInjection', 'Human, animal').line.query.species, null, 'both: it is asked');
+  assert.equal(one('Product\tComposition\tForm\nVet Pharma Ltd\tDiclofenac 75 mg\tInjection').line.query.species, null);
+});
+test('bill text beside the ingredients is no part of a name', () => {
+  for (const text of ['cefadroxil + probenecid tablet 05-2027', 'cefadroxil + probenecid tablet EXP DEC/26', 'cefadroxil-probenecid tablet']) assert.equal(one(text).now.order?.no, 'S.O. 3082(E)', text);
+  assert.equal(one('nimesulide 200 mg tablet so 10 strips').now.order.no, 'S.O. 6091(E)');
+  assert.equal(one('glucosamine + methylsulfonylmethane + sodium borate + copper sulphate + manganese sulfate + vitamin d3').now.order.no, 'S.O. 3425(E)');
+  assert.equal(one('pioglitazone + metformin 10 tablets').group, 'ask', 'a count is no strength');
+  assert.equal(one('paracetamol 500 mg tablet SO No. 4512').group, 'none', 'a sales order is no gazette order');
+});
 test('nothing is answered on part of a line', () => {
   assert.equal(one('Paracetamol (Nimesulide 100 mg)').line.note, 'brackets');
   assert.equal(one('Paracetamol + ' + 'x'.repeat(700)).line.note, 'long');
@@ -225,7 +263,28 @@ test('a strength outside the conditions of a restriction is told', () => {
   assert.equal(x.group, 'cond'); assert.deepEqual(x.a.misses, ['strength']);
 });
 
+test('a group of medicines, an age in words and a bare M are read as the check page reads them', () => {
+  const groups = { 'Ibuprofen 400mg + Multivitamin': 'person', 'Pain killer + Diazepam 5mg': 'person', 'आयुर्वेदिक दवा + paracetamol': 'person', 'Vitamin B1 + B6 + B12': 'stop', 'Codeine 10mg+CPM4mg syrup 100 ml': 'stop',
+    'Nimesulide 50mg/5ml suspension for children below 12 years': 'stop', 'Nimesulide suspension for infants 60 ml': 'stop', 'Nimesulide 100 mg tablet for age above 12 years': 'outside', 'Nimesulide 100 mg tablet': 'ask',
+    'rosiglitazone for human & cattle': 'stop', 'chlorpheniramine + phenylephrine for human and cattle': 'cond' };
+  for (const [text, group] of Object.entries(groups)) assert.equal(one(text).group, group, text);
+  const aged = age => one(`Ingredients\tStrength\tForm\tPatient age\nNimesulide\t100 mg\tTablet\t${age}`).group;
+  for (const age of ['45 M', '45M', '45/M', '6M']) assert.equal(aged(age), 'ask', `${age} may be a man of 45`);
+  assert.deepEqual(['45 Y', '6 months', '६ माह'].map(aged), ['outside', 'stop', 'stop']);
+});
+
 /* ---------- the answers are the engine's answers ---------- */
+test('every pinned question that fits on one line gets the answer of check(), or of the question page when check() does not read the line', () => {
+  const cases = JSON.parse(readFileSync(new URL('../../data/lookup_cases.json', import.meta.url), 'utf8')).cases.filter(c => typeof c.query === 'string' && c.query.trim());
+  let n = 0;
+  for (const { query } of cases) {
+    const [x, more] = paste(query);
+    if (more || x.line.note) continue;                                          // several cells, or a name we do not know: then the line has no answer
+    const alone = check(query, registry, TODAY), r = alone.ask.includes('name') ? ask(query, registry, { passages: [], orders: [] }, TODAY).check : alone; n++;
+    assert.equal(x.a.key, r.result === 'CONDITIONAL' && !r.ask.length ? 'outside' : answerKey(r), query);
+  }
+  assert.ok(n > 200);
+});
 test('the shortened registry gives the same answers as the whole one', () => {
   const part = narrow(registry), pool = [...new Set(registry.entries.flatMap(e => e.ingredients.map(i => i.name)))];
   let seed = 7;
