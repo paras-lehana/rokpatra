@@ -94,7 +94,7 @@ const SAY = {
     '{drug} नाम नहीं मिला। ब्रांड नहीं, घटक लिखें, जैसे: {example}।'],
   unread_stopped: ['We do not know the name {drug}. Without it: {text}: {status} by {no} of {date}.', '{drug} नाम नहीं मिला। बाकी {text}: {status}, {no}, {date}।'],
   several: ['You sent {n} products. Send them one at a time, like: {example}. If it is one product, join its ingredients with +.', 'आपने {n} दवाएँ भेजीं। एक-एक करके भेजें। अगर एक ही दवा है, तो घटक + से जोड़ें।'],
-  one_of: ['You sent {n} products. {stopped} of them stopped: ', '{n} में से {stopped} पर रोक: '],
+  one_of: ['You sent {n} products. At least {stopped} of them stopped: ', '{n} में से कम से कम {stopped} पर रोक: '],
   order: ['{no} of {date}: {text}. {status} since {since}.', '{no}, {date}: {text}। {status}, {since} से।'],
   order_same: ['{no}, {status} since {date}: {text}.', '{no}, {date} से {status}: {text}।'],                      // the same day said once, for a long name
   new: ['New order {no}', 'अब {no}'],
