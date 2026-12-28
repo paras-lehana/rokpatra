@@ -20,7 +20,7 @@ import unicodedata
 from datetime import date, timedelta
 
 from .drugs import canonical, clean, unit_name
-from .lookup import (ACTIVE, GROUP_NAMES, _DOSE_PACK, _UNITS, _forms_said, _known, check, distance, entry_status, for_children, limits, limits_of, made_on, order_then, parse_query,
+from .lookup import (ACTIVE, GROUP_NAMES, _DOSE_PACK, _PACK, _UNITS, _forms_said, _known, check, distance, entry_status, for_children, limits, limits_of, made_on, order_then, parse_query,
                      read_age, whole)
 from .spoken import find_names
 
@@ -92,7 +92,7 @@ STOP = set(unicodedata.normalize("NFC", """
 a an the is are was were be been being am do does did done has have had having can could may might must shall should will would to of in on at by for from with without within into onto about against and or not
 no nor but if then than that this these those there here it its he she his her him they them their we our us you your i me my mine who whom whose what which when where why how any all some every each other another
 same such only also just still yet already ever never now today currently present please kindly tell show give let know want need see find get say says said mean means like so very too more most much many
-above below under over than force effect delhi karnataka madras chennai dilli restore restored upheld brought bring back radd bahal रद्द बहाल दिल्ली कर्नाटक मद्रास first oldest earliest purana purani puran pehla pehli pehle पहला पहली पुराना पुरानी सबसे sabse happen happened happens haal kis kisne hatayi hatai hatana किस किसने mujhe muje hume humko isko usko unko inko lete leta leti liya khaya khate khati deta dete deti likha likhi hu hoon hun sir madam doctor physician directed each uncoated coated film bill bills invoice receipt batch mfg mfd exp expiry mrp rs lic licence license ji bhai didi namaste plz pls kripya jankari info information check चेक जानकारी really actually truly exactly currently officially sach asli नियम कानून niyam kanoon kanun सच वाकई मुझे हमें इसको उसको उनको लेता लेती लेते खाता खाती खाते खाया लिखा लिखी हूं डॉक्टर जी सर भाई दीदी नमस्ते कृपया hello hi hey thanks thank ok okay yes medicine medicines medicinal drug drugs pill pills product products pack packs strip strips brand brands generic combination combinations mixture mixtures fixed dose fdc fdcs
+above below under over than force effect delhi karnataka madras chennai dilli restore restored upheld brought bring back radd bahal रद्द बहाल दिल्ली कर्नाटक मद्रास first oldest earliest purana purani puran pehla pehli pehle पहला पहली पुराना पुरानी सबसे sabse happen happened happens haal kis kisne hatayi hatai hatana किस किसने mujhe muje hume humko isko usko unko inko lete leta leti liya khaya khate khati deta dete deti likha likhi hu hoon hun sir madam doctor physician directed each uncoated coated film bill bills invoice receipt batch mfg mfd exp expiry mrp rs lic licence license ji bhai didi namaste plz pls kripya jankari info information check चेक जानकारी really actually truly exactly currently officially sach asli नियम कानून niyam kanoon kanun सच वाकई मुझे हमें इसको उसको उनको लेता लेती लेते खाता खाती खाते खाया लिखा लिखी हूं डॉक्टर जी सर भाई दीदी नमस्ते कृपया hello hi hey thanks thank ok okay yes rx ds forte umar umr umra medicine medicines medicinal drug drugs pill pills product products pack packs strip strips brand brands generic combination combinations mixture mixtures fixed dose fdc fdcs
 formulation formulations preparation preparations ingredient ingredients containing contain contains order orders notification notifications notice gazette government govt central india indian country rule rules act law section list lists name names named
 ban bans banned banning prohibit prohibited prohibition prohibitions stop stops stopped restrict restricted restriction restrictions suspend suspended suspension revoke revoked lift lifted withdrawn withdrew
 rescinded legal illegal allowed allow safe sale sales sell sells selling sold buy buying take takes taking taken use uses used using user cleared okay fine good bad reason reasons grounds because
@@ -177,7 +177,7 @@ def read(text, registry):
     name ("100/200 mg", "100 mg or 200 mg") are both kept, so that the strength stays open."""
     known, units, printed = _facts(registry)
     aliases = registry["aliases"]
-    text, age, ages = read_age(text)
+    text, age, ages = read_age(_PACK.sub(" ", text))
     text, offers = _spoken(text, known, aliases)
     t = re.sub(r"मि\.?\s?ग्रा\.?|m\.g\.?", " mg ", text, flags=_RX)
     t = re.sub(r"\bs\s*\(\s*\+\s*\)", "s ", t, flags=_RX)
@@ -190,7 +190,7 @@ def read(text, registry):
     t = re.sub(r"([+,;/&()\[\]:|=])", r" \1 ", t)
     t = re.sub(r"(\d)\s*(mg|mcg|gm|g|ml|iu|%)(?![a-z])", r"\1 \2 ", t, flags=_RX)
     t = re.sub(r"(\d)\s*(sp\s+)?units?(?![a-z])", lambda m: f"{m[1]} {'sp' if m[2] else ''}units ", t, flags=_RX)              # serratiopeptidase 10000 SP units
-    t = re.sub(r"(?<=[a-z]{4})-?(?=\d)", " ", t, flags=_RX)
+    t = re.sub(r"(?<=[a-z]{4})-?(?=\d)(?!\d-[a-z]{4})", " ", t, flags=_RX)
     tokens = t.split()
     low = [w.lower() for w in tokens]
     names, rest, spare, i = [], [], [], 0
@@ -199,7 +199,7 @@ def read(text, registry):
         hit = None
         for n in range(min(6, len(tokens) - i), 0, -1):
             part = low[i:i + n]
-            if any(w in MARKS for w in part) or part[0][0].isdigit() and n == 1 or n == 1 and part[0] in STOP:
+            if any(w in MARKS for w in part) or part[0][0].isdigit() and n == 1 and not re.match(r"\d-[a-z]{4}", part[0]) or n == 1 and part[0] in STOP:
                 continue
             phrase = " ".join(part)
             name = canonical(phrase, aliases)
@@ -867,7 +867,7 @@ def ask(question, registry, passages, on=None, lang=None):
         return plain("long")
     if ADVICE.search(_DOSE_PACK.sub(" ", text)):                            # "multi dose vial" is no question about a dose
         return plain("advice")
-    if PRICE.search(text):
+    if PRICE.search(_PACK.sub(" ", text)):                                  # "MRP Rs. 45" on the pack is no question about a price
         return plain("nothing")
 
     def quoted(found, key="quote"):

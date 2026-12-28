@@ -1,6 +1,6 @@
 // Answers a question from the orders, by rules. Mirrors rokpatra/search.py, where the result is described; both must pass data/ask_cases.json.
 // No language model: a medicine goes to check(), a list comes from the registry, and everything else is the exact words of an order or no answer.
-import { ACTIVE, GROUP_NAMES, canonical, check, clean, distance, entryStatus, forChildren, formsSaid, knownNames, limitsOf, madeOn, orderThen, parseQuery, plainUnits, readAge, unitName, withoutDosePack } from '../../app/engine.js';
+import { ACTIVE, GROUP_NAMES, canonical, check, clean, distance, entryStatus, forChildren, formsSaid, knownNames, limitsOf, madeOn, orderThen, parseQuery, plainUnits, readAge, unitName, withoutDosePack, withoutPack } from '../../app/engine.js';
 import { limits, whole } from '../../app/amounts.js';
 import { PRINTED } from '../../app/strings.js';
 import { standing } from '../orders/logic.js';
@@ -85,7 +85,7 @@ purana purani puran pehla pehli pehle पहला पहली पुरान�
 isko usko unko inko lete leta leti liya khaya khate khati deta dete deti likha likhi hu hoon hun sir madam doctor physician directed each uncoated coated film bill bills
 invoice receipt batch mfg mfd exp expiry mrp rs lic licence license ji bhai didi namaste plz pls kripya jankari info information check चेक जानकारी really actually truly exactly currently
 officially sach asli नियम कानून niyam kanoon kanun सच वाकई मुझे हमें इसको उसको उनको लेता लेती लेते खाता खाती खाते खाया लिखा लिखी हूं डॉक्टर जी सर भाई दीदी नमस्ते
-कृपया hello hi hey thanks thank ok okay yes medicine medicines medicinal drug drugs pill pills product products pack packs strip strips brand brands generic
+कृपया hello hi hey thanks thank ok okay yes rx ds forte umar umr umra medicine medicines medicinal drug drugs pill pills product products pack packs strip strips brand brands generic
 combination combinations mixture mixtures fixed dose fdc fdcs formulation formulations preparation preparations ingredient ingredients containing contain contains
 order orders notification notifications notice gazette government govt central india indian country rule rules act law section list lists name names named ban bans
 banned banning prohibit prohibited prohibition prohibitions stop stops stopped restrict restricted restriction restrictions suspend suspended suspension revoke
@@ -164,7 +164,7 @@ function spoken(text, registry) {
  *  they stand next to a plus sign, a comma or an amount. A number without a unit is read as mg, and only when the orders give the strength
  *  of that medicine in mg. Two amounts for one name ("100/200 mg", "100 mg or 200 mg") are both kept, so that the strength stays open. */
 export function read(line, registry) {
-  const { known, units, printed } = facts(registry), { aliases } = registry, [ageless, age, ages] = readAge(line);
+  const { known, units, printed } = facts(registry), { aliases } = registry, [ageless, age, ages] = readAge(withoutPack(line));
   const [text, offers] = spoken(ageless, registry);
   const tokens = split(limits(plainUnits(text.replace(/मि\.?\s?ग्रा\.?|m\.g\.?/gi, ' mg ').replace(/\bs\s*\(\s*\+\s*\)/gi, 's ')
     .replace(/\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:\/|per)\s*(?!5\s*ml)(?:\d+(?:\.\d+)?\s*)?ml\b|(?:\/|\bper)\s*5\s*ml\b/gi, ' ')))      // a strength per ml cannot be compared
@@ -172,14 +172,14 @@ export function read(line, registry) {
     .replace(/(?<!\d)\.|\.(?!\d)|[?!।"“”'*#{}\\_~^@$]|[<>](?!\d)/g, ' ').replace(/(\d)\s*%\s*(?:w\s*\/\s*([wv])|\(\s*w\s*\/\s*([wv])\s*\))(?![a-z])/gi, (_, d, x, y) => `${d} %w${(x ?? y).toLowerCase()} `)      // 2% w/w, 2% (w/w)
     .replace(/([+,;/&()[\]:|=])/g, ' $1 ')
     .replace(/(\d)\s*(mg|mcg|gm|g|ml|iu|%)(?![a-z])/gi, '$1 $2 ')
-    .replace(/(\d)\s*(sp\s+)?units?(?![a-z])/gi, (_, d, sp) => `${d} ${sp ? 'sp' : ''}units `).replace(/(?<=[a-z]{4})-?(?=\d)/gi, ' '));
+    .replace(/(\d)\s*(sp\s+)?units?(?![a-z])/gi, (_, d, sp) => `${d} ${sp ? 'sp' : ''}units `).replace(/(?<=[a-z]{4})-?(?=\d)(?!\d-[a-z]{4})/gi, ' '));
   const low = tokens.map(x => x.toLowerCase()), at = k => low[k] ?? '', isUnit = x => Object.hasOwn(UNITS, x), bareAmount = s => s.replace(/^[<>]+/, '');
   const names = [], rest = [], spare = [];
   for (let i = 0; i < tokens.length;) {
     let hit = null;
     for (let n = Math.min(6, tokens.length - i); n > 0 && !hit; n--) {
       const part = low.slice(i, i + n);
-      if (part.some(x => MARKS.has(x)) || (n === 1 && (/^\d/.test(part[0]) || STOP.has(part[0])))) continue;
+      if (part.some(x => MARKS.has(x)) || (n === 1 && ((/^\d/.test(part[0]) && !/^\d-[a-z]{4}/.test(part[0])) || STOP.has(part[0])))) continue;
       const phrase = part.join(' '), name = canonical(phrase, aliases);
       if (known.has(name) && (phrase.length > 3 || (tokens[i] === tokens[i].toUpperCase() && tokens[i] !== low[i]))) hit = { n, name, phrase };
     }
@@ -741,7 +741,7 @@ export function ask(question, registry, passages, on = null, lang = null) {
   if (!/[\p{L}\p{N}]/u.test(text)) return plain('empty');
   if ([...text].length > LONGEST) return plain('long');
   if (ADVICE.test(withoutDosePack(text))) return plain('advice');                     // "multi dose vial" is no question about a dose
-  if (PRICE.test(text)) return plain('nothing');
+  if (PRICE.test(withoutPack(text))) return plain('nothing');                           // "MRP Rs. 45" on the pack is no question about a price
 
   const quoted = (found, key = 'quote') => {                              // an answer made of passages: [[passage number, place]]
     const quotes = found.map(([n, place]) => quoteOf(passages, n, place)), [q] = quotes, held = holding(registry, q.no, q.date);

@@ -3089,6 +3089,136 @@
     ]
    },
    "why": "While the ban stood quashed, S.O. 4711(E) restricted the combination, and its conditions name other strengths."
+  },
+  {
+   "id": "pack-words-price",
+   "query": "nimesulide 200 mg tablet MRP Rs. 45/- for adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "The price on the pack is no part of the name and no strength."
+  },
+  {
+   "id": "pack-words-strip",
+   "query": "nimesulide 200 mg DS tablet strip of 10 for adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "DS and the size of the strip are words of the pack."
+  },
+  {
+   "id": "pack-words-ten-by-ten",
+   "query": "Rx nimesulide 10 x 10 200 mg forte tab umar 45 saal",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "10 x 10 is the size of the box, not a strength."
+  },
+  {
+   "id": "pack-words-dt-tab",
+   "query": "nimesulide dispersible DT 200mg tab 40 years",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "The form said twice in two ways."
+  },
+  {
+   "id": "commas-and-a-plus",
+   "query": "diclofenac, tramadol + chlorzoxazone",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4384(E)|2018-09-07"
+   },
+   "why": "Commas and a plus sign in one line: three names."
+  },
+  {
+   "id": "plus-at-the-end",
+   "query": "tramadol, diclofenac, chlorzoxazone plus tablet",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4384(E)|2018-09-07"
+   },
+   "why": "A plus with nothing behind it joins nothing."
+  },
+  {
+   "id": "hindi-ban-question",
+   "query": "diclofenac + tramadol + chlorzoxazone पर रोक है क्या",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4384(E)|2018-09-07"
+   },
+   "why": "The words of the question are no part of the last name."
+  },
+  {
+   "id": "roman-hindi-animal",
+   "query": "umifenovir IP pashu ke liye",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4338(E)|2025-09-23#2.xvii"
+   },
+   "why": "pashu is an animal."
+  },
+  {
+   "id": "soap-before-the-age",
+   "query": "aloe vera, vitamin e DS soap umar 45 saal",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3307(E)|2024-08-02"
+   },
+   "why": "The form stands before the age."
+  },
+  {
+   "id": "test-kit-ip",
+   "query": "malaria antibody rapid test IP",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 1352(E)|2018-03-23"
+   },
+   "why": "IP behind the name of a test."
+  },
+  {
+   "id": "vitamin-a-adults",
+   "query": "aloe vera, allantoin, vitamin e, dexpanthenol, vitamin a adults",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3073(E)|2026-06-11"
+   },
+   "why": "The a of vitamin A is not the article of \"a adult\"."
+  },
+  {
+   "id": "person-said-twice",
+   "query": "human placental extract MRP Rs. 45 syrup for my mother",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#4"
+   },
+   "why": "\"human\" in the name and \"for my mother\" both say that it is for a person."
+  },
+  {
+   "id": "two-animals",
+   "query": "diclofenac for cattle and buffalo",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 499(E)|2008-07-04"
+   },
+   "why": "Two animals are no second name."
   }
  ]
 }

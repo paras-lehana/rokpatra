@@ -1728,6 +1728,75 @@
     "first": "G.S.R. 82(E)"
    },
    "why": "Two and a half years in Hindi."
+  },
+  {
+   "id": "price-on-the-pack",
+   "question": "nimesulide 200 mg tablet MRP Rs. 45",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)"
+   },
+   "why": "The price printed on the pack does not make this a question about the price."
+  },
+  {
+   "id": "forte",
+   "question": "nitazoxanide forte suspension गाय के लिए",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 4338(E)"
+   },
+   "why": "forte is no name, and the order in force comes before a draft."
+  },
+  {
+   "id": "ds-and-rx",
+   "question": "Rx nimesulide 200 mg DS tab",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)"
+   },
+   "why": "Words of a prescription are no names."
+  },
+  {
+   "id": "box-of-ten-by-ten",
+   "question": "nimesulide 10 x 10 200 mg tablet",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)"
+   },
+   "why": "10 x 10 is the size of the box, not a strength."
+  },
+  {
+   "id": "soap-before-the-age",
+   "question": "can I sell aloe vera, vitamin e DS soap umar 45 saal",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3307(E)"
+   },
+   "why": "The form stands before the age."
+  },
+  {
+   "id": "name-that-begins-with-a-digit",
+   "question": "can I sell 5-bromosalicyl-4-chloranilide, salicylic acid",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 180(E)"
+   },
+   "why": "A name with digits in it is one name."
+  },
+  {
+   "id": "price-is-still-no-answer",
+   "question": "what is the price of nimesulide 200 mg tablet",
+   "expect": {
+    "kind": "none",
+    "key": "nothing"
+   },
+   "why": "A question about the price is not answered."
   }
  ]
 }

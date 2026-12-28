@@ -1119,6 +1119,28 @@
     ]
    },
    "why": "The day of a bill is the day that is asked for."
+  },
+  {
+   "id": "forte-ds-rx",
+   "text": "Rx nimesulide 200 mg forte DS tab x 10 MRP Rs. 45",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 6091(E)"
+    ]
+   },
+   "why": "Words of the pack are no names."
+  },
+  {
+   "id": "name-with-digits",
+   "text": "5-bromosalicyl-4-chloranilide + salicylic acid",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 180(E)"
+    ]
+   },
+   "why": "A name with digits in it is one name."
   }
  ]
 }

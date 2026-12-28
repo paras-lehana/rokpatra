@@ -86,7 +86,7 @@ const UNITS = [[w('मि\\.?\\s?ग्रा\\.?|मिग्रा|मिल�
 /** A strength in the units the orders use: "100 milligrams" is 100 mg. */
 export const plainUnits = text => UNITS.reduce((s, [rx, unit]) => s.replace(all(rx), unit), text);
 const AND = w('और|व|एवं|तथा|प्लस|plus|aur');
-const FOR = '(?:(?:for|in|to|given\\s+to)\\s+)?(?:(?:a|an|the|my|small|young|elderly)\\s+)*';
+const FOR = '(?:(?:for|in|to|given\\s+to)\\s+)?(?:(?:(?<!vitamin\\s)a|an|the|my|small|young|elderly)\\s+)*';
 const BABY = 'new[\\s-]?borns?|neonat(?:es?|al)|infants?|nava?ja+t|shishu(?:on)?|नवजात|शिशु(?:ओं)?';
 const KID = 'child(?:ren)?|kids?|ba+(?:c+h+)+[aeio]n?|बच्चा|बच्चे|बच्ची|बच्चों|बच्चो';
 const CHILD = w(`${FOR}(?:${KID}|boys?|girls?|baby|babies|${BABY}|toddlers?|paediatric|pediatric)(?:\\s+(?:of|aged?|ages))?`);
@@ -94,14 +94,15 @@ const ADULT = w(FOR + '(?:adults?|grown[\\s\\-]?up|man|woman|वयस्क|ब
 const HUMAN = w(FOR + '(?:human(?:s|\\s+beings?|\\s+use)?|person|people|patient|son|daughter|mother|father|wife|husband|बेटा|बेटे|बेटी|माँ|पिता|इंसान|मनुष्य|मानव)(?:\\s+use)?');
 const FOOD_WORDS = 'food[\\s\\-]+(?:producing\\s+)?animals?|cattle|cows?|calf|calves|bull|buffalo(?:es)?|goats?|sheep|pigs?|poultry|chickens?|hens?|fish(?!\\s+oil)|shrimps?|prawns?|livestock|' +
   'गाय|भैंस|बकरी|मुर्गी|बछड़ा|मछली', PET_WORDS = 'dogs?|cats?|कुत्ता|कुत्ते|बिल्ली';
-const ANIMAL = w(`${FOR}(?:${FOOD_WORDS}|${PET_WORDS}|animals?|veterinary|vet|horses?|पशु|पशुओं|जानवर)(?:\\s+use)?`);
+const ANIMAL = w(`${FOR}(?:${FOOD_WORDS}|${PET_WORDS}|animals?|veterinary|vet|horses?|pashu(?:on|o)?|jaa?nwar(?:on|o)?|पशु|पशुओं?|जानवर|जानवरों)(?:\\s+use)?`);
 const FOOD = w(FOOD_WORDS), PET = w(PET_WORDS);
 const PER_5_ML = /(?:\/|\bper)\s*5\s*ml\b/gi;                      // one spoon: the way the orders print liquid strengths
 const PER_ML = /\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:\/|per)\s*(?:\d+(?:\.\d+)?\s*)?ml\b/gi;   // cannot be compared, so the strength stays open
 const perVolume = text => text.replace(PER_5_ML, ' ').replace(PER_ML, ' ');
-const FILL = w('dry(?!\\s+extract)|bolus(?:es)?|granules?|sachets?|pouch(?:es)?|infusion|feed\\s+supplements?|can\\s+(?:i|we|you)\\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\\s+liye|के\\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\\s+india|given\\s+to|aged?|of\\s+age|years?\\s+old');
+const FILL = w('dry(?!\\s+extract)|bolus(?:es)?|granules?|sachets?|pouch(?:es)?|infusion|feed\\s+supplements?|can\\s+(?:i|we|you)\\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\\s+liye|के\\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\\s+india|given\\s+to|aged?|of\\s+age|years?\\s+old|umra?|umar|band|bill|rx|ds|forte|tabs?|caps?|पर|रोक|rok');
 const MODIFIED = w('(?:sustained|extended|modified|controlled|prolonged)(?:[\\s\\-]*release)?|sr|er|xr|cr|pr');
 const IMMEDIATE = w('(?:immediate|normal|plain)[\\s\\-]*release|ir');
+const LAST = '(?=(?:\\s+(?:umra?|umar|aged?|उम्र|आयु|is|are|ban|banned|prohibited|allowed|band|kya|hai|for|ke\\s+liye|है|क्या|बंद|प्रतिबंधित|पर|रोक|के\\s+लिए))*\\s*[?!।]*\\s*$)';      // "gel" and "soap" are forms at the end, and parts of names before it
 // Forms. The first that fits is taken, so a kind ("eye drops") stands before the form it belongs to ("drops").
 const T = '(?:tablets?|tabs?|गोली|गोलियां|गोलियाँ|टैबलेट|टेबलेट)';
 const COATED = w('((?:not|non)[\\s\\-]*)?(?:(?:enteric|gastro)[\\s\\-]+(?:coated|resistant)|ec)');
@@ -118,7 +119,7 @@ export const FORMS = [['eye ointment', '(?:eye|ophthalmic)\\s+ointment'], ['skin
   ['suspension', 'suspensions?|सस्पेंशन'], ['injection', 'injections?|inj|injectable|vial|ampoule|इंजेक्शन|सुई'],
   ['ointment', 'ointment'], ['cream', 'cream'], ['lotion', 'lotion'], ['topical spray', '(?:topical|skin)\\s+spray'], ['nasal spray', '(?:nasal|nose)\\s+spray'],
   ['spray', 'spray'], ['kit', '(?:combi\\s?)?kit'],
-  ['inhaler', 'inhalers?|rotacaps?'], ['gel', 'gel(?=\\s*$)'], ['soap', 'soap(?=\\s*$)'], ['oral', 'oral(?!\\s+rehydration)|by\\s+mouth']].map(([n, p]) => [n, w(p)]);
+  ['inhaler', 'inhalers?|rotacaps?'], ['gel', 'gel' + LAST], ['soap', 'soap' + LAST], ['oral', 'oral(?!\\s+rehydration)|by\\s+mouth']].map(([n, p]) => [n, w(p)]);
 const KIND = { 'eye ointment': 'ointment', 'skin ointment': 'ointment', 'ear drops': 'drops', 'eye drops': 'drops', 'nasal drops': 'drops', 'dispersible tablet': 'tablet', 'plain tablet': 'tablet',
   'topical spray': 'spray', 'nasal spray': 'spray' };
 const kindOf = form => KIND[form] ?? form;
@@ -127,11 +128,14 @@ export const TEST_KINDS = { 'tuberculosis test': 'serodiagnostic test for tuberc
 const TB = w('tb|t\\.b\\.|tuberculosis|tubercular|टीबी|टी\\.?\\s?बी\\.?|तपेदिक|क्षय(?:\\s*रोग)?'), MALARIA = w('malarial?|मलेरिया');
 const TEST = w('tests?|testing|rdts?|diagnostics?|diagnosis|sero[\\s\\-]?diagnostics?|serological|serology|elisa|जांच|जाँच|टेस्ट');
 const SERO = w('sero[\\s\\-]?diagnostics?|serological|serology|antibod(?:y|ies)|igg|igm|एंटीबॉडी|एंटीबाडी');
-const KIT_REST = w('kits?|rapid|cards?|strips?|devices?|blood|serum|based|detecting|detection|routine|commercial|antigens?|pf|pv|pan|ag|ab|on|for|of|the|or|किट|रैपिड|खून|ब्लड');
+const KIT_REST = w('kits?|rapid|cards?|strips?|devices?|blood|serum|based|detecting|detection|routine|commercial|antigens?|pf|pv|pan|ag|ab|on|for|of|the|or|किट|रैपिड|खून|ब्लड|ip|bp|usp');
 const NUMBER = new RegExp(B + '(?:(g\\.?\\s?s\\.?\\s?r|सा\\.?\\s?का\\.?\\s?नि|जी\\.?\\s?एस\\.?\\s?आर)|s\\.?\\s?o|का\\.?\\s?आ|एस\\.?\\s?ओ)\\.?\\s*(?:no\\.?|number|सं\\.?)?\\s*(\\d{1,5})\\s*(?:\\(\\s*(?:e|अ|ई)\\s*\\))?(?=[\\s,.;)]|$)', 'iu');      // the Hindi half prints सा.का.नि. and का.आ.
 const YEAR = /(?<!\d)((?:19|20)\d\d)(?!\d)/;
 const DOSE_PACK = w('(?:single|multi(?:ple)?|unit)[\\s\\-]*(?:unit[\\s\\-]+)?(?:dose|use)(?:[\\s\\-]*(?:packs?|packing|containers?|units?))?');      // words for the size of a pack, never a name
 export const withoutDosePack = text => text.replace(all(DOSE_PACK), ' ');
+const PACK = w('(?:(?:mrp|price|rate)\\s*:?\\s*)?(?:rs\\.?|inr|₹)\\s*[0-9]+(?:,[0-9]{2,3})*(?:\\.[0-9]+)?(?:\\s*/-)?|mrp\\s*:?\\s*[0-9]+(?:\\.[0-9]+)?|'      // "MRP Rs. 45", "strip of 10", "x 10", "10's"
+  + '(?:(?:strips?|packs?|box(?:es)?|blisters?)\\s+of\\s+|(?:[0-9]{1,4}\\s*)?x\\s*)[0-9]{1,4}(?:\\s*x\\s*[0-9]{1,4})?(?![0-9.,]*\\s*(?:%|[µμg]|m(?!rp|f[gd])|i\\.?u|units?|sp\\b|मि|एम|माइ))|[0-9]{1,4}\\s*[\'’]\\s*s');
+export const withoutPack = text => text.replace(all(PACK), ' ');
 const LABEL = /\b(?:(?:each\s+(?:\d+\s*(?:ml|gm?)\s+)?(?:of\s+)?)?contains?|composition)\b\s*:?|\bexcipients?\b(?:\s*q\.?\s*s\b\.?)?/gi;   // pack words
 const ORAL = ['tablet', 'capsule', 'syrup', 'suspension', 'oral liquid', 'tonic', 'oral'];
 const LIQUID = ['syrup', 'suspension', 'oral liquid', 'tonic'];
@@ -273,12 +277,13 @@ export function parseQuery(query, aliases) {
     return hit;
   };
   let age, ages;
-  [text, age, ages] = readAge(text);
+  [text, age, ages] = readAge(withoutPack(text));
   if (age !== null) Object.assign(out, { age, ages: null }); else if (ages && out.age === null) out.ages = ages;
   text = perVolume(limits(whole(plainUnits(text)))).replace(all(AND), ' + ').replace(/(?<=[A-Za-z]{4})\s*\/\s*(?=[A-Za-z]{4})/g, ' + ');
   // "for adults & children", "human / cattle", "SR and IR", "drops, tablets": two answers to one question leave the question open.
   const food = FOOD.test(text), pet = PET.test(text);
   const [child, adult, person, animal] = [CHILD, ADULT, HUMAN, ANIMAL].map(rx => Boolean(take(rx)));
+  for (const rx of [CHILD, ADULT, HUMAN, ANIMAL]) text = text.replace(all(rx), ' ');               // "human placental extract for my mother": said twice
   const human = person || child || adult;
   out.child = child;
   if (adult && !child && out.age === null && !out.ages) out.age = 18;
@@ -301,7 +306,8 @@ export function parseQuery(query, aliases) {
   }
   take(COATED);
   text = text.replace(LABEL, ' ').replace(all(FILL), ' ').replace(/[?!।]/g, ' ').replace(/\(\s*\)/g, ' ').replace(/(?:(?:^|\s)(?:for|in|to|and|or|not|with|से|se))+\s*$/i, ' ');
-  text = listed(withoutVolume(text));
+  text = listed(withoutVolume(text)).replace(/[\s+]+$/, '');         // "a, b plus tablet"
+  if (text.includes('+')) text = text.replace(/,(?!\d)/g, ' + ');       // "a, b + c" are three names
   let parts = q.ingredients?.length ? q.ingredients : [...test ? [{ name: test }] : [], ...parseCombo(text)];
   if (q.strength && parts.length === 1) parts = [{ name: parts[0].name, strength: q.strength }];
   for (const p of parts) {
