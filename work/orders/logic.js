@@ -45,13 +45,15 @@ export function buildRows(registry) {
   }));
 }
 /** Every word has to be there, at the start of a word; other names of a drug go through the shared alias list.
- *  A number that is still being typed ("S.O. 44") finds the numbers that begin with it, unless that very number exists. */
+ *  A number that is still being typed ("S.O. 44") finds the numbers that begin with it, unless that very number exists. A bare number
+ *  ("6091", "6091(E)") also finds the order with that number, in either series. */
 export function matcher(q, aliases, rows) {
   const part = text => {
-    const words = plain(text).trim().split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w) && !['and', 'with', 'mg', 'और'].includes(w));
+    const words = plain(text.replace(/(\d)\s*\(\s*e\s*\)/gi, '$1')).trim().split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w) && !['and', 'with', 'mg', 'और'].includes(w));
     const whole = canonical(text, aliases), other = whole !== key(text) ? plain(whole) : null;
     const tests = words.map(w => {
       if (w.startsWith('#')) return [rows.some(r => r.find.includes(` ${w} `)) ? ` ${w} ` : ' ' + w.slice(0, -1)];
+      if (/^\d{1,5}$/.test(w)) return [' ' + w, ...['so', 'gsr'].map(s => ` #${s}${Number(w)}# `)];
       return [' ' + w, ' ' + canonical(w, aliases)];
     });
     return find => (other && find.includes(other)) || tests.every(t => t.some(x => find.includes(x)));

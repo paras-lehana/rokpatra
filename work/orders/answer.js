@@ -11,11 +11,21 @@ const importOnly = e => /^Import only/.test(e.condition_text ?? '');
 const SENTENCE = { prohibited: 's_prohibited', suspended: 's_suspended', restricted: 's_restricted', allowed_again: 's_lifted', stayed: 's_stayed' };
 const DECIDE = { use: 's_use', form: 's_form', kind: 's_kind' };
 
+/** "nimesulide 200": an amount without its unit is not part of the name. It is left out, never taken for mg, so the lookup asks for the strength
+ *  where that decides. A year stays: "nimesulide 2018" is a plain search. */
+function unitless(text, aliases, index) {
+  for (const { typed, name } of parseQuery(text, aliases).ingredients) {
+    const [, bare, n] = /^(.*\p{L}.*?)\s+(\d+(?:\.\d+)?)$/u.exec(typed) ?? [];
+    if (bare && !index.known.has(name) && !/^(?:19|20)\d\d$/.test(n) && index.known.has(parseQuery(bare, aliases).ingredients[0]?.name)) text = swapName(text, typed, bare);
+  }
+  return text;
+}
+
 /** What the lookup says about the search text, or null when the text is no medicine: an order number, a year, a court, the first letters of a name.
  *  inWords: whether the plain word search finds the text. A name we do not know is reported only when that finds nothing either.
  *  -> { r: check(), typed, names: the names we know, ids: every entry the answer names, best first, near: { typed name: [names we know] } } */
 export function lookUp(q, registry, index, on, inWords) {
-  const text = plainPack(amounts(q)), typed = parseQuery(text, registry.aliases);
+  const text = unitless(plainPack(amounts(q)), registry.aliases, index), typed = parseQuery(text, registry.aliases);
   if (typed.number || !typed.ingredients.some(i => /\p{L}/u.test(i.typed))) return null;
   const odd = typed.ingredients.filter(i => !index.known.has(i.name));
   if (odd.length && inWords()) return null;

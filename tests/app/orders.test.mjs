@@ -178,6 +178,16 @@ test('order numbers, years, courts and other words stay a plain search', () => {
   }
 });
 
+test('a number typed without its series finds the order, and an amount still finds the medicine', () => {
+  const found = q => listFor(q).map(r => r.e.no);
+  for (const q of ['6091', '6091(E)', '6091 (e)']) { assert.equal(lookFor(q), null, q); assert.deepEqual(found(q), ['S.O. 6091(E)'], q); }
+  assert.ok(found('82').includes('G.S.R. 82(E)')); assert.equal(found('99999').length, 0);
+  // an amount without its unit is not read as mg: the strength is asked for
+  for (const q of ['nimesulide 100', 'nimesulide 200', 'Nimesulide  200']) { assert.deepEqual(lookFor(q).names, ['nimesulide'], q); assert.equal(sayFor(q).key, sayFor('nimesulide').key, q); assert.deepEqual(sayFor(q).asks, sayFor('nimesulide').asks); assert.equal(found(q).length, found('nimesulide').length, q); }
+  assert.equal(sayFor('paracetamol 500').key, 'not_found'); assert.equal(lookFor('nimesulide 2018'), null, 'a year is no amount');
+  assert.deepEqual(lookFor('pioglitazone 15 + metformin 500').names, ['pioglitazone', 'metformin']);
+});
+
 test('the example that answers the questions leaves none of them open', () => {
   let n = 0;
   for (const name of index.listed) { const a = lookFor(name) && sayFor(name); if (!a?.example) continue; n++; const left = check(plainPack(a.example), registry), had = lookFor(name).r.ask; assert.ok(left.ask.length < had.length, `${a.example}: ${left.ask}`); }
