@@ -1,6 +1,6 @@
 """Does Patram, looking at the picture of a page, read the same order that plain code read from the text inside the PDF?
 
-Takes the saved readings of data/witness_docs.json (cache/patram_witness_*.jsonl) and of the old picture-only orders in
+Takes the saved readings of data/witness_docs.json (cache/patram_witness_*.jsonl) and of the old scanned orders in
 data/registry_docs.json (cache/patram_registry_*.jsonl). The project's own gate compares reading A with reading B. Then number, date,
 action and drugs are compared with the registry's lines of that order. Every order ends in one of four groups:
 
@@ -198,7 +198,7 @@ def report(docs, answers, by_order, thresholds):
             out["differences" if r["group"] == "differ" else "unsure"].append(row)
             if r["group"] == "not_sure":
                 out["not_sure_because"].update({c for x in r["fields"] for c in codes({"reasons": x["why"].split("; ")})})
-    out["not_sure_because"] = dict(out["not_sure_because"].most_common())
+    out["not_sure_because"] = dict(sorted(out["not_sure_because"].items(), key=lambda x: (-x[1], x[0])))
     return dict(answers=count_answers(single), **out)
 
 
@@ -224,7 +224,7 @@ def table(res):
         else:
             single.update(n)
     out += [row("single files", single)] if single else []
-    out += [row("all orders that code read from text", res), row("old orders that exist only as pictures", res["old_orders"])]
+    out += [row("all orders that code read from text", res), row("old scanned orders", res["old_orders"])]
     for name, r in (("text", res), ("old", res["old_orders"])):
         n = r["answers"]["all"]
         out.append(f"answers ({name}): {n['compared']} compared, {n['patram_other']} of Patram's own are another value; "

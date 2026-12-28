@@ -57,7 +57,7 @@ def test_the_readme_gives_the_counted_numbers():
     for words in (f"{SAVED['read']} more orders", f"Of {n(a['compared'])} answers the checks accepted {n(a['accepted'])}, and none of them differs",
                   f"held back {n(a['held'])}: {a['held'] - a['held_same']} did differ, {a['held_same']} were the same",
                   f"{drugs['accepted']} of {drugs['compared']} were accepted",
-                  f"On {old['read']} old orders that exist only as pictures, {old['answers']['all']['accepted_other']} of {old['answers']['all']['accepted']} accepted"):
+                  f"On {old['read']} old scanned orders, {old['answers']['all']['accepted_other']} of {old['answers']['all']['accepted']} accepted"):
         assert words in text, words
     assert a["accepted_other"] == 0 and a["patram_other"] == a["held"] - a["held_same"]
     assert {f for f in cw.FIELDS if old["answers"][f]["accepted_other"]} == {"action"}

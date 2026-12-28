@@ -15655,9 +15655,9 @@
    "low_probability": 5,
    "ban_without_drug": 1,
    "dates_out_of_order": 1,
-   "weekday_differs": 1,
+   "no_registry_line": 1,
    "readings_differ": 1,
-   "no_registry_line": 1
+   "weekday_differs": 1
   },
   "by_pdf": {
    "2012-Jun-07_DR_G_S_R_433_E_dt_07_06_2012_Amendment_to_GSR_577E_Addition_of_prohibi.pdf": {

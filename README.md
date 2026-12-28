@@ -9,6 +9,8 @@ and any day, on a phone with no network, in Hindi or English.
 
 Patram Innovision Hackathon 2026, **Track 3: zero silent errors.**
 
+**[Try it](https://paras-lehana.github.io/rokpatra/)** · [Film, 2:45](https://paras-lehana.github.io/rokpatra/video/) · [Write-up, 2 pages](https://paras-lehana.github.io/rokpatra/write-up.pdf) · [Slides](https://paras-lehana.github.io/rokpatra/slides.pdf) · Results again: `python evaluate.py`
+
 | | |
 |---|---|
 | ![The phone app answering in Hindi](site/media/phone-hi.webp) | ![A shop poster in Hindi](site/media/poster-hi.webp) |
@@ -64,16 +66,17 @@ On 40 test documents with 320 fields, RokPatra accepted 209 fields, 3 of them wr
 |---|---:|---:|---:|---:|
 | The PDF's own text | 224 of 320 | 89.7% | 7.2 (23) | 96 |
 | Tesseract, ordinary OCR | 320 of 320 | 80.0% | 20.0 (64) | 0 |
-| Patram, everything accepted | 320 of 320 | 81.3% | 18.8 (60) | 0 |
+| Patram, everything accepted | 320 of 320 | 81.2% | 18.8 (60) | 0 |
 | Patram, blanks left out | 281 of 320 | 79.7% | 17.8 (57) | 39 |
 | **RokPatra: two readings and code** | 209 of 320 | 98.6% | 0.9 (3) | 111 |
 
 - Real scans: 66 of 112 fields accepted, 1 wrong. Pages with a text layer: 143 of 208, 2 wrong.
 - If one reading of Patram may also answer only 209 fields, the ones it is surest of, 8 are wrong. With ours it is 3.
+- What each part is worth: without the second reading 236 fields are accepted and 14 are wrong. Without the limit on how sure the model is, 235 and 6. With both, 209 and 3.
 - On 70 damaged copies (560 fields) ours accepted 303, 11 of them wrong. Patram alone gave 147 wrong values. At the same share the model's own certainty does just as well: 11 wrong.
 - On 150 questions of the public RealDoc-Bench ours accepted 53, 8 of them wrong; Patram alone gave 53 wrong answers. The comparison is our own, so this is not a leaderboard score.
 
-All tables, by field and by kind of page: [`results/tables.md`](results/tables.md). Rules, pages and gold answers were frozen at 07:19 IST on 28 December 2026, before Patram read a test page. One line was changed at 09:29, when the answers were already saved: scoring had stopped on a day that Tesseract wrote as "L0". No answer of Patram is touched ([`data/hashes.json`](data/hashes.json), last lines). Threshold 0.7.
+All tables, by field and by kind of page: [`results/tables.md`](results/tables.md). It lists the two test sets one after the other; the totals for all 40 documents are in [`results/summary.json`](results/summary.json) under `both_tests` and `same_share`. Rules, pages and gold answers were frozen at 07:19 IST on 28 December 2026, before Patram read a test page. One line was changed at 09:29, when the answers were already saved: scoring had stopped on a day that Tesseract wrote as "L0". No answer of Patram is touched ([`data/hashes.json`](data/hashes.json), last lines). Threshold 0.7.
 <!-- results:end -->
 
 <!-- witness:start -->
@@ -82,9 +85,9 @@ which plain code had made from the text inside the PDFs. Of 2,310 answers the ch
 Read it with its limits:
 - 568 of the 579 orders come from four gazette files that our code was written on, and their wording repeats. The pictures are clean. The same code reads the PDF text and sorts Patram's second reading.
 - The other four fields are not compared. The three wrong answers of the test were in those. Of the medicine answers, 248 of 573 were accepted. Spellings and salts are brought to one name first, and dosage forms are not compared.
-- On 34 old orders that exist only as pictures, 5 of 71 accepted answers differ, all on whether an order "amends" or "prohibits".
+- On 34 old scanned orders, 5 of 71 accepted answers differ, all on whether an order "amends" or "prohibits".
 
-An AI reader then went through all 116 orders with a difference, with the PDF text and, where needed, the page picture. It found no wrong number, order date, action or medicine in the registry, but one wrong start day (G.S.R. 795(E) of 2018), now corrected.
+An AI reader then went through all 116 orders where at least one of the two readings gave another value, with the PDF text and, where needed, the page picture. It found no wrong number, order date, action or medicine in the registry, but one wrong start day (G.S.R. 795(E) of 2018), now corrected.
 No line of the registry rests on Patram alone. `python scripts/compare_witness.py` counts again from the saved answers, and [`results/witness.json`](results/witness.json) lists every difference.
 <!-- witness:end -->
 
@@ -92,7 +95,7 @@ Every answer of the test, one mark each (`python scripts/draw_answers.py` draws 
 
 ![All 320 answers. Above, Patram alone: 60 wrong. Below, RokPatra: 209 accepted, 3 of them wrong, 111 to a person or left empty.](results/answers.svg)
 
-Run it yourself. It replays the saved model answers and needs no graphics card and no network. It stops if a page, a gold answer, a benchmark
+Run it yourself. It replays the saved model answers and needs no graphics card, no network and no extra packages, only Python 3.12. It stops if a page, a gold answer, a benchmark
 question, a prompt, the threshold or the code that decides has changed since the freeze, and it stops if an answer is missing:
 
 ```
@@ -108,7 +111,7 @@ It writes `results/tables.md`, `results/errors.csv` (every wrong value that was 
 - Public benchmark: 150 questions drawn from [RealDoc-Bench](https://huggingface.co/datasets/Extend-AI/RealDoc-Bench) with a fixed seed, one per document, half of them scanned forms. Patram gets the question and the answer format that the benchmark prints with it. Every value is compared, and every digit and every word counts. The comparison is our own, so this is not a leaderboard score.
 - The gold answers were written by two AI readers that did not see Patram's answers. One read the
   page pictures for all 40; the other read pictures for the scans and the PDF's own text for the 26 others, which favours the PDF-text baseline there.
-  They agreed on 306 of 320 fields, and a third settled the rest. **No person has checked them yet.**
+  They agreed on 306 of 320 fields, and a third settled the rest. **No person has checked them yet.** The AI readers were Claude Opus 5.6 by Anthropic ([more](#models-data-and-thanks)).
 - Compared with: the PDF's own text, Tesseract, Patram's first reading accepted in full, after the same tidying our system uses, and that reading accepted except where it leaves a field empty or says it cannot read it. In the first three a blank counts as the answer "not stated".
 - The comparison we name before the test is **ours against accepting everything**: silent errors per 100 fields, our system against Patram's first reading accepted in full, on each of the two test sets. All other comparisons are extra.
 
@@ -144,7 +147,7 @@ python -m server                     # the site, the app, every room, the API an
 | Regulator | What is in force, and what waits for a person? | `work/registry/` and the review desk in `desk/` |
 | Software, AI assistants | The status with its source | API at `/api/docs/`, feeds, open data, and `rokpatra_mcp.py` |
 
-The registry holds <!-- n:entries -->778<!-- /n --> medicines and combinations, from <!-- n:orders -->1,012<!-- /n --> orders read in the gazette itself, two of them still drafts. CDSCO's gazette
+The registry holds <!-- n:entries -->778<!-- /n --> medicines and combinations, nearly all from <!-- n:orders -->1,012<!-- /n --> orders read in the gazette itself (two of them still drafts) and 19 from CDSCO's own lists. CDSCO's gazette
 page was checked up to its file of <!-- n:until -->4 December 2026<!-- /n -->. Every line says who read it: plain code from the clean text of the PDF (<!-- n:code -->969<!-- /n --> lines), an AI reader
 that is not Patram from pictures of old pages (<!-- n:ai -->88<!-- /n -->), CDSCO's own lists where we hold no page (<!-- n:list -->24<!-- /n -->), court decisions (<!-- n:court -->25<!-- /n -->), and Patram (<!-- n:patram -->0<!-- /n -->). <!-- n:pending -->18<!-- /n --> lines were
 read once, by that AI reader, and wait for a second reading.
@@ -185,7 +188,7 @@ Node), and [every mistake is listed](results/voice_names/score.txt).
 - **CDSCO's list is not always what the page prints, and we had copied it.** We compared 73 of its first 78 rows with the gazette pages. Four name another order, one gives another day and eight use other words. Thirteen have a later start day that the list does not give, and for two more only the sale stopped later. Fifteen leave out "for human use", and we had marked their 18 entries as covering animals too. These 73 rows now follow the page. For the other five we hold no page. The day of one of them, G.S.R. 405(E), is 1999 and not 1996: two later gazettes print it. Where the order or the day differs, the entry says so. Where the words differ, the note in `registry/events.jsonl` gives the words of the list.
 - **The gazette contradicts itself.** S.O. 4543(E) of 2018 names a codeine cough syrup in Hindi and on CDSCO's list, but its English sentence prints another product. Our first lookup hid that ban. Both products are now listed, with an open question for a person.
 <!-- failures:start -->
-- **Three wrong values got through on the 40 test documents, all for the same reason.** The order first retells an older order, and both readings took a fact of the older one as a fact of the new one: G.S.R. 498(E) of 2014 and S.O. 3284(E) of 2024 (the order they act on), G.S.R. 418(E) of 2011 (the section of the law). Two readings by one model can share a mistake. We did not change a rule after seeing this.
+- **Three wrong values got through on the 40 test documents, all for the same reason.** The order first retells an older order, and both readings took a fact of the older one as a fact of the new one: G.S.R. 498(E) of 2014 and S.O. 3284(E) of 2024 (the order they act on), G.S.R. 418(E) of 2011 (the section of the law). Two readings by one model can share a mistake. We did not change a rule after seeing this. On S.O. 3284(E) our own registry does link S.O. 4706(E), the older ban that a court had set aside for this mix. The answer key says "not stated", because the new order does not change the older one, so we count the answer as wrong.
 - **The drug list mostly goes to a person.** It is the field that matters most, and it was accepted on only 7 of 40 documents. All 7 were right. Patram's first reading had it right on 28, but the checks could not tell which 28. No test document was accepted in full, and of the 111 fields that were not accepted 54 were right already. Today this saves typing, not checking.
 - **On damaged pages the second reading did not help more than the model's own certainty.** Both let 11 wrong values through at the same share. Nine of our 11 come from two documents. In one of them the gazette misprints "Primerose", and both readings quietly corrected it to "Primrose".
 - **On the public questions ours is careful, not strong.** It accepted only 53 of 150, and 8 of those were wrong.
@@ -209,6 +212,7 @@ judgment, and the answer for the day of a bill can differ from the answer today.
 | `scripts/` | Building the registry, the static copy, the releases, and watching CDSCO's site for new files |
 
 ```
+pip install -r requirements.txt               # what the tests need
 python -m pytest -q                           # Python tests
 node --test "tests/app/*.test.mjs"            # the same lookup cases in the phone's own code
 python serve.py --write-queue                 # writes the list of the review desk, needed before the next line
@@ -219,6 +223,7 @@ python scripts/watch_gazette.py --fetch       # look for new and silently replac
 ## Models, data and thanks
 
 - **Patram 1.5**, **Shrutam-2** and **Sooktam 2** by [BharatGen](https://bharatgen.com/). Patram reads the pages, Sooktam 2 speaks the recorded sentences of the app, and Shrutam-2 checked those clips in the Indian languages (openai/whisper-small checked the English ones). The weights are not in this repository; get them from the model pages under their terms. The model revision we used is in `kaggle/run_patram.py`.
+- **AI readers.** The gold answers and 88 lines of the registry (old scans) were read by Claude Opus 5.6 by Anthropic, which also helped to write the code. It is not an open model. It is no part of the Patram pipeline that is tested here, and the product runs without it.
 - Gazette pages are public documents from [CDSCO](https://cdsco.gov.in/) and the [e-Gazette](https://egazette.gov.in/). Every order links to its official file. A few court steps rest on a news report or a copy, and say so.
 - Sample stock lists and packs are made up. There is no patient data in this repository.
 - Font: Eczar, SIL Open Font License.

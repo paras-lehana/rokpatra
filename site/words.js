@@ -7,15 +7,15 @@ export const READY = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18
 export const N = {
   en: {
     fresh: 'Data up to {covers}. English and Hindi. The check works without a network once you have opened it.',
-    lines: 'In the registry today: {text} lines read by plain code from clean text in newer gazettes, {ai} read from old page pictures by an AI reader, {list} from official lists, {court} on court decisions, {patram} read by Patram, and {pending} old scans that wait for a second reading. Every line says which.',
-    lines0: 'In the registry today: {text} lines read by plain code from clean text in newer gazettes, {ai} read from old page pictures by an AI reader, {list} from official lists and {court} on court decisions. {pending} old scans wait for a second reading. Every line says which.',
+    lines: 'In the registry today: {text} lines read by plain code from clean text in newer gazettes, {ai} read from old page pictures by an AI reader, {list} from official lists, {court} on court decisions, {patram} read by Patram, and {pending} from old scans that wait for a second reading. Every line says which.',
+    lines0: 'In the registry today: {text} lines read by plain code from clean text in newer gazettes, {ai} read from old page pictures by an AI reader, {list} from official lists and {court} on court decisions. {pending} more lines from old scans wait for a second reading. Every line says which.',
     l6t: 'This data runs up to {covers}. Every answer carries that date.',
     a2: 'No. It means the name was not found in the {sources} orders we have read, up to {covers}. A newer order may exist, or the mix may never have been licensed. Ask a pharmacist.',
   },
   hi: {
     fresh: '{covers} तक का डेटा। हिंदी और अंग्रेज़ी में। जाँच एक बार खोलने के बाद बिना नेटवर्क के भी चलती है।',
-    lines: 'आज रजिस्टर में: नए राजपत्रों के साफ़ पाठ से कोड की पढ़ी {text} पंक्तियाँ, पुराने पन्नों के चित्र से AI रीडर की पढ़ी {ai}, सरकारी सूचियों से {list}, अदालती फ़ैसलों की {court}, Patram की पढ़ी {patram}, और {pending} पुराने स्कैन, जिन्हें दूसरी बार पढ़ना बाक़ी है। हर पंक्ति पर लिखा है कि वह कहाँ से आई।',
-    lines0: 'आज रजिस्टर में: नए राजपत्रों के साफ़ पाठ से कोड की पढ़ी {text} पंक्तियाँ, पुराने पन्नों के चित्र से AI रीडर की पढ़ी {ai}, सरकारी सूचियों से {list} और अदालती फ़ैसलों की {court}। {pending} पुराने स्कैन हैं, जिन्हें दूसरी बार पढ़ना बाक़ी है। हर पंक्ति पर लिखा है कि वह कहाँ से आई।',
+    lines: 'आज रजिस्टर में: नए राजपत्रों के साफ़ पाठ से कोड की पढ़ी {text} पंक्तियाँ, पुराने पन्नों के चित्र से AI रीडर की पढ़ी {ai}, सरकारी सूचियों से {list}, अदालती फ़ैसलों की {court}, Patram की पढ़ी {patram}, और पुराने स्कैन की {pending}, जिन्हें दूसरी बार पढ़ना बाक़ी है। हर पंक्ति पर लिखा है कि वह कहाँ से आई।',
+    lines0: 'आज रजिस्टर में: नए राजपत्रों के साफ़ पाठ से कोड की पढ़ी {text} पंक्तियाँ, पुराने पन्नों के चित्र से AI रीडर की पढ़ी {ai}, सरकारी सूचियों से {list} और अदालती फ़ैसलों की {court}। पुराने स्कैन की {pending} पंक्तियाँ और हैं, जिन्हें दूसरी बार पढ़ना बाक़ी है। हर पंक्ति पर लिखा है कि वह कहाँ से आई।',
     l6t: 'यह डेटा {covers} तक का है। हर जवाब पर यह तारीख़ लिखी रहती है।',
     a2: 'नहीं। इसका मतलब है कि {covers} तक हमारे पढ़े {sources} आदेशों में यह नाम नहीं मिला। हो सकता है नया आदेश आया हो, या इस मेल को कभी लाइसेंस ही न मिला हो। फ़ार्मासिस्ट से पूछें।',
   },
@@ -50,11 +50,11 @@ export const HI = {
   fiveEnd: 'Metformin 500 mg हो तो जवाब बदल जाता है: रोक नहीं, शर्त। इसीलिए जाँच में मात्रा पूछी जाती है।', fiveEndA: 'S.O. 4711(E) देखें',
 
   howH: 'पन्ने से जवाब तक', altScan: '29 दिसंबर 2025 का राजपत्र आदेश S.O. 6091(E): 100 mg से ज़्यादा nimesulide वाली, मुँह से ली जाने वाली, तुरंत असर वाली सभी दवाओं पर रोक', scanSrc: 'S.O. 6091(E), 29 दिसंबर 2025, पन्ना 2',
-  how1H: 'Patram 1.5 तस्वीर को दो बार पढ़ता है', how1P: 'एक बार आठ बातें भरने के लिए: संख्या, तारीख़ें, धारा, कार्रवाई, दवाएँ, दायरा और वे पुराने आदेश जिन्हें यह बदलता है। दूसरी बार आदेश को शब्द-दर-शब्द उतारने के लिए।',
+  how1H: 'Patram 1.5 तस्वीर को दो बार पढ़ता है', how1P: 'एक बार आठ बातें भरने के लिए: संख्या, तारीख़ें, धारा, कार्रवाई, दवाएँ, दायरा और वे पुराने आदेश जिन्हें यह बदलता है। दूसरी बार आदेश के मुख्य हिस्से शब्द-दर-शब्द उतारने के लिए।',
   how2H: 'कोड दोनों पाठों का मिलान करता है', how2P: 'एक बार पढ़ना काफ़ी क्यों नहीं है, यह देखिए। यह आदेश 100 mg से ज़्यादा nimesulide पर रोक लगाता है। हमारी आख़िरी जाँच में Patram ने यह पन्ना दो बार पढ़ा:',
   cmpA: 'पहला पाठ', cmpB: 'दूसरा पाठ', cmp1: 'संख्या', cmp2: 'दवा', cmpEnd: 'दोनों अलग हैं, इसलिए किसी व्यक्ति से पूछा जाता है। मॉडल को अपने पहले जवाब पर 76% भरोसा था, और वही जवाब ग़लत था।',
   tH: 'अलग रखे 40 आदेशों पर जाँच', t1n: '320 में से 209', t1: 'जवाब स्वीकार हुए, उनमें 3 ग़लत', t2: 'किसी व्यक्ति के पास गए या खाली छोड़े, अंदाज़ा नहीं लगाया', t3: 'ग़लत जवाब होते, अगर एक ही पाठ पर भरोसा करते',
-  tEnd: 'दवाओं की सूची सबसे मुश्किल हिस्सा है। 40 में से 33 आदेशों में वह अब भी किसी व्यक्ति के पास जाती है।',
+  tEnd: 'दवाओं की सूची सबसे मुश्किल हिस्सा है। 40 में से 33 आदेशों में वह अब भी स्वीकार नहीं होती: 29 किसी व्यक्ति के पास जाती हैं और 4 खाली रहती हैं।',
   how3H: 'फिर तीन में से एक बात होती है',
   p1: 'स्वीकार', p1t: 'दोनों पाठ एक जैसे हैं और जानकारी सही रूप में है।', p2: 'किसी व्यक्ति से पूछें', p2t: 'पाठ अलग हैं, या मॉडल को भरोसा कम था। पंक्ति पर निशान रहता है और उसकी जाँच बाक़ी रहती है।', p3: 'खाली छोड़ें', p3t: 'पन्ने पर यह लिखा नहीं है, या पढ़ा नहीं जा सका। हम अंदाज़ा नहीं लगाते।',
   lines: 'नए राजपत्रों में साफ़ पाठ होता है, इसलिए उन्हें साधारण कोड पढ़ लेता है। रजिस्टर की हर पंक्ति पर लिखा है कि वह कैसे पढ़ी गई।',

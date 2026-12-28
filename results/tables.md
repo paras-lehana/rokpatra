@@ -11,6 +11,7 @@ Made by `python evaluate.py` from saved model output. Data frozen 2026-12-28T09:
 - Gold answers: 18 documents by one AI reader, checked by a second; 40 documents by two AI readers, settled by a third.
 - Critical fields: notification_no, action, drugs, scope, acts_on.
 - Remark: baseline B1 uses ocr_x2, the setting with most fields right on the development documents (ocr: 125, ocr_x2: 127).
+- 1210 saved answers belong to documents outside data/docset.json and data/public_items.jsonl and are not scored.
 
 ## Test set 1: real scans
 
