@@ -9,7 +9,7 @@ and any day, on a phone with no network, in Hindi or English.
 
 Patram Innovision Hackathon 2026, **Track 3: zero silent errors.**
 
-**[Try it](https://paras-lehana.github.io/rokpatra/)** · [Film, 2:45](https://paras-lehana.github.io/rokpatra/video/) · [Write-up, 2 pages](https://paras-lehana.github.io/rokpatra/write-up.pdf) · [Slides](https://paras-lehana.github.io/rokpatra/slides.pdf) · Results again: `python evaluate.py`
+**[Try it](https://paras-lehana.github.io/rokpatra/)** · [Film, 3:00](https://paras-lehana.github.io/rokpatra/video/) · [Write-up, 2 pages](https://paras-lehana.github.io/rokpatra/write-up.pdf) · [Slides](https://paras-lehana.github.io/rokpatra/slides.pdf) · Results again: `python evaluate.py`
 
 | | |
 |---|---|
