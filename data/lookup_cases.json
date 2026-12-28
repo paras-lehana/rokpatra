@@ -3539,6 +3539,156 @@
     ]
    },
    "why": "How old and how long cannot be told apart, so the age is asked."
+  },
+  {
+   "id": "not-for-veterinary-use",
+   "query": "diclofenac 75 mg injection not for veterinary use",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "G.S.R. 558(E)|2015-07-17",
+    "ask": []
+   },
+   "why": "These words stand on packs for people."
+  },
+  {
+   "id": "not-for-animal-use",
+   "query": "diclofenac 75 mg injection (not for animal use)",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "G.S.R. 558(E)|2015-07-17",
+    "ask": []
+   },
+   "why": "The same in other words."
+  },
+  {
+   "id": "non-veterinary",
+   "query": "diclofenac 75 mg injection non-veterinary",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "G.S.R. 558(E)|2015-07-17",
+    "ask": []
+   },
+   "why": "The same in one word."
+  },
+  {
+   "id": "not-for-animals-hindi",
+   "query": "diclofenac 75 mg injection पशुओं के लिए नहीं",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "G.S.R. 558(E)|2015-07-17",
+    "ask": []
+   },
+   "why": "The same in Hindi."
+  },
+  {
+   "id": "not-for-veterinary-use-prohibited",
+   "query": "cefadroxil + probenecid tablet not for veterinary use",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3082(E)|2026-06-11",
+    "ask": []
+   },
+   "why": "An order for people stays an order for this product."
+  },
+  {
+   "id": "not-for-human-use",
+   "query": "diclofenac 75 mg injection not for human use",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 499(E)|2008-07-04",
+    "ask": []
+   },
+   "why": "The other way round: a pack for animals."
+  },
+  {
+   "id": "vet-company",
+   "query": "diclofenac 75 mg injection Vet Pharma Ltd",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "G.S.R. 558(E)|2015-07-17"
+   },
+   "why": "The name of a company is no animal."
+  },
+  {
+   "id": "bull-brand",
+   "query": "nimesulide 200 mg tablet bull brand",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29",
+    "ask": []
+   },
+   "why": "The name of a brand is no animal."
+  },
+  {
+   "id": "cat-number",
+   "query": "nimesulide 200 mg tablet CAT 4512",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29",
+    "ask": []
+   },
+   "why": "A catalogue number is no cat."
+  },
+  {
+   "id": "sales-order",
+   "query": "paracetamol 500 mg tablet SO No. 4512",
+   "expect": {
+    "result": "NOT_FOUND"
+   },
+   "why": "A sales order. S.O. 4512(E) is about another medicine, and its ban must not be told for this one."
+  },
+  {
+   "id": "number-of-another-order",
+   "query": "nimesulide 200 mg tablet S.O. 4512(E)",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29",
+    "ask": []
+   },
+   "why": "The medicine is answered, not the order that does not name it."
+  },
+  {
+   "id": "number-and-its-medicine",
+   "query": "S.O. 6091(E) of 29 Dec 2025 nimesulide 200 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29",
+    "ask": []
+   },
+   "why": "The number and a medicine that it names: the order is answered."
+  },
+  {
+   "id": "store-for-years",
+   "query": "nimesulide 100 mg tablet store for 3 years",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask_include": [
+     "age"
+    ]
+   },
+   "why": "How long to keep it is not the age of the patient."
+  },
+  {
+   "id": "sulfate-is-sulphate",
+   "query": "glucosamine + methylsulfonylmethane + sodium borate + copper sulfate + manganese sulfate + vitamin d3",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3425(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "Two spellings of one word."
   }
  ]
 }

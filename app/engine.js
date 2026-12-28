@@ -99,6 +99,14 @@ const FOOD_WORDS = 'food[\\s\\-]+(?:producing\\s+)?animals?|cattle|cows?|calf|ca
   'गाय|भैंस|बकरी|मुर्गी|बछड़ा|मछली|बैल(?:ों)?|सांड|साँड|भे(?:ड\\u093c?|\\u095c)(?:ें|ों)?|मुर्ग(?:ा|े|ों)|सूअर|सुअर', PET_WORDS = 'dogs?|cats?|pupp(?:y|ies)|kittens?|कुत्ता|कुत्ते|बिल्ली';
 const ANIMAL = w(`${FOR}(?:${FOOD_WORDS}|${PET_WORDS}|animals?|veterinary|vet|horses?|camels?|donkeys?|elephants?|rabbits?|pashu(?:on|o)?|jaa?nwar(?:on|o)?|पशु|पशुओं?|जानवर|जानवरों|घो(?:ड\\u093c?|\\u095c)(?:ा|े|ी|ों)|ऊ[ंँ]ट(?:ों)?|गध(?:ा|े|ों)|हाथी)(?:\\s+use)?`);
 const FOOD = w(FOOD_WORDS), PET = w(PET_WORDS);
+// "Not for veterinary use" stands on packs for people, "not for human use" on packs for animals. "Bull brand", "CAT 4512" and "Vet Pharma Ltd" are names, not patients.
+const NOT_FOR_USE = '(?:(?<!or )(?:not|never)\\s+(?:(?:to\\s+be\\s+used|meant|intended|suitable|for\\s+use)\\s+)?(?:(?:for|in|on)\\s+)?(?:the\\s+)?|non[\\s\\-]*)';
+const PATIENTS = [[`${NOT_FOR_USE}(?:vet(?:erinary)?|animals?)(?:\\s+(?:use|purposes?))?|no\\s+(?:vet(?:erinary)?|animals?)\\s+use|(?:पशु|पशुओं|जानवर|जानवरों)\\s+के\\s+लिए\\s+नहीं|(?:pashu(?:on|o)?|jaa?nwar(?:on|o)?)\\s+ke\\s+liye\\s+nahin?`, ' human '],
+  [`${NOT_FOR_USE}(?:humans?|people|persons?)(?:\\s+(?:use|consumption|beings?))*|no\\s+human\\s+use|(?:इंसान|इंसानों|मनुष्य|मनुष्यों|मानव)\\s+के\\s+लिए\\s+नहीं|insa+n(?:on|o)?\\s+ke\\s+liye\\s+nahin?`, ' animal '],
+  [`(?:${FOOD_WORDS}|${PET_WORDS}|horses?|camels?|elephants?|हाथी)\\s+(?:brand|marka|chha+p|ब्रांड|मार्का|छाप)|cat\\.?\\s*(?:(?:no\\.?|number|#)\\s*[0-9]+|[0-9]{3,6})(?!\\s*(?:%|mg|mcg|gm?|ml|iu|kg))|`
+    + 'vet(?:erinary)?\\s+(?:pharma(?:ceuticals?)?|labs?|laborator(?:y|ies)|biotech|life\\s?sciences?|health\\s?care|remedies)(?:\\s+(?:pvt|private|ltd|limited|india|co)\\.?)*', ' ']].map(([p, plain]) => [new RegExp(w(p).source, 'giu'), plain]);
+/** The text with "human" for "not for veterinary use" and "animal" for "not for human use", and without animals that are only part of a brand, a company or a code. */
+export const patients = text => PATIENTS.reduce((s, [rx, plain]) => s.replace(rx, plain), text);
 const PER_5_ML = /(?:\/|\bper)\s*5\s*ml\b/gi;                      // one spoon: the way the orders print liquid strengths
 const PER_ML = /\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:\/|per)\s*(?:\d+(?:\.\d+)?\s*)?ml\b/gi;   // cannot be compared, so the strength stays open
 const perVolume = text => text.replace(PER_5_ML, ' ').replace(PER_ML, ' ');
@@ -132,12 +140,17 @@ const TB = w('tb|t\\.b\\.|tuberculosis|tubercular|टीबी|टी\\.?\\s?ब
 const TEST = w('tests?|testing|rdts?|diagnostics?|diagnosis|sero[\\s\\-]?diagnostics?|serological|serology|elisa|जांच|जाँच|टेस्ट');
 const SERO = w('sero[\\s\\-]?diagnostics?|serological|serology|antibod(?:y|ies)|igg|igm|एंटीबॉडी|एंटीबाडी');
 const KIT_REST = w('kits?|rapid|cards?|strips?|devices?|blood|serum|based|detecting|detection|routine|commercial|antigens?|pf|pv|pan|ag|ab|on|for|of|the|or|किट|रैपिड|खून|ब्लड|ip|bp|usp');
-const NUMBER = new RegExp(B + '(?:(g\\.?\\s?s\\.?\\s?r|सा\\.?\\s?का\\.?\\s?नि|जी\\.?\\s?एस\\.?\\s?आर)|s\\.?\\s?o|का\\.?\\s?आ|एस\\.?\\s?ओ)\\.?\\s*(?:no\\.?|number|सं\\.?)?\\s*(\\d{1,5})\\s*(?:\\(\\s*(?:e|अ|ई)\\s*\\))?(?=[\\s,.;)]|$)', 'iu');      // the Hindi half prints सा.का.नि. and का.आ.
+// The Hindi half prints सा.का.नि. and का.आ. "SO-4711(E)" and "so4711e" are the same number, and "so 10 strips" is none.
+export const NUMBER = new RegExp(B + '(?:(g\\.?\\s?s\\.?\\s?r|सा\\.?\\s?का\\.?\\s?नि|जी\\.?\\s?एस\\.?\\s?आर)|s\\.?\\s?o|का\\.?\\s?आ|एस\\.?\\s?ओ)\\.?\\s*(?:no\\.?|number|संख्या|सं\\.?)?\\s*[\\-–:]?\\s*(\\d{1,5})(?:\\s*\\(?\\s*(?:e|अ|ई)\\s*\\)?|'
+  + '(?!\\s*(?:%|(?:mg|mcg|gm?|ml|iu|kg|units?|tab(?:let)?s?|cap(?:sule)?s?|strips?|box(?:es)?|packs?|packets?|nos|pcs|pieces?|bottles?|vials?|sachets?|goli(?:ya+n?)?|times|days?|months?|years?|yrs?|गोली|गोलियां|गोलियाँ|पत्ते|डिब्बे|दिन|महीने|साल)(?![a-z\\u0900-\\u097F])))\\s*)(?=[\\s,.;)]|$)', 'iu');
+/** "का०आ०": the sign for a shortened word, typed as a zero. */
+export const signs = text => text.replace(/(?<=[\u0904-\u0963])०(?![०-९0-9])/g, '.');
 const YEAR = /(?<!\d)((?:19|20)\d\d)(?!\d)/;
 const DOSE_PACK = w('(?:single|multi(?:ple)?|unit)[\\s\\-]*(?:unit[\\s\\-]+)?(?:dose|use)(?:[\\s\\-]*(?:packs?|packing|containers?|units?))?');      // words for the size of a pack, never a name
 export const withoutDosePack = text => text.replace(all(DOSE_PACK), ' ');
-const PACK = w('(?:(?:mrp|price|rate)\\s*:?\\s*)?(?:rs\\.?|inr|₹)\\s*[0-9]+(?:,[0-9]{2,3})*(?:\\.[0-9]+)?(?:\\s*/-)?|mrp\\s*:?\\s*[0-9]+(?:\\.[0-9]+)?|'      // "MRP Rs. 45", "strip of 10", "x 10", "10's"
-  + '(?:(?:strips?|packs?|box(?:es)?|blisters?)\\s+of\\s+|(?:[0-9]{1,4}\\s*)?x\\s*)[0-9]{1,4}(?:\\s*x\\s*[0-9]{1,4})?(?![0-9.,]*\\s*(?:%|[µμg]|m(?!rp|f[gd])|i\\.?u|units?|sp\\b|मि|एम|माइ))|[0-9]{1,4}\\s*[\'’]\\s*s');
+const COSTS = '(?:m\\.?r\\.?p|prices?|cost|rate|कीमत|दाम|मूल्य|ki+mat|ke+mat|da+m)', RUPEES = '(?:rs\\.?|inr|rupees?|rupa?ye|₹|रु\\.?|रुपये|रुपए|रुपया)', SUM = '[0-9]+(?:,[0-9]{2,3})*(?:\\.[0-9]+)?(?![./\\-]?[0-9])';
+const PACK = w(`(?:${COSTS}(?:\\s|[.:=(\\-])*)?${RUPEES}(?:\\s|[):=\\-])*${SUM}(?:\\s*/-)?|${COSTS}(?:\\s|[.:=\\-])*${SUM}(?!\\s*(?:%|(?:mg|mcg|gm?|ml|iu|days?|weeks?|months?|years?|yrs?)(?![a-z])))(?:\\s*(?:/-|${RUPEES}))?|${SUM}\\s*(?:/-|${RUPEES})|`      // "MRP Rs. 45", "price 45", "strip of 10", "x 10", "10's"
+  + '(?:(?:strips?|packs?|box(?:es)?|blisters?|cartons?|packets?|bottles?|jars?)\\s+of\\s+|(?:[0-9]{1,4}\\s*)?x\\s*)[0-9]{1,4}(?:\\s*x\\s*[0-9]{1,4})?(?![0-9.,]*\\s*(?:%|[µμg]|m(?!rp|f[gd])|i\\.?u|units?|sp\\b|मि|एम|माइ))|[0-9]{1,4}\\s*[\'’]\\s*s');
 export const withoutPack = text => text.replace(all(PACK), ' ');
 const LABEL = /\b(?:(?:each\s+(?:\d+\s*(?:ml|gm?)\s+)?(?:of\s+)?)?contains?|composition)\b\s*:?|\bexcipients?\b(?:\s*q\.?\s*s\b\.?)?/gi;   // pack words
 const ORAL = ['tablet', 'capsule', 'syrup', 'suspension', 'oral liquid', 'tonic', 'oral'];
@@ -181,8 +194,9 @@ const AGE_UNDER = rx(r`${B}${UNDER}\s+${AGE_N}${NO_AMOUNT}(?!\s*(?:orders?|condi
 const HAS_AMOUNT = rx(r`[0-9]\s*(?:%|(?:mg|mgs|mcg|µg|μg|ug|gm?|gms|grams?|iu|एमजी|मिग्रा)${E})`);
 const GROWN = r`adults?|वयस्क|ब${DOTTED.ड}े`, LITTLE = r`${BABY}|toddlers?`, JOIN = r`\s*(?:and|or|&|,|/|और|या|aur|ya)\s*`;
 const BABY_ONLY = w(`(${BABY})|toddlers?`), WITH_BABY = w(`(?:${KID}|${GROWN})${JOIN}(?:${LITTLE})|(?:${LITTLE})${JOIN}(?:${KID}|${GROWN})`);
-const NO_AGE_BEFORE = rx(r`\s*${B}(?:best\s+before|use\s+(?:before|within)|shelf[\s-]+life|expir(?:y|es)|exp|valid(?:ity)?|within|warranty|last|past|previous)${E}[^0-9]{0,12}$`);
-const NO_AGE_AFTER = rx(r`^\s*(?:ago|back|from\s+(?:the\s+)?(?:date|day|mfg|manufactur|packing)|पहले|pehle)`);
+const NO_AGE_BEFORE = rx(r`\s*${B}(?:best\s+before|use\s+(?:before|within)|shelf(?:[\s-]+life)?|expir(?:y|es)|exp|valid(?:ity)?|within|warranty|stor(?:e|ed|age)|last|past|previous)${E}[^0-9]{0,12}$`);
+const NO_AGE_AFTER = rx(r`^[\s,-]*(?:ago|back|from\s+(?:the\s+)?(?:date|day|mfg|manufactur|packing)|पहले|pehle|`                 // the age of the stock, not of the patient
+  + r`(?:stock|expiry|exp|shelf|left(?!\s+(?:ear|eye|leg|knee|hand|arm|foot|side|shoulder))|remaining|warranty|valid(?:ity)?|to\s+expir[ey]|पुरान[ाेी]|purana|purane|purani|बचे|बाकी|बाक़ी)${E})`);
 const NOT_FOR = rx(r`${B}(?:not|never|except|avoid)${E}[^.;:]{0,40}$`);            // "not for children below 12", copied from a label, is no age of a patient
 
 const counted = (first, step, ...names) => Object.fromEntries(names.flatMap((line, i) => line.split(' ').map(n => [n, first + step * i])));
@@ -265,7 +279,7 @@ export function readAge(text) {
 
 export function parseQuery(query, aliases) {
   const q = typeof query === 'string' ? { text: query } : { ...query };
-  let text = clean(q.text || '').replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x966));
+  let text = signs(clean(q.text || '')).replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x966));
   const out = { number: null, year: null, form: q.form || null, release: q.release || null, coat: q.coat || null, age: q.age ?? null, ages: q.ages ?? null, species: q.species || null,
     animal: q.animal || null, child: false, ingredients: [] };
   const m = NUMBER.exec(text);
@@ -281,7 +295,7 @@ export function parseQuery(query, aliases) {
     return hit;
   };
   let age, ages;
-  [text, age, ages] = readAge(withoutPack(text));
+  [text, age, ages] = readAge(patients(withoutPack(text)));
   if (age !== null) Object.assign(out, { age, ages: null }); else if (ages && out.age === null) out.ages = ages;
   text = perVolume(limits(whole(plainUnits(text)))).replace(all(AND), ' + ').replace(/(?<=[A-Za-z]{4})\s*\/\s*(?=[A-Za-z]{4})/g, ' + ');
   // "for adults & children", "human / cattle", "SR and IR", "drops, tablets": two answers to one question leave the question open.
@@ -463,15 +477,28 @@ const once = make => { const kept = new WeakMap(); return registry => kept.get(r
 const listedNames = once(registry => new Set([...registry.entries.flatMap(e => e.ingredients.map(i => i.name)), ...Object.values(registry.aliases)]));
 export const knownNames = once(registry => new Set([...listedNames(registry), ...Object.entries(TEST_KINDS).flat(), ...Object.values(GROUPS).flatMap(g => [...g])]));
 export const namesVitamin = text => /\bvit|विट/i.test(text);
-/** "b6" in a list of names is vitamin B6, and "sulph" is the older spelling of "sulf". Another spelling of one name, never another name:
+/** "b6" in a list of names is vitamin B6, and "sulph" and "sulf" are two spellings of one word: the orders print both. Another spelling of one name, never another name:
  *  a bare letter is a vitamin only when the list names a vitamin. The K of "diclofenac K" is potassium. */
 export function respelt(name, aliases, known, vitamins = false) {
-  const ways = [name.replaceAll('sulph', 'sulf'), ...((vitamins ? /^(?:[acek]|[bdk][0-9]{1,2})$/ : /^[bdk][0-9]{1,2}$/).test(name) ? [`vitamin ${name}`] : [])].map(x => canonical(x, aliases));
+  const sulf = name.replaceAll('sulph', 'sulf'), ways = [sulf, sulf.replaceAll('sulf', 'sulph'), ...((vitamins ? /^(?:[acek]|[bdk][0-9]{1,2})$/ : /^[bdk][0-9]{1,2}$/).test(name) ? [`vitamin ${name}`] : [])].map(x => canonical(x, aliases));
   return ways.find(x => known.has(x)) ?? name;
 }
 /** parseQuery(), with every name in the spelling of the registry: what check() reads. */
+// The day of an order right behind its number.
+const ITS_DAY = /^[\s.,:/()-]*(?:of|dated?|dt|दिनांक)?[\s.,:/-]*(?:[0-9]{1,2}(?:st|nd|rd|th)?[\s.,/-]*(?:[a-z]{3,9}|[0-9]{1,2})[\s.,/-]+)?(?:19|20)[0-9][0-9](?![0-9])/i;
+/** parseQuery(), but a number beside a medicine that this order does not name is left out: "paracetamol 500 mg tablet SO No. 4512" is a sales order. */
+function readQuery(query, registry, known) {
+  const q = parseQuery(query, registry.aliases);
+  if (!q.number) return q;
+  const ask = typeof query === 'string' ? { text: query } : query, text = signs(clean(ask.text)).replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x966)), m = NUMBER.exec(text);
+  const rest = parseQuery({ ...ask, text: `${text.slice(0, m.index)} ${text.slice(m.index + m[0].length).replace(ITS_DAY, ' ')}` }, registry.aliases);
+  const names = rest.ingredients.map(i => i.name).filter(n => known.has(n));
+  const named = registry.entries.some(e => names.every(n => e.ingredients.some(i => i.name === n)) && numberedIn(e, q.number, q.year));
+  return names.length && !named ? rest : q;
+}
+/** The query as it is typed, with each name spelt as the orders spell it. */
 export function readNames(query, registry, known = knownNames(registry)) {
-  const q = parseQuery(query, registry.aliases), vitamins = q.ingredients.some(i => namesVitamin(i.typed)), odd = query?.odd ?? [];      // odd: words that the caller has read and did not understand
+  const q = readQuery(query, registry, known), vitamins = q.ingredients.some(i => namesVitamin(i.typed)), odd = query?.odd ?? [];      // odd: words that the caller has read and did not understand
   for (const i of q.ingredients) if (!known.has(i.name)) i.name = respelt(i.name, registry.aliases, known, vitamins && !odd.includes(i.typed));
   return q;
 }

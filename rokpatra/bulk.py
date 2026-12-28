@@ -15,7 +15,7 @@ from datetime import date, timedelta
 
 from .drugs import canonical, key, unit_name
 from .events import EFFECT, WHAT
-from .lookup import GROUP_NAMES, TEST_KINDS, _known, check, entry_status, limits_of, numbered_in, parse_query
+from .lookup import GROUP_NAMES, TEST_KINDS, _known, check, entry_status, limits_of, numbered_in, parse_query, read_names
 
 MAX_LINES, MAX_TEXT = 5000, 500
 MAX_SPELLED = 2000              # different unknown names of one list that get close names. A shop's list has a few; a file of 5,000 lines of nonsense has 200,000
@@ -83,7 +83,7 @@ class Lookup:
         return list(dict.fromkeys(to for _, to in sorted((int(far), self.offered[n]) for n, far, _ in near)))[:3]
 
     def check(self, query, on=None, suggest=None):
-        q = parse_query(query, self.registry["aliases"])
+        q = read_names(query, self.registry, self.known)
         names = {i["name"] for i in q["ingredients"]}
         if q["number"]:
             rows = self.by_number.get(q["number"][1], ())
