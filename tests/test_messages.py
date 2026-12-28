@@ -77,3 +77,20 @@ def test_hostile_text():
         r = reply("".join(rnd.choice(alphabet) for _ in range(rnd.randint(0, 200))), REAL)
         assert r["parts"] <= 2 and r["text"][0] not in "=+-@\t" and not NEVER.search(r["text"]), r["text"]
     assert reply("x" * (LONGEST + 1), REAL)["result"] == "TOO_LONG" and reply(None, REAL)["result"] == "HELP"
+
+
+def test_the_first_day_of_an_order_is_never_given_as_its_date():
+    reg = json.loads(json.dumps(REAL))                                          # one order of 2001 that takes force in 2002, as it says itself
+    for e in reg["entries"]:
+        if (e["no"], e["date"]) == ("G.S.R. 170(E)", "2001-03-12"):
+            e["status_since"] = e["chain"][0]["date"] = "2002-01-01"
+            e["chain"][0]["what"] = "Prohibited by G.S.R. 170(E), printed on 2001-03-12"
+    text = "nitrofurantoin + trimethoprim on 1 June 2001"
+    assert "G.S.R. 170(E) of 12 Mar 2001 may cover it, but only from 1 Jan 2002." in reply(text, reg)["text"]
+    assert "G.S.R. 170(E), 12.3.2001, पर 1.1.2002 से लागू।" in reply(text, reg, "hi")["text"]
+    assert reply("G.S.R. 170(E)", reg, on="2001-06-01")["text"].startswith("G.S.R. 170(E) of 12 Mar 2001 had not started on that day.")
+
+
+def test_two_amounts_and_an_open_form_are_asked_for_in_two_parts():
+    r = reply("nimesulide 100/200 mg + paracetamol 325 mg", REAL)               # the amounts are a list here
+    assert r["parts"] <= 2 and r["result"] in ("CONDITIONAL", "SIMILAR", "MATCH")
