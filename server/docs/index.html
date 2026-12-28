@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The orders as data: API, files and feeds | RokPatra</title>
+<meta name="description" content="Check a medicine or a whole list, read any order with its chain, follow the changes, or take the whole registry as a file. Every address with an example and its answer.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f2a6b">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../app/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../app/fonts/eczar-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../ui/tokens.css">
+<link rel="stylesheet" href="../../ui/kit.css">
+<link rel="stylesheet" href="docs.css">
+<script type="module" src="../../ui/shell.js"></script>
+<script type="module" src="docs.js"></script>
+</head>
+<body>
+<rp-shell></rp-shell>
+<main id="main" class="page docs" tabindex="-1">
+  <header class="open">
+    <div>
+      <h1 data-t="h1">The orders as data</h1>
+      <p class="lead" data-t="lead"></p>
+      <p class="small num" id="upto"></p>
+    </div>
+    <div class="acts">
+      <a class="btn main" href="../v1/registry.json" download="rokpatra-registry.json" data-t="takeJson">Registry, JSON</a>
+      <a class="btn" href="../v1/registry.csv" download="rokpatra-registry.csv" data-t="takeCsv">Registry, CSV</a>
+      <a class="btn" href="../../feeds/orders.xml" data-t="feed">Feed of changes</a>
+      <a class="btn" href="../v1/openapi.json">openapi.json</a>
+    </div>
+  </header>
+  <div class="cols">
+    <nav id="toc" class="toc" aria-label="On this page" data-t-label="toc"></nav>
+    <div id="body" aria-live="polite"><p class="small" data-t="loading">Loading the description.</p></div>
+  </div>
+</main>
+<footer class="foot"><p data-t="logs" id="logs" hidden></p><p data-t="who"></p></footer>
+</body>
+</html>
