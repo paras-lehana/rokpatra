@@ -237,7 +237,7 @@ test('a group of medicines, an age in words and a bare M are read as the check p
 
 /* ---------- the answers are the engine's answers ---------- */
 test('every pinned question that fits on one line gets the answer of check()', () => {
-  const cases = JSON.parse(readFileSync(new URL('../../data/lookup_cases.json', import.meta.url), 'utf8')).cases.filter(c => typeof c.query === 'string' && c.query.trim() && !c.on);
+  const cases = JSON.parse(readFileSync(new URL('../../data/lookup_cases.json', import.meta.url), 'utf8')).cases.filter(c => typeof c.query === 'string' && c.query.trim());
   let n = 0;
   for (const { query } of cases) {
     const [x, more] = paste(query);

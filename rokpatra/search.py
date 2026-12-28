@@ -202,7 +202,7 @@ understanding understood undertake unfortunately unhappy uniform union unique un
 vague value variety various vehicle vendor vendors verdict verification version versions victim victims video view views violate violated violation violations virtual visit visited visiting voice voluntary vote wait waited waiting
 walk wanting warn warned waste watch watched weekend welcome well whatever whatsapp whenever wherever whichever whoever wholly wide widely willing window wish wished withdraw withdrawal witness woman women wonder wondering worded
 wording workplace worried worry worse worst worth wrote yard yeah young younger yours yourself dosage dosing as ab du sun amazon flipkart excipient excipients titanium dioxide talc sunset tartrazine erythrosine ponceau lake
-temperature celsius moisture light
+temperature celsius moisture light killer killers
 """).split())
 CLASSES = {"vaccine", "vaccines", "antibiotic", "antibiotics", "steroid", "steroids", "टीका", "टीके"}      # ordinary in a question, an ingredient we cannot name when it is joined to one
 RELEASE = {"sr", "er", "xr", "cr", "pr"}
@@ -325,7 +325,7 @@ def read(text, registry):
                 name = respelt(name, aliases, known)
             if name not in known and {at(i - 1), at(i + n)} & {"+", "&", "with", "plus"}:             # "pain killer + diazepam" names a group; "which pain killer is banned" does not
                 name = next((g for g, rx in _GROUP_WORDS if rx.fullmatch(phrase)), name)
-            if name in known and (len(phrase) > 3 or tokens[i].isupper() or beside or is_number(i + n)):      # "nac" and "cpm" are names beside another one or an amount
+            if name in GROUP_NAMES and n > 1 or name in known and (len(phrase) > 3 or tokens[i].isupper() or beside or is_number(i + n)):      # "nac" and "cpm" are names beside another one or an amount
                 hit = (n, name, phrase)
                 break
         if not hit:

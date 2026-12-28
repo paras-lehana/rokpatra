@@ -1142,6 +1142,511 @@
     ]
    },
    "why": "A name with digits in it is one name."
+  },
+  {
+   "id": "glued-cpm",
+   "text": "Codeine 10mg+CPM4mg syrup 100 ml",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 2398(E)"
+    ]
+   },
+   "why": "The amount is glued to the short name. It was dropped, and codeine alone was \"not found\"."
+  },
+  {
+   "id": "glued-msm",
+   "text": "Glucosamine 500mg + MSM250mg",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 239(E)"
+    ]
+   },
+   "why": "The same with MSM250mg."
+  },
+  {
+   "id": "glued-cpm-ppa",
+   "text": "Paracetamol 500mg + CPM2mg + PPA 25mg",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 3406(E)"
+    ]
+   },
+   "why": "Two short names, one of them glued to its amount."
+  },
+  {
+   "id": "vitamins-by-number",
+   "text": "Vitamin B1 + B6 + B12",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by G.S.R. 702(E)"
+    ]
+   },
+   "why": "B6 and B12 behind a vitamin are vitamins too, not leftovers."
+  },
+  {
+   "id": "short-name-we-do-not-know",
+   "text": "Ibuprofen 400mg + XYM325mg",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "xym"
+    ],
+    "lacks": [
+     "not found",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A glued short name that is on no list is named back."
+  },
+  {
+   "id": "brand-before-a-plus",
+   "text": "Nicip 100 + Tizanidine 2 tab for adult",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "nicip"
+    ],
+    "lacks": [
+     "not found",
+     "PROHIBITED"
+    ]
+   },
+   "why": "The brand name was dropped and tizanidine alone was \"not found\"."
+  },
+  {
+   "id": "brand-azee",
+   "text": "Azee 500 + Cefixime 200 tablet kit",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "azee"
+    ],
+    "lacks": [
+     "not found",
+     "PROHIBITED"
+    ]
+   },
+   "why": "The same: half of the product is not known."
+  },
+  {
+   "id": "brand-oflox",
+   "text": "Oflox 200 + Ornidazole 500 tab",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "oflox"
+    ],
+    "lacks": [
+     "not found",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A brand name that looks like a medicine is not taken for it."
+  },
+  {
+   "id": "brand-for-a-reason",
+   "text": "Voveran 50 + Paracetamol 500 tab for back pain",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "voveran"
+    ],
+    "lacks": [
+     "not found",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Ordinary words behind it do not hide the unknown name."
+  },
+  {
+   "id": "hindi-brand",
+   "text": "क्या डोलो पर रोक है",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "डोलो"
+    ],
+    "lacks": [
+     "प्रतिबंधित"
+    ]
+   },
+   "why": "A Hindi brand name is named back."
+  },
+  {
+   "id": "hindi-brand-and-a-name",
+   "text": "डोलो और एमोक्सिसिलिन की गोली",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "डोलो"
+    ],
+    "lacks": [
+     "प्रतिबंधित"
+    ]
+   },
+   "why": "The answer is not about amoxicillin alone."
+  },
+  {
+   "id": "group-in-two-words",
+   "text": "Pain killer + Diazepam 5mg",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "name of a group",
+     "G.S.R. 999(E)"
+    ]
+   },
+   "why": "Two words that name a group together."
+  },
+  {
+   "id": "for-cold",
+   "text": "cetirizine + pseudoephedrine for cold",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 4614(E)"
+    ]
+   },
+   "why": "\"for cold\" is no reason to quote another order."
+  },
+  {
+   "id": "for-cold-three",
+   "text": "glucosamine + calcium carbonate + vitamin d3 for cold",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 3430(E)"
+    ]
+   },
+   "why": "The same with three names."
+  },
+  {
+   "id": "for-cold-similar",
+   "text": "ibuprofen + paracetamol for cold",
+   "expect": {
+    "result": "SIMILAR",
+    "has": [
+     "S.O. 186(E)"
+    ]
+   },
+   "why": "A close product is told, not quoted from another order."
+  },
+  {
+   "id": "for-cough-and-fever",
+   "text": "oxytetracycline syrup for cough and fever",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by G.S.R. 322(E)"
+    ]
+   },
+   "why": "What it is taken for does not turn a stopped medicine into a question for advice."
+  },
+  {
+   "id": "storage-line",
+   "text": "Composition: Nimesulide 200 mg Tablets. Store below 25 C. Keep out of reach of children",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 6091(E)"
+    ]
+   },
+   "why": "A temperature is no strength, and \"children\" here is no patient."
+  },
+  {
+   "id": "bullock-hindi",
+   "text": "बैल के लिए डाइक्लोफेनाक इंजेक्शन",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "प्रतिबंधित",
+     "G.S.R. 499(E)"
+    ]
+   },
+   "why": "The Hindi word for a bullock was dropped."
+  },
+  {
+   "id": "camel-hindi",
+   "text": "ऊंट के लिए कीटोप्रोफेन इंजेक्शन",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "प्रतिबंधित",
+     "S.O. 3448(E)"
+    ]
+   },
+   "why": "The same for a camel."
+  },
+  {
+   "id": "bullock-and-strength",
+   "text": "बैल के लिए निमेसुलाइड 100 मिग्रा",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "प्रतिबंधित",
+     "S.O. 5633(E)"
+    ]
+   },
+   "why": "The order for animals has no strength in it."
+  },
+  {
+   "id": "camels-in-a-place",
+   "text": "is diclofenac injection banned for camels in rajasthan",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by G.S.R. 499(E)"
+    ]
+   },
+   "why": "The name of a state is no part of the product."
+  },
+  {
+   "id": "human-and-cattle",
+   "text": "rosiglitazone for human & cattle",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by G.S.R. 910(E)"
+    ]
+   },
+   "why": "Both are named, so the order for people applies."
+  },
+  {
+   "id": "human-and-cattle-label",
+   "text": "chlorpheniramine + phenylephrine for human and cattle",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "RESTRICTED by S.O. 4595(E)"
+    ]
+   },
+   "why": "The same with \"and\"."
+  },
+  {
+   "id": "iv-infusion",
+   "text": "Ofloxacin 200mg + Ornidazole 500mg IV infusion 100 ml",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 4703(E)"
+    ]
+   },
+   "why": "An infusion is an injection; its volume is no strength."
+  },
+  {
+   "id": "susp-with-a-dot",
+   "text": "ofloxacin 50mg + ornidazole 125mg/5ml susp.",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 4684(E)"
+    ]
+   },
+   "why": "Amounts per 5 ml and a short word for the form."
+  },
+  {
+   "id": "sr-in-brackets",
+   "text": "Metformin (SR) 850 mg + Glimepiride 2 mg + Pioglitazone 15 mg tab",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 4472(E)"
+    ]
+   },
+   "why": "The release stands in brackets behind the name."
+  },
+  {
+   "id": "sustained-release-behind-a-salt",
+   "text": "Metformin hydrochloride sustained release 850 mg + Glimepiride 2 mg + Pioglitazone 15 mg tab",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 4472(E)"
+    ]
+   },
+   "why": "The release stands behind the salt."
+  },
+  {
+   "id": "sr-before-the-amount",
+   "text": "Aceclofenac SR 200 mg + paracetamol 325 mg",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 4420(E)"
+    ]
+   },
+   "why": "SR stands between the name and its amount."
+  },
+  {
+   "id": "oral-drops",
+   "text": "tetracycline oral drops",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by G.S.R. 578(E)"
+    ]
+   },
+   "why": "Drops that are swallowed are an oral liquid."
+  },
+  {
+   "id": "bathing-bar",
+   "text": "aloe vera + vitamin e bathing bar",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 3307(E)"
+    ]
+   },
+   "why": "A bathing bar is a soap."
+  },
+  {
+   "id": "sulph-spelling",
+   "text": "silver sulphadiazine + chlorhexidine + allantoin + aloe vera + vitamin e",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 3335(E)"
+    ]
+   },
+   "why": "The older spelling of sulfadiazine."
+  },
+  {
+   "id": "year-old",
+   "text": "nimesulide 100 mg tablet for a 5 year old",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by G.S.R. 82(E)"
+    ]
+   },
+   "why": "\"5 year old\" is an age."
+  },
+  {
+   "id": "eleven-and-a-half",
+   "text": "nimesulide 100 mg tablet for my 11 and a half year old",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by G.S.R. 82(E)"
+    ]
+   },
+   "why": "Not a child of half a year, and not of 12."
+  },
+  {
+   "id": "adult-for-two-years",
+   "text": "adult taking nimesulide 100 mg tablet for 2 years",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "G.S.R. 82(E)"
+    ]
+   },
+   "why": "Two years of taking it are no age: a flat ban for children would be wrong here."
+  },
+  {
+   "id": "children-below-12",
+   "text": "Nimesulide 50mg/5ml suspension for children below 12 years",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by G.S.R. 82(E)"
+    ]
+   },
+   "why": "The age in words."
+  },
+  {
+   "id": "thousand-no-unit",
+   "text": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1,000",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 4471(E)"
+    ]
+   },
+   "why": "A comma inside 1,000 joins nothing."
+  },
+  {
+   "id": "thousand-without-unit",
+   "text": "nimesulide 1,000 tablet adult",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 6091(E)"
+    ]
+   },
+   "why": "Above 100 mg, whatever way it is written."
+  },
+  {
+   "id": "above-100-no-unit",
+   "text": "nimesulide above 100 tablet adult",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 6091(E)"
+    ]
+   },
+   "why": "\"above 100\" without a unit is an amount above 100 mg."
+  },
+  {
+   "id": "above-100-sign",
+   "text": "nimesulide > 100 tablet adult",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 6091(E)"
+    ]
+   },
+   "why": "The same with a sign."
+  },
+  {
+   "id": "above-100-hinglish",
+   "text": "nimesulide 100 se upar tablet adult",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 6091(E)"
+    ]
+   },
+   "why": "The same in Hinglish."
+  },
+  {
+   "id": "hundred-plus",
+   "text": "nimesulide 100+ mg tablet adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 6091(E)",
+     "strength"
+    ]
+   },
+   "why": "100+ may be 100 or more: the strength is asked."
+  },
+  {
+   "id": "swallowed",
+   "text": "my child swallowed 10 tablets of nimesulide",
+   "expect": {
+    "result": "ADVICE",
+    "has": [
+     "hospital"
+    ]
+   },
+   "why": "This needs a doctor now, not an order."
+  },
+  {
+   "id": "swallowed-hinglish",
+   "text": "bacche ne galti se codeine syrup pi li",
+   "expect": {
+    "result": "ADVICE",
+    "has": [
+     "अस्पताल"
+    ],
+    "lang_is": "hi"
+   },
+   "why": "The same in Hinglish."
   }
  ]
 }

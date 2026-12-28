@@ -196,7 +196,7 @@ understanding understood undertake unfortunately unhappy uniform union unique un
 vague value variety various vehicle vendor vendors verdict verification version versions victim victims video view views violate violated violation violations virtual visit visited visiting voice voluntary vote wait waited waiting
 walk wanting warn warned waste watch watched weekend welcome well whatever whatsapp whenever wherever whichever whoever wholly wide widely willing window wish wished withdraw withdrawal witness woman women wonder wondering worded
 wording workplace worried worry worse worst worth wrote yard yeah young younger yours yourself dosage dosing as ab du sun amazon flipkart excipient excipients titanium dioxide talc sunset tartrazine erythrosine ponceau lake
-temperature celsius moisture light`.normalize('NFC').split(/\s+/));
+temperature celsius moisture light killer killers`.normalize('NFC').split(/\s+/));
 const CLASSES = new Set(['vaccine', 'vaccines', 'antibiotic', 'antibiotics', 'steroid', 'steroids', 'टीका', 'टीके']);
 const OTHER_UNITS = new Set(['million', 'billion', 'crore', 'crores', 'lakh', 'lakhs', 'lac', 'miu', 'meq', 'mmol', 'kg', 'cm', 'mm', 'cc', 'litre', 'liter', 'ltr', 'spores', 'cfu']);      // a number in front of these is no number of mg
 const RELEASE = new Set(['cr', 'er', 'pr', 'sr', 'xr']);
@@ -292,7 +292,7 @@ export function read(line, registry) {
       if (n === 1 && beside && !known.has(name)) name = respelt(name, aliases, known);
       if (!known.has(name) && [at(i - 1), at(i + n)].some(s => ['+', '&', 'with', 'plus'].includes(s))) name = GROUP_WORDS.find(([, rx]) => rx.test(phrase))?.[0] ?? name;      // "pain killer + diazepam" names a group; "which pain killer is banned" does not
       // "nac" and "cpm" are names beside another one or an amount
-      if (known.has(name) && (phrase.length > 3 || (tokens[i] === tokens[i].toUpperCase() && tokens[i] !== low[i]) || beside || isNumber(i + n))) hit = { n, name, phrase };
+      if ((n > 1 && GROUP_NAMES.has(name)) || (known.has(name) && (phrase.length > 3 || (tokens[i] === tokens[i].toUpperCase() && tokens[i] !== low[i]) || beside || isNumber(i + n)))) hit = { n, name, phrase };
     }
     if (!hit) {
       if (isNumber(i) && isUnit(at(i + 1))) { spare.push(`${tokens[i]} ${UNITS[low[i + 1]]}`); i += 2; } else rest.push(i++);

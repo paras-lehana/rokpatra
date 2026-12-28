@@ -3251,6 +3251,235 @@
     "message_has": "(G.S.R. 633(E), 1995-09-13)"
    },
    "why": "In 1996 the order of 1995 stood, not the one of 1999 that rewrote it."
+  },
+  {
+   "id": "multi-vitamin-in-two-words",
+   "query": "ibuprofen 400 mg + multi vitamin",
+   "expect": {
+    "result": "NEED_MORE",
+    "ids_include": [
+     "G.S.R. 578(E)|1983-07-23#11"
+    ]
+   },
+   "why": "Written apart it is the same group."
+  },
+  {
+   "id": "pain-killer-with-a-hyphen",
+   "query": "pain-killer + diazepam 5 mg",
+   "expect": {
+    "result": "NEED_MORE",
+    "first": "G.S.R. 999(E)|1990-12-26#28"
+   },
+   "why": "The same with a hyphen."
+  },
+  {
+   "id": "hindi-painkiller",
+   "query": "दर्द निवारक + diazepam",
+   "expect": {
+    "result": "NEED_MORE",
+    "first": "G.S.R. 999(E)|1990-12-26#28"
+   },
+   "why": "The Hindi word for the same group."
+  },
+  {
+   "id": "premix",
+   "query": "nimesulide premix for poultry",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 5633(E)|2024-12-30"
+   },
+   "why": "A form that is given to animals is a form, not a second name."
+  },
+  {
+   "id": "oral-powder",
+   "query": "nimesulide oral powder for poultry",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 5633(E)|2024-12-30"
+   },
+   "why": "A form that is given to animals is a form, not a second name."
+  },
+  {
+   "id": "bolus-hindi",
+   "query": "निमेसुलाइड बोलस गाय के लिए",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 5633(E)|2024-12-30"
+   },
+   "why": "A form that is given to animals is a form, not a second name."
+  },
+  {
+   "id": "sulph-spelling",
+   "query": "silver sulphadiazine + chlorhexidine + allantoin + aloe vera + vitamin e",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3335(E)|2024-08-02"
+   },
+   "why": "The older spelling of sulfadiazine."
+  },
+  {
+   "id": "thousand-hindi-unit",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1,000 मिग्रा",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4471(E)|2018-09-07"
+   },
+   "why": "1,000 mg in another way of writing; it was read as 1."
+  },
+  {
+   "id": "thousand-hindi-unit-dots",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1,000 मि.ग्रा.",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4471(E)|2018-09-07"
+   },
+   "why": "1,000 mg in another way of writing; it was read as 1."
+  },
+  {
+   "id": "thousand-hindi-unit-word",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1,000 मिलीग्राम",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4471(E)|2018-09-07"
+   },
+   "why": "1,000 mg in another way of writing; it was read as 1."
+  },
+  {
+   "id": "thousand-hindi-mg",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1,000 एमजी",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4471(E)|2018-09-07"
+   },
+   "why": "1,000 mg in another way of writing; it was read as 1."
+  },
+  {
+   "id": "thousand-milligram",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1,000 milligram",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4471(E)|2018-09-07"
+   },
+   "why": "1,000 mg in another way of writing; it was read as 1."
+  },
+  {
+   "id": "thousand-m-g",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1,000 m.g.",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4471(E)|2018-09-07"
+   },
+   "why": "1,000 mg in another way of writing; it was read as 1."
+  },
+  {
+   "id": "thousand-space-in-1000",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1 000 mg",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4471(E)|2018-09-07"
+   },
+   "why": "1,000 mg in another way of writing; it was read as 1."
+  },
+  {
+   "id": "thousand-hindi-gram",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 1 ग्राम",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4471(E)|2018-09-07"
+   },
+   "why": "1,000 mg in another way of writing; it was read as 1."
+  },
+  {
+   "id": "part-of-a-gram",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 0.85 ग्राम",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4472(E)|2018-09-07"
+   },
+   "why": "0.85 g are 850 mg."
+  },
+  {
+   "id": "terfenadine-only-making",
+   "query": "terfenadine",
+   "on_date": "2003-03-15",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "message_has": "2003-04-01"
+   },
+   "why": "G.S.R. 191(E) stops the sale from 1 Apr 2003 only."
+  },
+  {
+   "id": "terfenadine-sale-too",
+   "query": "terfenadine",
+   "on_date": "2003-04-01",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "message_lacks": "2003-04-01"
+   },
+   "why": "From that day on there is nothing more to say."
+  },
+  {
+   "id": "astemizole-only-making",
+   "query": "astemizole",
+   "on_date": "2003-03-15",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "message_has": "2003-04-01"
+   },
+   "why": "G.S.R. 191(E) stops the sale from 1 Apr 2003 only."
+  },
+  {
+   "id": "astemizole-sale-too",
+   "query": "astemizole",
+   "on_date": "2003-04-01",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "message_lacks": "2003-04-01"
+   },
+   "why": "From that day on there is nothing more to say."
+  },
+  {
+   "id": "number-before-its-start",
+   "query": "G.S.R. 603(E)",
+   "on_date": "2002-05-01",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "message_has": [
+     "had not started",
+     "G.S.R. 395(E)"
+    ]
+   },
+   "why": "The same on the check page."
+  },
+  {
+   "id": "left-out-by-the-words",
+   "query": "chloramphenicol + streptomycin capsules",
+   "on_date": "1985-06-01",
+   "expect": {
+    "result": "MATCH",
+    "status": "unknown",
+    "first": "G.S.R. 1057(E)|1988-11-03#15",
+    "message_has": "G.S.R. 578(E), 1983-07-23"
+   },
+   "why": "The same on the check page."
   }
  ]
 }

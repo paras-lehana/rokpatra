@@ -630,7 +630,7 @@ _MORE_GROUPS = {
 }
 # The words for a group, when they are typed in place of a name. They find the orders about the group and never a product.
 _GROUP_WORDS = [(g, _w(p)) for g, p in {
-    "vitamin": r"(?:multi)?vitamins?|विटामिन", "analgesic": r"analgesics?|anti[\s-]?inflammator(?:y|ies)|nsaids?|pain\s?killers?|antipyretics?", "sedative": r"sedatives?|tranquilli[sz]ers?|hypnotics?|anxiolytics?",
+    "vitamin": r"(?:multi[\s-]?)?vitamins?|विटामिन", "analgesic": r"analgesics?|anti[\s-]?inflammator(?:y|ies)|nsaids?|pain[\s-]?killers?|दर्द[\s-]?(?:निवारक|नाशक)|antipyretics?", "sedative": r"sedatives?|tranquilli[sz]ers?|hypnotics?|anxiolytics?",
     "antihistamine": r"anti[\s-]?histamin(?:es?|ics?)", "cough suppressant": r"anti[\s-]?tussives?|cough\s+suppressants?", "antidiarrhoeal": r"anti[\s-]?diarrh?o?eals?", "electrolyte": r"electrolytes?",
     "h2 blocker": r"h[\s-]?2\s+(?:blockers?|(?:receptor\s+)?antagonists?)", "antacid": r"antacids?", "tb drug": r"anti[\s-]?(?:tb|tubercular)(?:\s+(?:drugs?|medicines?))?|tb\s+(?:drugs?|medicines?)",
     "worm medicine": r"anthelmintics?|de?worm(?:ing|er)s?(?:\s+medicines?)?|worm\s+medicines?", "laxative": r"laxatives?|purgatives?|cathartics?", "antispasmodic": r"anti[\s-]?spasmodics?", "enzyme": r"(?:digestive\s+)?enzymes?",
