@@ -1,0 +1,5 @@
+{
+ "min_token_prob": 0.95,
+ "status": "FIXTURE value",
+ "main_run": "fixture_main"
+}

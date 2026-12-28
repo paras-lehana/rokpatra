@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ask the orders: RokPatra</title>
+<meta name="description" content="Ask about a medicine, a date or a reason. The answer is a list of orders or a line quoted from the gazette, with its number, date and page.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f2a6b">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../app/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../app/fonts/eczar-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../ui/tokens.css">
+<link rel="stylesheet" href="../../ui/kit.css">
+<link rel="stylesheet" href="ask.css">
+<link rel="modulepreload" href="../../ui/shell.js">
+<link rel="modulepreload" href="../../app/engine.js">
+<link rel="modulepreload" href="../lib/ask.js">
+<script type="module" src="room.js"></script>
+</head>
+<body>
+<rp-shell room="ask"></rp-shell>
+<p class="stuck panel" role="alert">This page did not load fully. <span lang="hi">पेज पूरा नहीं खुला।</span> <a class="btn" href="./">Load it again <span lang="hi">फिर से खोलें</span></a></p>
+<noscript><p class="page">This page needs JavaScript. The official orders are on cdsco.gov.in. <span lang="hi">इस पेज के लिए JavaScript चाहिए।</span></p></noscript>
+<main id="main" class="page" tabindex="-1">
+  <div class="cols">
+    <div class="asking">
+      <div class="name"><h1 data-t="h1">Ask the orders</h1><p class="small" id="upto"></p></div>
+      <form id="ask" class="box" novalidate>
+        <label class="vh" for="q" data-t="question">Your question</label>
+        <textarea class="in" id="q" rows="2" maxlength="600" enterkeyhint="search" autocapitalize="sentences" spellcheck="false" data-t-ph="ph" aria-describedby="note"></textarea>
+        <div class="acts">
+          <button type="button" class="btn big" id="mic" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-t="speak">Speak</span></button>
+          <button type="submit" class="btn main big" id="go" data-t="go">Ask</button>
+        </div>
+        <p class="small" id="note" role="status"></p>
+      </form>
+      <section id="answer" class="panel" aria-live="polite" hidden></section>
+      <section class="tries" aria-labelledby="th">
+        <h2 id="th" data-t="tries">Questions to try</h2>
+        <ul id="tries"></ul>
+      </section>
+    </div>
+
+    <section class="by" aria-labelledby="mh">
+      <div class="by-top"><h2 id="mh" data-t="by">By message</h2><p data-t="none_yet">No phone number is connected yet. This is the reply a phone would get.</p></div>
+      <div class="phone">
+        <div class="screen">
+          <div id="talk" role="log" aria-live="polite"></div>
+          <form id="send" novalidate>
+            <label class="vh" for="m" data-t="message">Your message</label>
+            <textarea id="m" rows="2" maxlength="1000" spellcheck="false" autocapitalize="off" enterkeyhint="send" data-t-ph="mph"></textarea>
+            <button type="submit" class="btn main" data-t="send">Send</button>
+          </form>
+        </div>
+      </div>
+      <div class="chips" id="texts" role="group" data-t-label="samples"></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

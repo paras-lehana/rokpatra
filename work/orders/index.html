@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orders by date: RokPatra</title>
+<meta name="description" content="Every drug ban, restriction and suspension order RokPatra has read, with its status on any past day, the court decisions, the gazette page and the official file.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f2a6b">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../app/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../app/fonts/eczar-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../ui/tokens.css">
+<link rel="stylesheet" href="../../ui/kit.css">
+<link rel="stylesheet" href="orders.css">
+<link rel="modulepreload" href="../../ui/shell.js">
+<link rel="modulepreload" href="../../app/engine.js">
+<script type="module" src="orders.js"></script>
+</head>
+<body>
+<rp-shell room="orders"></rp-shell>
+<p class="stuck panel" role="alert">This page did not load fully. <span lang="hi">पेज पूरा नहीं खुला।</span> <a class="btn" href="./">Load it again <span lang="hi">फिर से खोलें</span></a></p>
+<noscript><p class="page">This page needs JavaScript. The official orders are on cdsco.gov.in. <span lang="hi">इस पेज के लिए JavaScript चाहिए।</span></p></noscript>
+<main id="main" class="page" tabindex="-1">
+  <div class="top">
+    <div class="name"><h1 data-t="h1">Orders</h1><p class="small" id="upto"></p></div>
+    <div class="search browse"><label class="vh" for="q" data-t="find">Search by drug, order number or words</label>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg>
+      <input class="in" id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" enterkeyhint="search" data-t-ph="findPh"></div>
+    <div class="hatch when"><label for="on" data-t="when">Status on</label><input class="in" id="on" type="date" aria-describedby="onerr">
+      <button type="button" class="btn" id="today" data-t="today" hidden>Today</button><p class="err" id="onerr" role="alert" hidden></p></div>
+  </div>
+
+  <div class="browse filters">
+    <button type="button" class="btn" id="fopen" aria-expanded="false" aria-controls="fset"></button>
+    <div id="fset">
+      <select class="in" id="who" data-t-label="who"></select>
+      <select class="in" id="kind" data-t-label="kind"></select>
+      <select class="in" id="read" data-t-label="read"></select>
+      <button type="button" class="chip" id="wait" aria-pressed="false" data-t="wait">Waiting for a check</button>
+    </div>
+    <button type="button" class="btn" id="towatch"></button>
+  </div>
+
+  <section class="panel browse years" aria-labelledby="yh">
+    <div class="years-top"><h2 id="yh" data-t="years">Entries by year</h2>
+      <p class="legend"><span><i class="k1"></i><span data-t="made">Made</span></span><span><i class="k2"></i><span data-t="court">Set aside by a court</span></span></p>
+      <p id="yline" class="num"></p><button type="button" class="aslink" id="ytopen" aria-expanded="false" aria-controls="ytable" data-t="yearTable">As a table</button></div>
+    <div class="strip" id="strip" role="group" aria-labelledby="yh"></div>
+    <div id="ytable" hidden><p class="small" data-t="yearNote"></p><div id="ytab"></div></div>
+  </section>
+
+  <div class="cols">
+    <section class="browse listing" aria-labelledby="lh">
+      <h2 class="vh" id="lh" data-t="list">List of orders</h2>
+      <div class="chips" id="status" role="group" data-t-label="status"></div>
+      <div class="sum"><p id="sum" role="status"></p><button type="button" class="btn" id="tickall" hidden></button><button type="button" class="btn" id="clear" data-t="clear" hidden>Clear filters</button></div>
+      <div id="list"><p class="empty" data-t="loading">Loading the orders</p></div>
+      <button type="button" class="btn" id="more" data-t="more" hidden>Show more</button>
+    </section>
+    <aside class="side panel" id="side" tabindex="-1" aria-live="off"></aside>
+  </div>
+</main>
+<div class="packbar" id="packbar" hidden><div><b id="picked" role="status"></b><button type="button" class="btn" id="untick" data-t="untick">Untick</button><button type="button" class="btn main" id="print" data-t="pack">Print inspection pack</button></div></div>
+<dialog class="dlg wide" id="big"></dialog>
+<div id="pack" class="print-only"></div>
+</body>
+</html>

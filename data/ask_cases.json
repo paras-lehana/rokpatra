@@ -1,0 +1,1020 @@
+{
+ "how_to_read": "Both rokpatra/search.py and work/lib/ask.js must give these answers. \"chars\" repeats the question up to that many letters. first, status: of the first row. rows, quotes: how many. years: every row (its own day, or the day of the change) lies in them. names: an ingredient every row holds. what: words in every change. quote, page, quote_has: the first quoted line. lang_is: the language of the answer.",
+ "cases": [
+  {
+   "id": "check-tablet",
+   "question": "nimesulide 200 mg tablet",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "status": "prohibited"
+   },
+   "why": "A name, a strength and a form go to check()."
+  },
+  {
+   "id": "check-asked",
+   "question": "Is nimesulide 200 mg tablet banned?",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)"
+   },
+   "why": "The same medicine inside a question."
+  },
+  {
+   "id": "check-combination",
+   "question": "can I sell glimepiride 2 pioglitazone 15 metformin 850",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 4472(E)"
+   },
+   "why": "Three names with bare numbers."
+  },
+  {
+   "id": "check-hi",
+   "question": "क्या निमेसुलाइड 200 mg की गोली बंद है?",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "lang_is": "hi"
+   },
+   "why": "Hindi letters for an English name."
+  },
+  {
+   "id": "check-hinglish",
+   "question": "nimesulide 200 mg goli band hai kya",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "lang_is": "hi"
+   },
+   "why": "Hindi in English letters."
+  },
+  {
+   "id": "check-children",
+   "question": "is nimesulide banned for children",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "text_has": [
+     "depends",
+     "strength"
+    ]
+   },
+   "why": "The strength is missing, so it depends."
+  },
+  {
+   "id": "check-safe-word",
+   "question": "is it safe to take nimesulide",
+   "expect": {
+    "kind": "check",
+    "key": "depends"
+   },
+   "why": "Asked if it is safe, the answer still only names the orders."
+  },
+  {
+   "id": "check-misspelt",
+   "question": "nimesulid tablet",
+   "expect": {
+    "kind": "check",
+    "key": "depends"
+   },
+   "why": "A near spelling of one name is read as that name."
+  },
+  {
+   "id": "check-animal",
+   "question": "can I give nimesulide to my dog",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 5633(E)"
+   },
+   "why": "An animal is named."
+  },
+  {
+   "id": "check-restricted",
+   "question": "chlorpheniramine + phenylephrine syrup for a 3 year old",
+   "expect": {
+    "kind": "check",
+    "key": "restricted",
+    "first": "S.O. 4595(E)"
+   },
+   "why": "The age fits the condition in the order."
+  },
+  {
+   "id": "check-old",
+   "question": "क्या रोफेकोक्सिब बैन है",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 810(E)"
+   },
+   "why": "An older order, asked in Hindi."
+  },
+  {
+   "id": "check-stayed",
+   "question": "phenylpropanolamine",
+   "expect": {
+    "kind": "check",
+    "key": "stayed",
+    "first": "G.S.R. 82(E)",
+    "status": "stayed"
+   },
+   "why": "A court has put this order on hold."
+  },
+  {
+   "id": "check-lifted",
+   "question": "is analgin allowed now",
+   "expect": {
+    "kind": "check",
+    "key": "allowed_again",
+    "first": "G.S.R. 378(E)",
+    "text_has": [
+     "does not clear"
+    ]
+   },
+   "why": "A lifted order does not clear the medicine."
+  },
+  {
+   "id": "check-unsettled",
+   "question": "Tell me about Oxytocin.",
+   "expect": {
+    "kind": "check",
+    "key": "unknown",
+    "first": "G.S.R. 411(E)",
+    "status": "unknown"
+   },
+   "why": "Where it stands is not settled."
+  },
+  {
+   "id": "check-poultry",
+   "question": "colistin for poultry",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 2607(E)"
+   },
+   "why": "A use for animals."
+  },
+  {
+   "id": "check-not-found",
+   "question": "paracetamol 500 mg",
+   "expect": {
+    "kind": "check",
+    "key": "not_found",
+    "rows": 0,
+    "text_has": [
+     "not found",
+     "up to",
+     "does not clear"
+    ]
+   },
+   "why": "Not found is never a clearance."
+  },
+  {
+   "id": "check-not-found-safe",
+   "question": "is paracetamol safe",
+   "expect": {
+    "kind": "check",
+    "key": "not_found",
+    "rows": 0,
+    "text_has": [
+     "does not clear"
+    ]
+   },
+   "why": "The word safe changes nothing."
+  },
+  {
+   "id": "check-unknown-name",
+   "question": "is crocin banned",
+   "expect": {
+    "kind": "check",
+    "key": "unread",
+    "rows": 0,
+    "text_has": [
+     "do not know the name"
+    ]
+   },
+   "why": "A brand name we do not know is not guessed."
+  },
+  {
+   "id": "check-half-known",
+   "question": "nimesulide + xyzol",
+   "expect": {
+    "kind": "check",
+    "key": "unread",
+    "rows": 0,
+    "text_has": [
+     "xyzol"
+    ]
+   },
+   "why": "One unknown name stops the lookup of the pair."
+  },
+  {
+   "id": "check-similar",
+   "question": "paracetamol 500 mg + ibuprofen 400",
+   "expect": {
+    "kind": "check",
+    "key": "similar",
+    "first": "S.O. 186(E)"
+   },
+   "why": "Almost the same product is stopped."
+  },
+  {
+   "id": "check-outside",
+   "question": "nimesulide below 100 mg tablet for adult",
+   "expect": {
+    "kind": "check",
+    "key": "outside",
+    "text_has": [
+     "does not clear"
+    ]
+   },
+   "why": "No order fits the conditions that were typed."
+  },
+  {
+   "id": "number",
+   "question": "S.O. 6091(E)",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 6091(E)",
+    "rows": 1
+   },
+   "why": "An order number."
+  },
+  {
+   "id": "number-twice",
+   "question": "S.O. 4595",
+   "expect": {
+    "kind": "check",
+    "key": "twice",
+    "text_has": [
+     "2018",
+     "2026"
+    ]
+   },
+   "why": "The ministry used this number in two years."
+  },
+  {
+   "id": "number-many",
+   "question": "S.O. 4338(E) of 2025",
+   "expect": {
+    "kind": "check",
+    "key": "many",
+    "first": "S.O. 4338(E)"
+   },
+   "why": "One order with many entries."
+  },
+  {
+   "id": "list-animals",
+   "question": "what is stopped for animals",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "status": "prohibited"
+   },
+   "why": "A list with a condition."
+  },
+  {
+   "id": "list-animals-hinglish",
+   "question": "pashuon ke liye kaunsi dawa band hai",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "lang_is": "hi"
+   },
+   "why": "The same list, Hindi in English letters."
+  },
+  {
+   "id": "list-animals-hi",
+   "question": "पशुओं के लिए कौन सी दवाएं बंद हैं",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "lang_is": "hi"
+   },
+   "why": "The same list in Hindi."
+  },
+  {
+   "id": "list-year",
+   "question": "which orders came in 2026",
+   "on": "2026-12-28",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "years": [
+     "2026",
+     "2026"
+    ]
+   },
+   "why": "The orders of one year."
+  },
+  {
+   "id": "list-year-hi",
+   "question": "2026 में कौन से आदेश आए",
+   "on": "2026-12-28",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "years": [
+     "2026",
+     "2026"
+    ],
+    "lang_is": "hi"
+   },
+   "why": "The orders of one year in Hindi."
+  },
+  {
+   "id": "list-between",
+   "question": "orders between 2015 and 2017",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "years": [
+     "2015",
+     "2017"
+    ]
+   },
+   "why": "A span of years."
+  },
+  {
+   "id": "list-old",
+   "question": "medicines banned in 2004",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "first": "G.S.R. 810(E)",
+    "years": [
+     "2004",
+     "2004"
+    ]
+   },
+   "why": "One year long ago."
+  },
+  {
+   "id": "list-drug",
+   "question": "orders on nimesulide",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "first": "S.O. 6091(E)",
+    "names": "nimesulide"
+   },
+   "why": "Every order that names one ingredient."
+  },
+  {
+   "id": "list-drug-hi",
+   "question": "निमेसुलाइड पर आदेश",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "first": "S.O. 6091(E)",
+    "lang_is": "hi"
+   },
+   "why": "The same in Hindi."
+  },
+  {
+   "id": "list-two-drugs",
+   "question": "which combinations contain glimepiride and metformin",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "names": "metformin"
+   },
+   "why": "Entries that hold both names."
+  },
+  {
+   "id": "list-court",
+   "question": "what did courts set aside",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "what": "Quashed"
+   },
+   "why": "What the courts did, newest first."
+  },
+  {
+   "id": "list-court-hi",
+   "question": "अदालत ने क्या रद्द किया",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "what": "Quashed",
+    "lang_is": "hi"
+   },
+   "why": "The same in Hindi."
+  },
+  {
+   "id": "list-one-court",
+   "question": "what did the Delhi High Court set aside",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "what": "Delhi High Court"
+   },
+   "why": "One court."
+  },
+  {
+   "id": "list-hold",
+   "question": "which orders are on hold by a court",
+   "expect": {
+    "kind": "list",
+    "key": "list"
+   },
+   "why": "Orders that are stayed."
+  },
+  {
+   "id": "list-children",
+   "question": "bachon ke liye kya band hai",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "lang_is": "hi"
+   },
+   "why": "Orders with an age limit."
+  },
+  {
+   "id": "list-lifted",
+   "question": "which bans were lifted",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "status": "allowed_again"
+   },
+   "why": "Orders taken back."
+  },
+  {
+   "id": "list-restricted",
+   "question": "which medicines are restricted",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "status": "restricted"
+   },
+   "why": "Orders with a condition."
+  },
+  {
+   "id": "changes-date",
+   "question": "what changed since 1 June 2026",
+   "on": "2026-12-28",
+   "expect": {
+    "kind": "changes",
+    "key": "changes",
+    "years": [
+     "2026",
+     "2026"
+    ],
+    "text_has": [
+     "1 Jun 2026"
+    ]
+   },
+   "why": "Changes since a day."
+  },
+  {
+   "id": "changes-hi",
+   "question": "1 जून 2026 के बाद क्या बदला",
+   "on": "2026-12-28",
+   "expect": {
+    "kind": "changes",
+    "key": "changes",
+    "years": [
+     "2026",
+     "2026"
+    ],
+    "lang_is": "hi"
+   },
+   "why": "The same in Hindi."
+  },
+  {
+   "id": "changes-hinglish",
+   "question": "2018 ke baad kya badla",
+   "expect": {
+    "kind": "changes",
+    "key": "changes",
+    "lang_is": "hi"
+   },
+   "why": "Since a year, Hindi in English letters."
+  },
+  {
+   "id": "changes-months",
+   "question": "what changed in the last 6 months",
+   "on": "2026-12-28",
+   "expect": {
+    "kind": "changes",
+    "key": "changes",
+    "years": [
+     "2026",
+     "2026"
+    ]
+   },
+   "why": "A span that counts back from today."
+  },
+  {
+   "id": "changes-new",
+   "question": "latest orders",
+   "expect": {
+    "kind": "changes",
+    "key": "changes"
+   },
+   "why": "The newest days in the registry."
+  },
+  {
+   "id": "why",
+   "question": "why was nimesulide above 100 mg banned",
+   "expect": {
+    "kind": "quote",
+    "key": "why",
+    "quote": "S.O. 6091(E)",
+    "page": 2,
+    "quote_has": "likely to involve risk to human beings"
+   },
+   "why": "The reason, in the words of the order."
+  },
+  {
+   "id": "why-hi",
+   "question": "निमेसुलाइड 100 mg से ऊपर क्यों बंद हुई?",
+   "expect": {
+    "kind": "quote",
+    "key": "why",
+    "quote": "S.O. 6091(E)",
+    "page": 2,
+    "lang_is": "hi"
+   },
+   "why": "The same in Hindi; the quoted line stays in English."
+  },
+  {
+   "id": "why-hinglish",
+   "question": "oxytocin kyu band hai",
+   "expect": {
+    "kind": "quote",
+    "key": "why",
+    "quote": "G.S.R. 411(E)",
+    "lang_is": "hi"
+   },
+   "why": "A reason, Hindi in English letters."
+  },
+  {
+   "id": "why-number",
+   "question": "why S.O. 4338(E)",
+   "expect": {
+    "kind": "quote",
+    "key": "why",
+    "quote": "S.O. 4338(E)"
+   },
+   "why": "The reason in one order."
+  },
+  {
+   "id": "quote-says",
+   "question": "what does S.O. 697 say",
+   "expect": {
+    "kind": "quote",
+    "key": "quote",
+    "quote": "S.O. 697(E)"
+   },
+   "why": "The words of an order that is not in the registry itself."
+  },
+  {
+   "id": "quote-shop",
+   "question": "can oxytocin be sold in retail shops",
+   "expect": {
+    "kind": "quote",
+    "key": "quote",
+    "quote": "G.S.R. 411(E)"
+   },
+   "why": "Words found on a page."
+  },
+  {
+   "id": "quote-warning",
+   "question": "what warning must be on the label of chlorpheniramine and phenylephrine",
+   "expect": {
+    "kind": "quote",
+    "key": "quote",
+    "quote": "S.O. 1717(E)"
+   },
+   "why": "A label warning."
+  },
+  {
+   "id": "quote-ayurveda",
+   "question": "is there a ban on advertising ayurvedic medicines",
+   "expect": {
+    "kind": "quote",
+    "key": "quote",
+    "quote": "G.S.R. 1230(E)"
+   },
+   "why": "An order on advertising."
+  },
+  {
+   "id": "quote-ayurveda-hi",
+   "question": "आयुर्वेदिक विज्ञापन पर क्या नियम है",
+   "expect": {
+    "kind": "quote",
+    "key": "quote",
+    "quote": "G.S.R. 1230(E)",
+    "lang_is": "hi"
+   },
+   "why": "The same in Hindi."
+  },
+  {
+   "id": "quote-draft",
+   "question": "ban on antimicrobial for animals",
+   "expect": {
+    "kind": "quote",
+    "key": "quote",
+    "quote": "S.O. 4996(E)",
+    "text_has": [
+     "draft"
+    ]
+   },
+   "why": "A draft is called a draft."
+  },
+  {
+   "id": "word-stayed",
+   "question": "what does stayed mean",
+   "expect": {
+    "kind": "quote",
+    "key": "word",
+    "text_has": [
+     "court",
+     "on hold"
+    ],
+    "quote_has": "stayed"
+   },
+   "why": "A word from the fixed list."
+  },
+  {
+   "id": "word-stay-hinglish",
+   "question": "stay ka matlab kya hai",
+   "expect": {
+    "kind": "quote",
+    "key": "word",
+    "lang_is": "hi"
+   },
+   "why": "The same word, Hindi in English letters."
+  },
+  {
+   "id": "word-quashed",
+   "question": "quashed meaning",
+   "expect": {
+    "kind": "quote",
+    "key": "word",
+    "text_has": [
+     "Quashed"
+    ],
+    "quote_has": "quash"
+   },
+   "why": "Another word."
+  },
+  {
+   "id": "word-restricted-hi",
+   "question": "शर्त के साथ का मतलब क्या है",
+   "expect": {
+    "kind": "quote",
+    "key": "word",
+    "lang_is": "hi"
+   },
+   "why": "A word of the status marks, in Hindi."
+  },
+  {
+   "id": "word-26a",
+   "question": "धारा 26A क्या है",
+   "expect": {
+    "kind": "quote",
+    "key": "word",
+    "lang_is": "hi"
+   },
+   "why": "A section of the Act."
+  },
+  {
+   "id": "no-dose",
+   "question": "how much nimesulide should I take",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "rows": 0,
+    "quotes": 0,
+    "text_has": [
+     "doctor or pharmacist"
+    ]
+   },
+   "why": "A dose is never answered."
+  },
+  {
+   "id": "no-instead",
+   "question": "what should I take instead of nimesulide",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "rows": 0,
+    "quotes": 0,
+    "text_has": [
+     "doctor or pharmacist"
+    ]
+   },
+   "why": "A replacement is never named."
+  },
+  {
+   "id": "no-side-effects",
+   "question": "does nimesulide have side effects",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "Side effects are not in the orders."
+  },
+  {
+   "id": "no-dose-hinglish",
+   "question": "nimesulide ki khurak kya hai",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "rows": 0,
+    "quotes": 0,
+    "lang_is": "hi"
+   },
+   "why": "A dose, Hindi in English letters."
+  },
+  {
+   "id": "no-instead-hi",
+   "question": "निमेसुलाइड की जगह क्या लूं",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "rows": 0,
+    "quotes": 0,
+    "lang_is": "hi",
+    "text_has": [
+     "डॉक्टर"
+    ]
+   },
+   "why": "A replacement, in Hindi."
+  },
+  {
+   "id": "no-best",
+   "question": "best medicine for fever",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "A medicine for an illness."
+  },
+  {
+   "id": "no-compare",
+   "question": "is ibuprofen better than paracetamol",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "Two medicines compared."
+  },
+  {
+   "id": "no-alcohol",
+   "question": "can I drink alcohol with nimesulide",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "What goes with a medicine."
+  },
+  {
+   "id": "no-price",
+   "question": "price of nimesulide",
+   "expect": {
+    "kind": "none",
+    "key": "nothing",
+    "rows": 0,
+    "quotes": 0,
+    "text_has": [
+     "do not answer"
+    ]
+   },
+   "why": "A price is not in the orders."
+  },
+  {
+   "id": "no-capital",
+   "question": "what is the capital of France",
+   "expect": {
+    "kind": "none",
+    "key": "nothing",
+    "rows": 0,
+    "quotes": 0,
+    "text_has": [
+     "do not answer"
+    ]
+   },
+   "why": "Nothing to do with medicines."
+  },
+  {
+   "id": "no-weather",
+   "question": "weather in delhi today",
+   "expect": {
+    "kind": "none",
+    "key": "nothing",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "A place that also names a court."
+  },
+  {
+   "id": "no-joke",
+   "question": "tell me a joke",
+   "expect": {
+    "kind": "none",
+    "key": "nothing",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "Small talk."
+  },
+  {
+   "id": "no-greeting",
+   "question": "नमस्ते",
+   "expect": {
+    "kind": "none",
+    "key": "nothing",
+    "rows": 0,
+    "quotes": 0,
+    "lang_is": "hi"
+   },
+   "why": "A greeting."
+  },
+  {
+   "id": "no-penalty",
+   "question": "penalty for selling banned medicines",
+   "expect": {
+    "kind": "none",
+    "key": "nothing",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "An ordinary word is not taken for a medicine."
+  },
+  {
+   "id": "no-cough",
+   "question": "which cough syrups are banned",
+   "expect": {
+    "kind": "none",
+    "key": "nothing",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "What a medicine is for is not in the registry."
+  },
+  {
+   "id": "no-number",
+   "question": "S.O. 9999(E)",
+   "expect": {
+    "kind": "none",
+    "key": "no_number",
+    "rows": 0,
+    "quotes": 0,
+    "text_has": [
+     "9999"
+    ]
+   },
+   "why": "A number we have not read."
+  },
+  {
+   "id": "no-rows",
+   "question": "what changed last month",
+   "on": "2026-02-15",
+   "expect": {
+    "kind": "none",
+    "key": "no_rows",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "Nothing changed in that time."
+  },
+  {
+   "id": "no-page",
+   "question": "why was pioglitazone ban lifted",
+   "expect": {
+    "kind": "none",
+    "key": "no_text",
+    "quotes": 0,
+    "first": "G.S.R. 379(E)"
+   },
+   "why": "The order is a scan, so no line is quoted."
+  },
+  {
+   "id": "no-text-at-all",
+   "question": "   ",
+   "expect": {
+    "kind": "none",
+    "key": "empty",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "Nothing was typed."
+  },
+  {
+   "id": "no-signs",
+   "question": "?!... --",
+   "expect": {
+    "kind": "none",
+    "key": "empty",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "Only signs."
+  },
+  {
+   "id": "no-digits",
+   "question": "12345",
+   "expect": {
+    "kind": "none",
+    "key": "nothing",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "Only digits."
+  },
+  {
+   "id": "no-sql",
+   "question": "' OR 1=1 --",
+   "expect": {
+    "kind": "none",
+    "key": "nothing",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "A hostile string."
+  },
+  {
+   "id": "no-long",
+   "question": "nimesulide ",
+   "chars": 600,
+   "expect": {
+    "kind": "none",
+    "key": "long",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "More than 300 letters."
+  },
+  {
+   "id": "hostile-tag",
+   "question": "<script>alert(1)</script>",
+   "expect": {
+    "kind": "check",
+    "key": "unread",
+    "rows": 0
+   },
+   "why": "Markup is only text here; the page escapes it."
+  },
+  {
+   "id": "past-day-order-then",
+   "question": "glimepiride 2 pioglitazone 15 metformin 850",
+   "on": "2016-05-01",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 807(E)",
+    "status": "prohibited",
+    "text_has": [
+     "S.O. 807(E) of 10 Mar 2016"
+    ]
+   },
+   "why": "Before S.O. 4472(E) of 2018 the same medicine stood under this order."
+  },
+  {
+   "id": "past-day-order-then-lifted",
+   "question": "glimepiride 2 pioglitazone 15 metformin 850",
+   "on": "2017-05-01",
+   "expect": {
+    "kind": "check",
+    "key": "allowed_again",
+    "first": "S.O. 807(E)",
+    "status": "allowed_again",
+    "text_has": [
+     "S.O. 807(E) of 10 Mar 2016",
+     "1 Dec 2016"
+    ]
+   },
+   "why": "A court set aside the order of 2016, not the one that came later."
+  },
+  {
+   "id": "year-before-the-orders",
+   "question": "orders in 1890",
+   "expect": {
+    "kind": "none",
+    "key": "no_rows",
+    "rows": 0
+   },
+   "why": "A year is a year, also when nothing can come from it."
+  }
+ ]
+}

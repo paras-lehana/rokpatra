@@ -1,0 +1,19 @@
+# python -m server, on Python 3.12. serve.py needs only Pillow; the phone app, the static copy and rokpatra_mcp.py need nothing from here.
+fastapi==0.169.0
+uvicorn==0.58.0
+pillow==13.0.0
+RapidFuzz==4.0.1
+# what these four bring with them
+starlette==1.11.2
+pydantic==2.14.4
+pydantic_core==2.50.5
+annotated-types==0.8.0
+annotated-doc==0.0.7
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+opentelemetry-api==1.46.2
+anyio==4.16.0
+idna==3.22
+h11==0.16.0
+click==8.5.1
+colorama==0.4.6; sys_platform == "win32"

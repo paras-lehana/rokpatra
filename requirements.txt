@@ -1,0 +1,7 @@
+# Everything except the graphics-card part: tests, evaluation from saved answers, building the registry, the server. Python 3.12.
+# To read pages with Patram yourself, also see requirements-reader.txt.
+-r requirements-server.txt
+numpy==2.5.5
+pdfplumber==0.11.11
+pypdfium2==5.16.1
+pytest==9.2.0

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy: RokPatra</title>
+<meta name="description" content="What stays on your device when you check a medicine with RokPatra, and the few things that leave it.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f2a6b">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://rokpatra.example/privacy.html">
+<link rel="icon" href="app/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="app/img/icon-192.png">
+<script src="boot.js"></script>
+<link rel="preload" href="app/fonts/eczar-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/kit.css">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<rp-shell><noscript><a class="brand" href="./">RokPatra</a></noscript></rp-shell>
+<main id="main" tabindex="-1">
+  <div class="wrap"><article class="plain">
+    <h1 data-t="pvH">What you type stays with you</h1>
+    <p class="lead" data-t="pvP">The check runs inside your phone or computer. The medicine names you type and the stock list you open are not sent to us. There is no account, no advertising, no tracking and no cookie.</p>
+
+    <h2 data-t="pvKeep">What this device keeps</h2>
+    <ul class="lines">
+      <li><b data-t="pv1">Your language</b> <span data-t="pv1t">So the next page opens in it.</span></li>
+      <li><b data-t="pv2">The orders</b> <span data-t="pv2t">So the check works without a network.</span></li>
+      <li><b data-t="pv3">Your own choices</b> <span data-t="pv3t">Medicines you watch, orders you picked to print, and a stock list if you choose to keep it.</span></li>
+    </ul>
+    <p data-t="pvClear">Clear this site's data in your browser and all of it is gone.</p>
+
+    <h2 data-t="pvGo">When something does leave</h2>
+    <ul class="lines">
+      <li><b data-t="pv4">When you speak</b> <span data-t="pv4t">Your browser may send the sound to its own speech service. We do not receive it. Only if you choose Shrutam-2 does the sound go to our server, which writes down the words and does not keep the sound.</span></li>
+      <li><b data-t="pv5">When you ask our server</b> <span data-t="pv5t">A question sent through the API, a text message or a picture you send to be read reaches our server, which needs it to answer. The picture is not kept.</span></li>
+      <li><b data-t="pv6">When you settle a line at the review desk</b> <span data-t="pv6t">Your name, your role and your answer are kept with that line.</span></li>
+      <li><b data-t="pv7">When you open an official link</b> <span data-t="pv7t">You leave this site. The other site has its own rules.</span></li>
+      <li><b data-t="pv8">When a page loads</b> <span data-t="pv8t">The company that hosts this site sees what every web host sees: your internet address, the time and the file.</span></li>
+    </ul>
+    <p class="small" data-t="pvDate">Written on 28 December 2026.</p>
+    <a class="btn" href="app/" data-t="cta">Check a medicine</a>
+  </article></div>
+</main>
+
+<footer class="foot">
+  <p data-t="footWho">An independent project. Not a government website.</p>
+  <p data-t="footPriv">What you type or open stays on this device. No account, no tracking.</p>
+  <a href="./" data-t="footHome">Front page</a>
+  <a href="app/fonts/OFL-Eczar.txt" data-t="footFont">Typeface: Eczar, SIL Open Font License</a>
+</footer>
+</body>
+</html>

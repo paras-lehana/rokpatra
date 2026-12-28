@@ -1,0 +1,123 @@
+{
+ "about": "Made up. The answer of /api/v1/read for tests/fixtures/eval FAKE-SCAN-6, with one field changed to abstain.",
+ "answer": {
+  "state": "done",
+  "source": "fixture",
+  "run": "fixture_main",
+  "seconds": 5,
+  "fields": {
+   "notification_no": {
+    "status": "accept",
+    "value": "G.S.R. 9006(E)",
+    "a": "G.S.R. 9006(E)",
+    "b": "G.S.R. 9006(E)",
+    "reasons": [
+     "readings_agree: both readings give the same value",
+     "hindi_agrees: the Hindi half of the page gives the same value"
+    ],
+    "min_logprob": -0.0005
+   },
+   "order_date": {
+    "status": "review",
+    "value": "2008-07-14",
+    "a": "2008-07-14",
+    "b": "2008-07-14",
+    "reasons": [
+     "hindi_differs: the Hindi half of the page gives another value (2008-07-04)",
+     "readings_agree: both readings give the same value"
+    ],
+    "min_logprob": -0.0005
+   },
+   "publication_date": {
+    "status": "accept",
+    "value": "2008-07-14",
+    "a": "2008-07-14",
+    "b": "2008-07-14",
+    "reasons": [
+     "readings_agree: both readings give the same value"
+    ],
+    "min_logprob": -0.0005
+   },
+   "legal_section": {
+    "status": "accept",
+    "value": "26A",
+    "a": "26A",
+    "b": "26A",
+    "reasons": [
+     "readings_agree: both readings give the same value"
+    ],
+    "min_logprob": -0.0005
+   },
+   "action": {
+    "status": "accept",
+    "value": "prohibit",
+    "a": "prohibit",
+    "b": "prohibit",
+    "reasons": [
+     "readings_agree: both readings give the same value"
+    ],
+    "min_logprob": -0.0005
+   },
+   "drugs": {
+    "status": "accept",
+    "value": [
+     {
+      "text": "Nonexistane",
+      "ingredients": [
+       {
+        "name": "Nonexistane",
+        "strength": null
+       }
+      ]
+     }
+    ],
+    "a": [
+     {
+      "text": "Nonexistane",
+      "ingredients": [
+       {
+        "name": "Nonexistane",
+        "strength": null
+       }
+      ]
+     }
+    ],
+    "b": [
+     {
+      "text": "Nonexistane",
+      "ingredients": [
+       {
+        "name": "Nonexistane",
+        "strength": null
+       }
+      ]
+     }
+    ],
+    "reasons": [
+     "readings_agree: both readings give the same value"
+    ],
+    "min_logprob": -0.0005
+   },
+   "scope": {
+    "status": "abstain",
+    "value": null,
+    "a": null,
+    "b": null,
+    "reasons": [
+     "cut_off: an answer was cut off here"
+    ],
+    "min_logprob": null
+   },
+   "acts_on": {
+    "status": "accept",
+    "value": [],
+    "a": [],
+    "b": [],
+    "reasons": [
+     "not_stated: both readings say that the page does not give this"
+    ],
+    "min_logprob": -0.0005
+   }
+  }
+ }
+}

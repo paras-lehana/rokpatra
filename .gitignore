@@ -1,0 +1,14 @@
+docs/
+.env
+*.apk
+__pycache__/
+.pytest_cache/
+node_modules/
+data/gazettes/
+data/gazettes_scans/
+*.mp4
+*.pptx
+data/gazettes_text_copies/
+results/label_check.html
+kaggle_out/
+*.wav

@@ -1,0 +1,20 @@
+{
+ "min_token_prob": 0.99,
+ "status": "strict default, not chosen on dev yet",
+ "main_run": null,
+ "note": "Not chosen yet: 0.99 is the strict default. The value is chosen with `python evaluate.py --choose-threshold` once Patram has read the development documents and their damaged copies with the current prompts. Then the data is frozen with `python scripts/freeze.py`. The rule, fixed on 28 December 2026 before Patram's answers on damaged pages were scored: take the clean development documents together with their damaged copies. A value of the grid meets the limit when at most 5% of the accepted fields can be wrong (exact one-sided 95% upper limit, corrected for 7 tries). Take the lowest such value that is at least 0.7. If there is none, take the strictest, 0.99. The 0.7 is a margin set by hand: when both readings share a mistake, this check may be the only one that objects.",
+ "rule": "The rule, fixed on 28 December 2026 before Patram's answers on damaged pages were scored: take the clean development documents together with their damaged copies. A value of the grid meets the limit when at most 5% of the accepted fields can be wrong (exact one-sided 95% upper limit, corrected for 7 tries). Take the lowest such value that is at least 0.7. If there is none, take the strictest, 0.99. The 0.7 is a margin set by hand: when both readings share a mistake, this check may be the only one that objects.",
+ "target_silent_error_rate": 0.05,
+ "confidence": 0.95,
+ "grid": [
+  0.5,
+  0.6,
+  0.7,
+  0.8,
+  0.9,
+  0.95,
+  0.99
+ ],
+ "lowest_allowed": 0.7,
+ "table": []
+}

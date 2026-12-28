@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- values-night swaps this one line. The page then sees the phone's choice in prefers-color-scheme. -->
+    <style name="Base" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- The page itself is light in both modes today, so the bars around it stay the same in both. -->
+    <style name="RokPatra" parent="Base">
+        <item name="android:windowBackground">@color/carbon</item>
+        <item name="android:statusBarColor">@color/carbon</item>
+        <item name="android:navigationBarColor">@color/sheet</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+    </style>
+</resources>

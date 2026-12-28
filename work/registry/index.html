@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Registry: what we hold and what still waits | RokPatra</title>
+<meta name="description" content="Which drug ban orders are in force in this registry, what is not settled, where CDSCO's consolidated list and later decisions differ, and how each line was read.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f2a6b">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../../app/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../../app/fonts/eczar-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../ui/tokens.css">
+<link rel="stylesheet" href="../../ui/kit.css">
+<link rel="stylesheet" href="registry.css">
+<script type="module" src="../../ui/shell.js"></script>
+<script type="module" src="registry.js"></script>
+</head>
+<body>
+<rp-shell room="registry"></rp-shell>
+<p class="stuck panel" role="alert">This page did not load fully. <span lang="hi">पेज पूरा नहीं खुला।</span> <a class="btn" href="./">Load it again <span lang="hi">फिर से खोलें</span></a></p>
+<noscript><p class="page">This page needs JavaScript. The official orders are on cdsco.gov.in. <span lang="hi">इस पेज के लिए JavaScript चाहिए।</span></p></noscript>
+<main id="main" class="page" tabindex="-1">
+  <header class="now">
+    <h1 data-t="h1">Registry</h1>
+    <div id="say" class="say" aria-live="polite"><p data-t="loading">Loading the registry.</p></div>
+    <nav id="toc" class="toc" aria-label="On this page" data-t-label="toc" hidden></nav>
+  </header>
+
+  <div id="body" hidden>
+    <section class="panel" id="waits">
+      <div class="head"><h2 data-t="waitsT">What is waiting</h2><a class="btn" id="desk" href="../../desk/" data-t="toDesk">Open the review desk</a></div>
+      <div class="chips" id="kinds" role="group" aria-label="Show" data-t-label="show"></div>
+      <div id="waitlist"></div>
+    </section>
+
+    <section class="panel" id="differs">
+      <div class="head"><div><h2 data-t="diffT">Where CDSCO's list and later decisions differ</h2><p id="diffsay"></p></div></div>
+      <div id="difflist"></div>
+      <p class="small" id="diffcheck"></p>
+    </section>
+
+    <section class="panel" id="read">
+      <div class="head"><div><h2 data-t="readT">How each line was read</h2><p id="readsay"></p></div></div>
+      <div id="decades"></div>
+      <p class="small" data-t="nobody"></p>
+    </section>
+
+    <div class="pair">
+      <section class="panel" id="watch"><h2 data-t="watchT">The last gazette watch</h2><div id="watchbody"></div></section>
+      <section class="panel" id="checks"><h2 data-t="checksT">Checks on Patram's reading</h2><div id="checksbody"></div></section>
+    </div>
+
+    <div class="pair">
+      <section class="panel" id="files"><h2 data-t="filesT">Download the data</h2><ul id="filelist" class="files"></ul></section>
+      <section class="panel" id="report">
+        <h2 data-t="reportT">Report a mistake</h2>
+        <form id="note" novalidate>
+          <div class="f"><label for="n-order" data-t="nOrder">Order</label>
+            <input class="in" id="n-order" list="orders" autocomplete="off" spellcheck="false" maxlength="80" placeholder="S.O. 4471(E)" lang="en"><datalist id="orders"></datalist>
+            <div id="n-found" aria-live="polite"></div></div>
+          <div class="f"><label for="n-wrong" data-t="nWrong">What is wrong</label><textarea class="in" id="n-wrong" rows="3" maxlength="1500"></textarea></div>
+          <div class="f"><label for="n-proof" data-t="nProof">Where you saw it</label><input class="in" id="n-proof" maxlength="400" autocomplete="off"></div>
+          <p class="err" id="n-err" role="alert" hidden></p>
+          <div class="acts"><button class="btn main" type="submit" data-t="copyNote">Copy the note</button><button class="btn" type="button" id="n-print" data-t="printNote">Print the note</button></div>
+          <p class="small" data-t="noAddress"></p>
+        </form>
+      </section>
+    </div>
+  </div>
+  <pre id="sheet" class="print-only sheet"></pre>
+</main>
+</body>
+</html>

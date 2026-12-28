@@ -1,0 +1,224 @@
+{
+ "what": "Raw agreement between two AI readers on the test documents, before the differences were settled. No person took part.",
+ "normalisation": "Spaces removed and case ignored. Dates were ISO in both files. Lists compared in printed order. The drugs field counts as agreed only when text and ingredients both agree.",
+ "limits": "Both readers are AI models, so shared mistakes are possible and agreement is not accuracy. Reader 1 worked from page images. Reader 2 worked from page images for scans and from the PDF text layer for digital documents.",
+ "all_test": {
+  "documents_compared": 40,
+  "fields_compared": 320,
+  "agreements": 306,
+  "differences": 14,
+  "raw_agreement": 0.9563,
+  "agreements_where_both_empty": 55,
+  "raw_agreement_without_both_empty": 0.9472,
+  "documents_with_no_difference": 31,
+  "drug_ingredients_only": {
+   "compared": 40,
+   "agreed": 40
+  },
+  "per_field": {
+   "notification_no": {
+    "compared": 40,
+    "agreed": 40,
+    "agreement": 1.0,
+    "agreed_both_empty": 0
+   },
+   "order_date": {
+    "compared": 40,
+    "agreed": 40,
+    "agreement": 1.0,
+    "agreed_both_empty": 0
+   },
+   "publication_date": {
+    "compared": 40,
+    "agreed": 40,
+    "agreement": 1.0,
+    "agreed_both_empty": 6
+   },
+   "legal_section": {
+    "compared": 40,
+    "agreed": 38,
+    "agreement": 0.95,
+    "agreed_both_empty": 3
+   },
+   "action": {
+    "compared": 40,
+    "agreed": 40,
+    "agreement": 1.0,
+    "agreed_both_empty": 0
+   },
+   "drugs": {
+    "compared": 40,
+    "agreed": 37,
+    "agreement": 0.925,
+    "agreed_both_empty": 7
+   },
+   "scope": {
+    "compared": 40,
+    "agreed": 31,
+    "agreement": 0.775,
+    "agreed_both_empty": 8
+   },
+   "acts_on": {
+    "compared": 40,
+    "agreed": 40,
+    "agreement": 1.0,
+    "agreed_both_empty": 31
+   }
+  }
+ },
+ "test_scan": {
+  "documents_compared": 14,
+  "fields_compared": 112,
+  "agreements": 108,
+  "differences": 4,
+  "raw_agreement": 0.9643,
+  "agreements_where_both_empty": 23,
+  "raw_agreement_without_both_empty": 0.9551,
+  "documents_with_no_difference": 12,
+  "drug_ingredients_only": {
+   "compared": 14,
+   "agreed": 14
+  },
+  "per_field": {
+   "notification_no": {
+    "compared": 14,
+    "agreed": 14,
+    "agreement": 1.0,
+    "agreed_both_empty": 0
+   },
+   "order_date": {
+    "compared": 14,
+    "agreed": 14,
+    "agreement": 1.0,
+    "agreed_both_empty": 0
+   },
+   "publication_date": {
+    "compared": 14,
+    "agreed": 14,
+    "agreement": 1.0,
+    "agreed_both_empty": 0
+   },
+   "legal_section": {
+    "compared": 14,
+    "agreed": 12,
+    "agreement": 0.8571,
+    "agreed_both_empty": 3
+   },
+   "action": {
+    "compared": 14,
+    "agreed": 14,
+    "agreement": 1.0,
+    "agreed_both_empty": 0
+   },
+   "drugs": {
+    "compared": 14,
+    "agreed": 14,
+    "agreement": 1.0,
+    "agreed_both_empty": 5
+   },
+   "scope": {
+    "compared": 14,
+    "agreed": 12,
+    "agreement": 0.8571,
+    "agreed_both_empty": 5
+   },
+   "acts_on": {
+    "compared": 14,
+    "agreed": 14,
+    "agreement": 1.0,
+    "agreed_both_empty": 10
+   }
+  }
+ },
+ "test_digital": {
+  "documents_compared": 26,
+  "fields_compared": 208,
+  "agreements": 198,
+  "differences": 10,
+  "raw_agreement": 0.9519,
+  "agreements_where_both_empty": 32,
+  "raw_agreement_without_both_empty": 0.9432,
+  "documents_with_no_difference": 19,
+  "drug_ingredients_only": {
+   "compared": 26,
+   "agreed": 26
+  },
+  "per_field": {
+   "notification_no": {
+    "compared": 26,
+    "agreed": 26,
+    "agreement": 1.0,
+    "agreed_both_empty": 0
+   },
+   "order_date": {
+    "compared": 26,
+    "agreed": 26,
+    "agreement": 1.0,
+    "agreed_both_empty": 0
+   },
+   "publication_date": {
+    "compared": 26,
+    "agreed": 26,
+    "agreement": 1.0,
+    "agreed_both_empty": 6
+   },
+   "legal_section": {
+    "compared": 26,
+    "agreed": 26,
+    "agreement": 1.0,
+    "agreed_both_empty": 0
+   },
+   "action": {
+    "compared": 26,
+    "agreed": 26,
+    "agreement": 1.0,
+    "agreed_both_empty": 0
+   },
+   "drugs": {
+    "compared": 26,
+    "agreed": 23,
+    "agreement": 0.8846,
+    "agreed_both_empty": 2
+   },
+   "scope": {
+    "compared": 26,
+    "agreed": 19,
+    "agreement": 0.7308,
+    "agreed_both_empty": 3
+   },
+   "acts_on": {
+    "compared": 26,
+    "agreed": 26,
+    "agreement": 1.0,
+    "agreed_both_empty": 21
+   }
+  }
+ },
+ "settled": {
+  "differences": 14,
+  "by_decision": {
+   "reader 1": 8,
+   "reader 2": 4,
+   "new value": 2
+  },
+  "by_field": {
+   "legal_section": 2,
+   "scope": 9,
+   "drugs": 3
+  },
+  "agreed_values_overruled_after_recheck": 0
+ },
+ "dev": {
+  "documents": 18,
+  "readers": 1,
+  "note": "Dev documents had one reader, so no agreement figure exists for them.",
+  "drug_text_reworded": [
+   "SO-2018-4425",
+   "SO-2018-4578",
+   "SO-2018-4596",
+   "SO-2018-4637",
+   "SO-2018-4651",
+   "SO-2018-4703"
+  ]
+ }
+}

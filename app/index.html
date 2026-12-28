@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RokPatra: check a medicine strip against India's drug ban orders</title>
+<meta name="description" content="Type the ingredients printed on a strip and see any gazette order that prohibits, suspends or restricts them, with the page as proof. Works without a network.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f2a6b">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<script src="boot.js"></script>
+<link rel="preload" href="fonts/eczar-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<link rel="modulepreload" href="engine.js">
+<link rel="modulepreload" href="strings.js">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip">Skip to the main part</a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#/" aria-label="RokPatra">
+      <svg class="mark" viewBox="0 0 48 48" width="36" height="36" aria-hidden="true"><path class="mark-o" d="M15 3h18l12 12v18L33 45H15L3 33V15z"/><path class="mark-p" d="M15 12h13l6 6v18H15z"/><path class="mark-f" d="M28 12v6h6z"/><path class="mark-l" d="M19 23h11M19 28h11M19 33h7"/></svg>
+      <span>RokPatra</span>
+    </a>
+    <nav class="tabs" aria-label="Main" data-t-label="navLabel">
+      <a href="#/" data-tab="check"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span data-t="navCheck">Check</span></a>
+      <a href="#/changes" data-tab="changes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.4 2"/></svg><span data-t="navChanges">What changed</span></a>
+      <a href="#/how" data-tab="how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h9l5 5v12H5zM14 3.5v5h5M8.5 13h7M8.5 16.5h7"/></svg><span data-t="navHow">How we know</span></a>
+    </nav>
+    <label class="lang"><span class="vh" data-t="language">Language</span>
+      <select id="lang" autocomplete="off"><option value="en">English</option></select>
+    </label>
+  </div>
+</header>
+
+<p id="draft" class="draft" hidden></p>
+
+<main id="main" tabindex="-1">
+
+<section id="v-check" class="view v-check">
+  <div id="news" class="news" hidden></div>
+  <form id="form" class="ask" novalidate>
+    <div class="ask-top">
+    <h1 data-t="h1">Check a medicine strip</h1>
+    <p class="lede" data-t="lede">Type every ingredient printed on the pack. We look for a gazette order against it.</p>
+
+    <div class="field">
+      <label for="q" data-t="qLabel">Ingredients, as printed</label>
+      <div class="search">
+        <input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-describedby="qerr" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="nimesulide 200 mg">
+        <button type="button" id="mic" class="mic" aria-label="Speak the names" data-t-label="speak"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
+        <button type="button" id="add" class="add" data-t="add">Add</button>
+      </div>
+      <ul id="sug" class="sug" role="listbox" data-t-label="sugLabel" aria-label="Names in our orders" hidden></ul>
+      <p id="qerr" class="err" role="alert" hidden></p>
+    </div>
+    </div>
+
+    <div class="strip" id="strip" aria-live="polite">
+      <div class="strip-top"><p class="strip-h" id="strip-h" data-t="stripLabel">Your strip</p>
+        <button type="button" id="code" class="code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM20 14v2.500M17 20h3M20 19v1M14 20v-.500"/></svg><span data-t="packCode">Pack code</span></button></div>
+      <ul class="cells" id="cells" aria-labelledby="strip-h"><li class="ghost"></li><li class="ghost"></li><li class="ghost"></li></ul>
+      <p class="strip-hint" id="strip-hint" data-t="stripHint">Names you add sit here. Compare each one with the pack.</p>
+    </div>
+
+    <fieldset class="who">
+      <legend data-t="who">Who is it for?</legend>
+      <div class="seg">
+        <label><input type="radio" name="who" value="adult"><span data-t="adult">Adult</span></label>
+        <label><input type="radio" name="who" value="child"><span data-t="child">Child</span></label>
+        <label><input type="radio" name="who" value="animal"><span data-t="animal">Animal</span></label>
+      </div>
+      <div class="age" id="age-row" hidden>
+        <label for="age" data-t="ageLabel">Age in years</label>
+        <input id="age" type="number" inputmode="numeric" min="0" max="17" step="1" autocomplete="off" aria-describedby="ageerr">
+        <p id="ageerr" class="err" role="alert" hidden></p>
+      </div>
+    </fieldset>
+
+    <button class="go" type="submit" data-t="go">Check this strip</button>
+    <p class="fresh" id="fresh"></p>
+  </form>
+
+  <section class="samples" aria-labelledby="samples-h">
+    <h2 id="samples-h" data-t="read">Read a pack or notice</h2>
+    <p data-t="readSub">Pick a sample. You confirm the names before anything is checked.</p>
+    <ul id="samples"></ul>
+    <p class="small" id="readnote">The packs are drawings, not real brands. Their text is already typed out: this page cannot read a new photo.</p>
+    <p class="gap" id="readpage" hidden><a class="btn" href="#/read" data-t="rdOpen">Read a gazette page</a></p>
+  </section>
+</section>
+
+<section id="v-answer" class="view v-answer" hidden></section>
+<section id="v-changes" class="view v-changes" hidden></section>
+<section id="v-how" class="view v-how" hidden></section>
+<section id="v-watch" class="view v-page" hidden></section>
+<section id="v-read" class="view v-page" hidden></section>
+</main>
+
+<footer class="foot">
+  <nav id="more" class="more-links" aria-label="More" data-t-label="more"></nav>
+  <p data-t="footPrivate">What you type stays on this phone. No account, no tracking.</p>
+  <p data-t="footWho">An independent project. Not a government website.</p>
+</footer>
+
+<dialog id="dlg" class="dlg" aria-labelledby="dlg-h"></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<noscript><p class="draft">This checker needs JavaScript. The official orders are on cdsco.gov.in.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{"doc_id": "FAKE-PUBLIC-1", "item_id": "1", "half": "scanned_form", "question": "made up", "response_format": "Return exactly: total=<number>", "gold": "total=1250.5", "gold_dict": {"total": 1250.5}, "pages": [1], "images": []}
+{"doc_id": "FAKE-PUBLIC-2", "item_id": "2", "half": "other", "question": "made up", "response_format": "Return exactly: name=<text>; date=<date|null>", "gold": "name=A. Tester; date=null", "gold_dict": {"name": "A. Tester", "date": null}, "pages": [1], "images": []}
+{"doc_id": "FAKE-PUBLIC-3", "item_id": "3", "half": "scanned_form", "question": "made up", "response_format": "Return exactly: colour=<text>", "gold": "colour=Blue", "gold_dict": {"colour": "Blue"}, "pages": [1], "images": []}
+{"doc_id": "FAKE-PUBLIC-4", "item_id": "4", "half": "other", "question": "made up", "response_format": "Return exactly: count=<number>", "gold": "count=42", "gold_dict": {"count": 42}, "pages": [1], "images": []}
+{"doc_id": "FAKE-PUBLIC-5", "item_id": "5", "half": "scanned_form", "question": "made up", "response_format": "Return exactly: name=<text|null>", "gold": "name=null", "gold_dict": {"name": null}, "pages": [1], "images": []}

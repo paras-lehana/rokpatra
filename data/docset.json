@@ -1,0 +1,944 @@
+[
+ {
+  "doc_id": "GSR-82E-2011",
+  "set": "dev",
+  "src": "data/gazettes_scans/GSR-82E-2011.pdf",
+  "pdf_sha256": "ee42f754f83aa3c92d17a46953a7bc34b286a35f10e48bd5622882fe673e5af5",
+  "pages": [
+   1
+  ],
+  "text_layer": false,
+  "images": [
+   "data/pages/GSR-82E-2011_p1.png"
+  ],
+  "note": "seen during the first look"
+ },
+ {
+  "doc_id": "GSR-885E-2009",
+  "set": "dev",
+  "src": "data/gazettes_scans/GSR-885E-2009.pdf",
+  "pdf_sha256": "ea12ad32ce5471f589117f1395f269974e3a10b3540d1a0e58d7e0fbc9a9afb0",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/GSR-885E-2009_p1.png",
+   "data/pages/GSR-885E-2009_p2.png"
+  ],
+  "note": "seen during the first look"
+ },
+ {
+  "doc_id": "SO-722E",
+  "set": "dev",
+  "src": "data/gazettes_scans/SO-722E.pdf",
+  "pdf_sha256": "237da0b44f48c7b2209d52455e0f78574dd8d429d377f74dfccd235a81a754d1",
+  "pages": [
+   1,
+   2,
+   3
+  ],
+  "text_layer": false,
+  "images": [
+   "data/pages/SO-722E_p1.png",
+   "data/pages/SO-722E_p2.png",
+   "data/pages/SO-722E_p3.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-411E-2018",
+  "set": "dev",
+  "src": "data/gazettes/2018-Apr-27_GSR_411_E_dt_27_04_2018_Manufacture_Prohibition_of_Oxytocin_with_condi.pdf",
+  "pdf_sha256": "7d12700447e666925d2af9bc74e3efed5309c6e91beee58fe65134b8aa19f2a7",
+  "pages": [
+   1,
+   2,
+   3
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/GSR-411E-2018_p1.png",
+   "data/pages/GSR-411E-2018_p2.png",
+   "data/pages/GSR-411E-2018_p3.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-745E-2026-draft",
+  "set": "dev",
+  "src": "data/gazettes/2026-Aug-19_2026_08_19_G_S_R_745_E_Draft_notification_for_inclusion_of_additional.pdf",
+  "pdf_sha256": "c3a788f2684ed77fc2d8ad8074876e92325c6c71f533efaa837d285187b69145",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/GSR-745E-2026-draft_p1.png",
+   "data/pages/GSR-745E-2026-draft_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-258E-2021",
+  "set": "dev",
+  "src": "data/gazettes/2021-Apr-07_2021_04_07_GSR_258_E_Inclusion_of_Tapentadol_in_Sch_H1_at_S_No_48.pdf",
+  "pdf_sha256": "30a3697ac08ddf4dd55588525548e2b3b3514dc75b00f805d68e1f4d78bec74a",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/GSR-258E-2021_p1.png",
+   "data/pages/GSR-258E-2021_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "SO-2018-4425",
+  "set": "dev",
+  "src": "data/gazettes/2018-Sep-07_2018_09_07_S_O_4379_E_to_S_O_4712_E_Prohibition_and_Restriction_of_FDC.pdf",
+  "pdf_sha256": "526368eba81370bd5afe5c7e619fe10bab4ede7f3830a2e1f84bd58229796421",
+  "pages": [
+   76,
+   77
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2018-4425_p1.png",
+   "data/pages/SO-2018-4425_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2018-4578",
+  "set": "dev",
+  "src": "data/gazettes/2018-Sep-07_2018_09_07_S_O_4379_E_to_S_O_4712_E_Prohibition_and_Restriction_of_FDC.pdf",
+  "pdf_sha256": "526368eba81370bd5afe5c7e619fe10bab4ede7f3830a2e1f84bd58229796421",
+  "pages": [
+   320,
+   321
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2018-4578_p1.png",
+   "data/pages/SO-2018-4578_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2018-4596",
+  "set": "dev",
+  "src": "data/gazettes/2018-Sep-07_2018_09_07_S_O_4379_E_to_S_O_4712_E_Prohibition_and_Restriction_of_FDC.pdf",
+  "pdf_sha256": "526368eba81370bd5afe5c7e619fe10bab4ede7f3830a2e1f84bd58229796421",
+  "pages": [
+   347,
+   348
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2018-4596_p1.png",
+   "data/pages/SO-2018-4596_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2018-4637",
+  "set": "dev",
+  "src": "data/gazettes/2018-Sep-07_2018_09_07_S_O_4379_E_to_S_O_4712_E_Prohibition_and_Restriction_of_FDC.pdf",
+  "pdf_sha256": "526368eba81370bd5afe5c7e619fe10bab4ede7f3830a2e1f84bd58229796421",
+  "pages": [
+   413,
+   414
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2018-4637_p1.png",
+   "data/pages/SO-2018-4637_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2018-4651",
+  "set": "dev",
+  "src": "data/gazettes/2018-Sep-07_2018_09_07_S_O_4379_E_to_S_O_4712_E_Prohibition_and_Restriction_of_FDC.pdf",
+  "pdf_sha256": "526368eba81370bd5afe5c7e619fe10bab4ede7f3830a2e1f84bd58229796421",
+  "pages": [
+   437,
+   438
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2018-4651_p1.png",
+   "data/pages/SO-2018-4651_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2018-4703",
+  "set": "dev",
+  "src": "data/gazettes/2018-Sep-07_2018_09_07_S_O_4379_E_to_S_O_4712_E_Prohibition_and_Restriction_of_FDC.pdf",
+  "pdf_sha256": "526368eba81370bd5afe5c7e619fe10bab4ede7f3830a2e1f84bd58229796421",
+  "pages": [
+   522,
+   523
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2018-4703_p1.png",
+   "data/pages/SO-2018-4703_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2019-188",
+  "set": "dev",
+  "src": "data/gazettes/2019-Jan-11_2019_01_11_S_O_180_E_to_S_O_259_E_Prohibition_of_certain_FDCs_appeared.pdf",
+  "pdf_sha256": "d5032b6bce192cb148ad15792fe0013229882abfe04cf39c7c376c77e6d64443",
+  "pages": [
+   13,
+   14
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2019-188_p1.png",
+   "data/pages/SO-2019-188_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2019-189",
+  "set": "dev",
+  "src": "data/gazettes/2019-Jan-11_2019_01_11_S_O_180_E_to_S_O_259_E_Prohibition_of_certain_FDCs_appeared.pdf",
+  "pdf_sha256": "d5032b6bce192cb148ad15792fe0013229882abfe04cf39c7c376c77e6d64443",
+  "pages": [
+   14,
+   15
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2019-189_p1.png",
+   "data/pages/SO-2019-189_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2019-206",
+  "set": "dev",
+  "src": "data/gazettes/2019-Jan-11_2019_01_11_S_O_180_E_to_S_O_259_E_Prohibition_of_certain_FDCs_appeared.pdf",
+  "pdf_sha256": "d5032b6bce192cb148ad15792fe0013229882abfe04cf39c7c376c77e6d64443",
+  "pages": [
+   38,
+   39
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2019-206_p1.png",
+   "data/pages/SO-2019-206_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2019-253",
+  "set": "dev",
+  "src": "data/gazettes/2019-Jan-11_2019_01_11_S_O_180_E_to_S_O_259_E_Prohibition_of_certain_FDCs_appeared.pdf",
+  "pdf_sha256": "d5032b6bce192cb148ad15792fe0013229882abfe04cf39c7c376c77e6d64443",
+  "pages": [
+   118,
+   119
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2019-253_p1.png",
+   "data/pages/SO-2019-253_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2019-256",
+  "set": "dev",
+  "src": "data/gazettes/2019-Jan-11_2019_01_11_S_O_180_E_to_S_O_259_E_Prohibition_of_certain_FDCs_appeared.pdf",
+  "pdf_sha256": "d5032b6bce192cb148ad15792fe0013229882abfe04cf39c7c376c77e6d64443",
+  "pages": [
+   124,
+   125
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2019-256_p1.png",
+   "data/pages/SO-2019-256_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2019-259",
+  "set": "dev",
+  "src": "data/gazettes/2019-Jan-11_2019_01_11_S_O_180_E_to_S_O_259_E_Prohibition_of_certain_FDCs_appeared.pdf",
+  "pdf_sha256": "d5032b6bce192cb148ad15792fe0013229882abfe04cf39c7c376c77e6d64443",
+  "pages": [
+   129,
+   130
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2019-259_p1.png",
+   "data/pages/SO-2019-259_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "GSR-218E-2011",
+  "set": "test_scan",
+  "src": "data/gazettes_scans/GSR-218E-2011.pdf",
+  "pdf_sha256": "482daaa762ea41b5ed9cb27dcc9b510b61309b38dd4c7ee9bae67638fbcdb356",
+  "pages": [
+   1
+  ],
+  "text_layer": false,
+  "images": [
+   "data/pages/GSR-218E-2011_p1.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-377E-2013",
+  "set": "test_scan",
+  "src": "data/gazettes_scans/GSR-377E-2013.pdf",
+  "pdf_sha256": "a81b8069219e916aee8741219dc1767cabfc4a37d88cd90ea99db24be5fc860d",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": false,
+  "images": [
+   "data/pages/GSR-377E-2013_p1.png",
+   "data/pages/GSR-377E-2013_p2.png"
+  ],
+  "note": "",
+  "text_copy": "data/gazettes_text_copies/2013-Jun-18_DR_G_S_R_377_E_dt_18_06_2013_26A_Flupenthixol_Melitracen_for_human_use.pdf"
+ },
+ {
+  "doc_id": "GSR-378E-2013",
+  "set": "test_scan",
+  "src": "data/gazettes_scans/GSR-378E-2013.pdf",
+  "pdf_sha256": "32ec00d753948674027bc06dab1e177117704b97cf2e83f4c191f178e3e0e2a7",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": false,
+  "images": [
+   "data/pages/GSR-378E-2013_p1.png",
+   "data/pages/GSR-378E-2013_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-379E-2013",
+  "set": "test_scan",
+  "src": "data/gazettes_scans/GSR-379E-2013.pdf",
+  "pdf_sha256": "b6ba18b2d4cc819ff77b1e5006469829f787b7759ab93fa75a23c5ced1180acc",
+  "pages": [
+   1
+  ],
+  "text_layer": false,
+  "images": [
+   "data/pages/GSR-379E-2013_p1.png"
+  ],
+  "note": "",
+  "text_copy": "data/gazettes_text_copies/2013-Jun-18_DR_G_S_R_379_E_dt_18_06_2013_Suspension_of_manufacture_sale_distributi.pdf"
+ },
+ {
+  "doc_id": "GSR-418E-2011",
+  "set": "test_scan",
+  "src": "data/gazettes_scans/GSR-418E-2011.pdf",
+  "pdf_sha256": "8391608e3b5ed97e61e2991517d1cd559b2959aa66617377fe2c430c34cf2366",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": false,
+  "images": [
+   "data/pages/GSR-418E-2011_p1.png",
+   "data/pages/GSR-418E-2011_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-499E-2008",
+  "set": "test_scan",
+  "src": "data/gazettes_scans/GSR-499E-2008.pdf",
+  "pdf_sha256": "159b3cef664022936fcff40d0e8228920a284942ed3778e05b1f836441cca7c7",
+  "pages": [
+   1
+  ],
+  "text_layer": false,
+  "images": [
+   "data/pages/GSR-499E-2008_p1.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-520E-2013",
+  "set": "test_scan",
+  "src": "data/gazettes_scans/GSR-520E-2013.pdf",
+  "pdf_sha256": "087025a3e774d0d0228b46d93b133fb20d78f83008c32832be2c3fd79409edf6",
+  "pages": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "text_layer": false,
+  "images": [
+   "data/pages/GSR-520E-2013_p1.png",
+   "data/pages/GSR-520E-2013_p2.png",
+   "data/pages/GSR-520E-2013_p3.png",
+   "data/pages/GSR-520E-2013_p4.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-752E-2011",
+  "set": "test_scan",
+  "src": "data/gazettes_scans/GSR-752E-2011.pdf",
+  "pdf_sha256": "0e01a5446c9d68f992bd62c5eb38a87d922a04181ca3d42e3455ed41238f4d73",
+  "pages": [
+   1
+  ],
+  "text_layer": false,
+  "images": [
+   "data/pages/GSR-752E-2011_p1.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-910E-2010",
+  "set": "test_scan",
+  "src": "data/gazettes_scans/GSR-910E-2010.pdf",
+  "pdf_sha256": "9f6ac06d8737e2c36811f2b8074db5726f6a8a6ce06c4d44751905601b272ee9",
+  "pages": [
+   1
+  ],
+  "text_layer": false,
+  "images": [
+   "data/pages/GSR-910E-2010_p1.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-733E",
+  "set": "test_scan",
+  "src": "data/gazettes_scans/GSR-733E.pdf",
+  "pdf_sha256": "e71ce1b47171d16f5bd15fd1f2ff0166387434659abdde6dd0650b88e6bde027",
+  "pages": [
+   1
+  ],
+  "text_layer": false,
+  "images": [
+   "data/pages/GSR-733E_p1.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-45E-2011",
+  "set": "test_scan",
+  "src": "data/gazettes_scans/GSR-45E-2011.pdf",
+  "pdf_sha256": "758445ab1c33aefd0a9b64c829aa66a418b584bc95e0951929b234c816efdca9",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": false,
+  "images": [
+   "data/pages/GSR-45E-2011_p1.png",
+   "data/pages/GSR-45E-2011_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-425E",
+  "set": "test_scan",
+  "src": "data/gazettes_scans/GSR-425E.pdf",
+  "pdf_sha256": "d83c75690e527f4a77de93f4bc7ca61946133fd319e683bce38ad0150c12082f",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": false,
+  "images": [
+   "data/pages/GSR-425E_p1.png",
+   "data/pages/GSR-425E_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-423E-2009",
+  "set": "test_scan",
+  "src": "data/gazettes_scans/GSR-423E-2009.pdf",
+  "pdf_sha256": "0eee71f4bd5739b74f8131ba44bc89212e284bee2c784bdb2bb9554ef0840598",
+  "pages": [
+   1
+  ],
+  "text_layer": false,
+  "images": [
+   "data/pages/GSR-423E-2009_p1.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-600E-601E-2002",
+  "set": "test_scan",
+  "src": "data/gazettes_scans/GSR-600E-601E-2002.pdf",
+  "pdf_sha256": "8a532ba41efc3b0b57f3e416e08c1d18a3dc14fc9ce9f74a6107fcf796b3cbe6",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": false,
+  "images": [
+   "data/pages/GSR-600E-601E-2002_p1.png",
+   "data/pages/GSR-600E-601E-2002_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-498E-2014",
+  "set": "test_digital",
+  "src": "data/gazettes_scans/GSR-498E-2014.pdf",
+  "pdf_sha256": "d956f0671c4dd0de4ada539da28d3b00d42bd14612d0afa707ae7a669e3745b9",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/GSR-498E-2014_p1.png",
+   "data/pages/GSR-498E-2014_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "SO-4595E-2026",
+  "set": "test_digital",
+  "src": "data/gazettes/2026-Aug-18_2026_08_18_S_O_4595_E_Prohibition_of_all_formulations_of_FDC_containin.pdf",
+  "pdf_sha256": "2fc178b2814650f4a4ebf8fa2a26694b92bdb0060eb43bd881354e3e5859fd28",
+  "pages": [
+   1,
+   2,
+   3
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-4595E-2026_p1.png",
+   "data/pages/SO-4595E-2026_p2.png",
+   "data/pages/SO-4595E-2026_p3.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "SO-1717E-2025",
+  "set": "test_digital",
+  "src": "data/gazettes/2025-Apr-15_S_O_1717_E_dt_15_04_2025_Restriction_of_the_Fixed_Dose_Combination_of.pdf",
+  "pdf_sha256": "7da08b2be953b03d04d8bc8839df1da90528497616c2e9d194b197512459011f",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-1717E-2025_p1.png",
+   "data/pages/SO-1717E-2025_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "SO-3266E-2024",
+  "set": "test_digital",
+  "src": "data/gazettes/2024-Aug-12_2024_08_12_DR_S_O_3266_E_to_3267_E_Restriction_of_FDC_Naproxen_Esomepr.pdf",
+  "pdf_sha256": "c3fdb35ad0eca5a48fd1acffd0bdc16e218869628dc558b1f0f34b75e28e9f30",
+  "pages": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-3266E-2024_p1.png",
+   "data/pages/SO-3266E-2024_p2.png",
+   "data/pages/SO-3266E-2024_p3.png",
+   "data/pages/SO-3266E-2024_p4.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "SO-3284E-2024",
+  "set": "test_digital",
+  "src": "data/gazettes/2024-Aug-12_2024_08_12_S_O_3284_E_Notification_reg_Prohibiton_of_Etodolac.pdf",
+  "pdf_sha256": "f004f763cce56da3ea4afdb92a70298c14fe4d3de3e4e4be3819bba9a4fcf17a",
+  "pages": [
+   1,
+   2,
+   3
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-3284E-2024_p1.png",
+   "data/pages/SO-3284E-2024_p2.png",
+   "data/pages/SO-3284E-2024_p3.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "SO-697E-2019",
+  "set": "test_digital",
+  "src": "data/gazettes/2019-Feb-05_2019_02_05_S_O_697_E_Revoke_of_FDC_banned_notification_S_O_4616_E_date.pdf",
+  "pdf_sha256": "be67798e5d6f3447af20a502668007ab1b7d48b9c8cca046cbe5604090de0683",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-697E-2019_p1.png",
+   "data/pages/SO-697E-2019_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "SO-476E-2024",
+  "set": "test_digital",
+  "src": "data/gazettes/2024-Feb-05_2024_02_05_S_O_476_E_Revoke_of_notification_GSR_144_E_dated_17_02_2017.pdf",
+  "pdf_sha256": "d16091a453930d2ba309870cd591934d101ac63588d3a150384bfa0fe64200c4",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-476E-2024_p1.png",
+   "data/pages/SO-476E-2024_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "SO-2298E-2025",
+  "set": "test_digital",
+  "src": "data/gazettes/2025-May-22_2025_05_22_S_O_2298_E_Notification_to_prohibit_the_import_manufacture.pdf",
+  "pdf_sha256": "615240b4fcf4ee3c5de0fb3bc3ece00aae96820d6f5c6b1e227bf003bc3f2727",
+  "pages": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2298E-2025_p1.png",
+   "data/pages/SO-2298E-2025_p2.png",
+   "data/pages/SO-2298E-2025_p3.png",
+   "data/pages/SO-2298E-2025_p4.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "SO-4338E-2025",
+  "set": "test_digital",
+  "src": "data/gazettes/2025-Sep-23_2025_09_23_S_O_4338_E_prohibit_the_import_manufacture_sale_and_distrib.pdf",
+  "pdf_sha256": "aaa31bd21311d1c910024831fd17b9029546cc8965966712a361597dc5aa4053",
+  "pages": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-4338E-2025_p1.png",
+   "data/pages/SO-4338E-2025_p2.png",
+   "data/pages/SO-4338E-2025_p3.png",
+   "data/pages/SO-4338E-2025_p4.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "SO-5633E-2024",
+  "set": "test_digital",
+  "src": "data/gazettes/2024-Dec-30_2024_12_30_S_O_5633_E_Notification_regarding_Banning_Nimesulide_for_an.pdf",
+  "pdf_sha256": "159e01ea190fb43f9ed346f62e34b5f872d4aeb583fe8893659f0e6cba5c5e8c",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-5633E-2024_p1.png",
+   "data/pages/SO-5633E-2024_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "SO-3448E-2023",
+  "set": "test_digital",
+  "src": "data/gazettes/2023-Jul-31_2023_07_31_DR_S_O_3448_E_Prohibition_of_Veterinary_Drugs_Ketoprofen_an.pdf",
+  "pdf_sha256": "33ada838bb6d51c9a6f37d9b687561704e09e336c7df39643b7f0d20b89108a0",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-3448E-2023_p1.png",
+   "data/pages/SO-3448E-2023_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-180E-2020",
+  "set": "test_digital",
+  "src": "data/gazettes/2020-Mar-16_2020_16_03_GSR_180_E_banning_of_Chenodeoxycholic_acid_Ursodeoxycholic.pdf",
+  "pdf_sha256": "44ca461c24eb144508d6c1e089f35b58544cbed7fc96fd9fad7f44354048b849",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/GSR-180E-2020_p1.png",
+   "data/pages/GSR-180E-2020_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "SO-6091E-2025",
+  "set": "test_digital",
+  "src": "data/gazettes/2025-Dec-30_2025_12_29_S_O_6091_E_Notification_regarding_Nimesulide_above_100_mg_i.pdf",
+  "pdf_sha256": "92a16948b9b61de7aba5daccc1c668536599dc3c5c9471f82105a22a12b02a91",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-6091E-2025_p1.png",
+   "data/pages/SO-6091E-2025_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "SO-6161E-2018",
+  "set": "test_digital",
+  "src": "data/gazettes/2018-Dec-13_018_12_13_S_O_6161_E_Restriction_of_Buclizine_and_its_formulations_as.pdf",
+  "pdf_sha256": "171e45523fd5c5630cb5b69a40ad7693407ae68c9808e8b1849e3f6688dc5f56",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-6161E-2018_p1.png",
+   "data/pages/SO-6161E-2018_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "SO-2607E-2019",
+  "set": "test_digital",
+  "src": "data/gazettes/2019-Jul-19_2019_07_19_S_O_2607_Prohibition_of_Colistin_for_food_producing_animals.pdf",
+  "pdf_sha256": "ee2a44cc18a02d8a0ef7051700d32dd46a4503bed21a465082cbc9afc3156dda",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2607E-2019_p1.png",
+   "data/pages/SO-2607E-2019_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-255E-2021",
+  "set": "test_digital",
+  "src": "data/gazettes/2021-Apr-07_2021_04_07_GSR_255_E_For_substitution_at_entry_no_14_of_GSR_578_E_dt_2.pdf",
+  "pdf_sha256": "3b5eafde4388b71c34123ea694b96485b7b9994f1bf43bd377024af7a7a91f17",
+  "pages": [
+   1,
+   2,
+   3
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/GSR-255E-2021_p1.png",
+   "data/pages/GSR-255E-2021_p2.png",
+   "data/pages/GSR-255E-2021_p3.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-390E-2018",
+  "set": "test_digital",
+  "src": "data/gazettes/2018-Apr-24_GSR_390_E_dated_24_04_2018_Import_banning_of_Oxytocin_under_Section_10.pdf",
+  "pdf_sha256": "76e6c6cda6c039ab45f67f2a09b8f1082fdd1306b71b4b059f429f770689020c",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/GSR-390E-2018_p1.png",
+   "data/pages/GSR-390E-2018_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "SO-4996E-2026-draft",
+  "set": "test_digital",
+  "src": "data/gazettes/2026-Sep-03_2026_09_03_S_O_4996_E_Draft_Prohibition_of_manufacture_import_sale_and.pdf",
+  "pdf_sha256": "87bf31dff522fe42e98d516b3999e4c6dd328069475978b92f535d2386845425",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-4996E-2026-draft_p1.png",
+   "data/pages/SO-4996E-2026-draft_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-95E-2024",
+  "set": "test_digital",
+  "src": "data/gazettes/2024-Feb-05_2024_02_05_DR_G_S_R_95_E_Inclusion_of_Oseltamivir_and_Zanamivir_in_Sch.pdf",
+  "pdf_sha256": "39cc9562ed7677dffb68dce7d4f640bf2b40d864e93e7ed053d5b6136c6d24ef",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/GSR-95E-2024_p1.png",
+   "data/pages/GSR-95E-2024_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-607E-2026",
+  "set": "test_digital",
+  "src": "data/gazettes/2026-Jul-08_2026_07_08_G_S_R_607_E_Notification_regarding_restriction_of_sale_of_d.pdf",
+  "pdf_sha256": "186e03c421d7e16b733e18f3be6471f4e36e536d5aec16ee131fc175905a7f78",
+  "pages": [
+   1,
+   2,
+   3
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/GSR-607E-2026_p1.png",
+   "data/pages/GSR-607E-2026_p2.png",
+   "data/pages/GSR-607E-2026_p3.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "SO-2024-3342",
+  "set": "test_digital",
+  "src": "data/gazettes/2024-Aug-12_2024_08_12_DR_S_O_3285_E_to_3440_E_Prohibition_of_156_FDCs.pdf",
+  "pdf_sha256": "759f51d0ffec2f477f7ff581d15018615d724f16dad5f832d64b5a5c8e0a9dde",
+  "pages": [
+   59,
+   60
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2024-3342_p1.png",
+   "data/pages/SO-2024-3342_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2024-3348",
+  "set": "test_digital",
+  "src": "data/gazettes/2024-Aug-12_2024_08_12_DR_S_O_3285_E_to_3440_E_Prohibition_of_156_FDCs.pdf",
+  "pdf_sha256": "759f51d0ffec2f477f7ff581d15018615d724f16dad5f832d64b5a5c8e0a9dde",
+  "pages": [
+   65,
+   66
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2024-3348_p1.png",
+   "data/pages/SO-2024-3348_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2024-3393",
+  "set": "test_digital",
+  "src": "data/gazettes/2024-Aug-12_2024_08_12_DR_S_O_3285_E_to_3440_E_Prohibition_of_156_FDCs.pdf",
+  "pdf_sha256": "759f51d0ffec2f477f7ff581d15018615d724f16dad5f832d64b5a5c8e0a9dde",
+  "pages": [
+   110,
+   111
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2024-3393_p1.png",
+   "data/pages/SO-2024-3393_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2026-3068",
+  "set": "test_digital",
+  "src": "data/gazettes/2026-Jul-21_2026_06_11_S_O_3068_E_to_S_O_3083_E_Prohibition_of_16_FDCs.pdf",
+  "pdf_sha256": "a1862524822a94be0aacbd4ce0019916b37921bbf3505d7c792a9c513b44fbc4",
+  "pages": [
+   2,
+   3
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2026-3068_p1.png",
+   "data/pages/SO-2026-3068_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2026-3074",
+  "set": "test_digital",
+  "src": "data/gazettes/2026-Jul-21_2026_06_11_S_O_3068_E_to_S_O_3083_E_Prohibition_of_16_FDCs.pdf",
+  "pdf_sha256": "a1862524822a94be0aacbd4ce0019916b37921bbf3505d7c792a9c513b44fbc4",
+  "pages": [
+   12,
+   13
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2026-3074_p1.png",
+   "data/pages/SO-2026-3074_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2026-3080",
+  "set": "test_digital",
+  "src": "data/gazettes/2026-Jul-21_2026_06_11_S_O_3068_E_to_S_O_3083_E_Prohibition_of_16_FDCs.pdf",
+  "pdf_sha256": "a1862524822a94be0aacbd4ce0019916b37921bbf3505d7c792a9c513b44fbc4",
+  "pages": [
+   21,
+   22
+  ],
+  "text_layer": true,
+  "images": [
+   "data/pages/SO-2026-3080_p1.png",
+   "data/pages/SO-2026-3080_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ }
+]

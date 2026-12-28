@@ -1,0 +1,474 @@
+[
+ {
+  "doc_id": "GSR-82E-2011",
+  "set": "dev",
+  "src": "data/gazettes_scans/GSR-82E-2011.pdf",
+  "pdf_sha256": "ee42f754f83aa3c92d17a46953a7bc34b286a35f10e48bd5622882fe673e5af5",
+  "pages": [
+   1
+  ],
+  "text_layer": false,
+  "images": [
+   "tests/fixtures/eval/data/pages/GSR-82E-2011_p1.png"
+  ],
+  "note": "seen during the first look"
+ },
+ {
+  "doc_id": "GSR-885E-2009",
+  "set": "dev",
+  "src": "data/gazettes_scans/GSR-885E-2009.pdf",
+  "pdf_sha256": "ea12ad32ce5471f589117f1395f269974e3a10b3540d1a0e58d7e0fbc9a9afb0",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/GSR-885E-2009_p1.png",
+   "tests/fixtures/eval/data/pages/GSR-885E-2009_p2.png"
+  ],
+  "note": "seen during the first look"
+ },
+ {
+  "doc_id": "SO-722E",
+  "set": "dev",
+  "src": "data/gazettes_scans/SO-722E.pdf",
+  "pdf_sha256": "237da0b44f48c7b2209d52455e0f78574dd8d429d377f74dfccd235a81a754d1",
+  "pages": [
+   1,
+   2,
+   3
+  ],
+  "text_layer": false,
+  "images": [
+   "tests/fixtures/eval/data/pages/SO-722E_p1.png",
+   "tests/fixtures/eval/data/pages/SO-722E_p2.png",
+   "tests/fixtures/eval/data/pages/SO-722E_p3.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-411E-2018",
+  "set": "dev",
+  "src": "data/gazettes/2018-Apr-27_GSR_411_E_dt_27_04_2018_Manufacture_Prohibition_of_Oxytocin_with_condi.pdf",
+  "pdf_sha256": "7d12700447e666925d2af9bc74e3efed5309c6e91beee58fe65134b8aa19f2a7",
+  "pages": [
+   1,
+   2,
+   3
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/GSR-411E-2018_p1.png",
+   "tests/fixtures/eval/data/pages/GSR-411E-2018_p2.png",
+   "tests/fixtures/eval/data/pages/GSR-411E-2018_p3.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-745E-2026-draft",
+  "set": "dev",
+  "src": "data/gazettes/2026-Aug-19_2026_08_19_G_S_R_745_E_Draft_notification_for_inclusion_of_additional.pdf",
+  "pdf_sha256": "c3a788f2684ed77fc2d8ad8074876e92325c6c71f533efaa837d285187b69145",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/GSR-745E-2026-draft_p1.png",
+   "tests/fixtures/eval/data/pages/GSR-745E-2026-draft_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "GSR-258E-2021",
+  "set": "dev",
+  "src": "data/gazettes/2021-Apr-07_2021_04_07_GSR_258_E_Inclusion_of_Tapentadol_in_Sch_H1_at_S_No_48.pdf",
+  "pdf_sha256": "30a3697ac08ddf4dd55588525548e2b3b3514dc75b00f805d68e1f4d78bec74a",
+  "pages": [
+   1,
+   2
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/GSR-258E-2021_p1.png",
+   "tests/fixtures/eval/data/pages/GSR-258E-2021_p2.png"
+  ],
+  "note": ""
+ },
+ {
+  "doc_id": "SO-2018-4425",
+  "set": "dev",
+  "src": "data/gazettes/2018-Sep-07_2018_09_07_S_O_4379_E_to_S_O_4712_E_Prohibition_and_Restriction_of_FDC.pdf",
+  "pdf_sha256": "526368eba81370bd5afe5c7e619fe10bab4ede7f3830a2e1f84bd58229796421",
+  "pages": [
+   76,
+   77
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/SO-2018-4425_p1.png",
+   "tests/fixtures/eval/data/pages/SO-2018-4425_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2018-4578",
+  "set": "dev",
+  "src": "data/gazettes/2018-Sep-07_2018_09_07_S_O_4379_E_to_S_O_4712_E_Prohibition_and_Restriction_of_FDC.pdf",
+  "pdf_sha256": "526368eba81370bd5afe5c7e619fe10bab4ede7f3830a2e1f84bd58229796421",
+  "pages": [
+   320,
+   321
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/SO-2018-4578_p1.png",
+   "tests/fixtures/eval/data/pages/SO-2018-4578_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2018-4596",
+  "set": "dev",
+  "src": "data/gazettes/2018-Sep-07_2018_09_07_S_O_4379_E_to_S_O_4712_E_Prohibition_and_Restriction_of_FDC.pdf",
+  "pdf_sha256": "526368eba81370bd5afe5c7e619fe10bab4ede7f3830a2e1f84bd58229796421",
+  "pages": [
+   347,
+   348
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/SO-2018-4596_p1.png",
+   "tests/fixtures/eval/data/pages/SO-2018-4596_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2018-4637",
+  "set": "dev",
+  "src": "data/gazettes/2018-Sep-07_2018_09_07_S_O_4379_E_to_S_O_4712_E_Prohibition_and_Restriction_of_FDC.pdf",
+  "pdf_sha256": "526368eba81370bd5afe5c7e619fe10bab4ede7f3830a2e1f84bd58229796421",
+  "pages": [
+   413,
+   414
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/SO-2018-4637_p1.png",
+   "tests/fixtures/eval/data/pages/SO-2018-4637_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2018-4651",
+  "set": "dev",
+  "src": "data/gazettes/2018-Sep-07_2018_09_07_S_O_4379_E_to_S_O_4712_E_Prohibition_and_Restriction_of_FDC.pdf",
+  "pdf_sha256": "526368eba81370bd5afe5c7e619fe10bab4ede7f3830a2e1f84bd58229796421",
+  "pages": [
+   437,
+   438
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/SO-2018-4651_p1.png",
+   "tests/fixtures/eval/data/pages/SO-2018-4651_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2018-4703",
+  "set": "dev",
+  "src": "data/gazettes/2018-Sep-07_2018_09_07_S_O_4379_E_to_S_O_4712_E_Prohibition_and_Restriction_of_FDC.pdf",
+  "pdf_sha256": "526368eba81370bd5afe5c7e619fe10bab4ede7f3830a2e1f84bd58229796421",
+  "pages": [
+   522,
+   523
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/SO-2018-4703_p1.png",
+   "tests/fixtures/eval/data/pages/SO-2018-4703_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2019-188",
+  "set": "dev",
+  "src": "data/gazettes/2019-Jan-11_2019_01_11_S_O_180_E_to_S_O_259_E_Prohibition_of_certain_FDCs_appeared.pdf",
+  "pdf_sha256": "d5032b6bce192cb148ad15792fe0013229882abfe04cf39c7c376c77e6d64443",
+  "pages": [
+   13,
+   14
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/SO-2019-188_p1.png",
+   "tests/fixtures/eval/data/pages/SO-2019-188_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2019-189",
+  "set": "dev",
+  "src": "data/gazettes/2019-Jan-11_2019_01_11_S_O_180_E_to_S_O_259_E_Prohibition_of_certain_FDCs_appeared.pdf",
+  "pdf_sha256": "d5032b6bce192cb148ad15792fe0013229882abfe04cf39c7c376c77e6d64443",
+  "pages": [
+   14,
+   15
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/SO-2019-189_p1.png",
+   "tests/fixtures/eval/data/pages/SO-2019-189_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2019-206",
+  "set": "dev",
+  "src": "data/gazettes/2019-Jan-11_2019_01_11_S_O_180_E_to_S_O_259_E_Prohibition_of_certain_FDCs_appeared.pdf",
+  "pdf_sha256": "d5032b6bce192cb148ad15792fe0013229882abfe04cf39c7c376c77e6d64443",
+  "pages": [
+   38,
+   39
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/SO-2019-206_p1.png",
+   "tests/fixtures/eval/data/pages/SO-2019-206_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2019-253",
+  "set": "dev",
+  "src": "data/gazettes/2019-Jan-11_2019_01_11_S_O_180_E_to_S_O_259_E_Prohibition_of_certain_FDCs_appeared.pdf",
+  "pdf_sha256": "d5032b6bce192cb148ad15792fe0013229882abfe04cf39c7c376c77e6d64443",
+  "pages": [
+   118,
+   119
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/SO-2019-253_p1.png",
+   "tests/fixtures/eval/data/pages/SO-2019-253_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2019-256",
+  "set": "dev",
+  "src": "data/gazettes/2019-Jan-11_2019_01_11_S_O_180_E_to_S_O_259_E_Prohibition_of_certain_FDCs_appeared.pdf",
+  "pdf_sha256": "d5032b6bce192cb148ad15792fe0013229882abfe04cf39c7c376c77e6d64443",
+  "pages": [
+   124,
+   125
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/SO-2019-256_p1.png",
+   "tests/fixtures/eval/data/pages/SO-2019-256_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "SO-2019-259",
+  "set": "dev",
+  "src": "data/gazettes/2019-Jan-11_2019_01_11_S_O_180_E_to_S_O_259_E_Prohibition_of_certain_FDCs_appeared.pdf",
+  "pdf_sha256": "d5032b6bce192cb148ad15792fe0013229882abfe04cf39c7c376c77e6d64443",
+  "pages": [
+   129,
+   130
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/SO-2019-259_p1.png",
+   "tests/fixtures/eval/data/pages/SO-2019-259_p2.png"
+  ],
+  "note": "drawn from a batch gazette; masthead page not included"
+ },
+ {
+  "doc_id": "FAKE-SCAN-1",
+  "set": "test_scan",
+  "src": "tests/fixtures/eval/src/fake_a.pdf",
+  "pages": [
+   1
+  ],
+  "text_layer": false,
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-SCAN-1_p1.png"
+  ],
+  "note": "INVENTED ORDER, does not exist"
+ },
+ {
+  "doc_id": "FAKE-SCAN-2",
+  "set": "test_scan",
+  "src": "tests/fixtures/eval/src/fake_b.pdf",
+  "pages": [
+   1
+  ],
+  "text_layer": false,
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-SCAN-2_p1.png"
+  ],
+  "note": "INVENTED ORDER, does not exist"
+ },
+ {
+  "doc_id": "FAKE-SCAN-3",
+  "set": "test_scan",
+  "src": "tests/fixtures/eval/src/fake_c.pdf",
+  "pages": [
+   1
+  ],
+  "text_layer": false,
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-SCAN-3_p1.png"
+  ],
+  "note": "INVENTED ORDER, does not exist"
+ },
+ {
+  "doc_id": "FAKE-SCAN-4",
+  "set": "test_scan",
+  "src": "tests/fixtures/eval/src/fake_d.pdf",
+  "pages": [
+   1
+  ],
+  "text_layer": false,
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-SCAN-4_p1.png"
+  ],
+  "note": "INVENTED ORDER, does not exist"
+ },
+ {
+  "doc_id": "FAKE-SCAN-5",
+  "set": "test_scan",
+  "src": "tests/fixtures/eval/src/fake_e.pdf",
+  "pages": [
+   1
+  ],
+  "text_layer": false,
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-SCAN-5_p1.png"
+  ],
+  "note": "INVENTED ORDER, does not exist"
+ },
+ {
+  "doc_id": "FAKE-SCAN-6",
+  "set": "test_scan",
+  "src": "tests/fixtures/eval/src/fake_f.pdf",
+  "pages": [
+   1
+  ],
+  "text_layer": false,
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-SCAN-6_p1.png"
+  ],
+  "note": "INVENTED ORDER, does not exist"
+ },
+ {
+  "doc_id": "FAKE-DIGITAL-1",
+  "set": "test_digital",
+  "src": "tests/fixtures/eval/src/fake_g.pdf",
+  "pages": [
+   1
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-DIGITAL-1_p1.png"
+  ],
+  "note": "INVENTED ORDER, does not exist"
+ },
+ {
+  "doc_id": "FAKE-DIGITAL-2",
+  "set": "test_digital",
+  "src": "tests/fixtures/eval/src/fake_g.pdf",
+  "pages": [
+   1
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-DIGITAL-2_p1.png"
+  ],
+  "note": "INVENTED ORDER, does not exist"
+ },
+ {
+  "doc_id": "FAKE-DIGITAL-3",
+  "set": "test_digital",
+  "src": "tests/fixtures/eval/src/fake_h.pdf",
+  "pages": [
+   1
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-DIGITAL-3_p1.png"
+  ],
+  "note": "INVENTED ORDER, does not exist"
+ },
+ {
+  "doc_id": "FAKE-DIGITAL-4",
+  "set": "test_digital",
+  "src": "tests/fixtures/eval/src/fake_h.pdf",
+  "pages": [
+   1
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-DIGITAL-4_p1.png"
+  ],
+  "note": "INVENTED ORDER, does not exist"
+ },
+ {
+  "doc_id": "FAKE-DIGITAL-5",
+  "set": "test_digital",
+  "src": "tests/fixtures/eval/src/fake_i.pdf",
+  "pages": [
+   1
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-DIGITAL-5_p1.png"
+  ],
+  "note": "INVENTED ORDER, does not exist"
+ },
+ {
+  "doc_id": "FAKE-DIGITAL-6",
+  "set": "test_digital",
+  "src": "tests/fixtures/eval/src/fake_j.pdf",
+  "pages": [
+   1
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-DIGITAL-6_p1.png"
+  ],
+  "note": "INVENTED ORDER, does not exist"
+ },
+ {
+  "doc_id": "FAKE-DIGITAL-7",
+  "set": "test_digital",
+  "src": "tests/fixtures/eval/src/fake_k.pdf",
+  "pages": [
+   1
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-DIGITAL-7_p1.png"
+  ],
+  "note": "INVENTED ORDER, does not exist"
+ },
+ {
+  "doc_id": "FAKE-DIGITAL-8",
+  "set": "test_digital",
+  "src": "tests/fixtures/eval/src/fake_l.pdf",
+  "pages": [
+   1
+  ],
+  "text_layer": true,
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-DIGITAL-8_p1.png"
+  ],
+  "note": "INVENTED ORDER, does not exist"
+ }
+]

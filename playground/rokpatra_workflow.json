@@ -1,0 +1,266 @@
+{
+ "name": "RokPatra: read one drug order twice",
+ "version": 2,
+ "blocks": [
+  {
+   "id": "d1",
+   "type": "document",
+   "title": "Gazette notification",
+   "after": [],
+   "expected": "a notification in the Gazette of India about a drug",
+   "verify": false,
+   "onMismatch": "go",
+   "sample": null,
+   "slot": "gazette"
+  },
+  {
+   "id": "e1",
+   "type": "extract",
+   "title": "Reading A: fill the fields",
+   "after": [
+    "d1"
+   ],
+   "doc": "d1",
+   "pages": {
+    "mode": "all",
+    "list": ""
+   },
+   "fields": [
+    [
+     "notification_no",
+     "str",
+     "as printed with its series, S.O. or G.S.R., from the English notification"
+    ],
+    [
+     "order_date",
+     "date",
+     "from the line New Delhi, the ... of the English notification"
+    ],
+    [
+     "publication_date",
+     "date",
+     "from the line NEW DELHI with day and date under the gazette title"
+    ],
+    [
+     "legal_section",
+     "str",
+     "only the number of the section whose powers this order uses"
+    ],
+    [
+     "action",
+     "str",
+     "one word: prohibit, suspend, restrict, revoke, amend, correct, draft, none. prohibit stops manufacture, sale, distribution or import; restrict allows only with a condition; revoke lifts an earlier order; draft invites objections; none is not about a drug"
+    ],
+    [
+     "scope",
+     "str",
+     "copied from the order: for whom, what use, which form, or what exception"
+    ],
+    [
+     "acts_on",
+     "str",
+     "number and date of each earlier notification this order itself rescinds, amends, corrects or supersedes; empty when there is none"
+    ]
+   ],
+   "tables": [
+    {
+     "key": "drugs",
+     "hint": "every drug or combination the order acts on; no row when the order names none",
+     "columns": [
+      [
+       "drug",
+       "str",
+       "the drug or combination exactly as printed in the order, with the strengths"
+      ],
+      [
+       "ingredients",
+       "str",
+       "its ingredients, joined with +, printed spelling"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e2",
+   "type": "extract",
+   "title": "Reading B: copy the printed words",
+   "after": [
+    "d1"
+   ],
+   "doc": "d1",
+   "pages": {
+    "mode": "all",
+    "list": ""
+   },
+   "fields": [
+    [
+     "printed_number",
+     "str",
+     "copy the number of the English notification, character by character, as printed"
+    ],
+    [
+     "printed_order_date",
+     "date",
+     "copy the date printed after New Delhi, the"
+    ],
+    [
+     "printed_publication_date",
+     "date",
+     "copy the date printed under the gazette title"
+    ],
+    [
+     "powers_words",
+     "str",
+     "copy the words that name the powers used, from In exercise of the powers"
+    ],
+    [
+     "section_in_words",
+     "str",
+     "the section number inside those copied words"
+    ],
+    [
+     "operative_words",
+     "str",
+     "copy the sentence that starts with the Central Government hereby, word for word"
+    ],
+    [
+     "hindi_number",
+     "str",
+     "the number of the Hindi notification, as printed in the Hindi part"
+    ]
+   ],
+   "tables": [
+    {
+     "key": "drugs",
+     "hint": "every drug or combination in the order, one row each, in the printed order",
+     "columns": [
+      [
+       "drug",
+       "str",
+       "copy each drug or combination word for word from the order or its table, in the printed order"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c1",
+   "type": "check",
+   "title": "Compare the two readings",
+   "after": [
+    "e1",
+    "e2"
+   ],
+   "rules": [
+    {
+     "severity": "flag",
+     "label": "Number was read",
+     "field": "e1.notification_no",
+     "op": "present"
+    },
+    {
+     "severity": "flag",
+     "label": "Order date was read",
+     "field": "e1.order_date",
+     "op": "present"
+    },
+    {
+     "severity": "flag",
+     "label": "Section was read",
+     "field": "e1.legal_section",
+     "op": "present"
+    },
+    {
+     "severity": "flag",
+     "label": "Number: both readings agree",
+     "field": "e1.notification_no",
+     "op": "same_as",
+     "other": "e2.printed_number"
+    },
+    {
+     "severity": "flag",
+     "label": "Order date: both readings agree",
+     "field": "e1.order_date",
+     "op": "same_as",
+     "other": "e2.printed_order_date"
+    },
+    {
+     "severity": "flag",
+     "label": "Publication date: both readings agree",
+     "field": "e1.publication_date",
+     "op": "same_as",
+     "other": "e2.printed_publication_date"
+    },
+    {
+     "severity": "flag",
+     "label": "Section: both readings agree",
+     "field": "e1.legal_section",
+     "op": "same_as",
+     "other": "e2.section_in_words"
+    },
+    {
+     "severity": "flag",
+     "label": "Number has the form of a gazette number",
+     "calc": "has(e1.notification_no, \"S.O.\", \"G.S.R.\")",
+     "op": "equals",
+     "value": "true"
+    },
+    {
+     "severity": "flag",
+     "label": "English and Hindi numbers carry the same digits",
+     "calc": "digits(e1.notification_no) == digits(e2.hindi_number)",
+     "op": "equals",
+     "value": "true"
+    },
+    {
+     "severity": "flag",
+     "label": "Order is not dated after its publication",
+     "calc": "days(e1.order_date, e1.publication_date)",
+     "op": "at_least",
+     "value": "0"
+    },
+    {
+     "severity": "flag",
+     "label": "Action is one of the eight words",
+     "calc": "in(e1.action, \"prohibit\", \"suspend\", \"restrict\", \"revoke\", \"amend\", \"correct\", \"draft\", \"none\")",
+     "op": "equals",
+     "value": "true"
+    },
+    {
+     "severity": "flag",
+     "label": "Action: the copied words say the same",
+     "calc": "if(e1.action == \"prohibit\", all(has(e2.operative_words, \"prohibit\"), not(has(e2.operative_words, \"rescind\", \"revoke\", \"supersession\"))), if(e1.action == \"suspend\", has(e2.operative_words, \"suspend\"), if(e1.action == \"revoke\", has(e2.operative_words, \"rescind\", \"revoke\", \"supersession\"), if(e1.action == \"amend\", has(e2.operative_words, \"amend\"), false))))",
+     "op": "equals",
+     "value": "true"
+    },
+    {
+     "severity": "flag",
+     "label": "Number of drugs: both readings agree",
+     "calc": "count(e1.drugs[*].drug) - count(e2.drugs[*].drug)",
+     "op": "equals",
+     "value": "0"
+    },
+    {
+     "severity": "flag",
+     "label": "Drug names: both readings agree, in order",
+     "calc": "all(e1.drugs[*].drug == e2.drugs[*].drug)",
+     "op": "equals",
+     "value": "true"
+    }
+   ]
+  },
+  {
+   "id": "r1",
+   "type": "review",
+   "title": "A person looks at the page",
+   "after": [
+    "c1"
+   ],
+   "instruction": "Open the page beside the two readings. Correct any field that does not match the print. Turn it down when the page cannot be read or is not a drug order. The result is a reading aid, not legal advice.",
+   "editable": true,
+   "ports": false,
+   "when": null
+  }
+ ]
+}

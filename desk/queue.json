@@ -1,0 +1,22 @@
+{
+ "made_up": false,
+ "run": null,
+ "counts": {
+  "documents": 0,
+  "accepted": 0,
+  "review": 0,
+  "unanswered": 0
+ },
+ "actions": {
+  "prohibit": "Prohibits",
+  "suspend": "Suspends",
+  "restrict": "Restricts",
+  "revoke": "Cancels an earlier order",
+  "amend": "Changes an earlier order",
+  "correct": "Corrects an earlier order",
+  "draft": "Draft, not in force",
+  "none": "Not about stopping a drug"
+ },
+ "remarks": [],
+ "items": []
+}

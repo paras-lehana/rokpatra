@@ -1,0 +1,612 @@
+{
+ "how_to_read": "Both rokpatra/messages.py and work/lib/message.js must give these replies. \"chars\" repeats the text up to that many letters. \"lang\" is a language the sender chose. No reply is longer than 2 SMS parts.",
+ "cases": [
+  {
+   "id": "plain",
+   "text": "nimesulide 200 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "parts": 1,
+    "has": [
+     "PROHIBITED",
+     "S.O. 6091(E)",
+     "29 Dec 2025",
+     "doctor or pharmacist",
+     "Orders read up to"
+    ]
+   },
+   "why": "Status, number, date, who to show it to, and how far the data runs, in one part."
+  },
+  {
+   "id": "capitals",
+   "text": "GLIMEPIRIDE 2 PIOGLITAZONE 15 METFORMIN 850",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED",
+     "S.O. 4472(E)",
+     "7 Sep 2018",
+     "doctor or pharmacist",
+     "Orders read up to"
+    ]
+   },
+   "why": "Bare numbers after each name."
+  },
+  {
+   "id": "hindi",
+   "text": "निमेसुलाइड 200 mg गोली",
+   "expect": {
+    "result": "MATCH",
+    "lang_is": "hi",
+    "has": [
+     "प्रतिबंधित",
+     "S.O. 6091(E)",
+     "29.12.2025",
+     "डॉक्टर"
+    ]
+   },
+   "why": "A Hindi message gets a Hindi reply."
+  },
+  {
+   "id": "hinglish",
+   "text": "nimesulide 200 mg goli band hai kya",
+   "expect": {
+    "result": "MATCH",
+    "lang_is": "hi",
+    "has": [
+     "S.O. 6091(E)"
+    ]
+   },
+   "why": "Hindi in English letters gets a Hindi reply."
+  },
+  {
+   "id": "mixed",
+   "text": "mujhe batao निमेसुलाइड 200 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "lang_is": "hi",
+    "has": [
+     "S.O. 6091(E)"
+    ]
+   },
+   "why": "Both alphabets in one message."
+  },
+  {
+   "id": "asked",
+   "text": "sir my father takes glimepiride 2 mg pioglitazone 15 mg metformin 500 sr",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "RESTRICTED",
+     "S.O. 4711(E)"
+    ]
+   },
+   "why": "A sentence around the names."
+  },
+  {
+   "id": "pack-text",
+   "text": "Each uncoated tablet contains:\nNimesulide IP 100 mg\nParacetamol IP 325 mg\nExcipients q.s.",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED",
+     "S.O. 2394(E)"
+    ]
+   },
+   "why": "The words copied from a pack, over several lines."
+  },
+  {
+   "id": "no-strength",
+   "text": "nimesulide",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 6091(E)",
+     "strength",
+     "NIMESULIDE",
+     "Orders read up to"
+    ],
+    "lacks": [
+     "PROHIBITED"
+    ]
+   },
+   "why": "Asks for what the answer depends on and shows how to send it."
+  },
+  {
+   "id": "no-strength-hi",
+   "text": "निमेसुलाइड",
+   "expect": {
+    "result": "CONDITIONAL",
+    "lang_is": "hi",
+    "has": [
+     "S.O. 6091(E)"
+    ],
+    "lacks": [
+     "प्रतिबंधित"
+    ]
+   },
+   "why": "The same in Hindi."
+  },
+  {
+   "id": "no-age",
+   "text": "nimesulide 100 mg syrup",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "G.S.R. 82(E)",
+     "age",
+     "YEARS"
+    ],
+    "lacks": [
+     "strength"
+    ]
+   },
+   "why": "Only the age is missing."
+  },
+  {
+   "id": "no-form",
+   "text": "codeine + chlorpheniramine",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 2398(E)",
+     "tablet or syrup"
+    ]
+   },
+   "why": "Only the form is missing."
+  },
+  {
+   "id": "echo",
+   "text": "NIMESULIDE .. MG TABLET 40 YEARS",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "strength"
+    ]
+   },
+   "why": "Our own example sent back unfilled."
+  },
+  {
+   "id": "age-given",
+   "text": "chlorpheniramine 2 mg phenylephrine 5 mg syrup 3 years",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "RESTRICTED",
+     "S.O. 4595(E)",
+     "four years"
+    ]
+   },
+   "why": "With the age the restriction is certain."
+  },
+  {
+   "id": "age-given-hi",
+   "text": "क्लोरफेनिरामाइन और फिनाइलेफ्रिन सिरप 3 साल",
+   "expect": {
+    "result": "MATCH",
+    "lang_is": "hi",
+    "has": [
+     "शर्त लागू",
+     "S.O. 4595(E)"
+    ]
+   },
+   "why": "The same in Hindi."
+  },
+  {
+   "id": "animal",
+   "text": "colistin poultry",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED",
+     "S.O. 2607(E)",
+     "animals"
+    ]
+   },
+   "why": "For animals."
+  },
+  {
+   "id": "on-hold",
+   "text": "phenylpropanolamine",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "ON HOLD",
+     "G.S.R. 82(E)",
+     "court"
+    ]
+   },
+   "why": "A court order is told in words."
+  },
+  {
+   "id": "lifted",
+   "text": "analgin",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "LIFTED",
+     "does not clear"
+    ]
+   },
+   "why": "A lifted order does not clear the medicine."
+  },
+  {
+   "id": "unsettled",
+   "text": "oxytocin injection",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "NOT SETTLED",
+     "G.S.R. 411(E)"
+    ]
+   },
+   "why": "Not settled is said, not hidden."
+  },
+  {
+   "id": "old-order",
+   "text": "rofecoxib",
+   "expect": {
+    "result": "MATCH",
+    "parts": 1,
+    "has": [
+     "PROHIBITED",
+     "G.S.R. 810(E)",
+     "13 Dec 2004"
+    ]
+   },
+   "why": "An older order."
+  },
+  {
+   "id": "not-found",
+   "text": "paracetamol 500 mg",
+   "expect": {
+    "result": "NOT_FOUND",
+    "has": [
+     "not found in the orders we have read",
+     "does not clear",
+     "Orders read up to"
+    ],
+    "lacks": [
+     "PROHIBITED"
+    ]
+   },
+   "why": "Not found is never a clearance."
+  },
+  {
+   "id": "not-found-hi",
+   "text": "पैरासिटामोल 500",
+   "expect": {
+    "result": "NOT_FOUND",
+    "lang_is": "hi",
+    "has": [
+     "नहीं मिला"
+    ]
+   },
+   "why": "The same in Hindi."
+  },
+  {
+   "id": "similar",
+   "text": "paracetamol 500 mg + ibuprofen 400 mg",
+   "expect": {
+    "result": "SIMILAR",
+    "has": [
+     "no exact match",
+     "S.O. 186(E)"
+    ]
+   },
+   "why": "Almost the same product is stopped."
+  },
+  {
+   "id": "class",
+   "text": "vitamin b6 + paracetamol",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "pharmacist",
+     "G.S.R. 578(E)"
+    ]
+   },
+   "why": "A class of medicines needs a pharmacist."
+  },
+  {
+   "id": "many-names-hi",
+   "text": "पैरासिटामोल + ब्रोमहेक्सिन + फिनाइलेफ्रिन + क्लोरफेनिरामाइन + ग्वाइफेनेसिन सिरप",
+   "expect": {
+    "result": "MATCH",
+    "lang_is": "hi",
+    "has": [
+     "S.O. 2402(E)"
+    ]
+   },
+   "why": "Five names in Hindi still fit two parts."
+  },
+  {
+   "id": "number",
+   "text": "S.O. 6091(E)",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "Nimesulide above 100 mg",
+     "PROHIBITED"
+    ]
+   },
+   "why": "An order number."
+  },
+  {
+   "id": "number-twice",
+   "text": "SO 4595",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "2018",
+     "2026",
+     "year"
+    ]
+   },
+   "why": "A number used in two years asks for the year."
+  },
+  {
+   "id": "number-year",
+   "text": "SO 4595 2026",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "RESTRICTED",
+     "18 Aug 2026"
+    ]
+   },
+   "why": "The number with its year."
+  },
+  {
+   "id": "number-many",
+   "text": "S.O. 4338(E)",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "entries",
+     "name of the medicine"
+    ]
+   },
+   "why": "One order with many entries asks for the name."
+  },
+  {
+   "id": "number-unknown",
+   "text": "S.O. 9999",
+   "expect": {
+    "result": "NOT_FOUND",
+    "has": [
+     "S.O. 9999(E)",
+     "not among the orders"
+    ]
+   },
+   "why": "A number we have not read."
+  },
+  {
+   "id": "help",
+   "text": "HELP",
+   "expect": {
+    "result": "HELP",
+    "has": [
+     "NIMESULIDE 200 MG TABLET",
+     "HINDI"
+    ],
+    "lang_is": "en"
+   },
+   "why": "What to send, with an example."
+  },
+  {
+   "id": "help-hi",
+   "text": "मदद",
+   "expect": {
+    "result": "HELP",
+    "lang_is": "hi",
+    "has": [
+     "NIMESULIDE 200 MG TABLET"
+    ]
+   },
+   "why": "The same in Hindi."
+  },
+  {
+   "id": "help-switch",
+   "text": "help hindi",
+   "expect": {
+    "result": "HELP",
+    "lang_is": "hi"
+   },
+   "why": "Asks for Hindi in English."
+  },
+  {
+   "id": "greeting",
+   "text": "hi",
+   "expect": {
+    "result": "HELP"
+   },
+   "why": "A greeting gets the help text."
+  },
+  {
+   "id": "greeting-hi",
+   "text": "नमस्ते",
+   "expect": {
+    "result": "HELP",
+    "lang_is": "hi"
+   },
+   "why": "A Hindi greeting too."
+  },
+  {
+   "id": "unknown-name",
+   "text": "xyzol 500",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "xyzol",
+     "not the brand name"
+    ]
+   },
+   "why": "An unknown name says what to send instead."
+  },
+  {
+   "id": "half-known",
+   "text": "nimesulide + xyzol",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "xyzol"
+    ],
+    "lacks": [
+     "PROHIBITED"
+    ]
+   },
+   "why": "One unknown name stops the lookup of the pair."
+  },
+  {
+   "id": "misspelt",
+   "text": "nimesulid 200 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "Nimesulide 200 mg",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A near spelling is read, and the reply shows the name it read."
+  },
+  {
+   "id": "dose",
+   "text": "nimesulide dose",
+   "expect": {
+    "result": "ADVICE",
+    "has": [
+     "doctor or pharmacist"
+    ],
+    "lacks": [
+     "PROHIBITED"
+    ]
+   },
+   "why": "A dose is never answered."
+  },
+  {
+   "id": "instead",
+   "text": "what should I take instead of nimesulide",
+   "expect": {
+    "result": "ADVICE",
+    "has": [
+     "doctor or pharmacist"
+    ]
+   },
+   "why": "A replacement is never named."
+  },
+  {
+   "id": "instead-hinglish",
+   "text": "nimesulide ki jagah kya lu",
+   "expect": {
+    "result": "ADVICE",
+    "lang_is": "hi",
+    "has": [
+     "डॉक्टर"
+    ]
+   },
+   "why": "The same, Hindi in English letters."
+  },
+  {
+   "id": "dose-hi",
+   "text": "पैरासिटामोल की खुराक",
+   "expect": {
+    "result": "ADVICE",
+    "lang_is": "hi"
+   },
+   "why": "A dose, in Hindi."
+  },
+  {
+   "id": "forced-hindi",
+   "text": "nimesulide 200 mg tablet",
+   "lang": "hi",
+   "expect": {
+    "result": "MATCH",
+    "lang_is": "hi",
+    "has": [
+     "प्रतिबंधित"
+    ]
+   },
+   "why": "The sender chose Hindi before."
+  },
+  {
+   "id": "empty",
+   "text": "",
+   "expect": {
+    "result": "HELP"
+   },
+   "why": "An empty message."
+  },
+  {
+   "id": "digits",
+   "text": "12345",
+   "expect": {
+    "result": "HELP"
+   },
+   "why": "Only digits."
+  },
+  {
+   "id": "signs",
+   "text": "?????",
+   "expect": {
+    "result": "HELP"
+   },
+   "why": "Only signs."
+  },
+  {
+   "id": "tag",
+   "text": "<script>alert(1)</script>",
+   "expect": {
+    "result": "NEED_MORE",
+    "lacks": [
+     "<",
+     ">"
+    ]
+   },
+   "why": "Markup is not sent back."
+  },
+  {
+   "id": "link",
+   "text": "http://evil.example/x?y=1 9876543210",
+   "expect": {
+    "result": "NEED_MORE",
+    "lacks": [
+     "http:",
+     "evil.example",
+     "9876543210"
+    ]
+   },
+   "why": "A link or a phone number is not sent back."
+  },
+  {
+   "id": "sql",
+   "text": "'; DROP TABLE orders; --",
+   "expect": {
+    "result": "NEED_MORE",
+    "lacks": [
+     ";"
+    ]
+   },
+   "why": "A hostile string."
+  },
+  {
+   "id": "formula",
+   "text": "=cmd|calc nimesulide 200 mg tablet",
+   "expect": {
+    "result": "NEED_MORE",
+    "starts": "We do not know"
+   },
+   "why": "A formula does not start the reply."
+  },
+  {
+   "id": "long",
+   "text": "nimesulide 200 mg tablet ",
+   "chars": 5000,
+   "expect": {
+    "result": "TOO_LONG",
+    "parts": 1
+   },
+   "why": "A very long message gets one short line."
+  }
+ ]
+}

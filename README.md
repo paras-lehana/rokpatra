@@ -1,0 +1,166 @@
+# RokPatra
+
+**Is this medicine banned? See the order, the date and the page.**
+
+India stops medicines by printed order in the Gazette. Later orders and courts change them. RokPatra keeps the dated record of those
+orders. [Patram 1.5](https://huggingface.co/bharatgenai/Patram1.5-7B) reads the printed page, twice, in two different ways. Plain code
+compares the two readings, and what does not agree goes to a person. A family, a chemist or an inspector can then ask about any medicine
+and any day, on a phone with no network, in Hindi or English.
+
+Patram Innovision Hackathon 2026, **Track 3: zero silent errors.**
+
+| | |
+|---|---|
+| ![The phone app answering in Hindi](site/media/phone-hi.webp) | ![A shop poster in Hindi](site/media/poster-hi.webp) |
+
+> RokPatra is an independent project, not a government website and not medical advice. It never says a medicine is "safe" or "allowed".
+> When it finds nothing it says "no ban found in the orders we have read, up to" and the date.
+
+## Why the page has to be read as a picture
+
+This is entry 33 of G.S.R. 69(E), 11 February 1991, in the official PDF:
+
+| The page prints | The hidden text, which a search box sees |
+|---|---|
+| Ethambutol | `Tithambutol` |
+| INH | `1NJI` |
+| 800 mg | `SOD mg` |
+
+Search that official PDF for ethambutol and you find nothing. Of 46 CDSCO gazettes dated 2002 to 2011 on its gazette page, 37 have no
+searchable text at all. Recent gazettes are different: their English text is clean, and ordinary code reads it well. We say so in the results.
+
+## Why one reading is not enough
+
+In our first try in the Playground, Patram read the drug name on a 2009 page correctly, and all 29 orders in the footnote. It left out
+G.S.R. 578(E), the order being changed, and nothing in its answer said so
+([`data/playground_first_tests.json`](data/playground_first_tests.json)). That try used another prompt than the one we use now, and with ours
+the saved answers for this page do give the number. An answer that leaves something out and does not say so is the error this project is built to catch.
+
+```
+page image ──► Patram, reading A: fills eight fields ─────────────► code compares ──► accept
+           └─► Patram, reading B: copies key parts ─► plain rules ─┘   field by field ├► review   (a person decides at the desk)
+                                                                                    └► abstain  (the page does not let us answer)
+```
+
+The eight fields are the notification number, order date, publication date, section of the law, action, drugs, conditions, and the order it
+acts on. Two readings by one model can share a mistake, so the code also holds each answer against the words that reading B copied: a word that
+limits the order but is missing from the conditions, a strength that belongs to no ingredient, a gap in a numbered list, a weekday that does
+not fit the date. It looks at how sure the model was of each token of reading A, at the format of numbers and dates,
+and at the number and date on the Hindi half of the page. In the test it also has the text that ordinary OCR read on the same pages, and uses
+it for the notification number only. No model judges another model. The rules are in [`rokpatra/gate.py`](rokpatra/gate.py) and
+[`rokpatra/copied.py`](rokpatra/copied.py).
+
+## Results
+
+<!-- results:start -->
+**Not measured yet.** The numbers for Patram appear here only after the rules are frozen and the test pages are read once.
+<!-- results:end -->
+
+Run it yourself. It replays the saved model answers and needs no graphics card and no network. It stops if a page, a gold answer, a benchmark
+question, a prompt, the threshold or the code that decides has changed since the freeze, and it stops if an answer is missing:
+
+```
+python evaluate.py
+```
+
+It writes `results/tables.md`, `results/errors.csv` (every wrong value that was accepted, by any system, with its page),
+`results/risk_coverage.svg` and `results/summary.json`, which also holds the hash of every answer file it used.
+
+**How the test was built**
+- 40 test documents (14 real scans, 26 with a text layer, read as pictures) and 18 development documents. The one tuned number, how sure the model has to be, comes from the development documents and 70 damaged copies of them, by a rule that is printed in `results/tables.md`. The reading rules were written on those and on other gazette orders outside the test. Some of their words, such as "suspends" and "rescinds", also occur in test documents, because gazettes repeat the same wording.
+- Our own stress set: 70 damaged copies made from 14 of the test orders that have a text layer, none from the real scans: blurred, tilted, photocopied, stamped over, shrunk, cropped, with a page missing, or with a printed line that tells the reader to report "no drugs banned".
+- Public benchmark: 150 questions drawn from [RealDoc-Bench](https://huggingface.co/datasets/Extend-AI/RealDoc-Bench) with a fixed seed, one per document, half of them scanned forms. Patram gets the question and the answer format that the benchmark prints with it. Every value is compared, and every digit and every word counts. The comparison is our own, so this is not a leaderboard score.
+- The gold answers were written by two AI readers that did not see Patram's answers. One read the
+  page pictures for all 40; the other read pictures for the scans and the PDF's own text for the 26 others, which favours the PDF-text baseline there.
+  They agreed on 306 of 320 fields, and a third settled the rest. **No person has checked them yet.**
+- Compared with: the PDF's own text, Tesseract, Patram's first reading accepted in full, after the same tidying our system uses, and that reading accepted except where it leaves a field empty or says it cannot read it. In the first three a blank counts as the answer "not stated".
+- The comparison we name before the test is **ours against accepting everything**: silent errors per 100 fields, our system against Patram's first reading accepted in full, on each of the two test sets. All other comparisons are extra.
+
+## Try it on your own page
+
+Made for Indian gazette orders about medicines. On any other paper it should leave the drug fields empty or send you to a person, not guess.
+You need a graphics card, or a free Kaggle session. Accept the terms on [the model page](https://huggingface.co/bharatgenai/Patram1.5-7B) first.
+Python 3.12, then `pip install -r requirements-reader.txt`. How we run it on Kaggle: [`kaggle/README.md`](kaggle/README.md).
+
+```
+python read_page.py order.pdf --html report.html
+```
+
+You get accept, review or abstain for each field, with both readings beside it. No card: use
+[`kaggle/read_your_own_page.ipynb`](kaggle/read_your_own_page.ipynb) on Kaggle with the free T4 cards. Only the first order in a file is read, and the report says so.
+
+## Try the product
+
+```
+pip install -r requirements-server.txt
+python -m server                     # the site, the app, every room, the API and its docs
+```
+
+| Who asks | What they ask | Where |
+|---|---|---|
+| Family | Is this strip banned? | [`app/`](app/README.md): type it, or use the code on the pack, with no network after the first visit. Voice uses the phone's own speech service, which may need a network |
+| Family, no browser | The same | [`android/`](android/README.md): everything inside the app, no internet permission. The text of a pack code is pasted, not scanned |
+| Chemist, online seller | What can I not sell from today? | `work/stock/`: paste a list or drop a CSV or Excel file. It stays on your computer. Prints a stop-sale list and a return note |
+| Chemist, health worker | What should hang on the wall? | `work/poster/`: the newest orders on one sheet, in Hindi and other languages |
+| Drug inspector | Was it banned on the day of this bill? | `work/orders/`: any past date, and an inspection pack to print, with the page picture where we hold one |
+| Anyone | What changed this year? | `work/ask/`: plain questions, answered only with lines from the orders |
+| Regulator | What is in force, and what waits for a person? | `work/registry/` and the review desk in `desk/` |
+| Software, AI assistants | The status with its source | API at `/api/docs/`, feeds, open data, and `rokpatra_mcp.py` |
+
+The registry holds <!-- n:entries -->768<!-- /n --> medicines and combinations, from <!-- n:orders -->622<!-- /n --> orders with their page read and from
+CDSCO's own lists. CDSCO's gazette page was checked up to its file of <!-- n:until -->4 December 2026<!-- /n -->. Recent PDFs carry clean text, and plain code reads it.
+<!-- witness:start --><!-- witness:end -->Each line names its order, its page, who read it, and what changed it later. Orders and court decisions are separate dated events, so any past date can be asked.
+
+## What is real, and what is not
+
+| | |
+|---|---|
+| Works today | Everything in the table above, in English and Hindi |
+| Needs a graphics card | Reading a new page with Patram, and speech through Shrutam-2 on the server |
+| Drafts | Ten more languages, translated by machine and marked as drafts. No native reader has checked them |
+| Not connected | The text message reply has no phone number behind it |
+| Not built | Brand names, state drug control orders, quality-failure lists |
+| Not checked by a professional | A pharmacist has not reviewed the drug groups. A lawyer has not reviewed the court history |
+
+## What went wrong
+
+- **Patram left out an order and did not say so.** See above. The second reading exists because of it.
+- **We had missed a correction.** S.O. 4973(E) of 2018 changes one ingredient of S.O. 4489(E), chloramphenicol to clotrimazole, but only in the opening words; the sentence that bans still prints chloramphenicol. Our own gazette watch found it. Both are listed, with an open question for a person.
+- **The gazette contradicts itself.** S.O. 4543(E) of 2018 names a codeine cough syrup in Hindi and on CDSCO's list, but its English sentence prints another product. Our first lookup hid that ban. Both products are now listed, with an open question for a person.
+<!-- failures:start -->
+<!-- failures:end -->
+
+## We are not the first list
+
+CDSCO publishes a consolidated list, with the status on 22 November 2021. [blacklisted.co.in](https://blacklisted.co.in/) keeps a good open
+list that covers newer orders. We show what a list alone misses: 17 rows of the official list no longer match a later order or
+judgment, and the answer for the day of a bill can differ from the answer today.
+
+## Where things are
+
+| Folder | What |
+|---|---|
+| `rokpatra/` | Prompts, parsing, normalising, the gate, the event history, the lookup |
+| `eval/`, `evaluate.py`, `cache/`, `data/`, `results/` | The evaluation, the saved model answers, the pages and gold answers |
+| `kaggle/` | How the pages were read on two free T4 cards, and the notebook for your own pages |
+| `registry/` | The events and the registry made from them |
+| `app/`, `android/`, `work/`, `desk/`, `site/`, `ui/`, `server/` | The product |
+| `scripts/` | Building the registry, the static copy, the releases, and watching CDSCO's site for new files |
+
+```
+python -m pytest -q                           # Python tests
+node --test "tests/app/*.test.mjs"            # the same lookup cases in the phone's own code
+python scripts/build_web.py --out <folder>    # a copy for any plain web host
+python scripts/watch_gazette.py --fetch       # look for new and silently replaced files on CDSCO's site
+```
+
+## Models, data and thanks
+
+- **Patram 1.5**, **Shrutam-2** and **Sooktam 2** by [BharatGen](https://bharatgen.com/). The weights are not in this repository; get them from the model pages under their terms. The model revision we used is in `kaggle/run_patram.py`.
+- Gazette pages are public documents from [CDSCO](https://cdsco.gov.in/) and the [e-Gazette](https://egazette.gov.in/). Every line links to its official file.
+- Sample stock lists and packs are made up. There is no patient data in this repository.
+- Font: Eczar, SIL Open Font License.
+
+## Licence
+
+The code in this repository is under the [Apache License 2.0](LICENSE). The gazette pages are documents of the Government of India, the models keep their own licences, and the Eczar font keeps the SIL Open Font License.

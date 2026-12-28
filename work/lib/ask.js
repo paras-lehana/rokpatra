@@ -1,0 +1,738 @@
+// Answers a question from the orders, by rules. Mirrors rokpatra/search.py, where the result is described; both must pass data/ask_cases.json.
+// No language model: a medicine goes to check(), a list comes from the registry, and everything else is the exact words of an order or no answer.
+import { ACTIVE, canonical, check, clean, distance, entryStatus, knownNames, parseQuery } from '../../app/engine.js';
+import { standing } from '../orders/logic.js';
+import { findNames } from '../../app/spoken.js';
+
+const LIMIT = 100, LONGEST = 300, STRONG = 0.6, QUOTES = 3;
+const B = '(?<![\\w\\u0900-\\u097F])', E = '(?![\\w\\u0900-\\u097F])';
+const w = words => new RegExp(`${B}(?:${words})${E}`, 'i');
+const byText = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+const split = text => text.split(/\s+/).filter(Boolean);
+const starts = (text, list) => list.some(x => text.startsWith(x));
+
+/* ---------- words of a question (the same lists as in rokpatra/search.py) ---------- */
+// Hindi written with English letters, and Hindi words the engine does not know, turned into words it does know.
+const PLAIN = [[w('pashu\\w*|jaa?nwar\\w*|maveshi\\w*|ga+y|gai|bhains\\w*|bakri\\w*|murgi\\w*|पशुओ|जानवरों|मवेशी|मवेशियों|मुर्गियों|भैंसों|गायों|cattles|livestocks'), 'animal'],
+  [w('ba+c+h+[aeo]n?|shishu\\w*|बच्चो'), 'child'],
+  [w('goli|goliya+n?|tikiya|गोलियों'), 'tablet'],
+  [w('sui|injekshan'), 'injection'],
+  [w('sa+l|varsh|बरस'), 'years'],
+  [w('mahi?ne|ma+h|महीनों'), 'months'],
+  [w('insa+n\\w*|manushya\\w*|इंसानों|मनुष्यों|लोगों|मां|माता|आदमी|औरत|admi|aadmi|aurat'), 'human'],
+  [w('vayask|बड़ो'), 'adult'],
+  [w('mi+li ?gra+m'), 'mg']];
+const ROMAN_HINDI = w('kya|hai|hain|kyu|kyun|kyon|kyo|liye|kaun|kaunsi|kaunse|konsi|konse|kitni|kitne|kitna|matlab|dikhao|batao|dawa|dawai|dawaiya+n?|'
+  + 'goli|goliya+n?|pashu\\w*|ja+nwar\\w*|ba+c+h+[aeo]n?|adalat|sakte|sakta|sakti|nahi|nahin|mein|naya|naye|nayi|badla|pichhle|pichle|khurak|wala|wali|wale|'
+  + 'aadesh|adesh|bech|gaay|gai');
+export const ADVICE = w('(?<!fixed )(?<!fixed-)(?<!fix )(?<!the no )dos(?:e|es|ing|age|ages)(?! forms?|\\W*as directed)|over ?dose|side[\\s-]?effects?|'
+  + 'adverse \\w+|how (?:much|many)(?: \\S+){0,3} (?:should|can|may|to|do|must|shall) (?:i|we|he|she|you|my|be|take|give|the|a)|how (?:often|long)|'
+  + 'how many times|instead(?: of)?|substitutes?|alternatives?|replace(?:ment|ments|d)?|in place of|switch to|which is better|better than|'
+  + 'what (?:should|can|do|could|must) (?:i|we|he|she|my \\w+) (?:take|give|use|eat|do)|what to (?:take|give|use|do)|'
+  + 'which (?:medicine|tablet|drug|syrup|pill) (?:should|can|do) (?:i|we)|(?:good|useful|works?) for|cures?|'
+  + 'best (?:medicine|tablet|drug|syrup|pill|treatment)|should (?:i|we|he|she|my \\w+) (?:stop|take|continue|keep|start|give|worry)|'
+  + '(?:stop|continue|keep|start) (?:taking|giving|using)|(?:took|swallowed|ate) (?:it|one|two|this|a|my)|(?:is|are) it ok|'
+  + '(?:have|has|had) (?:already )?taken|(?<!नियत )(?<!निश्चित )खुराक|डोज|ओवरडोज|कितनी (?:मात्रा|गोली|गोलियां|बार|दवा|लेनी|देनी|खानी|खाऊं|दूं)|'
+  + 'कितना (?:लेना|देना|खाना|लूं|दूं)|कितने (?:बार|दिन)|साइड ?इफेक्ट[\\u0900-\\u097F]*|दुष्प्रभाव|दुष्परिणाम|नुकसान|(?:की|इसकी|उसकी) जगह|के बदले|बदले में|'
+  + 'विकल्प|दूसरी दवा|क्या (?:लूं|लू|खाऊं|खाएं|दूं|दू|लेना चाहिए|देना चाहिए|खाना चाहिए)|कौन सी दवा (?:लूं|लें|दूं|दें|खाऊं|अच्छी)|(?:लेना|खाना|देना) बंद|'
+  + 'बंद कर (?:दूं|दें|दू)|khura+k|doz|kitni (?:matra|goli|goliya+n?|baar|bar|dawa|dawai|leni|deni|khani|khau|lu|du)|kitna (?:lena|dena|khana|lu|du|mg)|'
+  + 'kitne (?:mg|baar|bar|din)|nuksa+n|ki jagah|ke badle|badle me(?:in)?|dusri dawa\\w*|doosri dawa\\w*|'
+  + 'kya (?:lu|loon|lun|khau|khaun|khaye|du|doon|dun|lena chahiye|dena chahiye|khana chahiye)|kaun ?si dawa\\w* (?:lu|loon|le|khau|achhi|achi)|'
+  + '(?:lena|khana|dena) band|band kar (?:du|doon|dun|de)');
+export const BODY = w('pregnan\\w+|breast ?feed\\w*|with (?:alcohol|milk|food)|alcohol with|drink\\w*|शराब (?:के साथ|पी)|(?:sharab|daru) (?:ke sath|pi)|'
+  + 'interactions?|empty stomach|(?:before|after) food|'
+  + '(?:medicine|tablet|syrup|pill|treatment|remedy|cure|good|treat) (?:for|against) (?:a |my |the |mild |bad |high )*(?:fever|cold|cough|pain|headache|diabetes|sugar|bp|blood pressure|infection|allergy|acidity|gas|diarrh?oea|vomiting|rash|flu|cancer|tb|asthma|malaria|covid|dengue)|'
+  + 'गर्भवती|गर्भावस्था|(?:बुखार|खांसी|सर्दी|दर्द|सिरदर्द|शुगर|गैस|दस्त|उल्टी) (?:की|के लिए|में)|इलाज|ilaj|garbhvati|pregnant|'
+  + '(?:bukhar|khansi|sardi|dard|sardard) (?:ki|ke liye|me|mein)');
+export const BANNED = w('ban(?:ned|s|ning)?|prohibit(?:ed|s|ions?)?|stopp?(?:ed|s)?|illegal|legal|barred|blocked|restrict(?:ed|ions?)|suspend(?:ed)?|रोक|'
+  + 'रोकी|रोके|बैन|प्रतिबंध|प्रतिबंधित|बंद|band|bain|pratiban\\w+|rok|roki|roke');
+const WHY = w('why|reasons?|grounds?|because|kyu|kyun|kyon|kyo|ka+ran|waja?h|vaja?h|क्यों|क्यूं|कारण|वजह');
+const MEANS = w('mean(?:s|t|ing)?|defin(?:e|ed|ition)|explain|stands? for|full form|matlab|arth|मतलब|अर्थ|परिभाषा');
+const IS_WHAT = /^[^\w\u0900-\u097F]*(?:what\s+(?:is|are)\s+(?:an?\s+|the\s+)?(.+?)|(.+?)\s+(?:kya\s+(?:hai|hota\s+hai|hoti\s+hai|hain)|क्या\s+(?:है|होता\s+है|होती\s+है|हैं)))[^\w\u0900-\u097F]*$/i;
+const PRICE = w('prices?|cost|mrp|manufacturer of|who makes|where (?:can|do) (?:i|we) (?:buy|get)|da+m|ki+mat|ke+mat|कीमत|दाम');
+const OLDEST = w('first|oldest|earliest|sabse purana?i?|pe?hl[aei]|सबसे पुरान[\\u0900-\\u097F]|पहला|पहली');
+const ORDERS = w('orders?|notifications?|a+desh|आदेश|आदेशों');
+const CHANGED = w('chang(?:e|es|ed)|happen(?:ed|s)?|haal|new|newest|latest|recent(?:ly)?|updates?|updated|naya|naye|nayi|nai|badla|badli|badlav|taza|'
+  + 'ta+za|नया|नए|नये|नई|ताजा|हाल|बदला|बदली|बदलाव');
+const LISTS = w('kya|क्या|who|kis|kisne|किस|किसने|where|which|what|what\'s|whats|list|show|all|every|how many|names?|orders|notifications|medicines|'
+  + 'drugs|combinations|kaun|kaun ?s[iae]|kons[iae]|kitn[ie]|sabhi|sab|suchi|dikhao|dikhaiye|batao|bataiye|aadesh|adesh|dawa|dawai|dawaiya+n?|dawao|कौन|'
+  + 'कौनसी|कौनसे|कितनी|कितने|सभी|सब|सूची|दिखाओ|दिखाएं|दिखाइए|बताओ|बताएं|बताइए|आदेश|आदेशों|दवा|दवाएं|दवाइयां|दवाइयों|दवाओं');
+const LISTS_NAME = w('orders|notifications|list|all|every|combinations?|mixtures?|how many|when|which|history|kab|kab se|suchi|kaun ?s[iae]|kons[iae]|'
+  + 'kitn[ie]|aadesh|adesh|कब|सूची|सभी|कौन|कितने|कितनी|आदेश|आदेशों|मेल');
+const MAY = w('can|may|could|sell|sold|buy|take|give|legal|allowed|sakt[aei]|bech\\w*|सकते|सकता|सकती|बेच|बेचना|बेचें|ले|दे|दें');
+const SAYS = w('says?|said|text|read|quote|words?|written|printed|content|kya likha|likha|क्या लिखा|लिखा|शब्द|पाठ');
+const COURT = w('courts?|high court|supreme court|judges?|judge?ments?|quash(?:ed)?|set(?:ting)? aside|struck down|stay(?:ed)?|ada+lat\\w*|kort|'
+  + 'nyayalay|अदालत|अदालतों|कोर्ट|कोर्टों|न्यायालय|हाईकोर्ट');
+const STAYED = w('stay(?:ed)?|on hold|sthagit|स्थगित|स्टे');
+const UPHELD = w('restored?|upheld|br(?:ing|ought) back|bahal|बहाल');
+const LIFTED = w('lift(?:ed|s)?|withdr(?:ew|awn|aw)|revoke[ds]?|rescind(?:ed|s)?|reversed|reversals?|cancell?ed|wa+pas|va+pas|hata|hati|hatai|hatayi|'
+  + 'वापस|हटी|हटा|हटाई|हटाया');
+const SUSPENDED = w('suspend(?:ed)?|suspensions? of|suspension|nilambit|निलंबित|निलंबन');
+const RESTRICTED = w('restrict(?:ed|ions?)|conditions?|conditional|warnings?|shart\\w*|शर्त|शर्तों|चेतावनी');
+const BENCHES = [['Supreme Court', w('supreme(?: court)?|सुप्रीम|उच्चतम|सर्वोच्च')], ['Delhi High Court', w('delhi|dilli|दिल्ली')], ['Karnataka High Court', w('karnataka|कर्नाटक')], ['Madras High Court', w('madras|chennai|मद्रास')]];
+const STOP = new Set(`a an the is are was were be been being am do does did done has have had having can could may might must shall should will would to of in on at by for from with
+without within into onto about against and or not no nor but if then than that this these those there here it its he she his her him they them their we our us you
+your i me my mine who whom whose what which when where why how any all some every each other another same such only also just still yet already ever never now today
+currently present please kindly tell show give let know want need see find get say says said mean means like so very too more most much many above below under over
+than force effect delhi karnataka madras chennai dilli restore restored upheld brought bring back radd bahal रद्द बहाल दिल्ली कर्नाटक मद्रास first oldest earliest
+purana purani puran pehla pehli pehle पहला पहली पुराना पुरानी सबसे sabse happen happened happens haal kis kisne hatayi hatai hatana किस किसने mujhe muje hume humko
+isko usko unko inko lete leta leti liya khaya khate khati deta dete deti likha likhi hu hoon hun sir madam doctor physician directed each uncoated coated film batch
+mfg mfd exp expiry mrp rs lic licence license ji bhai didi namaste plz pls kripya jankari info information check चेक जानकारी really actually truly exactly currently
+officially sach asli नियम कानून niyam kanoon kanun सच वाकई मुझे हमें इसको उसको उनको लेता लेती लेते खाता खाती खाते खाया लिखा लिखी हूं डॉक्टर जी सर भाई दीदी नमस्ते
+कृपया hello hi hey thanks thank ok okay yes medicine medicines medicinal drug drugs pill pills product products pack packs strip strips brand brands generic
+combination combinations mixture mixtures fixed dose fdc fdcs formulation formulations preparation preparations ingredient ingredients containing contain contains
+order orders notification notifications notice gazette government govt central india indian country rule rules act law section list lists name names named ban bans
+banned banning prohibit prohibited prohibition prohibitions stop stops stopped restrict restricted restriction restrictions suspend suspended suspension revoke
+revoked lift lifted withdrawn withdrew rescinded legal illegal allowed allow safe sale sales sell sells selling sold buy buying take takes taking taken use uses used
+using user cleared okay fine good bad reason reasons grounds because print printed page pages text word words quote read written court courts high supreme judge
+judgment judgement set aside quashed stayed hold year years month months day days week weeks since after before until between last past new newest latest recent
+recently change changes changed update updated old older came come comes coming issued made make found date dated number numbers entry entries thing things shop
+chemist pharmacy patient patients person people someone kind type types off out up down long ago lately mg mcg ml iu tablet tablets capsule capsules syrup injection
+wife husband mother father son daughter kya hai hain ho hota hoti hote tha thi the ka ki ke ko se me mein par pe aur ya bhi hi to toh na nahi nahin ye yeh wo woh is
+us iska uska iske liye kaun kaunsi kaunse kaunsa konsi konse konsa si sa kitni kitne kitna kab kahan kaise kyu kyun kyon kyo karan wajah matlab batao bataiye bataye
+dikhao dikhaiye dikhaye suno sab sabhi suchi dawa dawai dawaiyan dawaiya dawaiyon dawao aadesh adesh band rok roki roke lagi laga lagayi lagai pratibandh
+pratibandhit bain bharat sarkar sakte sakta sakti le lena de dena kha khana bech bechna bechne bikri kar karna kare raha rahi rahe gaya gayi gaye gya hua hui hue
+naya naye nayi nai badla badli badlav baad pehle tak abhi aaj kal pichle pichhle pichla wala wali wale mai main hum aap mera meri mere apna apni apne adalat court ne
+diya di kiya wapas hata hati dukan medical store goli shart क्या है हैं हो होता होती होते था थी थे का की के को से में पर और या भी ही तो न ना नहीं यह ये वह वे वो इस
+उस इसका इसकी इसके उसका लिए कौन कौनसी कौनसे सी सा कितनी कितने कितना कब कहां कैसे क्यों क्यूं कारण वजह मतलब अर्थ बताओ बताएं बताइए दिखाओ दिखाएं दिखाइए सब सभी सूची दवा
+दवाएं दवाई दवाइयां दवाइयों दवाओं आदेश आदेशों बंद रोक रोकी रोके बैन लगी लगा लगाई लगाया प्रतिबंध प्रतिबंधित भारत सरकार सकते सकता सकती ले लेना दे देना दें खा खाना बेच
+बेचना बेचने बेचें बिक्री कर करना करें रहा रही रहे गया गई गए हुआ हुई हुए नया नई नए नये आए आई आया आये ऑर्डर ऑर्डरों aaye aaya aayi aya aye ayi बदला बदली बदलाव बाद पहले
+तक अभी आज कल पिछले पिछली पिछला वाला वाली वाले मैं हम आप मेरा मेरी मेरे अपना अपनी अपने अदालत अदालतों कोर्ट ने दिया दी किया वापस हटी हटा हटाई दुकान मेडिकल स्टोर गोली
+लेकर शर्त साल वर्ष महीने दिन राजपत्र नाम जो कोई कुछ सकती बारे व एवं`.split(/\s+/));
+const SALTS = new Set(`hydrochloride hcl dihydrochloride sodium potassium maleate phosphate sulphate sulfate citrate tartrate succinate fumarate mesylate besylate trihydrate dihydrate
+monohydrate anhydrous magnesium ip bp usp ep eq equivalent base micronised micronized`.split(/\s+/));
+const UNITS = { mg: 'mg', mgs: 'mg', mcg: 'mcg', ug: 'mcg', g: 'g', gm: 'g', gms: 'g', gram: 'g', grams: 'g', ml: 'ml', iu: 'iu', '%': '%', milligram: 'mg', milligrams: 'mg', microgram: 'mcg', micrograms: 'mcg', 'मिग्रा': 'mg', 'एमजी': 'mg', 'मिलीग्राम': 'mg', 'मिलि': 'mg' };
+export const ORDINARY = new Set(['advertisement', 'advertising', 'allergy', 'antibiotic', 'antibiotics', 'barcode', 'bp', 'bukhar', 'code', 'cold', 'cough', 'dard', 'diabetes', 'export', 'exports', 'fever', 'fine', 'headache', 'hospital', 'hospitals', 'import', 'imported', 'imports', 'jail', 'khansi', 'label', 'labeling', 'labelling', 'labels', 'packaging', 'packing', 'pain', 'painkiller', 'penalties', 'penalty', 'punishment', 'qr', 'sardi', 'steroid', 'steroids', 'sugar', 'vaccine', 'vaccines', 'warning', 'warnings', 'अस्पताल', 'आयात', 'खांसी', 'चेतावनी', 'जुर्माना', 'टीका', 'टीके', 'दर्द', 'निर्यात', 'बुखार', 'लेबल', 'विज्ञापन', 'शुगर', 'सजा', 'सर्दी']);      // never the name of a medicine
+const RELEASE = new Set(['cr', 'er', 'pr', 'sr', 'xr']);
+const JOINS = new Set(['&', '+', ',', '/', ';', 'and', 'aur', 'plus', 'with', 'एवं', 'और', 'तथा']);
+const MARKS = new Set('+,;/&()[]:|=');
+const COUNTED = new Set(['capsules', 'day', 'days', 'din', 'goli', 'goliya', 'goliyan', 'mahine', 'month', 'months', 'old', 'saal', 'sal', 'strips', 'tablets', 'times', 'year', 'years', 'yr', 'yrs', 'गोलियां', 'गोली', 'दिन', 'महीने', 'वर्ष', 'साल']);
+const NUMBER = /^[<>]?\d{1,7}(?:\.\d{1,4})?$/;
+const ABOVE = /\b(?:above|over|more than|exceeding|below|under|less than|upto|up to)\s+(\d{1,7}(?:\.\d{1,4})?)\s*mg\b|(\d{1,7}(?:\.\d{1,4})?)\s*mg\s+(?:(?:se|ke|से|के)\s+)?(?:zya+da|jya+da|u+par|adhik|kam|ni+che|ज्यादा|अधिक|ऊपर|कम|नीचे|and above|or more|plus)(?![\w\u0900-\u097F])/gi;
+const UP = /above|over|more|exceeding|ya+da|u+par|adhik|ज्यादा|अधिक|ऊपर|plus/i;
+// Words in a question -> the word the orders use.
+const GLOSS = new Map(`लेबल=label चेतावनी=warning chetavani=warning विज्ञापन=advertisement vigyapan=advertisement आयात=import aayat=import ayat=import निर्यात=export niryat=export
+अस्पताल=hospital अस्पतालों=hospital aspatal=hospital समिति=committee बोर्ड=board शराब=alcohol sharab=alcohol टीका=vaccine टीके=vaccine tika=vaccine जोखिम=risk
+khatra=risk खतरा=risk सरकारी=public आयुर्वेदिक=ayurvedic निर्माण=manufacture बनाना=manufacture banana=manufacture मानक=standards जांच=test केमिस्ट=retail
+खुदरा=retail khudra=retail chemists=retail pharmacies=retail बारकोड=barcodes एंटीबायोटिक=antimicrobial antibiotic=antimicrobial antibiotics=antimicrobial
+कैंसर=cancer cancers=cancer`.split(/\s+/).map(p => p.split('=')));
+
+export function tidy(text) {
+  const plain = String(text ?? '').normalize('NFC').replace(/[\u200b-\u200f\u2060\ufeff\u00ad]/g, '').replace(/[\p{Cc}\p{Cf}]/gu, ' ');
+  return clean(plain).replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x966))
+    .replace(/(?<![डढ])\u093c/g, '').replaceAll('ँ', 'ं');              // letters people leave out: the dot below, and the moon over a vowel
+}
+export const language = text => /[\u0900-\u097F]/.test(text) || ROMAN_HINDI.test(text) ? 'hi' : 'en';
+
+/* ---------- the medicine in a question ---------- */
+const kept = new WeakMap();
+/** What we need to know about the names of a registry: worked out once. */
+function facts(registry) {
+  if (!kept.has(registry)) {
+    const units = new Map(), known = knownNames(registry);
+    for (const e of registry.entries) for (const { name, strength } of e.ingredients) {
+      if (!units.has(name)) units.set(name, new Set());
+      for (const s of [strength].flat()) if (s) units.get(name).add(s.unit);
+    }
+    kept.set(registry, { known, units, sorted: [...known].sort(byText) });
+  }
+  return kept.get(registry);
+}
+
+/** Names written in Indian letters. One that sounds exactly like a name is taken; anything less is only offered. */
+function spoken(text, registry) {
+  const offers = new Map();
+  if (/[\u0900-\u0D7F]/.test(text)) {
+    const groups = new Map();
+    for (const hit of findNames(text, facts(registry).sorted, registry.aliases)) groups.set(hit.heard, [...groups.get(hit.heard) ?? [], hit]);
+    for (const [heard, hits] of groups) {
+      if (!/[\u0900-\u0D7F]/.test(heard) || split(heard.toLowerCase()).every(x => STOP.has(x))) continue;
+      if (hits[0].score === 1) text = text.replaceAll(heard, () => ` ${hits[0].name} `);
+      else offers.set(heard, hits.map(h => h.name).slice(0, 3));
+    }
+  }
+  return [text, offers];
+}
+
+/** What a line says about one product. `unknown` are words we have no meaning for; `joined` are those that belong to the product because
+ *  they stand next to a plus sign, a comma or an amount. A number without a unit is read as mg, and only when the orders give the strength
+ *  of that medicine in mg. */
+export function read(line, registry) {
+  const { known, units } = facts(registry), { aliases } = registry;
+  const [text, offers] = spoken(line, registry);
+  const tokens = split(text.replace(/मि\.?\s?ग्रा\.?|m\.g\.?/gi, ' mg ').replace(/\bs\s*\(\s*\+\s*\)/gi, 's ')
+    .replace(/\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:\/|per)\s*(?!5\s*ml)(?:\d+(?:\.\d+)?\s*)?ml\b|(?:\/|\bper)\s*5\s*ml\b/gi, ' ')      // a strength per ml cannot be compared
+    .replace(ABOVE, (all, a, b) => ` ${UP.test(all) ? '>' : '<'}${a ?? b} mg `)
+    .replace(/(?<!\d)\.|\.(?!\d)|[?!।"“”'*#{}\\_~^@$]|[<>](?!\d)/g, ' ').replace(/([+,;/&()[\]:|=])/g, ' $1 ')
+    .replace(/(\d)\s*(mg|mcg|gm|g|ml|iu|%)(?![a-z])/gi, '$1 $2 ').replace(/(?<=[a-z]{4})-?(?=\d)/gi, ' '));
+  const low = tokens.map(x => x.toLowerCase()), hasMg = name => units.get(name)?.has('mg');
+  const names = [], rest = [], spare = [];
+  for (let i = 0; i < tokens.length;) {
+    let hit = null;
+    for (let n = Math.min(6, tokens.length - i); n > 0 && !hit; n--) {
+      const part = low.slice(i, i + n);
+      if (part.some(x => MARKS.has(x)) || (n === 1 && (/^\d/.test(part[0]) || STOP.has(part[0])))) continue;
+      const phrase = part.join(' '), name = canonical(phrase, aliases);
+      if (known.has(name) && (phrase.length > 3 || (tokens[i] === tokens[i].toUpperCase() && tokens[i] !== low[i]))) hit = { n, name, phrase };
+    }
+    if (!hit) {
+      if (NUMBER.test(tokens[i]) && Object.hasOwn(UNITS, low[i + 1] ?? '')) { spare.push(`${tokens[i]} ${UNITS[low[i + 1]]}`); i += 2; } else rest.push(i++);
+      continue;
+    }
+    const { name, phrase } = hit, last = phrase.split(' ').at(-1);
+    i += hit.n;
+    while (SALTS.has(low[i])) i++;
+    let j = i, strength = null;
+    while (['(', ':', '='].includes(low[j])) j++;
+    if (NUMBER.test(low[j] ?? '')) {
+      const after = low[j + 1] ?? '';
+      if (Object.hasOwn(UNITS, after)) { strength = `${low[j]} ${UNITS[after]}`; i = j + 2; }
+      else if (!COUNTED.has(after) || (Number(low[j].replace(/[<>]/, '')) >= 10 && ['tablets', 'goli', 'goliyan', 'goliya', 'गोली', 'गोलियां', 'capsules'].includes(after))) {
+        strength = hasMg(name) ? `${low[j]} mg` : null; i = j + 1;
+      }
+    }
+    if (!names.some(x => x.name === name)) names.push({ name, typed: phrase, strength });
+    if (RELEASE.has(last)) rest.push(last);
+  }
+  const words = rest.map(x => typeof x === 'string' ? x : tokens[x]), bare = words.filter(x => NUMBER.test(x));
+  if (names.length && !names.some(x => x.strength)) {
+    if (names.length === 1 && spare.length === 1) names[0].strength = spare[0];
+    else if (names.length > 1 && bare.length + spare.length === names.length && words.includes('/')) {      // "2/15/850 mg"
+      const series = /\d[\d./\s]*/.exec(tokens.join(' '))[0].match(/\d+(?:\.\d+)?/g);
+      if (series.length === names.length) names.forEach((x, k) => { x.strength = hasMg(x.name) ? `${series[k]} mg` : null; });
+    }
+  }
+  const q = parseQuery(PLAIN.reduce((s, [rx, plain]) => s.replace(new RegExp(rx, 'gi'), plain), words.join(' ')), {});
+  const left = new Set(q.ingredients.flatMap(x => split(x.typed)).map(x => x.toLowerCase()));
+  let unknown = [];
+  const joined = [];
+  for (const k of rest) {
+    const x = low[k];
+    if (typeof k === 'string' || [STOP, SALTS, MARKS].some(s => s.has(x)) || Object.hasOwn(UNITS, x) || unknown.includes(x) || !left.has(x) || !/\p{L}{2}/u.test(x)) continue;
+    unknown.push(x);
+    const amount = NUMBER.test(low[k + 1] ?? '') && Object.hasOwn(UNITS, low[k + 2] ?? '');
+    if (((k > 1 && JOINS.has(low[k - 1])) || JOINS.has(low[k + 1])) && names.length || amount) joined.push(x);
+  }
+  for (const heard of offers.keys()) {                                    // what sounds nearly like a name counts as one word
+    unknown = [...unknown.filter(x => !split(heard.toLowerCase()).includes(x)), heard];
+    joined.push(heard);
+  }
+  return { names, unknown, joined, offers, form: q.form, release: q.release, age: q.age, species: q.species, child: q.child };
+}
+
+/** Up to three names we know that are close to this word. */
+function near(word, registry) {
+  if ([...word].length < 5) return [];
+  const pool = new Map([...facts(registry).known].map(n => [n, n])), limit = word.length < 7 ? 1 : 2, found = [];
+  for (const [k, n] of Object.entries(registry.aliases)) pool.set(k, n);
+  for (const [k, n] of pool) { const d = distance(word, k); if (d <= limit) found.push([d, n]); }
+  return [...new Set(found.sort((a, b) => a[0] - b[0] || byText(a[1], b[1])).map(x => x[1]))].slice(0, 3);
+}
+
+/** Unknown words that are probably names: joined to the product, close to a name we know, or next to a name in a short line. */
+export function doubtful({ names, unknown, joined }, line, registry) {
+  const brief = names.length && split(line).length <= 5;
+  return unknown.filter(x => !ORDINARY.has(x) && (brief || joined.includes(x) || near(x, registry).length));
+}
+
+/** check() for what read() found. `extra` are the words that may be names we do not know. */
+export function lookUp(product, extra, registry, on = null) {
+  const limits = new Map(), ingredients = [...product.names.map(({ typed: name, strength }) => ({ name, strength })), ...extra.map(name => ({ name, strength: null }))];
+  for (const n of ingredients) {                                          // "above 100 mg": looked up as a hair more than 100
+    const m = /^([<>])(\S+) (.+)$/.exec(n.strength ?? '');
+    if (!m) continue;
+    n.strength = `${(Number(m[2]) + (m[1] === '>' ? 0.001 : -0.001)).toFixed(3)} ${m[3]}`;
+    limits.set(canonical(n.name, registry.aliases), { op: m[1], value: Number(m[2]), unit: m[3] });
+  }
+  const { form, release, age, species } = product;
+  const a = check({ ingredients, form, release, age, species }, registry, on);
+  for (const i of a.ingredients) i.strength = limits.get(i.name) ?? i.strength;
+  for (const [word, offered] of product.offers) if (Object.hasOwn(a.suggestions, word)) a.suggestions[word] = offered;
+  return a;
+}
+
+/* ---------- dates in a question ---------- */
+const MONTHS = new Map(['january jan जनवरी janvari', 'february feb फरवरी farvari', 'march mar मार्च', 'april apr अप्रैल',
+  'may मई', 'june jun जून', 'july jul जुलाई julai', 'august aug अगस्त agast',
+  'september sep sept सितंबर सितम्बर sitambar', 'october oct अक्टूबर अक्तूबर aktubar', 'november nov नवंबर नवम्बर navambar', 'december dec दिसंबर दिसम्बर disambar'].flatMap((names, i) => names.split(' ').map(m => [m, i + 1])));
+const MON = `(?:${[...MONTHS.keys()].sort((a, b) => b.length - a.length).join('|')})${E}`;
+const DATE = new RegExp(`(?<!\\d)(\\d{4})-(\\d\\d)-(\\d\\d)(?!\\d)|(?<!\\d)(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4})(?!\\d)|(?<!\\d)(\\d{1,2})\\s*`
+  + `(?:st|nd|rd|th)?\\s+(?:of\\s+)?(${MON})\\s*,?\\s*(\\d{4})(?!\\d)|${B}(${MON})\\s+`
+  + `(\\d{1,2})(?:st|nd|rd|th)?\\s*,?\\s+(\\d{4})(?!\\d)|${B}(${MON})\\s*,?\\s*(\\d{4})(?!\\d)`
+  + `|(?<![\\d.])((?:1[89]|20)\\d\\d)(?![\\d.]|\\s*(?:mg|mcg|iu|ml))`, 'gi');
+const AGO = /(?<![\w\u0900-\u097F])(?:last|past|previous|pich?h?l[aei]|पिछले|पिछली|पिछला|बीते)\s+(?:(\d{1,3}|one|two|three|six|ek|do|teen|एक|दो|तीन|छह|छः)\s+)?(days?|weeks?|months?|years?|din|hafte|mahi?ne|sa+l|दिनों|दिन|हफ्ते|हफ्तों|सप्ताह|महीनों|महीने|सालों|साल|वर्ष)(?![\w\u0900-\u097F])/i;
+const THIS = /(?<![\w\u0900-\u097F])(?:this|is|इस)\s+(year|month|sa+l|mahi?ne|साल|वर्ष|महीने)(?![\w\u0900-\u097F])/i;
+const FROM_BEFORE = /(?:since|from|after|post|between)[^\w\u0900-\u097F]*(?:the\s+)?$/i;
+const FROM_AFTER = /^[^\w\u0900-\u097F]*(?:ke|के)?\s*(?:se|से|ba+d|बाद|onwards?|and later)(?![\w\u0900-\u097F])/i;
+const TO_BEFORE = /(?:before|until|till|up\s?to|by)[^\w\u0900-\u097F]*(?:the\s+)?$/i;
+const TO_AFTER = /^[^\w\u0900-\u097F]*(?:tak|तक|se\s+pe?hle|से\s+पहले)(?![\w\u0900-\u097F])/i;
+const COUNT = new Map(Object.entries({ one: 1, two: 2, three: 3, six: 6, ek: 1, do: 2, teen: 3, 'एक': 1, 'दो': 2, 'तीन': 3, 'छह': 6, 'छः': 6 }));
+
+const at = iso => new Date(`${iso}T00:00:00Z`), iso = date => date.toISOString().slice(0, 10);
+const shift = (day, n) => { const d = at(day); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+const pad = n => String(n).padStart(2, '0');
+const monthEnd = (y, m) => shift(`${m === 12 ? y + 1 : y}-${pad(m % 12 + 1)}-01`, -1);
+/** A real day as 2026-06-01, or null for 31 February. */
+const real = (y, m, d) => { const s = `${y}-${pad(m)}-${pad(d)}`, t = at(s); return Number(y) > 0 && !Number.isNaN(t.getTime()) && iso(t) === s ? s : null; };
+
+/** The day n units before. */
+function back(day, n, unit) {
+  const u = unit.toLowerCase();
+  if ('dद'.includes(u[0])) return shift(day, -n);
+  if ('whहस'.includes(u[0]) && !starts(u, ['sa', 'सा'])) return shift(day, -7 * n);
+  const [y, m, d] = day.split('-').map(Number), months = y * 12 + m - 1 - ('ysसव'.includes(u[0]) ? n * 12 : n), year = Math.floor(months / 12), month = months - year * 12 + 1;
+  return `${year}-${pad(month)}-${pad(Math.min(d, Number(monthEnd(year, month).slice(8))))}`;
+}
+
+/** [{ from, to, open }, the text without the dates], or [null, text]. `open`: it said since or after. */
+function period(text, base) {
+  const cut = m => `${text.slice(0, m.index)} ${text.slice(m.index + m[0].length)}`;
+  let m = AGO.exec(text);
+  if (m) return [{ from: back(base, COUNT.get((m[1] ?? '').toLowerCase()) || Number(m[1] || 1), m[2]), to: null, open: true }, cut(m)];
+  m = THIS.exec(text);
+  if (m) return [{ from: 'ysसव'.includes(m[1].toLowerCase()[0]) ? `${base.slice(0, 4)}-01-01` : `${base.slice(0, 8)}01`, to: null, open: true }, cut(m)];
+  const found = [];
+  for (m of text.matchAll(DATE)) {
+    const g = m.slice(1), month = x => MONTHS.get(x.toLowerCase());
+    let a, b;
+    if (g[12]) { a = `${g[13]}-${pad(month(g[12]))}-01`; b = monthEnd(Number(g[13]), month(g[12])); } else if (g[14]) { a = `${g[14]}-01-01`; b = `${g[14]}-12-31`; }
+    else a = b = g[0] ? real(g[0], g[1], g[2]) : g[3] ? real(g[5], g[4], g[3]) : g[6] ? real(g[8], month(g[7]), g[6]) : real(g[11], month(g[9]), g[10]);
+    if (a && Number(a.slice(0, 4)) > 0) found.push([m.index, m.index + m[0].length, a, b]);
+  }
+  if (!found.length) return [null, text];
+  const [[start, end, a, b]] = found, before = text.slice(0, start), after = text.slice(end);
+  const rest = [0, ...found.map(f => f[1])].map((from, i) => `${text.slice(from, found[i]?.[0] ?? text.length)} `).join('');
+  if (found.length > 1) return [{ from: a, to: found[1][3], open: false }, rest];
+  const lead = FROM_BEFORE.exec(before), since = FROM_AFTER.exec(after), trail = TO_BEFORE.exec(before), until = TO_AFTER.exec(after);
+  if (lead || (since && !until)) {
+    const later = lead ? /^(?:after|post)/i.test(lead[0]) : /ba+d|बाद|later/i.test(since[0]);
+    return [{ from: later ? shift(b, 1) : a, to: null, open: true }, rest];
+  }
+  if (trail || until) {
+    const earlier = trail ? /^before/i.test(trail[0]) : /pe?hle|पहले/.test(until[0]);
+    return [{ from: null, to: earlier ? shift(a, -1) : b, open: false }, rest];
+  }
+  return [{ from: a, to: b, open: false }, rest];
+}
+
+/* ---------- what we say ---------- */
+const SHORT = { en: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),
+  hi: 'जनवरी फ़रवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर अक्टूबर नवंबर दिसंबर'.split(' ') };
+export const STATUS = {
+  prohibited: ['prohibited', 'प्रतिबंधित'],
+  suspended: ['suspended', 'निलंबित'],
+  restricted: ['restricted', 'शर्त लागू'],
+  allowed_again: ['order lifted', 'रोक हटी'],
+  stayed: ['order on hold', 'आदेश स्थगित'],
+  unknown: ['not settled', 'तय नहीं'],
+};
+const CHECK = {
+  order: ['{no} of {date}: {text}. Where it stands: {status}, since {since}.', '{date} का {no}: {text}। आज की स्थिति: {status}, {since} से।'],
+  prohibited: ['{drug} matches {no} of {date}: prohibited.', '{drug} {date} के {no} से मेल खाती है: प्रतिबंधित।'],
+  suspended: ['{drug} matches {no} of {date}: suspended.', '{drug} {date} के {no} से मेल खाती है: निलंबित।'],
+  restricted: ['{no} of {date} puts a condition on {drug}. {condition}', '{date} का {no} {drug} पर एक शर्त लगाता है। {condition}'],
+  allowed_again: ['{no} of {date} was an order against {drug}. It was withdrawn or set aside on {since}. This does not clear the medicine.',
+    '{date} का {no} {drug} के ख़िलाफ़ आदेश था। वह {since} को वापस लिया गया या रद्द हुआ। इससे दवा को हरी झंडी नहीं मिलती।'],
+  stayed: ['{no} of {date} stopped {drug}, and a court has put that order on hold.',
+    '{date} के {no} ने {drug} पर रोक लगाई थी, पर अदालत ने उस आदेश को फ़िलहाल स्थगित किया है।'],
+  unknown: ['{no} of {date} is an order against {drug}. Where it stands today is not settled.',
+    '{date} का {no} {drug} के ख़िलाफ़ आदेश है। आज उसकी स्थिति तय नहीं है।'],
+  import: ['This order is about import only.', 'यह आदेश सिर्फ़ आयात के बारे में है।'],
+  depends: ['There are orders that may cover {drug}. That depends on {ask}.',
+    '{drug} पर लागू हो सकने वाले आदेश मिले। यह इन बातों पर निर्भर है: {ask}।'],
+  outside: ['Orders name {drug}, but their conditions do not fit what you wrote. This does not clear the medicine.',
+    '{drug} पर आदेश हैं, पर उनकी शर्तें आपकी लिखी बात से मेल नहीं खातीं। इससे दवा को हरी झंडी नहीं मिलती।'],
+  similar: ['No order matches exactly {drug}. An order in force covers a product that is almost the same. Show both to a pharmacist.',
+    'ठीक {drug} पर कोई आदेश नहीं मिला। पर लगभग ऐसी ही एक दवा पर आदेश लागू है। दोनों फ़ार्मासिस्ट को दिखाएँ।'],
+  person: ['{no} of {date} covers a whole class of medicines. A pharmacist or drug inspector has to decide if {drug} belongs to it.',
+    '{date} का {no} दवाओं के पूरे वर्ग पर है। {drug} उसमें आती है या नहीं, यह फ़ार्मासिस्ट या औषधि निरीक्षक ही तय करेंगे।'],
+  not_found: ['{drug}: not found in the {orders} orders we have read, up to {until}. This does not clear the medicine.',
+    '{drug}: {until} तक हमारे पढ़े {orders} आदेशों में नहीं मिला। इससे दवा को हरी झंडी नहीं मिलती।'],
+  part: [' It is part of {n} stopped combinations: add every ingredient on the pack.',
+    ' यह {n} प्रतिबंधित संयोजनों का हिस्सा है: पैक के सभी घटक लिखें।'],
+  unread: ['We do not know the name {drug}. Compare the spelling with the pack, and type the ingredients, not the brand name.',
+    '{drug} नाम हमारी सूची में नहीं है। वर्तनी पैक से मिलाएँ, और ब्रांड का नाम नहीं, घटकों के नाम लिखें।'],
+  offer: [' Did you mean {names}?', ' क्या आपका मतलब {names} है?'],
+  twice: ['{no} was used {n} times, on {days}. They are different orders.', '{no} संख्या {n} बार इस्तेमाल हुई है: {days}। ये अलग-अलग आदेश हैं।'],
+  many: ['{no} of {date} covers {n} entries.', '{date} के {no} में {n} प्रविष्टियाँ हैं।'],
+  no_number: ['{no} is not among the {orders} orders we have read, up to {until}.', '{until} तक हमारे पढ़े {orders} आदेशों में {no} नहीं है।'],
+};
+const ASK = {
+  strength: ['the strength', 'मात्रा'],
+  form: ['the form', 'रूप (गोली, सिरप, इंजेक्शन)'],
+  age: ['the age of the patient', 'मरीज़ की उम्र'],
+  species: ['whether it is for a person or an animal', 'दवा इंसान के लिए है या पशु के लिए'],
+};
+const SAY = {
+  empty: ['Type a question.', 'सवाल लिखें।'],
+  long: ['Ask one short question, up to 300 letters.', 'एक छोटा सवाल पूछें, 300 अक्षरों तक।'],
+  advice: ['Please ask a doctor or pharmacist about dose, side effects or what to take instead; this page only reads the orders.',
+    'खुराक, साइड इफ़ेक्ट या बदले की दवा के बारे में कृपया डॉक्टर या फ़ार्मासिस्ट से पूछें; यह पेज सिर्फ़ आदेश पढ़ता है।'],
+  nothing: ['The orders we have read, up to {until}, do not answer this.', '{until} तक हमारे पढ़े आदेशों में इसका जवाब नहीं है।'],
+  no_rows: ['Nothing in the orders we have read, up to {until}, fits this. This does not clear any medicine.',
+    '{until} तक हमारे पढ़े आदेशों में ऐसा कुछ नहीं मिला। इससे किसी दवा को हरी झंडी नहीं मिलती।'],
+  quote: ['Quoted from {no} of {date}, page {page}.', '{date} के {no} से, पन्ना {page}, जैसा छपा है।'],
+  draft: [' It is only a draft, open for objections.', ' यह सिर्फ़ मसौदा है, जिस पर आपत्तियाँ माँगी गई हैं।'],
+  later: [' The order has changed since: see where it stands today.', ' इसके बाद आदेश की स्थिति बदली है: आज की स्थिति नीचे देखें।'],
+  alone: [' We have not followed what happened to it later.', ' बाद में इसका क्या हुआ, यह हमने नहीं देखा है।'],
+  why: ['The reason printed in {no} of {date}, page {page}.', '{date} के {no} में छपा कारण, पन्ना {page}।'],
+  no_why: ['{no} of {date} prints no reason that we could read. This is what it says.',
+    '{date} के {no} में हमें कोई कारण छपा नहीं मिला। उसमें यह लिखा है।'],
+  no_text: ['We hold {no} of {date} only as a picture or a list row, so we cannot quote it. Open the order to read the page.',
+    '{date} का {no} हमारे पास सिर्फ़ चित्र या सूची की पंक्ति के रूप में है, इसलिए उसके शब्द नहीं दे सकते। पन्ना पढ़ने के लिए आदेश खोलें।'],
+  court: [' {n} of them are in force again today under a new order or a later judgment.',
+    ' इनमें से {n} पर आज नए आदेश या बाद के फ़ैसले से रोक या शर्त लागू है।'],
+  both: [' {n} more cover people and animals alike.', ' {n} और प्रविष्टियाँ इंसान और पशु दोनों पर हैं।'],
+  ages: [' Orders that cover everyone also cover children.', ' जो आदेश सब पर हैं, वे बच्चों पर भी लागू हैं।'],
+  newest: [' The newest {n} are shown.', ' सबसे नई {n} दिखाई गई हैं।'],
+  oldest: [' The oldest {n} are shown.', ' सबसे पुरानी {n} दिखाई गई हैं।'],
+};
+// What a word means: our own fixed lines. [pattern, name, English, Hindi, words that find it in an order, may be asked as "what is ..."]
+const WORDS = [
+  [w('stay(?:ed)?(?: orders?)?|on hold|स्टे|स्थगित|sthagit'), 'stayed', 'Stayed: a court has put the order on hold until it decides. The order is not cancelled.',
+    'स्थगित (stayed): अदालत ने फ़ैसला आने तक आदेश को रोक रखा है। आदेश रद्द नहीं हुआ है।', /\bstayed\b/i, true],
+  [w('quash(?:ed)?|set aside|struck down|रद्द|radd'), 'quashed', 'Quashed: a court has cancelled the order.',
+    'रद्द (quashed): अदालत ने आदेश को ख़त्म कर दिया है।', /\bquashed\b/i, true],
+  [w('restrict(?:ed|ion)?|शर्त के साथ|शर्त लागू|शर्त'), 'restricted', 'Restricted: it may be sold only on the conditions printed in the order.',
+    'शर्त लागू (restricted): इसे सिर्फ़ आदेश में छपी शर्तों पर बेचा जा सकता है।', /hereby\W+restricts/i, false],
+  [w('suspend(?:ed)?|suspension|निलंबित|निलंबन'), 'suspended', 'Suspended: making and selling are stopped for now, until the government lifts the order or makes a new one.',
+    'निलंबित (suspended): फ़िलहाल बनाना और बेचना रुका है, जब तक सरकार आदेश न हटाए या नया आदेश न दे।', /hereby\W+suspends/i, false],
+  [w('prohibit(?:ed|ion)?|ban(?:ned)?|प्रतिबंधित|प्रतिबंध'), 'prohibited', 'Prohibited: an order of the central government stops what it names, such as making, selling or importing the medicine.',
+    'प्रतिबंधित (prohibited): केंद्र सरकार का आदेश दवा को बनाने, बेचने या आयात करने जैसे काम पर रोक लगाता है।', /hereby\W+prohibits/i, false],
+  [w('revoke[d]?|rescind(?:ed)?|withdrawn|lifted|वापस|हटी'), 'withdrawn', 'Withdrawn, revoked or rescinded: the government has taken back its own order.',
+    'वापस लिया (rescinded, revoked): सरकार ने अपना ही आदेश वापस लिया है।', /hereby\W+(?:rescinds|revokes)/i, false],
+  [w('fdcs?|fixed[\\s-]dose(?: combinations?)?|नियत खुराक(?: संयोजन)?'), 'fdc', 'Fixed dose combination (FDC): two or more medicines in fixed amounts in one product.',
+    'फ़िक्स्ड डोज़ कॉम्बिनेशन (FDC): एक ही दवा में तय मात्रा में दो या ज़्यादा दवाएँ।', /\(hereinafter to be referred as FDC/i, true],
+  [w('(?:section\\s*|धारा\\s*|dhara\\s*)?26\\s*-?\\s*a|धारा 26क'), '26A', 'Section 26A of the Drugs and Cosmetics Act, 1940: the central government may prohibit, restrict or regulate a medicine in the public interest.',
+    'औषधि और प्रसाधन सामग्री अधिनियम, 1940 की धारा 26A: केंद्र सरकार जनहित में किसी दवा पर रोक या शर्त लगा सकती है।', /section 26 ?-?A\b/i, true],
+  [w('(?:section\\s*|धारा\\s*|dhara\\s*)?10\\s*-?\\s*a|धारा 10क'), '10A', 'Section 10A of the Drugs and Cosmetics Act, 1940: the central government may stop the import of a medicine.',
+    'औषधि और प्रसाधन सामग्री अधिनियम, 1940 की धारा 10A: केंद्र सरकार किसी दवा का आयात रोक सकती है।', /section 10 ?-?A\b/i, true],
+  [w('dtab|drugs technical advisory board'), 'DTAB', 'Drugs Technical Advisory Board (DTAB): the board under section 5 of the Drugs and Cosmetics Act that advises the government on medicines.',
+    'ड्रग्स टेक्निकल एडवाइज़री बोर्ड (DTAB): अधिनियम की धारा 5 के तहत बना बोर्ड, जो दवाओं पर सरकार को सलाह देता है।', /Board constituted under section 5\b/i, true],
+  [w('(?:no )?therapeutic justification|irrational'), 'irrational', 'No therapeutic justification, or irrational: the experts found no medical reason for the product.',
+    'No therapeutic justification, irrational: विशेषज्ञों को इस दवा का कोई चिकित्सकीय औचित्य नहीं मिला।', /no therapeutic justification/i, true],
+  [w('immediate release'), 'immediate release', 'Immediate release: an ordinary tablet that gives out its medicine at once. The slow kind says SR, ER, XR or CR on the pack.',
+    'Immediate release: साधारण गोली, जो दवा एक साथ छोड़ती है। धीमी गोली के पैक पर SR, ER, XR या CR लिखा होता है।', /immediate release/i, true],
+  [w('schedule h ?1|शेड्यूल एच ?1'), 'Schedule H1', 'Schedule H1: medicines sold only on a prescription, with a record kept by the shop.',
+    'शेड्यूल H1: वे दवाएँ जो सिर्फ़ पर्चे पर बिकती हैं और जिनका रिकॉर्ड दुकान रखती है।', /Schedule H1/i, true],
+  [w('draft(?: notification| order)?|मसौदा'), 'draft', 'Draft: a proposal. The government asks for objections before it makes the order.',
+    'मसौदा (draft): प्रस्ताव। आदेश से पहले सरकार आपत्तियाँ माँगती है।', /draft notification is hereby published/i, true],
+  [w('g\\.?\\s?s\\.?\\s?r\\.?|s\\.?\\s?o\\.?'), 'S.O., G.S.R.', 'S.O. (Statutory Order) and G.S.R. (General Statutory Rules) are the two series of numbers on gazette orders. (E) means an extraordinary issue.',
+    'S.O. (Statutory Order) और G.S.R. (General Statutory Rules) राजपत्र के आदेशों की संख्या की दो शृंखलाएँ हैं। (E) यानी असाधारण अंक।', null, true],
+  [w('(?:the )?gazette(?: of india)?|राजपत्र|rajpatra'), 'gazette', 'Gazette of India: the paper in which the central government prints its orders.',
+    'भारत का राजपत्र: वह प्रकाशन जिसमें केंद्र सरकार अपने आदेश छापती है।', null, true],
+  [w('not settled|तय नहीं'), 'not settled', 'Not settled: the orders and court records we have read do not say clearly where the order stands today.',
+    'तय नहीं (not settled): हमारे पढ़े आदेश और अदालती रिकॉर्ड साफ़ नहीं बताते कि आदेश आज किस स्थिति में है।', null, true],
+];
+
+export function day(date, lang = 'en') {
+  const [y, m, d] = date.split('-').map(Number);
+  return `${d} ${SHORT[lang][m - 1]} ${y}`;
+}
+export const cap = name => name.slice(0, 1).toUpperCase() + name.slice(1);
+/** What was looked up, with the amounts: "Nimesulide 200 mg + Paracetamol". */
+export function drug(ingredients, lang = 'en') {
+  const limit = { '>': ['above #', '# से ज़्यादा'], '<': ['below #', '# से कम'], '=': ['#', '#'] };
+  return ingredients.map(({ name, strength }) => {
+    const amounts = [strength].flat().filter(Boolean).map(s => limit[s.op][lang === 'hi' ? 1 : 0].replace('#', () => `${s.value} ${s.unit}`)).join('/');
+    return cap(name) + (amounts ? ` ${amounts}` : '');
+  }).join(' + ');
+}
+export function fill(pair, lang, values = {}) {
+  let text = pair[lang === 'hi' ? 1 : 0];
+  for (const [k, v] of Object.entries(values)) text = text.replaceAll(`{${k}}`, () => v);
+  return pair[0].startsWith(' ') ? text.trimEnd() : text.trim();
+}
+export const and = (words, lang) => words.length > 1 ? words.slice(0, -1).join(', ') + (lang === 'hi' ? ' और ' : ' and ') + words.at(-1) : words.join('');
+/** [number, date] of an entry id. */
+export function head(id, lang = 'en') {
+  const [no, rest] = id.split('|');
+  return [no, day(rest.split('#')[0], lang)];
+}
+/** The days on which orders with this number came out, oldest first. */
+export const orderDays = matches => [...new Set(matches.map(m => m.id.split('|')[1].split('#')[0]))].sort();
+export const importOnly = entry => entry.chain.filter(s => s.what.startsWith('Prohibited')).every(s => s.what.includes('import only'));
+
+/** [key, sentence] for an answer of check() for the day `on`. */
+function sayCheck(a, registry, lang, on) {
+  const until = day(a.covers_until, lang), orders = a.orders_read, { matches } = a, name = drug(a.ingredients, lang), hi = lang === 'hi' ? 1 : 0;
+  if (a.result === 'NEED_MORE' && a.ask.includes('name')) {
+    if (!a.unknown_names.length) return ['nothing', fill(SAY.nothing, lang, { until })];
+    const offered = [...new Set(Object.values(a.suggestions).flat().map(cap))];
+    return ['unread', fill(CHECK.unread, lang, { drug: a.unknown_names.join(', ') }) + (offered.length ? fill(CHECK.offer, lang, { names: offered.join(hi ? ' या ' : ' or ') }) : '')];
+  }
+  if (!a.ingredients.length) {                                            // an order number
+    if (!matches.length) return ['no_number', fill(CHECK.no_number, lang, { no: a.message.replace(/ is not among.*/, ''), orders, until })];
+    const [no, date] = head(matches[0].id, lang), used = orderDays(matches);
+    if (used.length > 1) return ['twice', fill(CHECK.twice, lang, { no, n: used.length, days: and(used.map(d => day(d, lang)), lang) })];
+    if (matches.length > 1) return ['many', fill(CHECK.many, lang, { no, date, n: matches.length })];
+    const { text, status, since } = matches[0];
+    return ['order', fill(CHECK.order, lang, { no, date, text: text.replace(/\.+$/, ''), status: STATUS[status ?? 'unknown'][hi], since: day(since ?? a.covers_until, lang) })];
+  }
+  if (a.result === 'NOT_FOUND') return ['not_found', fill(CHECK.not_found, lang, { drug: name, orders, until }) + (a.mentions ? fill(CHECK.part, lang, { n: a.mentions }) : '')];
+  if (a.result === 'SIMILAR') return ['similar', fill(CHECK.similar, lang, { drug: name })];
+  const [top] = matches, entry = registry.entries.find(e => e.id === top.id), order = standing(entry, on), { no } = order, date = day(order.date, lang);
+  if (top.applies === 'class') return ['person', fill(CHECK.person, lang, { no, date, drug: name })];
+  if (a.result === 'CONDITIONAL') {
+    if (!a.ask.length) return ['outside', fill(CHECK.outside, lang, { drug: name })];
+    return ['depends', fill(CHECK.depends, lang, { drug: name, ask: and(a.ask.map(k => ASK[k][hi]), lang) })];
+  }
+  const key = top.status ?? 'unknown';
+  const text = fill(CHECK[key], lang, { drug: name, no, date, since: day(top.since ?? a.covers_until, lang), condition: top.condition_text ?? '' });
+  const only = key === 'prohibited' && importOnly(entry);
+  return [key, only ? `${text} ${fill(CHECK.import, lang)}` : text];
+}
+
+/* ---------- the words of the orders ---------- */
+/** The exact words of a passage as one order prints them. `place` is one item of passage.at. */
+export function passageText(passage, place) {
+  let n = 2;
+  return place.length > 2 ? passage.t.replace(/\{\}/g, () => place[n++]) : passage.t;
+}
+const WORD = /[a-z0-9\u0900-\u097F]+(?:['’][a-z0-9]+)?/g;
+/** The words that carry the meaning of a line, cut to their stems. */
+export function terms(text) {
+  return (text.toLowerCase().match(WORD) ?? []).map(x => GLOSS.get(x) ?? x).filter(x => !STOP.has(x) && x.length > 1)
+    .map(x => x.replace(/(?<=\w{4})(?:ations?|ings?|ments?|ers?|ed|es|s|e|al)$/, ''));
+}
+
+const indexes = new WeakMap();
+/** Word counts of every passage, made once for each set of passages. */
+function indexOf(passages) {
+  if (!indexes.has(passages)) {
+    const where = new Map(), lengths = passages.passages.map((p, n) => {
+      const found = terms(p.t);
+      for (const x of found) {
+        if (!where.has(x)) where.set(x, new Map());
+        where.get(x).set(n, (where.get(x).get(n) ?? 0) + 1);
+      }
+      return found.length;
+    });
+    indexes.set(passages, { where, lengths, mean: lengths.reduce((a, b) => a + b, 0) / Math.max(1, lengths.length) });
+  }
+  return indexes.get(passages);
+}
+
+/** Passage numbers, best first, for a strong match only: most of the question's weight, and every word of `must`, has to be there. */
+function find(words, passages, must = []) {
+  const { where, lengths, mean } = indexOf(passages), none = new Map(), score = new Map(), held = new Map(), asked = [...new Set(words)];
+  let total = 0;
+  for (const x of asked) {
+    const hits = where.get(x) ?? none, weight = Math.log(1 + (lengths.length - hits.size + 0.5) / (hits.size + 0.5));
+    total += weight;
+    for (const [n, times] of hits) {
+      score.set(n, (score.get(n) ?? 0) + weight * times * 2.2 / (times + 1.2 * (0.25 + 0.75 * lengths[n] / mean)));
+      held.set(n, (held.get(n) ?? 0) + weight);
+    }
+  }
+  if (asked.length < 2 && !(asked.length && (where.get(asked[0]) ?? none).size <= 12)) return [];
+  const place = n => Math.floor(score.get(n) * 1e6 + 0.5);
+  return [...score.keys()].filter(n => held.get(n) >= STRONG * total - 1e-9 && must.every(x => where.get(x)?.has(n))).sort((a, b) => place(b) - place(a) || a - b);
+}
+
+function quoteOf(passages, n, place) {
+  const p = passages.passages[n], [no, date, file, draft] = passages.orders[place[0]], { title, url } = passages.files[file];
+  return { no, date, page: place[1], title, url, text: passageText(p, place), also: p.at.length - 1, draft: Boolean(draft) };
+}
+/** [[passage number, place]] of one order, as printed. */
+function ofOrder(passages, no, date) {
+  const k = passages.orders.findIndex(o => o[0] === no && o[1] === date);
+  return k < 0 ? [] : passages.passages.flatMap((p, n) => p.at.filter(place => place[0] === k).map(place => [n, place])).sort((a, b) => a[1][1] - b[1][1] || a[0] - b[0]);
+}
+/** The best passage and up to two more, each from another order; the newest order that prints it comes first in `at`. */
+function places(passages, found) {
+  const out = new Map();
+  for (const n of found) {
+    const [place] = passages.passages[n].at;
+    if (out.size < QUOTES && !out.has(place[0])) out.set(place[0], [n, place]);
+  }
+  return [...out.values()];
+}
+
+/* ---------- rows ---------- */
+function rowOf(e, on, step = null) {
+  const { status, since, no, date } = standing(e, on), { id, text } = e;
+  return { id, no, date, text, status, since, ...(step ? { when: step.date, what: step.what } : {}) };
+}
+const newest = rows => rows.sort((a, b) => byText(b.when ?? b.date, a.when ?? a.date) || byText(a.id, b.id));
+/** Entries whose chain holds this order. */
+const holding = (registry, no, date) => registry.entries.filter(e => (e.no === no && e.date === date) || e.chain.some(s => s.no === no && s.date === date));
+
+/* ---------- the answer ---------- */
+const REASON = /risk|therapeutic|justif|irrational|misuse|rational|harm|not to be used|safer alternative/i;
+
+export function ask(question, registry, passages, on = null, lang = null) {
+  const text = tidy(question);
+  lang ??= language(text);
+  const until = day(registry.covers_until, lang), { covers_until } = registry;
+  const answer = (kind, key, words, { rows = [], quotes = [], total = rows.length, looked = null } = {}) =>
+    ({ kind, text: words, rows: rows.slice(0, LIMIT), quotes, covers_until, total, key, check: looked });
+  const say = (key, values = {}) => fill(SAY[key], lang, { until, ...values });
+  const plain = key => answer('none', key, say(key));
+
+  if (!/[\p{L}\p{N}]/u.test(text)) return plain('empty');
+  if ([...text].length > LONGEST) return plain('long');
+  if (ADVICE.test(text)) return plain('advice');
+  if (PRICE.test(text)) return plain('nothing');
+
+  let names = [];
+  const quoted = (found, key = 'quote') => {                              // an answer made of passages: [[passage number, place]]
+    const quotes = found.map(([n, place]) => quoteOf(passages, n, place)), [q] = quotes, held = holding(registry, q.no, q.date);
+    const named = held.filter(e => e.ingredients.some(i => names.includes(i.name)));
+    const rows = (named.length ? named : held).map(e => rowOf(e, on)).filter(r => r.status);
+    let words = say(key, { no: q.no, date: day(q.date, lang), page: q.page });
+    if (q.draft) words += say('draft');
+    else if (!held.length) words += say('alone');
+    else if (rows.length && rows.every(r => !ACTIVE.includes(r.status) || r.no !== q.no || r.date !== q.date)) words += say('later');
+    return answer('quote', key, words, { rows: rows.slice(0, 5), quotes, total: rows.length });
+  };
+  const reason = (no, date) => {                                          // the reason one order prints, or what it says when it prints none
+    const here = ofOrder(passages, no, date), isWhy = ([n]) => passages.passages[n].k === 'why';
+    const reasons = here.filter(x => isWhy(x) && REASON.test(passages.passages[x[0]].t));
+    if (reasons.length) return quoted(reasons.slice(0, 2), 'why');
+    const other = here.filter(x => !isWhy(x));
+    return quoted((other.length ? other : here).slice(0, 1), 'no_why');
+  };
+  const lookedUp = a => {
+    const [key, words] = sayCheck(a, registry, lang, on);
+    if (['no_number', 'nothing'].includes(key)) return answer('none', key, words);
+    const byId = new Map(registry.entries.map(e => [e.id, e])), shown = a.matches.length ? a.matches : a.similar, fits = shown.filter(m => m.applies !== 'no');
+    return answer('check', key, words, { rows: (fits.length ? fits : shown).map(m => rowOf(byId.get(m.id), on)), looked: a });
+  };
+
+  const { number, year } = parseQuery(text, {}), wantsWhy = WHY.test(text);
+  if (number) {
+    const a = check(text, registry, on), printed = `${[...number[0]].join('.')}. ${number[1]}(E)`, used = orderDays(a.matches);
+    const listed = passages ? passages.orders.filter(o => o[0] === printed && (!year || o[1].startsWith(year))) : [], words = wantsWhy || SAYS.test(text);
+    if (used.length < 2 && (words || !a.matches.length) && listed.length === 1) {
+      if (wantsWhy) return reason(printed, listed[0][1]);
+      const here = ofOrder(passages, printed, listed[0][1]), body = here.filter(([n]) => passages.passages[n].k !== 'why').slice(0, QUOTES);
+      return quoted(body.length ? body : here.slice(0, 1));
+    }
+    if (passages && used.length === 1 && words) return answer('none', 'no_text', say('no_text', { no: printed, date: day(used[0], lang) }), { rows: lookedUp(a).rows });
+    return lookedUp(a);
+  }
+
+  const [when, bare] = period(text, on ?? registry.built_on), means = MEANS.test(text), short = IS_WHAT.exec(text);
+  if (means || short) {
+    const inner = means ? text : short[1] ?? short[2];
+    for (const [rx, , en, hi, inOrders, mayAsk] of WORDS) {
+      const hit = rx.exec(inner);
+      if (!hit || !(means || (mayAsk && hit[0].length >= inner.trim().length - 2))) continue;
+      let example = -1;
+      if (inOrders && passages) passages.passages.forEach((p, n) => { if (inOrders.test(p.t) && (example < 0 || [...p.t].length < [...passages.passages[example].t].length)) example = n; });
+      return answer('quote', 'word', lang === 'hi' ? hi : en, { quotes: example < 0 ? [] : [quoteOf(passages, example, passages.passages[example].at[0])] });
+    }
+  }
+
+  const product = read(bare, registry), { unknown } = product;
+  names = product.names.map(x => x.name);
+  const suspicious = doubtful(product, bare, registry);
+  const banned = BANNED.test(text), lists = LISTS.test(text);
+  if (BODY.test(text) && !(banned && (names.length || lists))) return plain('advice');
+
+  if (wantsWhy && (names.length || suspicious.length)) {
+    const a = lookUp(product, suspicious, registry, on), top = a.matches[0] ?? a.similar[0];
+    if (!passages || !top) return lookedUp(a);
+    const entry = registry.entries.find(e => e.id === top.id);
+    const { no, date } = (LIFTED.test(text) && entry.chain.findLast(s => s.what.startsWith('Withdrawn'))) || entry;
+    if (!ofOrder(passages, no, date).length) return answer('none', 'no_text', say('no_text', { no, date: day(date, lang) }), { rows: lookedUp(a).rows });
+    return reason(no, date);
+  }
+
+  /* lists and changes */
+  const species = product.species === 'animal' ? 'animal' : new RegExp(`${B}(?:humans?|people|इंसान|insan)${E}`, 'i').test(text) ? product.species : null;
+  const child = product.child || (product.age !== null && product.age < 18) || /age limit|उम्र|umar|umr/i.test(text);
+  const [court, stayed, upheld, lifted, suspended, restricted, changed] = [COURT, STAYED, UPHELD, LIFTED, SUSPENDED, RESTRICTED, CHANGED].map(rx => rx.test(text));
+  const state = court || stayed || upheld || lifted || suspended || restricted, exact = product.names.some(x => x.strength) || product.form;
+  const wants = names.length ? (LISTS_NAME.test(text) && !exact) || court || lifted || when : changed || when || (lists && (species || child || state || banned || ORDERS.test(text)));
+  if (wants && !suspicious.length && (names.length || !unknown.length)) {
+    const found = listing(registry, { names, species, age: product.age, child, when, changed, on, lang, text, court, stayed, upheld, lifted, suspended, restricted });
+    if (found) return answer(found.kind, found.kind, found.words, { rows: found.rows });
+    if (!names.length) return plain('no_rows');
+  }
+
+  /* the words of the orders, then one medicine */
+  const topic = [...new Set(terms(unknown.join(' ') + (/warning|चेतावनी/i.test(text) ? ' warning' : '') + (species === 'animal' && unknown.length ? ' animal' : '')))];
+  const known = passages ? topic.filter(x => indexOf(passages).where.has(x)) : [];
+  if (names.length && !suspicious.length) {
+    if (known.length && !banned) {
+      const must = names.flatMap(x => terms(x).slice(0, 1)), found = find([...known, ...must], passages, must);
+      if (found.length) return quoted(places(passages, found));
+    }
+    return lookedUp(lookUp(product, [], registry, on));
+  }
+  const pack = names.length || suspicious.length || banned || MAY.test(text) || split(text).length <= 3;
+  if (passages && topic.length && (known.length === topic.length || !pack) && !suspicious.length) {
+    const found = find(topic, passages);
+    if (found.length) return quoted(places(passages, found));
+  }
+  const extra = suspicious.length ? suspicious : unknown.filter(x => !ORDINARY.has(x));
+  if (extra.length && pack && extra.length <= 4) return lookedUp(lookUp(product, extra, registry, on));
+  return plain('nothing');
+}
+
+/* ---------- lists ---------- */
+function spanOf({ from: a, to: b }, lang) {
+  const hi = lang === 'hi', d = x => day(x, lang);
+  if (a && b && a.slice(0, 4) === b.slice(0, 4) && a.endsWith('-01-01') && b.endsWith('-12-31')) return hi ? `${a.slice(0, 4)} में` : `in ${a.slice(0, 4)}`;
+  if (a && a === b) return hi ? `${d(a)} को` : `on ${d(a)}`;
+  if (a && b) return hi ? `${d(a)} से ${d(b)} तक` : `from ${d(a)} to ${d(b)}`;
+  if (a) return hi ? `${d(a)} से अब तक` : `since ${d(a)}`;
+  return hi ? `${d(b)} तक` : `up to ${d(b)}`;
+}
+const CHANGE = {
+  'Stayed': ['put on hold by a court', 'अदालत से स्थगित'],
+  'Ban restored': ['where a court brought the ban back', 'जिन पर अदालत ने रोक फिर लागू की'],
+  'Withdrawn': ['withdrawn by the government', 'सरकार ने वापस लीं'],
+  'Suspended': ['suspended at some time', 'कभी निलंबित हुईं'],
+  'Quashed': ['set aside by a court', 'अदालत से रद्द हुईं'],
+};
+const ISSUED = ['Prohibited', 'Restricted', 'Suspended', 'Withdrawn', 'Changed by'];      // what an order does; the rest is done by a court or is a note
+
+/** { kind, words, rows } or null when nothing fits. */
+function listing(registry, { names, species, age, child, when, changed, on, lang, text, court, stayed, upheld, lifted, suspended, restricted }) {
+  const hi = lang === 'hi', active = r => ACTIVE.includes(r.status);
+  let found = registry.entries.filter(e => entryStatus(e, on)[0] && names.every(n => e.ingredients.some(i => i.name === n)));
+  const both = found.filter(e => e.species === 'both' && ACTIVE.includes(entryStatus(e, on)[0])).length;
+  if (species) found = found.filter(e => (e.species === 'animal') === (species === 'animal'));
+  if (child) found = found.filter(e => e.age_below !== null && (age === null || age < e.age_below));
+  const bench = court && (BENCHES.find(([, rx]) => rx.test(text))?.[0] ?? 'Court');
+  let want = [['Stayed', stayed], ['Ban restored', upheld], ['Withdrawn', lifted && !court], ['Suspended', suspended]].filter(x => x[1]).map(x => x[0]);
+  if (court && !want.length) want = ['Quashed', ...(/quash|set\w* aside|struck|रद्द|radd/i.test(text) ? [] : ['Stayed', 'Ban restored', 'Not settled'])];
+  const kind = changed || when?.open ? 'changes' : 'list', inTime = d => d <= (on ?? '9999') && (!when?.from || d >= when.from) && (!when?.to || d <= when.to);
+  let rows;
+  if (want.length || when || changed) {
+    rows = newest(found.flatMap(e => e.chain.filter(({ what, date }) => !what.startsWith('Noted') && inTime(date) && (!want.length || starts(what, want))
+      && (!court || upheld || (what.includes('Court') && what.includes(bench)))
+      && (kind !== 'list' || want.length || starts(what, ISSUED)) && (!restricted || want.length || what.startsWith('Restricted'))).map(s => rowOf(e, on, s))));
+    if (changed && !when && !want.length && rows.length) {                 // "what is new": the three newest days
+      const from = [...new Set(rows.map(r => r.when))].slice(0, 3).at(-1);
+      rows = rows.filter(r => r.when >= from);
+      when = { from, to: null };
+    }
+  } else {
+    rows = newest(found.map(e => rowOf(e, on)).filter(r => restricted ? r.status === 'restricted' : names.length || active(r)));
+  }
+  if (!rows.length) return null;
+  const oldest = OLDEST.test(text), single = new Set(rows.map(r => r.id)).size === rows.length;
+  if (oldest) rows.reverse();
+  let what = want.length === 1 ? CHANGE[want[0]] : court ? ['decided by a court', 'जिन पर अदालत का फ़ैसला आया'] : restricted ? ['restricted by a condition', 'शर्त वाली'] : null;
+  if (what && court && bench !== 'Court' && rows.every(r => r.what.includes(bench))) what = [what[0].replace('a court', `the ${bench}`), what[1].replace('अदालत', bench)];
+  const label = names.map(cap).join(' + '), today = !(want.length || when || changed || names.length || restricted), one = rows.length === 1;
+  const who = { animal: ['for animals', 'पशुओं के लिए'], human: ['for people', 'इंसानों के लिए'] }[species] ?? ['', ''], span = when ? spanOf(when, lang) : '';
+  let words;
+  if (hi) {
+    const noun = kind === 'changes' || !single ? 'बदलाव' : one ? 'प्रविष्टि' : 'प्रविष्टियाँ';
+    words = `${[span, label && `${label} वाली`, today && 'आज', who[1], child && 'उम्र की सीमा वाली', what?.[1]].filter(Boolean).join(' ')}${today ? ` ${rows.length} ${noun} लागू ${one ? 'है' : 'हैं'}` : `: ${rows.length} ${noun}`}।`;
+  } else {
+    const noun = kind === 'changes' || !single ? (one ? 'change' : 'changes') : one ? 'entry' : 'entries';
+    words = `${[`${rows.length} ${noun}`, today && 'in force today', label && `that name${one ? 's' : ''} ${label}${what ? ',' : ''}`, who[0], child && 'with an age limit', what?.[0], span].filter(Boolean).join(' ')}.`;
+  }
+  const again = new Set(rows.filter(active).map(r => r.id)).size;
+  if (want.includes('Quashed') && again) words += fill(SAY.court, lang, { n: again });
+  if (species === 'animal' && both && !want.length && !when && !names.length) words += fill(SAY.both, lang, { n: both });
+  if (child) words += fill(SAY.ages, lang);
+  if (rows.length > LIMIT) words += fill(oldest ? SAY.oldest : SAY.newest, lang, { n: LIMIT });
+  return { kind, words, rows };
+}

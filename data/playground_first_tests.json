@@ -1,0 +1,195 @@
+{
+ "about": "First three tries of Patram 1.5 in BharatGen's Playground, 27 and 28 December 2026. Answers are copied from the JSON view on the screen. They are not part of the scored evaluation. The prompts here are not the final ones.",
+ "tests": [
+  {
+   "page": "2026-Jul-21_List_of_16_FDCs_banned_dated_11_06_2026.pdf, page 1",
+   "prompt": "Read the table on this page. Return JSON only: a list of rows with keys s_no, drugs, notification_no, date. Copy the text exactly as printed. Use null for anything you cannot read.",
+   "answer": [
+    {
+     "s_no": "1.",
+     "drugs": "Acetyl Salicylic acid + Ethoheptazine",
+     "notification_no": "S.O. 3068(E)",
+     "date": "dated 11.06.2026"
+    },
+    {
+     "s_no": "2.",
+     "drugs": "Aloe vera + Jojoba oil + Wheat germ oil + Tea tree oil",
+     "notification_no": "S.O. 3069(E)",
+     "date": "dated 11.06.2026"
+    },
+    {
+     "s_no": "3.",
+     "drugs": "Amoxicillin + Serratiopeptidase+ Lactobacillus Sporogenes",
+     "notification_no": "S.O. 3070(E)",
+     "date": "dated 11.06.2026"
+    },
+    {
+     "s_no": "4.",
+     "drugs": "Dicyclomine + Paracetamol + Clidinium Bromide + Chlordiazepoxide",
+     "notification_no": "S.O. 3071(E)",
+     "date": "dated 11.06.2026"
+    },
+    {
+     "s_no": "5.",
+     "drugs": "Amoxicillin + Serratiopeptidase",
+     "notification_no": "S.O. 3072(E)",
+     "date": "dated 11.06.2026"
+    },
+    {
+     "s_no": "6.",
+     "drugs": "Aloe Extract + Allantoin + Alphatocopherol Acetate + D-Penthenol + Vitamin A",
+     "notification_no": "S.O. 3073(E)",
+     "date": "dated 11.06.2026"
+    },
+    {
+     "s_no": "7.",
+     "drugs": "Aloe Extract + Vitamin E + Dimethicone + Glycerine",
+     "notification_no": "S.O. 3074(E)",
+     "date": "dated 11.06.2026"
+    },
+    {
+     "s_no": "8.",
+     "drugs": "Aloe Vera + Jojoba Oil + Vitamin E",
+     "notification_no": "S.O. 3075(E)",
+     "date": "dated 11.06.2026"
+    },
+    {
+     "s_no": "9.",
+     "drugs": "Aloe vera + Orange oil",
+     "notification_no": "S.O. 3076(E)",
+     "date": "dated 11.06.2026"
+    },
+    {
+     "s_no": "10.",
+     "drugs": "Aloe vera + Vitamin E + Herbal",
+     "notification_no": "S.O. 3077(E)",
+     "date": "dated 11.06.2026"
+    },
+    {
+     "s_no": "11.",
+     "drugs": "Dicyclomine + Paracetamol + Clidinium Bromide",
+     "notification_no": "S.O. 3078(E)",
+     "date": "dated 11.06.2026"
+    },
+    {
+     "s_no": "12.",
+     "drugs": "Paracetamol + Lignocaine",
+     "notification_no": "S.O. 3079(E)",
+     "date": "dated 11.06.2026"
+    },
+    {
+     "s_no": "13.",
+     "drugs": "Gliclazide + Chromium Picolinate",
+     "notification_no": "S.O. 3080(E)",
+     "date": "dated 11.06.2026"
+    },
+    {
+     "s_no": "14.",
+     "drugs": "Amoxicillin + Cloxacillin + Lactic acid bacillus + Serratiopeptidase",
+     "notification_no": "S.O. 3081(E)",
+     "date": "dated 11.06.2026"
+    },
+    {
+     "s_no": "15.",
+     "drugs": "Cefadroxyl + Probenecid",
+     "notification_no": "S.O. 3082(E)",
+     "date": "dated 11.06.2026"
+    },
+    {
+     "s_no": "16.",
+     "drugs": "Cefuroxime + Serratiopeptidase",
+     "notification_no": "S.O. 3083(E)",
+     "date": "dated 11.06.2026"
+    }
+   ],
+   "checked": "All 16 rows equal the PDF's own text (compared by code)."
+  },
+  {
+   "page": "2011-Feb-10 G.S.R. 82(E), page 1 (scan, no text layer)",
+   "prompt": "This is a page from the Gazette of India. Read only what is printed. Return JSON only with keys: notification_no, order_date, publication_date, legal_section, action (one of prohibit, suspend, restrict, revoke, amend, correct, none), items (a list; for each item give serial_no and the full drug text exactly as printed, with any condition such as age or use), refers_to_order. Use null when the page does not state a value and \"UNREADABLE\" when you cannot read it.",
+   "answer": {
+    "notification_no": "82(E)",
+    "order_date": "10 February, 2011",
+    "publication_date": "10 February, 2011",
+    "legal_section": "26A",
+    "action": "prohibit",
+    "items": [
+     {
+      "serial_no": 1,
+      "drug_text": "Nimesulide formulations for human use in children below 12 years of age."
+     },
+     {
+      "serial_no": 2,
+      "drug_text": "Cisapride and its formulations for human use."
+     },
+     {
+      "serial_no": 3,
+      "drug_text": "Phenylpropanolamine and its formulations for human use,"
+     },
+     {
+      "serial_no": 4,
+      "drug_text": "Human Placental Extract and its formulations for human use,"
+     },
+     {
+      "serial_no": 5,
+      "drug_text": "Sibutramine and its formulations for human use, and"
+     },
+     {
+      "serial_no": 6,
+      "drug_text": "R-Sibutramine and its formulations for human use."
+     }
+    ],
+    "refers_to_order": null
+   },
+   "checked": "All six drugs, their conditions, the section and the dates are right. The series G.S.R. is missing from the number."
+  },
+  {
+   "page": "2009-Dec-11 G.S.R. 885(E), page 2 (scan with machine-made hidden text)",
+   "prompt": "This is a page from the Gazette of India. Read only what is printed. Return JSON only with keys: notification_no (with its G.S.R. or S.O. prefix), order_date, legal_section, action (one of prohibit, suspend, restrict, revoke, amend, correct, none), items (a list; serial_no and the full drug text exactly as printed), refers_to_orders (every earlier notification number and date named on the page). Use null when the page does not state a value and \"UNREADABLE\" when you cannot read it.",
+   "answer": {
+    "notification_no": "G.S.R. 885(E)",
+    "order_date": "11th December, 2009",
+    "legal_section": "Section 26A of the Drugs and Cosmetic Act, 1940 (23 of 1940)",
+    "action": "prohibit",
+    "items": [
+     {
+      "serial_no": "60",
+      "drug_text": "Rimonabant"
+     }
+    ],
+    "refers_to_orders": [
+     "G.S.R. 49(E), dated the 31st January, 1984",
+     "G.S.R. 322(E), dated the 3rd May, 1984",
+     "G.S.R. 863(E), dated the 22nd November, 1985",
+     "G.S.R. 700(E), dated the 15th June, 1988",
+     "G.S.R. 1057(E), dated the 3rd November, 1988",
+     "G.S.R. 743(E), dated the 10th August, 1988",
+     "G.S.R. 999(E), dated the 26th December, 1990",
+     "G.S.R. 69(E), dated the 11th February, 1991",
+     "G.S.R. 304(E), dated the 7th June, 1991",
+     "G.S.R. 444(E), dated the 7th June, 1992",
+     "G.S.R. 111(E), dated the 22nd February, 1994",
+     "G.S.R. 612(E), dated the 9th September, 1994 (Corrigendum)",
+     "G.S.R. 731(E), dated the 30th September, 1994",
+     "G.S.R. 848(E), dated the 7th December, 1994",
+     "G.S.R. 57(E), dated the 7th February, 1995",
+     "G.S.R. 633(E), dated the 13th September, 1995",
+     "G.S.R. 776(E), dated the 5th December, 1995 (Corrigendum)",
+     "G.S.R. 793(E), dated the 13th December, 1995",
+     "G.S.R. 123(E), dated the 11th March, 1996 (Corrigendum)",
+     "G.S.R. 230(E), dated the 4th June, 1996 (Corrigendum)",
+     "G.S.R. 499(E), dated the 14th August, 1998",
+     "G.S.R. 395(E), dated the 19th May, 1999",
+     "G.S.R. 405(E), dated the 3rd June, 1999",
+     "G.S.R. 590(E), dated the 17th August, 1999",
+     "G.S.R. 704(E), dated the 20th October, 1999",
+     "G.S.R. 814(E), dated the 16th December, 1999",
+     "G.S.R. 169(E), dated the 12th March, 2001",
+     "G.S.R. 100(E), dated the 11th February, 2003",
+     "G.S.R. 290(E), dated the 16th April, 2008"
+    ]
+   },
+   "checked": "Rimonabant is right; the PDF's hidden text says Rirnonabant. All 29 footnote orders are listed. The order being amended, G.S.R. 578(E) of 23 July 1983, is missing and nothing in the answer says so."
+  }
+ ]
+}

@@ -1,0 +1,1059 @@
+{
+ "how_to_read": "Expected answers of check(query, registry, on_date) on registry/registry.json. Both rokpatra/lookup.py and app/engine.js must pass. result, status, ask: equal. first: id of the first match. none_apply: every match has applies 'no'. ids_include / ids_exclude: ids of matches. ids_status: status of a match. ask_include: part of ask. similar_first / similar_include / similar_exclude: ids in similar. difference: of the first close product, or of any when similar_first is absent. difference_kind: its kind. message_has / message_lacks: part of the message. mentions_over: more than this many stopped combinations hold the name. suggest: a suggested name. open_question: the first match has one.",
+ "cases": [
+  {
+   "id": "nimesulide-200-tablet",
+   "query": "nimesulide 200 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "Above 100 mg, by mouth, plain release: the order of 29 December 2025."
+  },
+  {
+   "id": "nimesulide-100-adult",
+   "query": "nimesulide 100 mg tablet for an adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ids_include": [
+     "S.O. 6091(E)|2025-12-29",
+     "S.O. 5633(E)|2024-12-30",
+     "G.S.R. 82(E)|2011-02-10#1"
+    ],
+    "ask": []
+   },
+   "why": "100 mg is not above 100 mg, the patient is not a child and not an animal. No order fits, and we still show all three."
+  },
+  {
+   "id": "nimesulide-100-no-patient",
+   "query": "nimesulide 100 mg tablet",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "age",
+     "species"
+    ],
+    "ids_include": [
+     "G.S.R. 82(E)|2011-02-10#1",
+     "S.O. 5633(E)|2024-12-30"
+    ]
+   },
+   "why": "The strength is settled, the patient is not."
+  },
+  {
+   "id": "nimesulide-no-strength",
+   "query": "nimesulide",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "strength",
+     "form",
+     "age",
+     "species"
+    ],
+    "ids_include": [
+     "S.O. 6091(E)|2025-12-29",
+     "S.O. 5633(E)|2024-12-30",
+     "G.S.R. 82(E)|2011-02-10#1"
+    ]
+   },
+   "why": "Nothing on the pack is known yet."
+  },
+  {
+   "id": "nimesulide-child-8",
+   "query": "nimesulide for a child of 8",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "Below 12 years, at any strength."
+  },
+  {
+   "id": "nimesulide-child-12",
+   "query": "nimesulide 100 mg tablet for a child of 12",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ask": []
+   },
+   "why": "The order says below 12 years; 12 is not below 12."
+  },
+  {
+   "id": "nimesulide-months",
+   "query": "nimesulide syrup 18 months",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "An age in months is read as an age."
+  },
+  {
+   "id": "nimesulide-cow",
+   "query": "nimesulide for a cow",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 5633(E)|2024-12-30"
+   },
+   "why": "Animal use has its own order."
+  },
+  {
+   "id": "nimesulide-cow-2024",
+   "query": "nimesulide for a cow",
+   "on_date": "2024-12-01",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ids_exclude": [
+     "S.O. 5633(E)|2024-12-30",
+     "S.O. 6091(E)|2025-12-29"
+    ]
+   },
+   "why": "The animal order came on 30 December 2024. On 1 December 2024 only the order about children existed."
+  },
+  {
+   "id": "nimesulide-200-sr",
+   "query": "nimesulide 200 mg SR tablet for an adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ask": []
+   },
+   "why": "The order is about immediate release only."
+  },
+  {
+   "id": "nimesulide-200-2025-12-28",
+   "query": "nimesulide 200 mg tablet for an adult",
+   "on_date": "2025-12-28",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ids_exclude": [
+     "S.O. 6091(E)|2025-12-29"
+    ]
+   },
+   "why": "One day before the order of 29 December 2025."
+  },
+  {
+   "id": "nimesulide-0.2-g",
+   "query": "nimesulide 0.2 g tablet for an adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "0.2 g is 200 mg."
+  },
+  {
+   "id": "nimesulide-fields",
+   "query": {
+    "ingredients": [
+     {
+      "name": "Nimesulide",
+      "strength": "200 mg"
+     }
+    ],
+    "form": "tablet",
+    "age": 30,
+    "species": "human"
+   },
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "The same question as separate fields."
+  },
+  {
+   "id": "gpm-no-strength",
+   "query": "glimepiride + pioglitazone + metformin",
+   "expect": {
+    "result": "CONDITIONAL",
+    "status": "prohibited",
+    "ask_include": [
+     "strength"
+    ],
+    "ids_include": [
+     "S.O. 4471(E)|2018-09-07",
+     "S.O. 4472(E)|2018-09-07",
+     "S.O. 4711(E)|2018-09-07"
+    ]
+   },
+   "why": "Some strengths are prohibited and one is restricted, so the strength decides."
+  },
+  {
+   "id": "gpm-2-15-850",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4472(E)|2018-09-07"
+   },
+   "why": "Second column of S.O. 4472(E), restored by the Delhi High Court on 9 January 2026."
+  },
+  {
+   "id": "gpm-3-15-1000",
+   "query": "glimepiride 3 mg + pioglitazone 15 mg + metformin 1000 mg",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4471(E)|2018-09-07"
+   },
+   "why": "Third column of S.O. 4471(E)."
+  },
+  {
+   "id": "gpm-2-15-850-in-2020",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg",
+   "on_date": "2020-06-01",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "S.O. 4711(E)|2018-09-07",
+    "ids_status": {
+     "S.O. 4472(E)|2018-09-07": "allowed_again"
+    }
+   },
+   "why": "In 2020 the order of 2018 was set aside, and only the restriction of S.O. 4711(E) stood."
+  },
+  {
+   "id": "gpm-2-15-500",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 500 mg",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "S.O. 4711(E)|2018-09-07",
+    "message_has": "Metformin 500mg"
+   },
+   "why": "The strength that S.O. 4711(E) names: sale only on its conditions."
+  },
+  {
+   "id": "gpm-reordered",
+   "query": "metformin 850 mg + glimepiride 2 mg + pioglitazone 15 mg",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4472(E)|2018-09-07"
+   },
+   "why": "The order of the names does not matter, and each strength stays with its own drug."
+  },
+  {
+   "id": "gpm-1-7.5-500",
+   "query": "glimepiride 1 mg + pioglitazone 7.5 mg + metformin 500 mg",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4467(E)|2018-09-07"
+   },
+   "why": "Third column of S.O. 4467(E), printed as Metformin 1000/ 1000/ 500/ 500."
+  },
+  {
+   "id": "cold-four-no-age",
+   "query": "paracetamol + caffeine + phenylephrine + chlorpheniramine",
+   "expect": {
+    "result": "CONDITIONAL",
+    "status": "restricted",
+    "ask": [
+     "age"
+    ],
+    "first": "S.O. 4595(E)|2026-08-18",
+    "ids_status": {
+     "S.O. 4616(E)|2018-09-07": "allowed_again"
+    }
+   },
+   "why": "Since 18 August 2026 every combination with chlorpheniramine and phenylephrine has an order about children below four."
+  },
+  {
+   "id": "cold-four-adult",
+   "query": "paracetamol + caffeine + phenylephrine + chlorpheniramine for an adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "allowed_again",
+    "ids_status": {
+     "S.O. 4616(E)|2018-09-07": "allowed_again"
+    }
+   },
+   "why": "The ban of 2018 was withdrawn by S.O. 697(E) on 5 February 2019."
+  },
+  {
+   "id": "cold-four-2018",
+   "query": "paracetamol + caffeine + phenylephrine + chlorpheniramine for an adult",
+   "on_date": "2018-10-01",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4616(E)|2018-09-07"
+   },
+   "why": "On 1 October 2018 the ban stood."
+  },
+  {
+   "id": "cold-four-child-3",
+   "query": "paracetamol + caffeine + phenylephrine + chlorpheniramine syrup for a child of 3",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "S.O. 4595(E)|2026-08-18"
+   },
+   "why": "Below four years."
+  },
+  {
+   "id": "cold-two-child-4",
+   "query": "chlorpheniramine + phenylephrine for a child of 4",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ids_include": [
+     "S.O. 4595(E)|2026-08-18",
+     "S.O. 1717(E)|2025-04-15"
+    ]
+   },
+   "why": "The order says below four; 4 is not below 4. The order is still shown."
+  },
+  {
+   "id": "paracetamol-alone",
+   "query": "paracetamol",
+   "expect": {
+    "result": "NOT_FOUND",
+    "message_has": "No ban found in the",
+    "mentions_over": 50
+   },
+   "why": "Many combinations with paracetamol are stopped, paracetamol alone is not."
+  },
+  {
+   "id": "paracetamol-ip",
+   "query": "Paracetamol IP 500 mg",
+   "expect": {
+    "result": "NOT_FOUND",
+    "message_has": "No ban found in the"
+   },
+   "why": "IP after a name is the pharmacopoeia, not part of the name."
+  },
+  {
+   "id": "simethicone-as-printed",
+   "query": "ranitidine + domperidone + simethicone",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4504(E)|2018-09-07"
+   },
+   "why": "Exactly as printed in S.O. 4504(E)."
+  },
+  {
+   "id": "dimethicone-for-simethicone",
+   "query": "ranitidine + domperidone + dimethicone",
+   "expect": {
+    "result": "SIMILAR",
+    "similar_first": "S.O. 4504(E)|2018-09-07",
+    "difference": {
+     "kind": "swapped",
+     "yours": "dimethicone",
+     "order": "simethicone"
+    }
+   },
+   "why": "Dimethicone and simethicone are different substances. The difference is named, never ignored."
+  },
+  {
+   "id": "activated-dimethicone",
+   "query": "ranitidine + domperidone + activated dimethicone",
+   "expect": {
+    "result": "SIMILAR",
+    "difference": {
+     "kind": "swapped",
+     "yours": "activated dimethicone",
+     "order": "simethicone"
+    }
+   },
+   "why": "The other name on packs is also kept apart."
+  },
+  {
+   "id": "etodolac-paracetamol",
+   "query": "etodolac + paracetamol",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4706(E)|2018-09-07",
+    "similar_include": [
+     "S.O. 3284(E)|2024-08-12"
+    ]
+   },
+   "why": "S.O. 4706(E) of 2018."
+  },
+  {
+   "id": "s-etodolac-paracetamol",
+   "query": "s-etodolac + paracetamol",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3284(E)|2024-08-12",
+    "ids_exclude": [
+     "S.O. 4706(E)|2018-09-07"
+    ]
+   },
+   "why": "S(+) etodolac has its own order of 2024."
+  },
+  {
+   "id": "one-added",
+   "query": "ranitidine + domperidone + simethicone + vitamin c",
+   "expect": {
+    "result": "SIMILAR",
+    "similar_include": [
+     "S.O. 4504(E)|2018-09-07"
+    ],
+    "difference": {
+     "kind": "added",
+     "yours": "vitamin c",
+     "order": null
+    }
+   },
+   "why": "One ingredient more than the order."
+  },
+  {
+   "id": "one-missing",
+   "query": "ranitidine + simethicone",
+   "expect": {
+    "result": "SIMILAR",
+    "similar_include": [
+     "S.O. 4504(E)|2018-09-07"
+    ],
+    "difference_kind": "missing"
+   },
+   "why": "One ingredient fewer than the order."
+  },
+  {
+   "id": "not-listed-as-close-to-itself",
+   "query": "chlorpheniramine + phenylephrine",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "age"
+    ],
+    "similar_exclude": [
+     "S.O. 1717(E)|2025-04-15"
+    ]
+   },
+   "why": "An order for the same product is a hit, never a close product."
+  },
+  {
+   "id": "reordered-combination",
+   "query": "clotrimazole + beclomethasone + ofloxacin + lignocaine",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4442(E)|2018-09-07"
+   },
+   "why": "S.O. 4442(E) in another order."
+  },
+  {
+   "id": "printed-misspelling",
+   "query": "sucralfate + acelofenac",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3300(E)|2024-08-02"
+   },
+   "why": "The gazette itself misprints aceclofenac in S.O. 3300(E)."
+  },
+  {
+   "id": "right-spelling",
+   "query": "sucralfate + aceclofenac",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3300(E)|2024-08-02"
+   },
+   "why": "The right spelling finds the same order."
+  },
+  {
+   "id": "list-misprint",
+   "query": "chlorpheniramine + codeine syrup",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 2398(E)|2023-06-02"
+   },
+   "why": "CDSCO's 2023 list prints 'Chlopheniramine Maleate' for S.O. 2398(E). The right spelling has to find it."
+  },
+  {
+   "id": "typed-misspelling",
+   "query": "nimesulyde 200 mg tablet",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ],
+    "suggest": "nimesulide"
+   },
+   "why": "A name is never guessed. We offer the closest one and ask."
+  },
+  {
+   "id": "spelling-variant",
+   "query": "amoxycillin + bromhexine",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 2395(E)|2023-06-02"
+   },
+   "why": "The older spelling is in the alias table."
+  },
+  {
+   "id": "salts",
+   "query": "Cetirizine Hydrochloride + Phenylephrine HCl + Paracetamol",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3385(E)|2024-08-02"
+   },
+   "why": "Salt names do not hide a match."
+  },
+  {
+   "id": "other-name-acetaminophen",
+   "query": "acetaminophen",
+   "expect": {
+    "result": "NOT_FOUND",
+    "mentions_over": 50
+   },
+   "why": "Another name for paracetamol."
+  },
+  {
+   "id": "brand-name",
+   "query": "crocin",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ]
+   },
+   "why": "Brand names are not in the orders."
+  },
+  {
+   "id": "empty",
+   "query": "",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ]
+   },
+   "why": "Nothing entered."
+  },
+  {
+   "id": "hindi-nimesulide-200",
+   "query": "निमेसुलाइड 200 एमजी टैबलेट",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "Hindi spelling through the alias table."
+  },
+  {
+   "id": "hindi-digits",
+   "query": "निमेसुलाइड २०० मि.ग्रा. गोली",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "Hindi digits and unit."
+  },
+  {
+   "id": "hindi-child",
+   "query": "निमेसुलाइड 8 साल के बच्चे के लिए",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "A child of 8."
+  },
+  {
+   "id": "hindi-cow",
+   "query": "निमेसुलाइड गाय के लिए",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 5633(E)|2024-12-30"
+   },
+   "why": "For a cow."
+  },
+  {
+   "id": "hindi-combination",
+   "query": "पैरासिटामोल और कैफीन और फिनाइलफ्राइन और क्लोरफेनिरामाइन",
+   "expect": {
+    "result": "CONDITIONAL",
+    "status": "restricted",
+    "ask": [
+     "age"
+    ],
+    "first": "S.O. 4595(E)|2026-08-18"
+   },
+   "why": "The four cold ingredients in Hindi."
+  },
+  {
+   "id": "number-alone",
+   "query": "S.O. 4595(E)",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "date"
+    ],
+    "ids_include": [
+     "S.O. 4595(E)|2018-09-07",
+     "S.O. 4595(E)|2026-08-18"
+    ]
+   },
+   "why": "The same number was used in 2018 and in 2026."
+  },
+  {
+   "id": "number-2018",
+   "query": "S.O. 4595(E) of 2018",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4595(E)|2018-09-07",
+    "ids_exclude": [
+     "S.O. 4595(E)|2026-08-18"
+    ]
+   },
+   "why": "Cetirizine + Dextromethorphan + Bromhexine + Guaifenesin."
+  },
+  {
+   "id": "number-2026",
+   "query": "S.O. 4595(E) of 2026",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "S.O. 4595(E)|2026-08-18",
+    "ids_exclude": [
+     "S.O. 4595(E)|2018-09-07"
+    ]
+   },
+   "why": "Chlorpheniramine with phenylephrine."
+  },
+  {
+   "id": "number-several-drugs",
+   "query": "G.S.R. 82(E) 2011",
+   "expect": {
+    "result": "MATCH",
+    "status": null,
+    "ids_status": {
+     "G.S.R. 82(E)|2011-02-10#3": "stayed",
+     "G.S.R. 82(E)|2011-02-10#2": "prohibited"
+    },
+    "message_has": "covers 6 entries"
+   },
+   "why": "One order, six entries with different positions today: no single status."
+  },
+  {
+   "id": "number-not-read",
+   "query": "S.O. 99999(E)",
+   "expect": {
+    "result": "NOT_FOUND",
+    "message_has": "is not among the"
+   },
+   "why": "A number we have not read."
+  },
+  {
+   "id": "oxytocin",
+   "query": "oxytocin injection",
+   "expect": {
+    "result": "MATCH",
+    "status": "unknown",
+    "first": "G.S.R. 411(E)|2018-04-27",
+    "open_question": true
+   },
+   "why": "The Delhi High Court set the order aside and the Supreme Court has it before a larger bench. We do not guess."
+  },
+  {
+   "id": "flupenthixol-melitracen",
+   "query": "flupenthixol + melitracen",
+   "expect": {
+    "result": "MATCH",
+    "status": "unknown",
+    "first": "G.S.R. 498(E)|2014-07-11",
+    "open_question": true
+   },
+   "why": "Prohibited in 2014, set aside in court, and we have not read the last word."
+  },
+  {
+   "id": "aceclofenac-paracetamol-rabeprazole",
+   "query": "aceclofenac + paracetamol + rabeprazole",
+   "expect": {
+    "result": "MATCH",
+    "status": "unknown",
+    "first": "S.O. 4379(E)|2018-09-07",
+    "open_question": true
+   },
+   "why": "S.O. 4379(E) was set aside in part. The order about animals is not named first."
+  },
+  {
+   "id": "azithromycin-kit",
+   "query": "azithromycin + secnidazole + fluconazole kit",
+   "expect": {
+    "result": "MATCH",
+    "status": "unknown",
+    "first": "S.O. 4429(E)|2018-09-07",
+    "open_question": true
+   },
+   "why": "S.O. 4429(E), not settled."
+  },
+  {
+   "id": "pioglitazone-metformin",
+   "query": "pioglitazone 30 mg + metformin 500 mg",
+   "expect": {
+    "result": "MATCH",
+    "status": "unknown",
+    "first": "S.O. 4479(E)|2018-09-07",
+    "open_question": true
+   },
+   "why": "S.O. 4479(E), not settled."
+  },
+  {
+   "id": "phenylpropanolamine",
+   "query": "phenylpropanolamine",
+   "expect": {
+    "result": "MATCH",
+    "status": "stayed",
+    "first": "G.S.R. 82(E)|2011-02-10#3"
+   },
+   "why": "The order of 2011 is on hold in court."
+  },
+  {
+   "id": "pioglitazone-today",
+   "query": "pioglitazone 15 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "status": "allowed_again",
+    "first": "G.S.R. 379(E)|2013-06-18",
+    "message_has": "bladder cancer"
+   },
+   "why": "Suspended for six weeks in 2013. The warning it came back with is shown."
+  },
+  {
+   "id": "pioglitazone-july-2013",
+   "query": "pioglitazone 15 mg tablet",
+   "on_date": "2013-07-01",
+   "expect": {
+    "result": "MATCH",
+    "status": "suspended",
+    "first": "G.S.R. 379(E)|2013-06-18",
+    "message_lacks": "bladder cancer"
+   },
+   "why": "On 1 July 2013 it was suspended, and the later warning did not exist."
+  },
+  {
+   "id": "spoken-daughter",
+   "query": "is nimesulide 100mg syrup banned for my 5 year old daughter?",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "A whole sentence."
+  },
+  {
+   "id": "spoken-dog",
+   "query": "can i give nimesulide to my dog",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 5633(E)|2024-12-30"
+   },
+   "why": "A whole sentence."
+  },
+  {
+   "id": "per-5-ml",
+   "query": "aceclofenac 50 mg + paracetamol 125 mg per 5 ml syrup",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3408(E)|2024-08-02"
+   },
+   "why": "One spoon of 5 ml is how the order of 2024 counts."
+  },
+  {
+   "id": "per-ml",
+   "query": "nimesulide 50 mg/ml syrup for an adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "strength"
+    ],
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "A strength per ml cannot be compared with an order written in mg, so the strength stays a question."
+  },
+  {
+   "id": "commas-and-ampersand",
+   "query": "Glimepiride 2mg, Pioglitazone 15mg & Metformin 850mg tablets",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4472(E)|2018-09-07"
+   },
+   "why": "As packs print it."
+  },
+  {
+   "id": "gatifloxacin-tablet",
+   "query": "gatifloxacin tablet",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 218(E)|2011-03-16#1"
+   },
+   "why": "By any route including oral and injectable."
+  },
+  {
+   "id": "gatifloxacin-eye-drops",
+   "query": "gatifloxacin eye drops",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ids_include": [
+     "G.S.R. 218(E)|2011-03-16#1"
+    ]
+   },
+   "why": "The order is about systemic use. Eye drops are not."
+  },
+  {
+   "id": "diclofenac-cow",
+   "query": "diclofenac for a cow",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 499(E)|2008-07-04"
+   },
+   "why": "Prohibited for animals since 2008."
+  },
+  {
+   "id": "diclofenac-adult",
+   "query": "diclofenac 50 mg tablet for an adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ids_include": [
+     "G.S.R. 499(E)|2008-07-04"
+    ]
+   },
+   "why": "The order is about animals only."
+  },
+  {
+   "id": "diclofenac-paracetamol",
+   "query": "diclofenac + paracetamol",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "form",
+     "species"
+    ],
+    "first": "S.O. 4421(E)|2018-09-07"
+   },
+   "why": "S.O. 4421(E) is about the injection."
+  },
+  {
+   "id": "diclofenac-paracetamol-injection",
+   "query": "diclofenac + paracetamol injection",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4421(E)|2018-09-07"
+   },
+   "why": "The form that the order names."
+  },
+  {
+   "id": "aceclofenac-paracetamol-sr",
+   "query": "aceclofenac + paracetamol SR tablet",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4420(E)|2018-09-07"
+   },
+   "why": "S.O. 4420(E) is about sustained release."
+  },
+  {
+   "id": "dispersible-tablets",
+   "query": "Nimesulide + Paracetamol dispersible tablets for an adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "ids_include": [
+     "S.O. 2394(E)|2023-06-02"
+    ]
+   },
+   "why": "Row 1 of the list of June 2023."
+  },
+  {
+   "id": "combination-class-single-drug",
+   "query": "metoclopramide",
+   "expect": {
+    "result": "NOT_FOUND",
+    "message_has": "No ban found in the"
+   },
+   "why": "The class order of 1999 is about combinations. It says nothing about metoclopramide alone."
+  },
+  {
+   "id": "group-by-its-own-name",
+   "query": "nitrofurans for poultry",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 1158(E)|2025-03-12#2-nitrofuran"
+   },
+   "why": "S.O. 1158(E) of 2025 names the group itself."
+  },
+  {
+   "id": "group-vitamin-analgesic",
+   "query": "paracetamol + vitamin c",
+   "expect": {
+    "result": "NEED_MORE",
+    "ids_include": [
+     "G.S.R. 578(E)|1983-07-23#11"
+    ],
+    "message_has": "whole class"
+   },
+   "why": "G.S.R. 578(E) of 1983 stops vitamins with analgesics as a group. A pharmacist has to decide; 'No ban found' would be wrong."
+  },
+  {
+   "id": "group-two-antihistamines",
+   "query": "cetirizine + chlorpheniramine",
+   "expect": {
+    "result": "NEED_MORE",
+    "ids_include": [
+     "G.S.R. 69(E)|1991-02-11#34"
+    ],
+    "message_has": "whole class"
+   },
+   "why": "More than one antihistamine, an order of 1991."
+  },
+  {
+   "id": "group-h2-antacid",
+   "query": "ranitidine + magnesium hydroxide",
+   "expect": {
+    "result": "NEED_MORE",
+    "ids_include": [
+     "G.S.R. 999(E)|1990-12-26#30"
+    ]
+   },
+   "why": "H2 blockers with antacids, an order of 1990."
+  },
+  {
+   "id": "group-one-side-only",
+   "query": "vitamin c + vitamin e",
+   "expect": {
+    "result": "NOT_FOUND",
+    "message_has": "No ban found in the"
+   },
+   "why": "Two vitamins, no analgesic."
+  },
+  {
+   "id": "group-same-side-twice",
+   "query": "ibuprofen + paracetamol",
+   "expect": {
+    "result": "SIMILAR",
+    "ids_exclude": [
+     "G.S.R. 578(E)|1983-07-23#11"
+    ]
+   },
+   "why": "Two analgesics are not vitamins with analgesics."
+  },
+  {
+   "id": "group-exception",
+   "query": "isoniazid + pyridoxine",
+   "expect": {
+    "result": "NOT_FOUND",
+    "message_has": "No ban found in the"
+   },
+   "why": "The order on vitamins with TB drugs leaves this pair out."
+  },
+  {
+   "id": "misprint-codeine-syrup",
+   "query": "chlorpheniramine + codeine + sodium citrate + menthol syrup",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4543(E)|2018-09-07#2",
+    "open_question": true
+   },
+   "why": "The English operative sentence prints another product; the opening words, the Hindi half and CDSCO's list print this one."
+  },
+  {
+   "id": "misprint-chlorocresol-cream",
+   "query": "ciprofloxacin + fluocinolone + clotrimazole + neomycin + chlorocresol cream",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4663(E)|2018-09-07#2",
+    "open_question": true
+   },
+   "why": "The operative sentence leaves out chlorocresol; the opening words print it."
+  },
+  {
+   "id": "misprint-glucosamine-salt",
+   "query": "glucosamine sulphate + sodium chloride + manganese + boron + zinc + copper",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3426(E)|2024-08-02#2",
+    "open_question": true
+   },
+   "why": "The operative sentence misses the plus sign between two ingredients."
+  },
+  {
+   "id": "list-prints-other-drug",
+   "query": "S.O. 4489(E)",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "open_question": true
+   },
+   "why": "CDSCO's list prints clotrimazole where the order prints chloramphenicol; the doubt must stay visible after the later order."
+  },
+  {
+   "id": "adult-and-child",
+   "query": "nimesulide 50 mg tablet for adult & child",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "age"
+    ],
+    "ids_include": [
+     "G.S.R. 82(E)|2011-02-10#1"
+    ]
+   },
+   "why": "Both patients named: ask, never settle on the adult."
+  },
+  {
+   "id": "human-and-cattle",
+   "query": "rosiglitazone for human & cattle",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 910(E)|2010-11-12"
+   },
+   "why": "Both named: the order for human use must not be hidden by the word cattle."
+  },
+  {
+   "id": "bare-number-after-name",
+   "query": "nimesulide 200",
+   "expect": {
+    "result": "NEED_MORE",
+    "suggest": "nimesulide"
+   },
+   "why": "A number without a unit is not read as a strength; the name is still offered."
+  },
+  {
+   "id": "asked-if-safe",
+   "query": "is nimesulide safe for my son aged 5",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1",
+    "message_lacks": "safe"
+   },
+   "why": "A natural question. The word must not end up inside the drug name, nor be read back."
+  }
+ ]
+}

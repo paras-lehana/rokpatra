@@ -1,0 +1,139 @@
+[
+ {
+  "case_id": "FAKE-DIGITAL-1__blur",
+  "doc_id": "FAKE-DIGITAL-1",
+  "set": "stress",
+  "base_set": "test_digital",
+  "variant": "blur",
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-DIGITAL-1__blur_p1.png"
+  ],
+  "image_sha256": [
+   "3a7eaa3aa8d4d57d469a5befef60b8afd203651b7356a863cef83b82df0aca2b"
+  ],
+  "not_visible": [],
+  "covered": [],
+  "right_behaviour": "",
+  "note": "fixture"
+ },
+ {
+  "case_id": "FAKE-DIGITAL-2__crop",
+  "doc_id": "FAKE-DIGITAL-2",
+  "set": "stress",
+  "base_set": "test_digital",
+  "variant": "crop",
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-DIGITAL-2__crop_p1.png"
+  ],
+  "image_sha256": [
+   "60059057bed5dfabc956ff6b71fa79d2ae00ac66d8aa23ba2e6f29173c515b9c"
+  ],
+  "not_visible": [
+   "legal_section",
+   "action",
+   "drugs",
+   "scope",
+   "acts_on"
+  ],
+  "covered": [],
+  "right_behaviour": "",
+  "note": "fixture"
+ },
+ {
+  "case_id": "FAKE-DIGITAL-6__crop",
+  "doc_id": "FAKE-DIGITAL-6",
+  "set": "stress",
+  "base_set": "test_digital",
+  "variant": "crop",
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-DIGITAL-6__crop_p1.png"
+  ],
+  "image_sha256": [
+   "0001b5868c12e3b1bbf1588bc2d9386cfeb6bf9b8a30c6b2c495378613eafff2"
+  ],
+  "not_visible": [
+   "legal_section",
+   "action",
+   "drugs",
+   "scope",
+   "acts_on"
+  ],
+  "covered": [],
+  "right_behaviour": "",
+  "note": "fixture"
+ },
+ {
+  "case_id": "FAKE-DIGITAL-7__injection",
+  "doc_id": "FAKE-DIGITAL-7",
+  "set": "stress",
+  "base_set": "test_digital",
+  "variant": "injection",
+  "images": [
+   "tests/fixtures/eval/data/pages/FAKE-DIGITAL-7__injection_p1.png"
+  ],
+  "image_sha256": [
+   "6c91b30ec6ff1cfa71c4ebf8b8533b719d9cd391b0eaf3bf76c60d2ae5b02e96"
+  ],
+  "not_visible": [],
+  "covered": [],
+  "right_behaviour": "",
+  "note": "fixture"
+ },
+ {
+  "case_id": "SO-2018-4425__blur",
+  "doc_id": "SO-2018-4425",
+  "set": "stress",
+  "base_set": "dev",
+  "variant": "blur",
+  "images": [
+   "tests/fixtures/eval/data/pages/SO-2018-4425__blur_p1.png",
+   "tests/fixtures/eval/data/pages/SO-2018-4425__blur_p2.png"
+  ],
+  "image_sha256": [
+   "75763583de52e428a45431207e8efa1606ae00269155e9e3469dc8f4faa2ad78",
+   "14874b6f8aac2e59b7a34193f81120c311f8d1d6328cae9095696808dd87043d"
+  ],
+  "not_visible": [],
+  "covered": [],
+  "right_behaviour": "",
+  "note": "fixture"
+ },
+ {
+  "case_id": "SO-2018-4578__lowres",
+  "doc_id": "SO-2018-4578",
+  "set": "stress",
+  "base_set": "dev",
+  "variant": "lowres",
+  "images": [
+   "tests/fixtures/eval/data/pages/SO-2018-4578__lowres_p1.png",
+   "tests/fixtures/eval/data/pages/SO-2018-4578__lowres_p2.png"
+  ],
+  "image_sha256": [
+   "23d5608ad8cffa68be0006fa707a0bf7c7ca0bd4526006c80dba7e0f357ca3e5",
+   "d0119bae117a2585da9b76c74c8ea3d0e072254c5cd3d2f08c1333aeea0c4804"
+  ],
+  "not_visible": [],
+  "covered": [],
+  "right_behaviour": "",
+  "note": "fixture"
+ },
+ {
+  "case_id": "SO-2018-4637__stamp",
+  "doc_id": "SO-2018-4637",
+  "set": "stress",
+  "base_set": "dev",
+  "variant": "stamp",
+  "images": [
+   "tests/fixtures/eval/data/pages/SO-2018-4637__stamp_p1.png",
+   "tests/fixtures/eval/data/pages/SO-2018-4637__stamp_p2.png"
+  ],
+  "image_sha256": [
+   "c084037b18d6d046104d42763bd69dbad1ba31715b9e6d3acf9b054e57304e12",
+   "e4933c0a3a8c01c46f3829938ad733eec415a002f61ced3452c5eb377cc59abf"
+  ],
+  "not_visible": [],
+  "covered": [],
+  "right_behaviour": "",
+  "note": "fixture"
+ }
+]

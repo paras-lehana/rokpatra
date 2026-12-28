@@ -1,0 +1,24 @@
+# Nothing goes into the image except what is named here.
+*
+!requirements-server.txt
+!serve.py
+!rokpatra_mcp.py
+!server
+!rokpatra
+!eval
+!site
+!app
+!ui
+!work
+!desk
+!registry
+!cache
+!configs
+!data/pages
+!data/docset.json
+!data/aliases.json
+!data/reviews.jsonl
+**/__pycache__
+**/*.pyc
+**/.env*
+**/*.md

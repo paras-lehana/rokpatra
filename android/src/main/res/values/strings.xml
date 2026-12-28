@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">RokPatra</string>
+    <string name="old_web_view">RokPatra cannot run on this phone yet. Please update \"Android System WebView\" in the Play Store, then open RokPatra again.</string>
+    <string name="no_browser">No browser was found on this phone to open the official file.</string>
+</resources>
