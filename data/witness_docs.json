@@ -1,9 +1,9 @@
 {
  "made_by": "scripts/make_witness.py",
  "seed": 20261228,
- "registry_lines": 615,
- "orders": 614,
- "to_read": 573,
+ "registry_lines": 622,
+ "orders": 621,
+ "to_read": 579,
  "left_out": {
   "in_docset": [
    "GSR-498E-2014",
@@ -45,18 +45,27 @@
    "SO-4595E-2026",
    "SO-4996E-2026-draft"
   ],
+  "correction_without_an_order": [
+   "SO-4972E-2018",
+   "SO-4973E-2018",
+   "SO-4974E-2018"
+  ],
   "own_page_not_in_our_files": [
-   "GSR-144E-2017",
-   "GSR-145E-2017",
-   "SO-1158E-2025"
+   "GSR-144E-2017"
   ]
  },
  "docs": [
+  {"doc_id": "GSR-145E-2017", "set": "witness", "src": "data/gazettes_text_copies/2017-Feb-17_DR_G_S_R_145_E_dt_17_02_2017_Revoke_of_suspension_on_Letrozole.pdf", "pages": [2], "text_layer": true, "listed_as": {"notification_no": "G.S.R. 145(E)", "date": "2017-02-17"}, "own_hindi_number": false, "note": ""},
+  {"doc_id": "SO-1352E-2018", "set": "witness", "src": "data/gazettes/new/2018-10-30_S_O_1352_E_dated_23_03_2018_G_S_R_1074_E_dated_30_10_2018_MzE4NA.pdf", "pages": [2], "text_layer": true, "listed_as": {"notification_no": "S.O. 1352(E)", "date": "2018-03-23"}, "own_hindi_number": false, "note": ""},
+  {"doc_id": "GSR-1074E-2018", "set": "witness", "src": "data/gazettes/new/2018-10-30_S_O_1352_E_dated_23_03_2018_G_S_R_1074_E_dated_30_10_2018_MzE4NA.pdf", "pages": [4, 5], "text_layer": true, "listed_as": {"notification_no": "G.S.R. 1074(E)", "date": "2018-10-30"}, "own_hindi_number": false, "note": ""},
+  {"doc_id": "GSR-602E-2018", "set": "witness", "src": "data/gazettes/new/2018-06-29_2018_06_29_GSR_602_E_Extention_of_implementation_date_for_GS_MTc3OA.pdf", "pages": [2], "text_layer": true, "listed_as": {"notification_no": "G.S.R. 602(E)", "date": "2018-06-29"}, "own_hindi_number": false, "note": ""},
   {"doc_id": "GSR-794E-2018", "set": "witness", "src": "data/gazettes/2018-Aug-21_2018_08_21_Final_GSR_794_E_and_795_E_Mfg_of_Oxytocin_Formulation_Sched.pdf", "pages": [2], "text_layer": true, "listed_as": {"notification_no": "G.S.R. 794(E)", "date": "2018-08-21"}, "own_hindi_number": false, "note": ""},
+  {"doc_id": "GSR-795E-2018", "set": "witness", "src": "data/gazettes/2018-Aug-21_2018_08_21_Final_GSR_794_E_and_795_E_Mfg_of_Oxytocin_Formulation_Sched.pdf", "pages": [3], "text_layer": true, "listed_as": {"notification_no": "G.S.R. 795(E)", "date": "2018-08-21"}, "own_hindi_number": false, "note": ""},
   {"doc_id": "GSR-52E-2020", "set": "witness", "src": "data/gazettes/2020-Jan-27_2020_01_27_G_S_R_52_E_Exemption_of_Import_of_Oxytocin_reference_standa.pdf", "pages": [2], "text_layer": true, "listed_as": {"notification_no": "G.S.R. 52(E)", "date": "2020-01-27"}, "own_hindi_number": false, "note": ""},
   {"doc_id": "GSR-219E-2020", "set": "witness", "src": "data/gazettes/2020-Mar-26_GSR_219_E_Dt_26_03_2020_Sale_of_Hydroxychloroquine_as_per_Schedule_H1.pdf", "pages": [2], "text_layer": true, "listed_as": {"notification_no": "G.S.R. 219(E)", "date": "2020-03-26"}, "own_hindi_number": false, "note": ""},
   {"doc_id": "GSR-762E-2021", "set": "witness", "src": "data/gazettes/2021-Oct-27_2021_10_27_Final_GSR_762_E_reg_Oxytocin_API_import_exclusivelyfor_mfg.pdf", "pages": [2], "text_layer": true, "listed_as": {"notification_no": "G.S.R. 762(E)", "date": "2021-10-27"}, "own_hindi_number": false, "note": ""},
   {"doc_id": "SO-3267E-2024", "set": "witness", "src": "data/gazettes/2024-Aug-12_2024_08_12_DR_S_O_3266_E_to_3267_E_Restriction_of_FDC_Naproxen_Esomepr.pdf", "pages": [4], "text_layer": true, "listed_as": {"notification_no": "S.O. 3267(E)", "date": "2024-08-12"}, "own_hindi_number": false, "note": ""},
+  {"doc_id": "SO-1158E-2025", "set": "witness", "src": "data/gazettes/new/2025-03-12_2025_03_12_S_O_1158.pdf", "pages": [2], "text_layer": true, "listed_as": {"notification_no": "S.O. 1158(E)", "date": "2025-03-12"}, "own_hindi_number": false, "note": ""},
   {"doc_id": "SO-4591E-2018", "set": "witness", "src": "data/gazettes/2018-Sep-07_2018_09_07_S_O_4379_E_to_S_O_4712_E_Prohibition_and_Restriction_of_FDC.pdf", "pages": [339, 340], "text_layer": true, "listed_as": {"notification_no": "S.O. 4591(E)", "date": "2018-09-07"}, "own_hindi_number": true, "note": "the first page begins with the end of another order"},
   {"doc_id": "SO-3371E-2024", "set": "witness", "src": "data/gazettes/2024-Aug-12_2024_08_12_DR_S_O_3285_E_to_3440_E_Prohibition_of_156_FDCs.pdf", "pages": [88], "text_layer": true, "listed_as": {"notification_no": "S.O. 3371(E)", "date": "2024-08-02"}, "own_hindi_number": true, "note": ""},
   {"doc_id": "SO-236E-2019", "set": "witness", "src": "data/gazettes/2019-Jan-11_2019_01_11_S_O_180_E_to_S_O_259_E_Prohibition_of_certain_FDCs_appeared.pdf", "pages": [89, 90], "text_layer": true, "listed_as": {"notification_no": "S.O. 236(E)", "date": "2019-01-11"}, "own_hindi_number": false, "note": ""},

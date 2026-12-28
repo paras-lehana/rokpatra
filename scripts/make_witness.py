@@ -97,12 +97,16 @@ def reading_order(docs, seed=SEED):
 
 def collect(events):
     """(documents, orders left out with the reason, faults) for the registry lines that code read from a text layer."""
-    known, docs, left, wrong = docset_orders(), [], {"in_docset": [], "own_page_not_in_our_files": []}, []
+    known, docs, left, wrong = docset_orders(), [], {"in_docset": [], "correction_without_an_order": [], "own_page_not_in_our_files": []}, []
     lines = {(e["notification_no"], e["date"]): e["source"] for e in events if e["read_by"] == "text-layer"}
+    corrects = {(e["notification_no"], e["date"]) for e in events if e["action"] == "correct"}       # "read X for Y": it orders nothing by itself
     for (no, day), src in sorted(lines.items(), key=lambda x: (x[0][1], int(re.search(r"\d+", x[0][0])[0]))):
         doc_id = f"{no.split(' ')[0].replace('.', '')}-{re.search(r'[0-9]+', no)[0]}E-{day[:4]}"
         if (no, day) in known:
             left["in_docset"].append(known[no, day])
+            continue
+        if (no, day) in corrects:
+            left["correction_without_an_order"].append(doc_id)
             continue
         sha, texts, orders = gazette(src["file"]) if src["file"] else ("", [], [])
         o = find_order(orders, no, day, src["page"])
