@@ -92,14 +92,14 @@ const KID = 'child(?:ren)?|kids?|ba+(?:c+h+)+[aeio]n?|बच्चा|बच्�
 const CHILD = w(`${FOR}(?:${KID}|boys?|girls?|baby|babies|${BABY}|toddlers?|paediatric|pediatric)(?:\\s+(?:of|aged?|ages))?`);
 const ADULT = w(FOR + '(?:adults?|grown[\\s\\-]?up|man|woman|वयस्क|बड़ों|बड़े)');
 const HUMAN = w(FOR + '(?:human(?:s|\\s+beings?|\\s+use)?|person|people|patient|son|daughter|mother|father|wife|husband|बेटा|बेटे|बेटी|माँ|पिता|इंसान|मनुष्य|मानव)(?:\\s+use)?');
-const FOOD_WORDS = 'food[\\s\\-]+(?:producing\\s+)?animals?|cattle|cows?|calf|calves|bull|buffalo(?:es)?|goats?|sheep|pigs?|poultry|chickens?|hens?|fish(?!\\s+oil)|shrimps?|prawns?|livestock|' +
-  'गाय|भैंस|बकरी|मुर्गी|बछड़ा|मछली', PET_WORDS = 'dogs?|cats?|कुत्ता|कुत्ते|बिल्ली';
-const ANIMAL = w(`${FOR}(?:${FOOD_WORDS}|${PET_WORDS}|animals?|veterinary|vet|horses?|pashu(?:on|o)?|jaa?nwar(?:on|o)?|पशु|पशुओं?|जानवर|जानवरों)(?:\\s+use)?`);
+const FOOD_WORDS = 'food[\\s\\-]+(?:producing\\s+)?animals?|cattle|cows?|calf|calves|bull|bullocks?|ox(?:en)?(?!\\s+bile)|heifers?|buffalo(?:es)?|goats?|sheep|pigs?|poultry|chickens?|hens?|fish(?!\\s+oil)|shrimps?|prawns?|livestock|' +
+  'गाय|भैंस|बकरी|मुर्गी|बछड़ा|मछली|बैल(?:ों)?|सांड|साँड|भे(?:ड\\u093c?|\\u095c)(?:ें|ों)?|मुर्ग(?:ा|े|ों)|सूअर|सुअर', PET_WORDS = 'dogs?|cats?|pupp(?:y|ies)|kittens?|कुत्ता|कुत्ते|बिल्ली';
+const ANIMAL = w(`${FOR}(?:${FOOD_WORDS}|${PET_WORDS}|animals?|veterinary|vet|horses?|camels?|donkeys?|elephants?|rabbits?|pashu(?:on|o)?|jaa?nwar(?:on|o)?|पशु|पशुओं?|जानवर|जानवरों|घो(?:ड\\u093c?|\\u095c)(?:ा|े|ी|ों)|ऊ[ंँ]ट(?:ों)?|गध(?:ा|े|ों)|हाथी)(?:\\s+use)?`);
 const FOOD = w(FOOD_WORDS), PET = w(PET_WORDS);
 const PER_5_ML = /(?:\/|\bper)\s*5\s*ml\b/gi;                      // one spoon: the way the orders print liquid strengths
 const PER_ML = /\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:\/|per)\s*(?:\d+(?:\.\d+)?\s*)?ml\b/gi;   // cannot be compared, so the strength stays open
 const perVolume = text => text.replace(PER_5_ML, ' ').replace(PER_ML, ' ');
-const FILL = w('dry(?!\\s+extract)|bolus(?:es)?|granules?|sachets?|pouch(?:es)?|infusion|feed\\s+supplements?|can\\s+(?:i|we|you)\\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\\s+liye|के\\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\\s+india|given\\s+to|aged?|of\\s+age|years?\\s+old|umra?|umar|band|bill|rx|ds|forte|tabs?|caps?|पर|रोक|rok');
+const FILL = w('dry(?!\\s+extract)|bolus(?:es)?|granules?|sachets?|pouch(?:es)?|feed\\s+supplements?|can\\s+(?:i|we|you)\\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\\s+liye|के\\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\\s+india|given\\s+to|aged?|of\\s+age|years?\\s+old|umra?|umar|band|bill|rx|ds|forte|tabs?|caps?|पर|रोक|rok');
 const MODIFIED = w('(?:sustained|extended|modified|controlled|prolonged)(?:[\\s\\-]*release)?|sr|er|xr|cr|pr');
 const IMMEDIATE = w('(?:immediate|normal|plain)[\\s\\-]*release|ir');
 const LAST = '(?=(?:\\s+(?:umra?|umar|aged?|उम्र|आयु|is|are|ban|banned|prohibited|allowed|band|kya|hai|for|ke\\s+liye|है|क्या|बंद|प्रतिबंधित|पर|रोक|के\\s+लिए))*\\s*[?!।]*\\s*$)';      // "gel" and "soap" are forms at the end, and parts of names before it
@@ -108,7 +108,7 @@ const T = '(?:tablets?|tabs?|गोली|गोलियां|गोलिय�
 const COATED = w('((?:not|non)[\\s\\-]*)?(?:(?:enteric|gastro)[\\s\\-]+(?:coated|resistant)|ec)');
 const SAID = [[w(`(?:not|non)[\\s\\-]*(?:a\\s+)?dispersible(?:\\s+${T})?`), ' plain tablet '],
   [w(`(?:oro[\\s\\-]?dispersible|mouth[\\s\\-]+(?:dissolving|dispersible)|orally?[\\s\\-]+disintegrating)(?:\\s+${T})?`), ' tablet '],      // another kind than "dispersible"
-  [w('(?:(?:eye|ear|nasal|nose)\\s*(?:\\/|,|&|\\+|and|or)\\s*)+(?:eye|ear|nasal|nose)\\s+drops?'), ' drops ']];
+  [w('(?:(?:eye|ear|nasal|nose)\\s*(?:\\/|,|&|\\+|and|or)\\s*)+(?:eye|ear|nasal|nose)\\s+drops?'), ' drops '], [w('oral\\s+drops?'), ' oral liquid ']];
 export const FORMS = [['eye ointment', '(?:eye|ophthalmic)\\s+ointment'], ['skin ointment', 'skin\\s+ointment'],
   ['ear drops', 'ear\\s+drops?|कान\\s+(?:की|के|का)\\s+(?:ड्रॉप्स?|ड्राप्स?|बूंदें?|बूँदें?)'],
   ['eye drops', '(?:eye|ophthalmic)\\s+drops?|(?:आँख|आंख|आँखों|आंखों)\\s+(?:की|के|का)\\s+(?:ड्रॉप्स?|ड्राप्स?|बूंदें?|बूँदें?)'],
@@ -116,10 +116,10 @@ export const FORMS = [['eye ointment', '(?:eye|ophthalmic)\\s+ointment'], ['skin
   ['dispersible tablet', `(?:(?:uncoated|chewable|film[\\s\\-]+coated)\\s+)?(?:dispersible|घुलनशील|डिस्पर्सिबल)(?:\\s+(?:uncoated|chewable|film[\\s\\-]+coated))?(?:\\s+${T})?|${T}\\s+dispersible|dt(?:\\s+${T})?`],
   ['plain tablet', `(?:(?:film|sugar|enteric)[\\s\\-]+coated|chewable|plain|ordinary|conventional)\\s+${T}`],
   ['tablet', `(?:uncoated\\s+)?${T}`], ['capsule', 'capsules?|caps?|कैप्सूल'], ['syrup', 'syrups?|सिरप'],
-  ['suspension', 'suspensions?|सस्पेंशन'], ['injection', 'injections?|inj|injectable|vial|ampoule|इंजेक्शन|सुई'],
+  ['suspension', 'suspensions?|susp|सस्पेंशन'], ['injection', '(?:i\\.?\\s?v\\.?\\s+)?(?:injections?|inj|injectable|infusion|vial|ampoule)|इंजेक्शन|सुई'],
   ['ointment', 'ointment'], ['cream', 'cream'], ['lotion', 'lotion'], ['topical spray', '(?:topical|skin)\\s+spray'], ['nasal spray', '(?:nasal|nose)\\s+spray'],
   ['spray', 'spray'], ['kit', '(?:combi\\s?)?kit'],
-  ['inhaler', 'inhalers?|rotacaps?'], ['gel', 'gel' + LAST], ['soap', 'soap' + LAST], ['oral', 'oral(?!\\s+rehydration)|by\\s+mouth']].map(([n, p]) => [n, w(p)]);
+  ['inhaler', 'inhalers?|rotacaps?'], ['gel', 'gel' + LAST], ['soap', '(?:soap|bathing\\s+bar)' + LAST], ['oral', 'oral(?!\\s+rehydration)|by\\s+mouth']].map(([n, p]) => [n, w(p)]);
 const KIND = { 'eye ointment': 'ointment', 'skin ointment': 'ointment', 'ear drops': 'drops', 'eye drops': 'drops', 'nasal drops': 'drops', 'dispersible tablet': 'tablet', 'plain tablet': 'tablet',
   'topical spray': 'spray', 'nasal spray': 'spray' };
 const kindOf = form => KIND[form] ?? form;
@@ -256,6 +256,7 @@ export function readAge(text) {
   if (little && !WITH_BABY.test(text) && !ADULT.test(text)) found.push(little[1] ? [0, 2] : [1, 4]);
   if (found.length !== 1 || (found[0][0] === 0 && found[0][1] === null)) return [text, null, null];
   const [low, high] = found[0];
+  if (low === high && low < 18 && ADULT.test(text) && !CHILD.test(text)) return [text.replace(all(ADULT), ' person '), null, null];      // "adult for 2 years": how old and how long cannot be told apart, so the age is asked
   return low === high ? [text, low, null] : [text, null, [low, high]];
 }
 
@@ -287,7 +288,7 @@ export function parseQuery(query, aliases) {
   const human = person || child || adult;
   out.child = child;
   if (adult && !child && out.age === null && !out.ages) out.age = 18;
-  if (!out.animal && food !== pet) out.animal = food ? 'food' : 'other';
+  if (!out.animal && food !== pet && !human) out.animal = food ? 'food' : 'other';
   if (!out.species && human !== (animal || Boolean(q.animal))) out.species = human ? 'human' : 'animal';
   const modified = Boolean(take(MODIFIED)), immediate = Boolean(take(IMMEDIATE));
   if (!out.release && modified !== immediate) out.release = modified ? 'modified' : 'immediate';
@@ -305,7 +306,7 @@ export function parseQuery(query, aliases) {
     break;
   }
   take(COATED);
-  text = text.replace(LABEL, ' ').replace(all(FILL), ' ').replace(/[?!।]/g, ' ').replace(/\(\s*\)/g, ' ').replace(/(?:(?:^|\s)(?:for|in|to|and|or|not|with|से|se))+\s*$/i, ' ');
+  text = text.replace(LABEL, ' ').replace(all(FILL), ' ').replace(/[?!।]/g, ' ').replace(/\(\s*\)/g, ' ').replace(/(?:(?:^|\s)(?:for\s+(?:an?|the|my|our|his|her)|for|in|to|and|or|not|with|से|se))+\s*$/i, ' ');
   text = listed(withoutVolume(text)).replace(/[\s+]+$/, '');         // "a, b plus tablet"
   if (text.includes('+')) text = text.replace(/,(?!\d)/g, ' + ');       // "a, b + c" are three names
   let parts = q.ingredients?.length ? q.ingredients : [...test ? [{ name: test }] : [], ...parseCombo(text)];
@@ -385,7 +386,7 @@ function oneOf(named, q) {
   for (const n of named) {
     if (n === have || n === kind || (n === 'oral' && ORAL.includes(kind)) || (n === 'oral liquid' && LIQUID.includes(kind))) return 'yes';
     if (n === 'dispersible tablet' && q.release === 'modified') continue;        // a sustained release tablet is not a dispersible one
-    if (KIND[n] === have || (LIQUID.includes(n) && LIQUID.includes(kind)) || (have === 'oral' && ORAL.includes(kindOf(n)))) best = 'depends';
+    if (KIND[n] === have || (LIQUID.includes(n) && (LIQUID.includes(kind) || have === 'drops')) || (have === 'oral' && ORAL.includes(kindOf(n)))) best = 'depends';
   }
   return best;
 }

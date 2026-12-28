@@ -2,7 +2,7 @@
 // Mirrors rokpatra/messages.py, where the result is described; both must pass data/message_cases.json. No phone number is connected.
 import { GROUP_NAMES, check, madeOn, orderThen, parseQuery, sameStrength, unitName, withoutDosePack } from '../../app/engine.js';
 import { standing } from '../orders/logic.js';
-import { ADVICE, ahead, and, askedDay, askedNumber, BANNED, BODY, cap, day, did, doubtful, drug, fill, formWords, head, ORDINARY, importOnly, language, limitWords, lookUp, notStarted, orderDays, period, read, tidy, writtenDays } from './ask.js';
+import { ADVICE, SWALLOWED, ahead, and, askedDay, askedNumber, BANNED, BODY, cap, day, did, doubtful, drug, fill, formWords, head, ORDINARY, importOnly, language, limitWords, lookUp, notStarted, orderDays, period, read, stoppedAnyway, tidy, writtenDays } from './ask.js';
 
 const LONGEST = 480, PARTS = 2;
 // The plain phone alphabet (GSM 03.38). A letter of the second set takes two places.
@@ -25,7 +25,7 @@ const ASK = {
 const KINDS = {
   'dispersible tablet': ['DISPERSIBLE OR PLAIN TABLET', 'dispersible या नहीं'], 'ear drops': ['EAR OR EYE DROPS', 'कान की या आँख की'], 'eye ointment': ['EYE OR SKIN OINTMENT', 'आँख का या त्वचा का'],
   'topical spray': ['SKIN OR NASAL SPRAY', 'त्वचा का या नाक का'], 'with enteric coated tablet': ['ENTERIC COATED TABLET', 'enteric या नहीं'], 'with enteric coated granules': ['ENTERIC COATED TABLET', 'enteric या नहीं'],
-  kit: ['KIT', 'किट या नहीं'], tablet: ['TABLET', 'गोली या नहीं'], capsule: ['CAPSULE', 'कैप्सूल या नहीं'], suspension: ['SUSPENSION', 'सस्पेंशन या नहीं'], injection: ['INJECTION', 'इंजेक्शन या नहीं'],
+  'syrup, suspension, oral liquid': ['ORAL DROPS OR EYE DROPS', 'पीने की ड्रॉप्स या आँख की'], kit: ['KIT', 'किट या नहीं'], tablet: ['TABLET', 'गोली या नहीं'], capsule: ['CAPSULE', 'कैप्सूल या नहीं'], suspension: ['SUSPENSION', 'सस्पेंशन या नहीं'], injection: ['INJECTION', 'इंजेक्शन या नहीं'],
 };
 const OTHER_KIND = ['SR TABLET', 'SR या नहीं'];
 const STATUS = {
@@ -98,6 +98,7 @@ const SAY = {
     'RokPatra: पैक पर छपे घटक भेजें, एक बार में एक दवा, जैसे: {example}। For English, send ENGLISH.'],
   advice: ['Please ask your doctor or pharmacist about dose, side effects or another medicine. We only read the orders. To check a medicine, send: {example}.',
     'खुराक, साइड इफ़ेक्ट या दूसरी दवा के बारे में डॉक्टर या फ़ार्मासिस्ट से पूछें। हम सिर्फ़ आदेश पढ़ते हैं।'],
+  urgent: ['If someone has swallowed too much or the wrong medicine, go to a hospital or call a doctor now. We only read the orders.', 'गलत या ज़्यादा दवा निगल ली हो तो अभी अस्पताल जाएँ या डॉक्टर को बुलाएँ। हम सिर्फ़ आदेश पढ़ते हैं।'],
   odd_day: ['We cannot read {day} as a day. Write it like 15 June 2020, with the year.', '{day}: यह तारीख़ समझ नहीं आई। साल के साथ ऐसे लिखें: 15 जून 2020।'],
   future: ['{day} is still to come, so no order can be checked for it. Ask for today or for a day that has passed.',
     '{day} अभी आया नहीं है, इसलिए उस दिन का जवाब नहीं दे सकते। आज का या किसी बीते दिन का सवाल भेजें।'],
@@ -124,7 +125,7 @@ function wordings(ingredients, lang) {
   return [drug(ingredients, lang), names.join(' + '), ...(names.length > 1 ? [names[0] + more, cut(names[0], 12) + more, cut(names[0], 9) + more] : [cut(names[0], 24), cut(names[0], 16)])].map(plain);
 }
 /** Unknown words that are fit to send back: letters only, and short. */
-const echo = names => names.map(n => n.replace(/[^A-Za-z\u0900-\u0D7F -]/g, '').slice(0, 20).replace(/^[ -]+|[ -]+$/g, '')).filter(Boolean).slice(0, 3).join(', ');
+const echo = names => names.map(n => /^[A-Za-z][0-9]{1,2}$/.test(n) ? n : n.replace(/[^A-Za-z\u0900-\u0D7F -]/g, '').slice(0, 20).replace(/^[ -]+|[ -]+$/g, '')).filter(Boolean).slice(0, 3).join(', ');
 /** The message to send next time, with a gap or a sample for what is missing. A day that was asked for stays in it. */
 function again(ingredients, want, form, kind, then, printed) {
   const names = ingredients.map(i => {            // asked for again, in the order's unit: two amounts for one name, or one in a unit that cannot be compared
@@ -159,14 +160,20 @@ export function reply(text, registry, lang = null, on = null) {
   if (!number) [line, odd] = writtenDays(line);
   const [when, bare] = number ? [null, line] : period(line, on ?? registry.built_on), then = askedDay(when, registry);
   on = then ?? on;                                                        // "1 May 2016" in the message: the answer is for that day and says so
-  const found = read(bare, registry), unknown = found.unknown.filter(x => !ORDINARY.has(x));
-  if (ADVICE.test(withoutDosePack(line)) || (BODY.test(line) && !(BANNED.test(line) && found.names.length))) return send('advice', 'ADVICE', { tail: false });
+  let line2 = bare, found = read(bare, registry);
+  if (SWALLOWED.test(line)) return send('urgent', 'ADVICE', { tail: false });
+  if (ADVICE.test(withoutDosePack(line)) || (BODY.test(line) && !(BANNED.test(line) && found.names.length))) {
+    if (number || !stoppedAnyway(line, registry, on)) return send('advice', 'ADVICE', { tail: false });
+    line2 = [ADVICE, BODY].reduce((s, rx) => s.replace(new RegExp(rx, 'gi'), ' '), bare);      // an order stops this very product: that comes first
+    found = read(line2, registry);
+  }
+  const unknown = found.unknown.filter(x => !ORDINARY.has(x));
   if (odd) return send('odd_day', 'BAD_DATE', { tail: false, day: odd });      // never dropped without a word: the answer would be for today
   const start = ahead(when, registry);
   if (start) return send('future', 'BAD_DATE', { tail: false, day: start.endsWith('-01-01') && when.to === `${start.slice(0, 4)}-12-31` ? start.slice(0, 4) : day(start, lang) });
   let a;
   if (number) a = check(line, registry, on);
-  else if (found.names.length) a = lookUp(found, doubtful(found, bare, registry), registry, on);
+  else if (found.names.length) a = lookUp(found, doubtful(found, line2, registry), registry, on);
   else if (unknown.length && unknown.length <= 4) a = lookUp(found, unknown, registry, on);
   else return send('help', 'HELP', { tail: false });
   const { result, matches } = a;
@@ -220,9 +227,12 @@ export function reply(text, registry, lang = null, on = null) {
     if (!a.ask.length) return send(later ? ['outside', notThen] : 'outside', result, where);      // the order that came later is worth more than the one that does not fit
     const which = a.questions.join(' ').includes('gives food'), named = matches.find(m => m.ask.includes('form') && m.form)?.form, [sample, exact] = KINDS[named] ?? OTHER_KIND;
     const want = a.ask.filter(k => k !== 'species' || !a.ask.includes('age')).map(k => k === 'form' && (found.form || named === 'kit') ? 'kind' : k === 'species' && which ? 'animal' : k);     // an age says that it is for a person
-    const asks = some => hi ? some.map(k => k === 'kind' ? exact : ASK[k][1]).join(', ') : and(some.map(k => ASK[k][0]), lang);
+    const open = matches.filter(m => m.ask.includes('form') && m.form), forms = [...new Set(open.map(m => formWords(m.form, lang)))].join(', ');
+    const oddForm = want.includes('form') && open.length && !open.some(m => /tablet|capsule|oral|syrup|release|enteric|kit/.test(m.form));      // a soap, a suspension, an injection
+    const wordsOf = oddForm ? { ...ASK, form: [`the form on the pack (named in orders: ${forms})`, `रूप (आदेश में: ${forms})`] } : ASK;
+    const asks = some => hi ? some.map(k => k === 'kind' ? exact : wordsOf[k][1]).join(', ') : and(some.map(k => wordsOf[k][0]), lang);
     const first = matches.find(m => m.ask.includes('strength'))?.id, printed = new Map((registry.entries.find(e => e.id === first)?.ingredients ?? []).map(i => [i.name, [i.strength].flat()[0]]));
-    const texts = [fill(SAY.again, lang, { ask: asks(want), example: again(a.ingredients, want, found.form, sample, then, printed) }), ...[want, want.slice(0, 2), want.slice(0, 1)].map(some => fill(SAY.also, lang, { ask: asks(some) }))];
+    const texts = [...oddForm ? [] : [fill(SAY.again, lang, { ask: asks(want), example: again(a.ingredients, want, found.form, sample, then, printed) })], ...[want, want.slice(0, 2), want.slice(0, 1)].map(some => fill(SAY.also, lang, { ask: asks(some) })), ...oddForm ? [fill(SAY.also, lang, { ask: hi ? ASK.form[1] : 'the form on the pack' })] : []];
     return send(['depends', 'depends_short'], result, { texts, ...where });      // what does not fit is asked after the next message
   }
   const key = top.status ?? 'unknown';

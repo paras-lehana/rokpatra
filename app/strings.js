@@ -282,6 +282,7 @@ export function translator(lang) {
     }
     if (have === 'tablet' && has(/^dispersible tablet$/)) return [t('qForm'), [[t('fDispersible'), { form: 'dispersible tablet' }], [t('fNotDispersible'), { form: 'plain tablet' }]], false];
     if (have === 'drops' && has(/drops$/)) return kinds('ear drops', 'eye drops', 'nasal drops');
+    if (have === 'drops' && has(/^oral liquid$/)) return yes('oral liquid', { form: 'oral liquid' }, { form: 'eye drops' });
     if (have === 'ointment' && has(/ointment$/)) return kinds('eye ointment', 'skin ointment');
     if (have === 'spray' && has(/spray$/)) return kinds('topical spray', 'nasal spray');
     if (!release && has(/^sustained release$/)) return yes('sustained release', { release: 'modified' }, { release: 'immediate' });

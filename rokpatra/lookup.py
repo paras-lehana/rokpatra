@@ -46,14 +46,14 @@ _KID = r"child(?:ren)?|kids?|ba+(?:c+h+)+[aeio]n?|बच्चा|बच्च�
 _CHILD = _w(_FOR + rf"(?:{_KID}|boys?|girls?|baby|babies|{_BABY}|toddlers?|paediatric|pediatric)(?:\s+(?:of|aged?|ages))?")
 _ADULT = _w(_FOR + r"(?:adults?|grown[\s-]?up|man|woman|वयस्क|बड़ों|बड़े)")
 _HUMAN = _w(_FOR + r"(?:human(?:s|\s+beings?|\s+use)?|person|people|patient|son|daughter|mother|father|wife|husband|बेटा|बेटे|बेटी|माँ|पिता|इंसान|मनुष्य|मानव)(?:\s+use)?")
-_FOOD = (r"food[\s-]+(?:producing\s+)?animals?|cattle|cows?|calf|calves|bull|buffalo(?:es)?|goats?|sheep|pigs?|poultry|chickens?|hens?|fish(?!\s+oil)|shrimps?|prawns?|livestock|"
-         r"गाय|भैंस|बकरी|मुर्गी|बछड़ा|मछली")
-_PET = r"dogs?|cats?|कुत्ता|कुत्ते|बिल्ली"
-_ANIMAL = _w(_FOR + rf"(?:{_FOOD}|{_PET}|animals?|veterinary|vet|horses?|pashu(?:on|o)?|jaa?nwar(?:on|o)?|पशु|पशुओं?|जानवर|जानवरों)(?:\s+use)?")
+_FOOD = (r"food[\s-]+(?:producing\s+)?animals?|cattle|cows?|calf|calves|bull|bullocks?|ox(?:en)?(?!\s+bile)|heifers?|buffalo(?:es)?|goats?|sheep|pigs?|poultry|chickens?|hens?|fish(?!\s+oil)|shrimps?|prawns?|livestock|"
+         r"गाय|भैंस|बकरी|मुर्गी|बछड़ा|मछली|बैल(?:ों)?|सांड|साँड|भे(?:ड\u093c?|\u095c)(?:ें|ों)?|मुर्ग(?:ा|े|ों)|सूअर|सुअर")
+_PET = r"dogs?|cats?|pupp(?:y|ies)|kittens?|कुत्ता|कुत्ते|बिल्ली"
+_ANIMAL = _w(_FOR + rf"(?:{_FOOD}|{_PET}|animals?|veterinary|vet|horses?|camels?|donkeys?|elephants?|rabbits?|pashu(?:on|o)?|jaa?nwar(?:on|o)?|पशु|पशुओं?|जानवर|जानवरों|घो(?:ड\u093c?|\u095c)(?:ा|े|ी|ों)|ऊ[ंँ]ट(?:ों)?|गध(?:ा|े|ों)|हाथी)(?:\s+use)?")
 _FOOD, _PET = _w(_FOOD), _w(_PET)
 _PER_5_ML = re.compile(r"(?:/|\bper)\s*5\s*ml\b", re.I)                  # one spoon: the way the orders print liquid strengths
 _PER_ML = re.compile(r"\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:/|per)\s*(?:\d+(?:\.\d+)?\s*)?ml\b", re.I)   # cannot be compared, so the strength stays open
-_FILL = _w(r"dry(?!\s+extract)|bolus(?:es)?|granules?|sachets?|pouch(?:es)?|infusion|feed\s+supplements?|can\s+(?:i|we|you)\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\s+liye|के\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\s+india|given\s+to|aged?|of\s+age|years?\s+old|umra?|umar|band|bill|rx|ds|forte|tabs?|caps?|पर|रोक|rok")
+_FILL = _w(r"dry(?!\s+extract)|bolus(?:es)?|granules?|sachets?|pouch(?:es)?|feed\s+supplements?|can\s+(?:i|we|you)\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\s+liye|के\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\s+india|given\s+to|aged?|of\s+age|years?\s+old|umra?|umar|band|bill|rx|ds|forte|tabs?|caps?|पर|रोक|rok")
 _MODIFIED = _w(r"(?:sustained|extended|modified|controlled|prolonged)(?:[\s-]*release)?|sr|er|xr|cr|pr")
 _IMMEDIATE = _w(r"(?:immediate|normal|plain)[\s-]*release|ir")
 # Forms. The first that fits is taken, so a kind ("eye drops") stands before the form it belongs to ("drops").
@@ -61,7 +61,8 @@ _T = r"(?:tablets?|tabs?|गोली|गोलियां|गोलिया�
 _COATED = _w(r"(?P<no>(?:not|non)[\s-]*)?(?:(?:enteric|gastro)[\s-]+(?:coated|resistant)|ec)")
 _SAID = [(_w(rf"(?:not|non)[\s-]*(?:a\s+)?dispersible(?:\s+{_T})?"), " plain tablet "),
          (_w(rf"(?:oro[\s-]?dispersible|mouth[\s-]+(?:dissolving|dispersible)|orally?[\s-]+disintegrating)(?:\s+{_T})?"), " tablet "),      # another kind than "dispersible"
-         (_w(r"(?:(?:eye|ear|nasal|nose)\s*(?:/|,|&|\+|and|or)\s*)+(?:eye|ear|nasal|nose)\s+drops?"), " drops ")]
+         (_w(r"(?:(?:eye|ear|nasal|nose)\s*(?:/|,|&|\+|and|or)\s*)+(?:eye|ear|nasal|nose)\s+drops?"), " drops "),
+         (_w(r"oral\s+drops?"), " oral liquid ")]
 _LAST = r"(?=(?:\s+(?:umra?|umar|aged?|उम्र|आयु|is|are|ban|banned|prohibited|allowed|band|kya|hai|for|ke\s+liye|है|क्या|बंद|प्रतिबंधित|पर|रोक|के\s+लिए))*\s*[?!।]*\s*$)"       # "gel" and "soap" are forms at the end, and parts of names before it
 _FORMS = [("eye ointment", r"(?:eye|ophthalmic)\s+ointment"), ("skin ointment", r"skin\s+ointment"),
           ("ear drops", r"ear\s+drops?|कान\s+(?:की|के|का)\s+(?:ड्रॉप्स?|ड्राप्स?|बूंदें?|बूँदें?)"),
@@ -70,10 +71,10 @@ _FORMS = [("eye ointment", r"(?:eye|ophthalmic)\s+ointment"), ("skin ointment", 
           ("dispersible tablet", rf"(?:(?:uncoated|chewable|film[\s-]+coated)\s+)?(?:dispersible|घुलनशील|डिस्पर्सिबल)(?:\s+(?:uncoated|chewable|film[\s-]+coated))?(?:\s+{_T})?|{_T}\s+dispersible|dt(?:\s+{_T})?"),
           ("plain tablet", rf"(?:(?:film|sugar|enteric)[\s-]+coated|chewable|plain|ordinary|conventional)\s+{_T}"),
           ("tablet", rf"(?:uncoated\s+)?{_T}"), ("capsule", r"capsules?|caps?|कैप्सूल"), ("syrup", r"syrups?|सिरप"),
-          ("suspension", r"suspensions?|सस्पेंशन"), ("injection", r"injections?|inj|injectable|vial|ampoule|इंजेक्शन|सुई"),
+          ("suspension", r"suspensions?|susp|सस्पेंशन"), ("injection", r"(?:i\.?\s?v\.?\s+)?(?:injections?|inj|injectable|infusion|vial|ampoule)|इंजेक्शन|सुई"),
           ("ointment", r"ointment"), ("cream", r"cream"), ("lotion", r"lotion"), ("topical spray", r"(?:topical|skin)\s+spray"), ("nasal spray", r"(?:nasal|nose)\s+spray"),
           ("spray", r"spray"), ("kit", r"(?:combi\s?)?kit"),
-          ("inhaler", r"inhalers?|rotacaps?"), ("gel", rf"gel{_LAST}"), ("soap", rf"soap{_LAST}"), ("oral", r"oral(?!\s+rehydration)|by\s+mouth")]
+          ("inhaler", r"inhalers?|rotacaps?"), ("gel", rf"gel{_LAST}"), ("soap", rf"(?:soap|bathing\s+bar){_LAST}"), ("oral", r"oral(?!\s+rehydration)|by\s+mouth")]
 _FORMS = [(n, _w(p)) for n, p in _FORMS]
 _KIND = {"eye ointment": "ointment", "skin ointment": "ointment", "ear drops": "drops", "eye drops": "drops", "nasal drops": "drops", "dispersible tablet": "tablet", "plain tablet": "tablet",
          "topical spray": "spray", "nasal spray": "spray"}
@@ -221,6 +222,8 @@ def read_age(text):
     if len(found) != 1 or found[0] == (0, None):
         return text, None, None
     low, high = found[0]
+    if low == high and low < 18 and _ADULT.search(text) and not _CHILD.search(text):      # "adult for 2 years": how old and how long cannot be told apart, so the age is asked
+        return _ADULT.sub(" person ", text), None, None
     return (text, int(low) if low == int(low) else low, None) if low == high else (text, None, (low, high))
 
 
@@ -310,7 +313,7 @@ def parse_query(query, aliases):
     out["child"], human = child, human or child or adult
     if adult and not child and out["age"] is None and out["ages"] is None:
         out["age"] = 18
-    if not out["animal"] and food != pet:
+    if not out["animal"] and food != pet and not human:
         out["animal"] = "food" if food else "other"
     if not out["species"] and human != (animal or bool(q.get("animal"))):
         out["species"] = "human" if human else "animal"
@@ -335,7 +338,7 @@ def parse_query(query, aliases):
     take(_COATED)
     text = re.sub(r"[?!।]", " ", _FILL.sub(" ", _LABEL.sub(" ", text)))
     text = re.sub(r"\(\s*\)", " ", text)
-    text = re.sub(r"(?:(?:^|\s)(?:for|in|to|and|or|not|with|से|se))+\s*$", " ", text, flags=re.I)
+    text = re.sub(r"(?:(?:^|\s)(?:for\s+(?:an?|the|my|our|his|her)|for|in|to|and|or|not|with|से|se))+\s*$", " ", text, flags=re.I)
     if len(re.findall(_AMOUNT, text, re.I)) > 0:                 # "125 mg ... 60 ml bottle": the size of the bottle is no part of a name
         text = _VOLUME.sub(" ", text)
     text = _LISTED.sub(lambda m: re.sub(r"\s*(?:\+|,|;|&|and)\s*(?=[0-9])", "/", m[0], flags=re.I), text)         # "100 mg, 200 mg": two packs, so nothing is dropped
@@ -441,7 +444,7 @@ def _one_of(named, q):
             return "yes"
         if n == "dispersible tablet" and q["release"] == "modified":        # a sustained release tablet is not a dispersible one
             continue
-        if _KIND.get(n) == have or (n in LIQUID and kind in LIQUID) or (have == "oral" and _KIND.get(n, n) in ORAL):
+        if _KIND.get(n) == have or (n in LIQUID and (kind in LIQUID or have == "drops")) or (have == "oral" and _KIND.get(n, n) in ORAL):
             best = "depends"
     return best
 

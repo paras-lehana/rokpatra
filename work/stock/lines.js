@@ -1,6 +1,6 @@
 // From a table to answers, without a screen: which column holds what, what one line says, and which group its answer goes to.
 // The answer itself always comes from app/engine.js. Used by the worker, by the page and by the tests.
-import { check, parseQuery, parseStrength, canonical, knownNames, plainPack, eventStatus, TEST_KINDS } from '../../app/engine.js';
+import { check, parseQuery, parseStrength, knownNames, plainPack, eventStatus, TEST_KINDS } from '../../app/engine.js';
 import { answerKey } from '../../ui/status.js';
 import { standing } from '../orders/logic.js';
 import { excelDay } from '../lib/table_file.js';
@@ -194,7 +194,7 @@ export function readLine(row, { map, width, kind }, opts, ctx, fix = {}) {
     ingredients: parts.map(p => ({ name: p.name, strength: p.strength })),
     form: fix.form ?? form ?? own.form ?? q.form ?? named.form ?? null, release: fix.release ?? own.release ?? q.release ?? named.release ?? null,
     coat: fix.coat ?? own.coat ?? q.coat ?? named.coat ?? null, animal: fix.animal ?? who.animal ?? q.animal ?? null,
-    species: fix.species ?? readSpecies(col('species')) ?? q.species ?? (/\bvet(?:erinary)?\b/i.test(product) ? 'animal' : age != null ? 'human' : opts.species || null), age,
+    species: fix.species ?? readSpecies(col('species')) ?? q.species ?? (/\bvet(?:erinary)?\b/i.test(product) ? 'animal' : age != null ? 'human' : opts.species || null), age, ages: age == null ? q.ages : null,
   };
   return line;
 }
@@ -228,9 +228,13 @@ export function narrow(registry) {
 export function answerer(registry, today) {
   const known = knownNames(registry), memo = new Map(), byId = new Map(registry.entries.map(e => [e.id, e])), part = narrow(registry);
   const ages = [...new Set(registry.entries.flatMap(e => [e.age_below, e.condition_fields?.age_from]).filter(x => x != null))].sort((a, b) => a - b);
-  const unread = { key: 'unread', group: 'unread' };
+  const unread = { key: 'unread', group: 'unread' }, read = new Map();
+  const nameOf = typed => {                                                    // the name parseQuery gives it: "multivitamin" is the group "vitamin"
+    if (!read.has(typed)) read.set(typed, parseQuery({ ingredients: [{ name: typed }] }, registry.aliases).ingredients[0].name);
+    return read.get(typed);
+  };
   const one = (query, on) => {
-    const ingredients = query.ingredients.map(i => ({ name: canonical(i.name, registry.aliases), strength: i.strength }));
+    const ingredients = query.ingredients.map(i => ({ name: nameOf(i.name), strength: i.strength }));
     const q = { ...query, ingredients, age: query.age == null ? null : floorTo(ages, query.age) ?? 0 };
     const mine = part(ingredients.map(i => i.name)), day = floorTo(mine.days, on) ?? '1900-01-01', k = JSON.stringify([q, day]);
     if (!memo.has(k)) memo.set(k, short(check(q, mine.registry, day), q, byId, day));

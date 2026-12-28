@@ -14,8 +14,8 @@ from itertools import chain, product
 
 from .drugs import unit_name
 from .lookup import GROUP_NAMES, _DOSE_PACK, _same_strength, check, made_on, parse_query
-from .search import (_N, _RX, _and, _fill, _w, ADVICE, BANNED, BODY, ORDINARY, ahead, asked_day, asked_number, cap, day, did, doubtful, drug, form_words, head, import_only, language, limit_words,
-                     look_up, not_started, order_days, order_then, period, read, tidy, written_days)
+from .search import (_N, _RX, _and, _fill, _w, ADVICE, SWALLOWED, BANNED, BODY, ORDINARY, ahead, asked_day, asked_number, cap, day, did, doubtful, drug, form_words, head, import_only, language, limit_words,
+                     look_up, not_started, order_days, order_then, period, read, stopped_anyway, tidy, written_days)
 
 LONGEST = 480                               # letters in one incoming message: about three SMS
 PARTS = 2
@@ -32,7 +32,7 @@ ASK = {"strength": ("strength", "मात्रा", ".. MG"), "form": ("tablet
 # The kinds of a form to choose from: for the message to send again, and the question in Hindi, where the message to send again seldom fits.
 KINDS = {"dispersible tablet": ("DISPERSIBLE OR PLAIN TABLET", "dispersible या नहीं"), "ear drops": ("EAR OR EYE DROPS", "कान की या आँख की"), "eye ointment": ("EYE OR SKIN OINTMENT", "आँख का या त्वचा का"),
          "topical spray": ("SKIN OR NASAL SPRAY", "त्वचा का या नाक का"), "with enteric coated tablet": ("ENTERIC COATED TABLET", "enteric या नहीं"),
-         "with enteric coated granules": ("ENTERIC COATED TABLET", "enteric या नहीं"), "kit": ("KIT", "किट या नहीं"), "tablet": ("TABLET", "गोली या नहीं"), "capsule": ("CAPSULE", "कैप्सूल या नहीं"),
+         "with enteric coated granules": ("ENTERIC COATED TABLET", "enteric या नहीं"), "syrup, suspension, oral liquid": ("ORAL DROPS OR EYE DROPS", "पीने की ड्रॉप्स या आँख की"), "kit": ("KIT", "किट या नहीं"), "tablet": ("TABLET", "गोली या नहीं"), "capsule": ("CAPSULE", "कैप्सूल या नहीं"),
          "suspension": ("SUSPENSION", "सस्पेंशन या नहीं"), "injection": ("INJECTION", "इंजेक्शन या नहीं"), None: ("SR TABLET", "SR या नहीं")}
 STATUS = {"prohibited": ("PROHIBITED", "प्रतिबंधित"), "suspended": ("SUSPENDED", "निलंबित"), "restricted": ("RESTRICTED", "शर्त लागू"),
           "allowed_again": ("ORDER LIFTED", "रोक हटी"), "stayed": ("ORDER ON HOLD", "आदेश स्थगित"), "unknown": ("NOT SETTLED", "तय नहीं")}
@@ -83,6 +83,7 @@ SAY = {
              "RokPatra: पैक पर छपे घटक भेजें, एक बार में एक दवा, जैसे: {example}। For English, send ENGLISH."),
     "advice": ("Please ask your doctor or pharmacist about dose, side effects or another medicine. We only read the orders. To check a medicine, send: {example}.",
                "खुराक, साइड इफ़ेक्ट या दूसरी दवा के बारे में डॉक्टर या फ़ार्मासिस्ट से पूछें। हम सिर्फ़ आदेश पढ़ते हैं।"),
+    "urgent": ("If someone has swallowed too much or the wrong medicine, go to a hospital or call a doctor now. We only read the orders.", "गलत या ज़्यादा दवा निगल ली हो तो अभी अस्पताल जाएँ या डॉक्टर को बुलाएँ। हम सिर्फ़ आदेश पढ़ते हैं।"),
     "odd_day": ("We cannot read {day} as a day. Write it like 15 June 2020, with the year.", "{day}: यह तारीख़ समझ नहीं आई। साल के साथ ऐसे लिखें: 15 जून 2020।"),
     "future": ("{day} is still to come, so no order can be checked for it. Ask for today or for a day that has passed.", "{day} अभी आया नहीं है, इसलिए उस दिन का जवाब नहीं दे सकते। आज का या किसी बीते दिन का सवाल भेजें।"),
     "long": ("That message is too long. Send one medicine at a time, like: {example}.", "संदेश बहुत लंबा है। एक बार में एक दवा भेजें, जैसे: {example}।"),
@@ -122,7 +123,7 @@ def _wordings(ingredients, lang):
 
 def _echo(names):
     """Unknown words that are fit to send back: letters only, and short."""
-    words = [re.sub(r"[^A-Za-z\u0900-\u0D7F -]", "", n)[:20].strip(" -") for n in names]
+    words = [n if re.fullmatch(r"[A-Za-z][0-9]{1,2}", n) else re.sub(r"[^A-Za-z\u0900-\u0D7F -]", "", n)[:20].strip(" -") for n in names]      # "b12" keeps its number
     return ", ".join([w for w in words if w][:3])
 
 
@@ -167,8 +168,13 @@ def reply(text, registry, lang=None, on=None):
     then = asked_day(when, registry)                                            # "1 May 2016" in the message: the answer is for that day and says so
     on = then or on
     found = read(bare, registry)
+    if SWALLOWED.search(line):
+        return send("urgent", "ADVICE", tail=False)
     if ADVICE.search(_DOSE_PACK.sub(" ", line)) or BODY.search(line) and not (BANNED.search(line) and found["names"]):
-        return send("advice", "ADVICE", tail=False)
+        if number or not stopped_anyway(line, registry, on):
+            return send("advice", "ADVICE", tail=False)
+        bare = BODY.sub(" ", ADVICE.sub(" ", bare))                             # an order stops this very product: that comes first
+        found = read(bare, registry)
     if odd:                                                                     # never dropped without a word: the answer would be for today
         return send("odd_day", "BAD_DATE", tail=False, day=odd)
     if start := ahead(when, registry):
@@ -249,10 +255,13 @@ def reply(text, registry, lang=None, on=None):
         named = next((m["form"] for m in matches if "form" in m["ask"] and m["form"]), None)
         want = ["kind" if k == "form" and (found["form"] or named == "kit") else "animal" if k == "species" and which else k for k in a["ask"] if k != "species" or "age" not in a["ask"]]     # an age says that it is for a person
         sample, exact = KINDS.get(named, KINDS[None])
-        asks = lambda some: ", ".join(exact if k == "kind" else ASK[k][1] for k in some) if hi else _and([ASK[k][0] for k in some], lang)
+        forms = list(dict.fromkeys(form_words(m["form"], lang) for m in matches if "form" in m["ask"] and m["form"]))
+        odd_form = "form" in want and forms and not any(re.search("tablet|capsule|oral|syrup|release|enteric|kit", m["form"]) for m in matches if "form" in m["ask"] and m["form"])      # a soap, a suspension, an injection
+        words_of = {**ASK, "form": (f"the form on the pack (named in orders: {', '.join(forms)})", f"रूप (आदेश में: {', '.join(forms)})")} if odd_form else ASK
+        asks = lambda some: ", ".join(exact if k == "kind" else words_of[k][1] for k in some) if hi else _and([words_of[k][0] for k in some], lang)
         first = next((m["id"] for m in matches if "strength" in m["ask"]), None)
         printed = {i["name"]: i["strength"][0] if isinstance(i["strength"], list) else i["strength"] for e in registry["entries"] if e["id"] == first for i in e["ingredients"]}
-        texts = [_fill(SAY["again"], lang, ask=asks(want), example=_again(a["ingredients"], want, found["form"], sample, then, printed))] + [_fill(SAY["also"], lang, ask=asks(some)) for some in (want, want[:2], want[:1])]
+        texts = [_fill(SAY["again"], lang, ask=asks(want), example=_again(a["ingredients"], want, found["form"], sample, then, printed))] * (not odd_form) + [_fill(SAY["also"], lang, ask=asks(some)) for some in (want, want[:2], want[:1])] + [_fill(SAY["also"], lang, ask=ASK["form"][1] if hi else "the form on the pack")] * bool(odd_form)
         return send(("depends", "depends_short"), result, drugs=drugs, texts=texts, **where)      # what does not fit is asked after the next message
     key = top["status"] or "unknown"
     if key == "prohibited" and import_only(entry):
