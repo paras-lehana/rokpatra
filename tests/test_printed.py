@@ -36,3 +36,11 @@ def test_a_stock_list_reads_the_printed_words_like_the_check():
     for e in REAL["entries"]:
         if e["match"] == "exact":
             assert stock.check(e["text"]) == check(e["text"], REAL), e["id"]
+
+
+def test_a_stock_list_reads_the_words_around_the_drugs_like_the_check():
+    stock = Lookup(REAL)
+    lines = [c["query"] for c in json.loads((ROOT / "data/lookup_cases.json").read_text(encoding="utf-8"))["cases"] if c["id"].startswith("order-words-")]
+    assert len(lines) > 80
+    for text in lines:
+        assert stock.check(text) == check(text, REAL), text

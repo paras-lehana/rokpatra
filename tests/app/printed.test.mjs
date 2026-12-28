@@ -42,3 +42,14 @@ test('stock room: the wordings that used to be unread', () => {
   assert.equal(kit.group, 'stop');
   assert.equal(two.read.note, 'several');
 });
+test('stock room: the words around the drugs take nothing else out', () => {
+  for (const [text, no] of [['paracetamol by any route including oral + nimesulide 200 mg tablet', 'S.O. 6091(E)'], ['nimesulide by any route including oral for a child of 8', 'G.S.R. 82(E)'],
+    ['cefixime + azithromycin and formulations containing cefixime + azithromycin', 'S.O. 4422(E)'], ['cefixime + azithromycin (flavoured with clove oil)', 'S.O. 4422(E)'], ['nimesulide 200 mg tablet (flavoured with mint)', 'S.O. 6091(E)'],
+    ['2 tablets of nimesulide 200 mg + 1 tablet of pantoprazole 40 mg for adult', 'S.O. 6091(E)'], ['2 tablets of cefixime tablets + 1 tablet of azithromycin tablets', 'S.O. 4422(E)'],
+    ['10 tablets of paracetamol + tapentadol, 6 tablets of ambroxol + cetirizine', 'S.O. 4405(E)'], ['Cefixime + N\u2013Acetyl\u2013L\u2013Cysteine', 'S.O. 3413(E)'], ['serodiagnostic kit for malaria', 'S.O. 1352(E)']]) {
+    const got = line(text);
+    assert.deepEqual([got.no, got.group], [no, 'stop'], text);
+  }
+  for (const text of ['fluconazole syrup, azithromycin syrup, ornidazole syrup', '10 fluconazole tablets, 5 azithromycin tablets, 5 ornidazole tablets', 'Fluconazole 150 mg tablet 10 strips, Azithromycin 500 mg tablet 5 strips, Ornidazole 500 mg tablet 3 strips']) assert.equal(line(text).read.note, 'several', text);
+  for (const text of ['streptomycin + penicillin not for parenteral use', 'Mefenamic Acid + Paracetamol (non parenteral)']) assert.equal(line(text).group, 'ask', text);
+});

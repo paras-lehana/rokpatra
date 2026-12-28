@@ -20,7 +20,7 @@ import unicodedata
 from datetime import date, timedelta
 
 from .drugs import canonical, clean, unit_name
-from .lookup import (ACTIVE, GROUP_NAMES, _DOSE_PACK, _GROUP_WORDS, _NUMBER as _ORDER_NO, _PACK, _SIGN, _UNITS, _forms_said, _known, check, distance, entry_status, for_children, limits, limits_of, made_on, numbered_in, order_then, order_words, parse_query, patients,
+from .lookup import (ACTIVE, GROUP_NAMES, _DOSE_PACK, _GROUP_WORDS, _NUMBER as _ORDER_NO, _PACK, _SIGN, _UNITS, _forms_said, _known, check, distance, entry_status, for_children, limits, limits_of, made_on, numbered_in, order_then, order_words, packs_of, parse_query, patients,
                      names_vitamin, read_age, respelt, whole)
 from .spoken import find_names
 
@@ -239,6 +239,7 @@ SLOW = RELEASE | {"sustained", "extended", "modified", "controlled", "prolonged"
 EATEN = RELEASE | {"tablet", "tablets"}        # words that some printed names end in ("fluconazole tablet"), and that also say what the product is
 JOINS = {"+", ",", "/", "&", ";", "and", "with", "plus", "aur", "evam", "tatha", "और", "एवं", "तथा"}
 MARKS = set("+,;/&()[]:|=")
+_ASKS = set("is are the a in india kya hai hain है हैं क्या".split())
 _NUMBER = re.compile(r"[<>]?\d{1,7}(?:\.\d{1,4})?", re.A)
 _BOUND = re.compile(r"\b(above|below)\s+(\d{1,7}(?:\.\d{1,4})?)\s*(?=%|mgs?\b|mcg\b|gm?\b|iu\b|(?:sp\s+)?units?\b)", _RX)          # limits() in lookup.py writes every limit like this
 USUAL = {"10", "12", "14", "15", "20", "28", "30"}                          # tablets in a pack: "metformin 10 tablets" says how many, not how strong
@@ -306,14 +307,14 @@ def _facts(registry):
 
 
 def _read_facts(registry):
-    """(names we know, {name: units its orders print}, {name: amounts in mg its orders print}, names that one order prints twice, {names of a kit: does its order print a form word for each?}).
+    """(names we know, {name: units its orders print}, {name: amounts in mg its orders print}, names that one order prints twice, {names of a kit: (the kinds of form its order prints for each, the packs it counts)}).
     Words for a whole group are no names here: the orders are searched for them."""
     units, printed, twice, kits = {}, {}, set(), {}
     for e in registry["entries"]:
         listed = [i["name"] for i in e["ingredients"]]
         twice.update(n for n in listed if listed.count(n) > 1)
         if e["form"] == "kit" and e["match"] == "exact":
-            kits[frozenset(listed)] = len(_FORM.findall(e["text"])) >= len(listed)
+            kits[frozenset(listed)] = ({_kind(w) for w in _FORM.findall(e["text"])} if len(_FORM.findall(e["text"])) >= len(listed) else set(), packs_of(e["text"]))
         for i in e["ingredients"]:
             s = [x for x in (i["strength"] if isinstance(i["strength"], list) else [i["strength"]]) if x]
             units.setdefault(i["name"], set()).update(x["unit"] for x in s)
@@ -348,15 +349,26 @@ def _apart(text, known, aliases):
     return re.sub(r"(?<=[a-z0-9])\s?-\s?(?=[a-z]{3})", one, text, flags=_RX) if "-" in text else text
 
 
+def _kind(word):
+    return "tablet" if re.match("tab|goli|गोल|टै", word, _RX) else "capsule" if re.match("cap|कै", word, _RX) else word.lower()
+
+
 def read(text, registry):
+    """read_words() for a line without the words that an order prints around its drugs. In a line that names no drug they are the question itself: "which parenterals are banned"."""
+    plain = order_words(text)
+    found = read_words(plain, registry, text)
+    return found if found["names"] or plain == text else read_words(text, registry, text)
+
+
+def read_words(text, registry, typed):
     """What a line says about one product: {names: [{name, typed, strength}], unknown, joined, pressed, alone, apart, offers, kit, form, release, coat, age, ages, species, animal, child}.
 
     `unknown` is every word we have no meaning for: strange() takes the ordinary ones out, and what is left is said back. `joined` are those that stand next to a plus sign,
-    a comma or an amount, so they belong to the product, and `pressed` those next to a plus sign. `alone` are ordinary words that stand where only a name can stand: "nice 100 mg tablet". `kit`: the names, each with its own form word,
-    are the kit of one order. A number without a unit is read as mg, and only when the orders give the strength of that medicine in mg. Two amounts for one name ("100/200 mg", "100 mg or 200 mg") are both kept, and an amount that finds no name takes the others out: the strength stays open."""
+    a comma or an amount, so they belong to the product, and `pressed` those next to a plus sign. `alone` are ordinary words that stand where only a name can stand: "nice 100 mg tablet". `kit`: the names are
+    the kit of one order, and the line calls them a kit, counts the packs like the order or writes only a form of that order behind each. `typed` is the line as it was written. A number without a unit is read as mg, and only when the orders give the strength of that medicine in mg. Two amounts for one name ("100/200 mg", "100 mg or 200 mg") are both kept, and an amount that finds no name takes the others out: the strength stays open."""
     known, units, printed, twice, kits = _facts(registry)
     aliases = registry["aliases"]
-    text, age, ages = read_age(patients(without_bill(order_words(text))))
+    text, age, ages = read_age(patients(without_bill(text)))
     for rx, unit in _UNITS:
         text = rx.sub(unit, text)
     text, offers = _spoken(text, known, aliases)
@@ -467,7 +479,7 @@ def read(text, registry):
     line = " ".join(words)
     for rx, plain in PLAIN:
         line = rx.sub(plain, line)
-    q = parse_query({"text": line, "age": age, "ages": ages}, {})
+    q = parse_query({"text": line, "age": age, "ages": ages, "plain": True}, {})
     spread = next((low[k] for k in rest if names and isinstance(k, int) and k >= end and low[k] in ("gel", "soap") and at(k + 1) not in JOINS), None)      # "vitamin E soap for back pain": not at the end, where check() takes it for the form
     left = {w.lower().strip("-.%") for x in q["ingredients"] for w in x["typed"].split()}
     unknown, joined, pressed, alone = [], [], [], []
@@ -494,8 +506,12 @@ def read(text, registry):
     for heard in offers:                                                                 # what sounds nearly like a name counts as one word
         unknown = [w for w in unknown if w not in heard.lower().split()] + [heard]
         joined.append(heard)
-    kit = kits.get(frozenset(x["name"] for x in names)) if q["form"] == "kit" or len(names) > 1 and sum(bool(_FORM.fullmatch(w)) for w in low) >= len(names) else None
-    return {"names": names, "unknown": unknown, "joined": joined, "pressed": pressed, "alone": alone, "apart": apart, "offers": offers, "kit": kit is not None, "form": "kit" if kit else q["form"] or spread,
+    printed_forms, counts = kits.get(frozenset(x["name"] for x in names), (None, None))
+    forms, said_kit = [_kind(w) for w in low if _FORM.fullmatch(w)], q["kit"] or bool(counts) and packs_of(typed) == counts
+    each = counts is not None and len(forms) >= len(names) and set(forms) <= (printed_forms or {"tablet", "capsule"}) and all(      # a number of strips or a dose beside a name: these are packs of their own
+        isinstance(k, str) or low[k] in MARKS | JOINS | _ASKS or _FORM.fullmatch(low[k]) or BANNED.fullmatch(low[k]) for k in rest)
+    kit = counts is not None and (said_kit or each)
+    return {"names": names, "unknown": unknown, "joined": joined, "pressed": pressed, "alone": alone, "apart": apart, "offers": offers, "kit": kit, "form": "kit" if kit and (said_kit or printed_forms) else q["form"] or spread,
             "release": q["release"], "coat": q["coat"], "age": q["age"], "ages": q["ages"], "species": q["species"], "animal": q["animal"], "child": q["child"]}
 
 

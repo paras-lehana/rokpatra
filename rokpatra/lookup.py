@@ -62,7 +62,7 @@ _PATIENTS = [(_w(rf"{_NOT_FOR_USE}(?:vet(?:erinary)?|animals?)(?:\s+(?:use|purpo
 _FOOD, _PET = _w(_FOOD), _w(_PET)
 _PER_5_ML = re.compile(r"(?:/|\bper)\s*5\s*ml\b", re.I)                  # one spoon: the way the orders print liquid strengths
 _PER_ML = re.compile(r"\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:/|per)\s*(?:\d+(?:\.\d+)?\s*)?ml\b", re.I)   # cannot be compared, so the strength stays open
-_FILL = _w(r"dry(?!\s+extract)|bolus(?:es)?|बोलस|premix(?:es)?|(?:oral\s+)?(?<!dovers\s)powders?|पाउडर|granules?|sachets?|pouch(?:es)?|feed\s+supplements?|can\s+(?:i|we|you)\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\s+liye|के\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\s+india|given\s+to|aged?|of\s+age|years?\s+old|umra?|umar|band|bill|rx|ds|forte|tabs?|caps?|पर|रोक|rok")
+_FILL = _w(r"dry(?!\s+extract)|bolus(?:es)?|बोलस|premix(?:es)?|(?:oral\s+)?(?<!dovers\s)powders?|पाउडर|granules?|sachets?|pouch(?:es)?|feed\s+supplements?|can\s+(?:i|we|you)\s+(?:give|take|use|sell|buy|have)|kya|hain?|ke\s+liye|के\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\s+india|given\s+to|aged?|of\s+age|years?\s+old|umra?|umar|band|bill|rx|ds|forte|tabs?|caps?|पर|रोक|rok")
 _MODIFIED = _w(r"(?:sustained|extended|modified|controlled|prolonged)(?:[\s-]*release)?|sr|er|xr|cr|pr")
 _IMMEDIATE = _w(r"(?:immediate|normal|plain)[\s-]*release|ir")
 # Forms. The first that fits is taken, so a kind ("eye drops") stands before the form it belongs to ("drops").
@@ -85,6 +85,7 @@ _FORMS = [("eye ointment", r"(?:eye|ophthalmic)\s+ointment"), ("skin ointment", 
           ("spray", r"spray"), ("kit", r"(?:combi\s?)?kit"),
           ("inhaler", r"inhalers?|rotacaps?"), ("gel", rf"gel{_LAST}"), ("soap", rf"(?:soap|bathing\s+bar){_LAST}"), ("oral", r"oral(?!\s+rehydration)|by\s+mouth")]
 _FORMS = [(n, _w(p)) for n, p in _FORMS]
+_KIT = next(rx for n, rx in _FORMS if n == "kit")
 _KIND = {"eye ointment": "ointment", "skin ointment": "ointment", "ear drops": "drops", "eye drops": "drops", "nasal drops": "drops", "dispersible tablet": "tablet", "plain tablet": "tablet",
          "topical spray": "spray", "nasal spray": "spray"}
 # Test kits have no ingredients. The two kinds that orders name, and the plain words that leave the kind open.
@@ -121,43 +122,84 @@ def _test_kit(text):
 
 # ---- the words of an order around its drugs ------------------------------------------------------------------------------------
 # People copy a line of the Gazette: "any preparation containing the drug X", "X and its formulations for human use". A limit (a strength, an age, a form, an animal) always stays in the text.
+_SPACES = re.compile(r"[\s\x1c-\x1f\x85\ufeff]+")                 # what either language takes for a space
+_DASH = r"[\s\u2010-\u2014-]{0,3}"                                      # "N‑Acetyl–L—Cysteine", as Word and PDF files print it
+_ONE_LETTER = re.compile(r"(?<![a-z0-9])([lns])[\u2010-\u2014](?=[a-z])", re.I)      # "L–Arginine"
 _MADE, _KINDS = r"(?:formulations?|preparations?|products?|medicines?|drugs?)", r"(?:formulations?|preparations?|salts?|esters?|derivatives?)"
-_ANY_WAY = r"(?:name|manner|dosage\s+form)"
+_ANY_WAY, _NAMES = r"(?:name|manner|dosage\s+form)", r"(?<!-)[a-z0-9][a-z0-9-]*(?:(?:\s*[+,&]\s*|\s)[a-z0-9-]+){0,14}"
+_ROUTE = r"(?:oral|injectables?|injections?|parenterals?|topical|nasal|rectal|intravenous|intramuscular)(?:\s+(?:routes?|use))?"
+_NO_FORM = r"(?:(?:not|never)\s+(?:(?:to\s+be\s+used|meant|intended|suitable|for\s+use)\s+)?(?:(?:for|as|by|in|an?)\s+)*|non[\s-]*|(?:other\s+than|except)\s+(?:(?:for|as|an?)\s+)*)"
+_SERO_FOR = r"serodiagnostic\s+(?:test\s+)?(?:kits?|tests?)\s+for(?:\s+(?:the\s+)?diagnosis\s+of)?\s+"
+_FOLATE = rf"(?:(?:l{_DASH})?(?:5{_DASH})?methyl{_DASH}tetra{_DASH}hydro{_DASH}fol(?:ate|ic\s+acid)|(?:l{_DASH})?5{_DASH}mthf|l{_DASH}methyl{_DASH}folate|levomefol(?:ate|ic\s+acid))(?:\s+calcium(?!\s+(?:carbonate|citrate|phosphate)))?"
+_ANOTHER = _w(rf"(?:and|or|aur|और)\s+(?:(?:all|any|other)\s+)*{_MADE}\s+(?:(?:that|which)\s+)?contain(?:s|ing)?")
 _ORDER_WORDS = [(_w(p), plain) for p, plain in (
-    (rf"([a-z0-9-]+(?:\s[a-z0-9-]+){{0,2}})\s+and\s+(?:(?:all|any|other)\s+)*{_MADE}\s+containing\s+(?:\1|it)", r"\1"),                # "X and all formulations containing X"
-    (rf"(?:(?:,|&|and|or)\s*)?(?:its|their)\s+{_KINDS}(?:\s*(?:,|&|and|or)\s*(?:(?:its|their)\s+)?{_KINDS})*", " "),
+    (rf"({_NAMES})\s+and\s+(?:(?:all|any|other)\s+)*{_MADE}\s+containing\s+(?:\1|it)", r"\1"),                # "X and all formulations containing X", also when X is a combination
+    (rf"(?:(?:,|&|and|or|aur)\s*)?(?:all\s+(?:of\s+)?)?(?:it'?s|their|[ui]ske|[ui]nke)\s+(?:all\s+)?{_KINDS}(?:\s*(?:,|&|and|or)\s*(?:(?:its|their)\s+)?{_KINDS})*", " "),
+    (r"(?:और\s+)?(?:इसके|उसके|इनके|उनके)\s+(?:सभी\s+)?(?:फॉर्मूलेशन|फॉर्म्यूलेशन|फार्मूलेशन|योग|लवण|साल्ट)", " "),
     (rf"in\s+any\s+{_ANY_WAY}(?:(?:\s*,\s*|\s+(?:or|and)\s+){_ANY_WAY})*", " "),
     (rf"(?:pharmaceutical\s+)?{_MADE}\s+(?:(?:that|which)\s+)?contain(?:s|ing)?(?:\s+(?:the|said))*(?:\s+drugs?)?|(?:formulations?|preparations?)\s+of", " "),
-    (r"formulations?|preparations?|dosage\s+forms?|as\s+a\s+drug|for\s+systemic\s+use|by\s+any\s+route(?:\s+including\s.*)?|(?:w/w|v/v|w/v)\s+or\s+(?:w/w|v/v|w/v)|whichever\s+is\s+appropriate", " "),
+    (rf"by\s+any\s+route(?:\s+including\s+{_ROUTE}(?:(?:\s*[,/&]\s*|\s+(?:and|or|and/or)\s+){_ROUTE})*(?:\s*,(?=\s*[0-9]))?)?", " "),            # only the routes: a drug, an amount, an age or an animal behind them stays
+    (r"formulations?|preparations?|dosage\s+forms?|as\s+a\s+drug|for\s+systemic\s+use|(?:w/w|v/v|w/v)\s+or\s+(?:w/w|v/v|w/v)|whichever\s+is\s+appropriate", " "),
     (r"shall\s+be\s+(?:sold\s+)?in\s+(.*?)\s+only", r" \1 "),
-    (r"parenterals?(?:\s+use)?", " injection "), (r"penicillins", "penicillin"), (r"\(\s*flavou?red\s+with\s([^()]*)\)|flavou?red\s+with", r"with \1"), (r"(?:skin\s*/\s*eye|eye\s*/\s*skin)\s+ointments?", "ointment"),
+    (rf"{_NO_FORM}(?:parenterals?|injections?|injectables?)(?:\s+use)?", " "),                                  # "not for parenteral use" says no form, so the form is asked
+    (r"parenterals?(?:\s+use)?", " injection "), (r"penicillins", "penicillin"), (r"(?:skin\s*/\s*eye|eye\s*/\s*skin)\s+ointments?", "ointment"),
     (r"(?:hard|soft)[\s-]+gelatine?(?:\s+shells?)?", " "), (r"inner\s+(?:[a-z]+\s+){0,2}capsules?(?=\s*\()(.*)$", r"\1 capsule"),          # "A & Inner HPMC capsule (B + C)" is one capsule in another
-    (r"(?:liquid\s+orals?|oral\s+liquids?)(?:\s+liquids?)?", " oral liquid "),
+    (r"(?:liquid\s+orals?|oral\s+liquids?)(?:\s+liquids?)?", " oral liquid "), (r"(?:in\s+)?(?:an?\s+)?(?:flavou?red\s+)?syrupy?\s+base(?:\s+q\.?\s*s\.?)?", " syrup "),
     (r"from\s+an?\s+organic\s+source|\(\s*(?:from\s+)?oyster\s+shells?\s*\)|(?:eq\.?|equivalent)\s*to\s+elemental\s+[a-z]+(?:\s+[0-9.]+\s*(?:mg|mcg|g))?", " "),      # the amount of the element is not that of the salt
-    (r"serodiagnostic\s+(?:test\s+)?(?:kits?|tests?)\s+for(?:\s+(?:the\s+)?diagnosis\s+of)?", "serodiagnostic test for"),
+    (_SERO_FOR + r"(?:tb|tuberculosis)", "serodiagnostic test for tuberculosis"), (_SERO_FOR + "malaria", "malaria antibody rapid test"),
     (r"dover(?:'?\s?s)?\s+powders?", "dovers powder"), (r"(?:methisazone\s*/\s*)?metisazone(?:\s*/\s*methisazone)?", "methisazone"),        # one name in two spellings
-    (r"n[\s-]*acetyl[\s-]*l[\s-]*cysteine?", "acetylcysteine"), (r"(?:l[\s-]*)?(?:5[\s-]*)?methyl[\s-]*tetra[\s-]*hydro[\s-]*folate(?:\s+calcium)?|(?:l[\s-]*)?5[\s-]*mthf(?:\s+calcium)?", "methylfolate"))]
-_S_FORM = re.compile(r"(?<![a-z0-9'-])s(?:\s*-?\s*\(\s*\+\s*\)|\+)\s*-?\s*(?=[a-z]{4})", re.I)                 # "S(+) Etodolac", "S-(+)-Etodolac": this plus joins nothing
-_COUNT_OF = _w(r"[0-9]{1,3}\s+(tablets?|capsules?)\s+of(?=\s+[a-z])")
+    (rf"n{_DASH}acetyl{_DASH}l{_DASH}cysteine?", "acetylcysteine"), (rf"{_FOLATE}(?:\s+(?:eq\.?|equivalent)\s*to\s+{_FOLATE})?", "methylfolate"),
+    (r"combi[\s-]*(?:packs?|kits?)(?:\s+of)?|kits?\s+of", " kit "))]
+_S_FORM = re.compile(rf"(?<![a-z0-9'-])s{_DASH}\(\s*\+\s*\){_DASH}(?=[a-z]{{4}}|[\u0900-\u097F]{{4}})|(?:(?<=^)|(?<=[+,;&(])|(?<=[+,;&(]\s))s\s?\+{_DASH}(?=etodolac)", re.I)       # "S(+) Etodolac", "S-(+)-Etodolac", "S+ Etodolac": this plus joins nothing
+_S_HINDI = _w("s [एइ]टोडोलैक")
+_COUNT_OF = _w(r"([0-9]{1,3})\s+(tablets?|capsules?)\s+of(?=\s+[a-z])")
+_FLAVOUR = r"(?:cardamom|caraway|cinnamon|clove|ginger)\s+oil"                                               # the ones that S.O. 3299(E) prints
+_FLAVOURED = _w(rf"\(\s*flavou?red\s+with\s+{_FLAVOUR}(?:(?:\s*[,&]\s*|\s+and\s+|\s+){_FLAVOUR})*\s*\)|flavou?red\s+with\s+{_FLAVOUR}(?:(?:\s*[,&]\s*|\s+and\s+|\s+){_FLAVOUR})*")
+_FLAVOUR = re.compile(_FLAVOUR, re.I)
 _FULL_STOP = re.compile(r"(?<=[a-z]{3})\.\s*$", re.I)
 # One of these stands in every line that the rules below change: any other line costs one quick look.
-_ORDER_SAYS = ("formulation", "preparation", "contain", "its ", "their ", "in any ", "dosage form", "as a drug", "systemic", "any route", "w/w", "v/v", "shall be", "parenteral", "penicillins", "flavored", "flavoured",
-               "skin", "eye", "gelatin", "inner ", "liquid", "organic", "oyster", "elemental", "serodiag", "dover", "metisazone", "cystein", "folate", "mthf", "(+)", "( +", "(+ ", "s+", "tablet of ", "tablets of ", "capsule of ", "capsules of ")
+_ORDER_SAYS = ("formulation", "preparation", "contain", "its ", "it's ", "their ", "ske ", "nke ", "सके ", "नके ", "in any ", "dosage form", "as a drug", "systemic", "any route", "w/w", "v/v", "shall be", "parenteral", "inject", "penicillins", "flavored", "flavoured",
+               "base", "skin", "eye", "gelatin", "inner ", "liquid", "organic", "oyster", "elemental", "serodiag", "dover", "metisazone", "cystein", "fol", "mthf", "(+)", "( +", "(+ ", "s+", "s +", "tablet of ", "tablets of ", "capsule of ", "capsules of ",
+               "combi", "kit of ", "kits of ")
+
+
+def packs_of(text):
+    """The packs of a line that counts them: "3 tablets of A + B & 2 tablets of C" is [(3, "tablet"), (2, "tablet")]."""
+    return [(int(m[1]), m[2].lower().rstrip("s")) for m in _COUNT_OF.finditer(text)]
+
+
+def _uncounted(text):
+    """ "1 tablet of A + 1 tablet of B" is one product, and the form stays. Any other line with several names may be a list of packs ("3 tablets of A + B and 2 capsules of C"): it is left as it is, so the names are asked."""
+    packs, plus = list(_COUNT_OF.finditer(text)), text.count("+")
+    listed = bool(plus) and bool(re.search(r"[;&]|,(?![0-9])|(?<![\w])(?:and|aur|और)(?![\w])", text, re.I))
+    if not packs or listed or len(packs) > 1 and not (plus == len(packs) - 1 and all(text[:m.start()].rstrip().endswith("+") for m in packs[1:])):
+        return text
+    same = len({form for _, form in packs_of(text)}) == 1
+    return _COUNT_OF.sub(r" \2 " if same else " ", text)
 
 
 def order_words(text):
     """The line without the words that an order prints around its drugs, and with its longer spellings in the short one. Every door reads a line through this: parse_query() and read() in search.py.
     The twin is orderWords() in app/engine.js."""
-    low = " ".join(text.lower().split())
+    text = _ONE_LETTER.sub(r"\1-", _SPACES.sub(" ", text))
+    low = text.lower().strip()
     if not (low.endswith(".") or any(w in low for w in _ORDER_SAYS)):
         return text
-    text = _S_FORM.sub("s ", _FULL_STOP.sub("", text))
-    counts = len(_COUNT_OF.findall(text))
-    if counts == 1 or counts and "+" in text:                    # "3 tablets of A + B & 2 tablets of C" is a pack that holds both; without a plus sign it may be a list
-        text = _COUNT_OF.sub(r" \1 " if counts == 1 else " ", text) + (" kit" if counts > 1 else "")
-    for rx, plain in _ORDER_WORDS:
+    text = _uncounted(_S_HINDI.sub("s-etodolac", _S_FORM.sub("s ", _FULL_STOP.sub("", text))))
+    alcohol = "alcohol" in low                                    # an order names some oils with alcohol. In any other product a flavour is no ingredient
+    text = _FLAVOURED.sub(lambda m: "with " + ", ".join(_FLAVOUR.findall(m[0])) if alcohol else " ", text)
+    (again, name), *others = _ORDER_WORDS
+    text = again.sub(name, text)
+    if _ANOTHER.search(text):                                     # "A and formulations containing B": not one product of both
+        return text
+    for rx, plain in others:
         text = rx.sub(plain, text)
     return text
+
+
+def kit_of(names, entries):
+    """The order that names exactly these drugs as one kit, or None."""
+    return next((e for e in entries if e["form"] == "kit" and e["match"] == "exact" and sorted(i["name"] for i in e["ingredients"]) == sorted(names)), None)
 
 
 # ---- ages ----------------------------------------------------------------------------------------------------------------
@@ -343,9 +385,9 @@ def patients(text):
 def parse_query(query, aliases):
     """Pull form, release, coat, age and species out of the words, and read what is left as ingredients with strengths."""
     q = dict(query) if isinstance(query, dict) else {"text": query}
-    text = _SIGN.sub(".", clean(q.get("text") or "")).translate(_DIGITS)
+    text = _SIGN.sub(".", clean(_SPACES.sub(" ", q.get("text") or ""))).translate(_DIGITS)
     out = {"number": None, "year": None, "form": q.get("form") or None, "release": q.get("release") or None, "coat": q.get("coat") or None,
-           "age": q.get("age"), "ages": q.get("ages"), "species": q.get("species") or None, "animal": q.get("animal") or None, "child": False, "ingredients": []}
+           "age": q.get("age"), "ages": q.get("ages"), "species": q.get("species") or None, "animal": q.get("animal") or None, "child": False, "kit": False, "ingredients": []}
     m = _NUMBER.search(text)
     if m:
         y = _YEAR.search(text, m.end())
@@ -360,7 +402,7 @@ def parse_query(query, aliases):
             text = text[:hit.start()] + " " + text[hit.end():]
         return hit
 
-    text, age, ages = read_age(patients(_PACK.sub(" ", order_words(text))))
+    text, age, ages = read_age(patients(_PACK.sub(" ", text if q.get("plain") else order_words(text))))              # plain: the caller has read the words of the order
     if age is not None:
         out["age"], out["ages"] = age, None
     elif ages and out["age"] is None:
@@ -400,7 +442,12 @@ def parse_query(query, aliases):
             named = name if not others else kind if all(_KIND.get(n) == kind for n in others) else None       # "eye drops, ear drops" are drops, "drops, tablets" are open
             out["form"] = named if out["form"] is None or (named and _KIND.get(named) == out["form"]) else out["form"]        # the words may say more than the field
             text = rx.sub(" ", text)                              # "injection, 10 ml vial": the same form said twice
+            if name != kind:                                      # "tablet A + tablet B dispersible"
+                text = next(r for n, r in _FORMS if n == kind).sub(" ", text)
             break
+    out["kit"] = out["form"] == "kit" or bool(_KIT.search(text))
+    text = _KIT.sub(" ", text)                                    # "A tablet + B tablet kit"
+    out["form"] = out["form"] or ("kit" if out["kit"] else None)
     take(_COATED)
     text = re.sub(r"[?!।]", " ", _FILL.sub(" ", _LABEL.sub(" ", text)))
     text = re.sub(r"\(\s*\)", " ", text)
@@ -628,11 +675,14 @@ _ITS_DAY = re.compile(r"^[\s.,:/()-]*(?:of|dated?|dt|दिनांक)?[\s.,:/
 
 
 def read_query(query, registry, known):
-    """parse_query(), but a number beside a medicine that this order does not name is left out: "paracetamol 500 mg tablet SO No. 4512" is a sales order."""
-    q = parse_query(query, registry["aliases"])
+    """parse_query(), but a number beside a medicine that this order does not name is left out: "paracetamol 500 mg tablet SO No. 4512" is a sales order.
+    The word "kit", or the counts that an order prints ("3 tablets of A + B & 2 tablets of C"), make the form a kit when an order names exactly this kit."""
+    q, ask = parse_query(query, registry["aliases"]), query if isinstance(query, dict) else {"text": query}
     if not q["number"]:
-        return q
-    ask = query if isinstance(query, dict) else {"text": query}
+        packs = packs_of(ask.get("text") or "")
+        one = q if q["kit"] else parse_query({**ask, "text": _COUNT_OF.sub(" ", ask["text"])}, registry["aliases"]) if len(packs) > 1 else None
+        order = one and not ask.get("form") and kit_of([i["name"] for i in one["ingredients"]], registry["entries"])
+        return {**one, "form": "kit"} if order and (q["kit"] or packs_of(order["text"]) == packs) else q
     text = _SIGN.sub(".", clean(ask["text"])).translate(_DIGITS)
     m = _NUMBER.search(text)
     rest = parse_query({**ask, "text": text[:m.start()] + " " + _ITS_DAY.sub(" ", text[m.end():])}, registry["aliases"])

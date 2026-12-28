@@ -4130,6 +4130,773 @@
     ]
    },
    "why": "A name we do not know stays one."
+  },
+  {
+   "id": "order-words-route-second-drug",
+   "query": "paracetamol by any route including oral + nimesulide 200 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29",
+    "ask": []
+   },
+   "why": "Only the words of the route go. A drug, an amount, an age or an animal behind them stays."
+  },
+  {
+   "id": "order-words-route-combination",
+   "query": "cefixime by any route including oral + azithromycin",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4422(E)|2018-09-07",
+    "ask": []
+   },
+   "why": "Only the words of the route go. A drug, an amount, an age or an animal behind them stays."
+  },
+  {
+   "id": "order-words-route-flupirtine",
+   "query": "Flupirtine 400 mg by any route including oral + Paracetamol 325 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3423(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "Only the words of the route go. A drug, an amount, an age or an animal behind them stays."
+  },
+  {
+   "id": "order-words-route-systemic",
+   "query": "Cefixime for systemic use by any route including oral with Azithromycin",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4422(E)|2018-09-07",
+    "ask": []
+   },
+   "why": "Only the words of the route go. A drug, an amount, an age or an animal behind them stays."
+  },
+  {
+   "id": "order-words-route-child",
+   "query": "nimesulide by any route including oral for a child of 8",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1",
+    "ask": []
+   },
+   "why": "Only the words of the route go. A drug, an amount, an age or an animal behind them stays."
+  },
+  {
+   "id": "order-words-route-below-12",
+   "query": "Nimesulide formulations by any route including oral for children below 12 years",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1",
+    "ask": []
+   },
+   "why": "Only the words of the route go. A drug, an amount, an age or an animal behind them stays."
+  },
+  {
+   "id": "order-words-route-cattle",
+   "query": "diclofenac by any route including oral for cattle",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 499(E)|2008-07-04",
+    "ask": []
+   },
+   "why": "Only the words of the route go. A drug, an amount, an age or an animal behind them stays."
+  },
+  {
+   "id": "order-words-route-injection-animal",
+   "query": "Diclofenac formulation by any route including injection for animal use",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 499(E)|2008-07-04",
+    "ask": []
+   },
+   "why": "Only the words of the route go. A drug, an amount, an age or an animal behind them stays."
+  },
+  {
+   "id": "order-words-route-strength",
+   "query": "nimesulide by any route including oral, 200 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29",
+    "ask": []
+   },
+   "why": "Only the words of the route go. A drug, an amount, an age or an animal behind them stays."
+  },
+  {
+   "id": "order-words-route-strength-2",
+   "query": "Nimesulide preparation by any route including oral 200 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29",
+    "ask": []
+   },
+   "why": "Only the words of the route go. A drug, an amount, an age or an animal behind them stays."
+  },
+  {
+   "id": "order-words-route-other-animal",
+   "query": "gatifloxacin by any route including oral for animal use",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ids_include": [
+     "G.S.R. 218(E)|2011-03-16#1"
+    ],
+    "none_apply": true
+   },
+   "why": "Only the words of the route go. A drug, an amount, an age or an animal behind them stays."
+  },
+  {
+   "id": "order-words-packs-comma",
+   "query": "10 tablets of paracetamol + tapentadol, 6 tablets of ambroxol + cetirizine",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ],
+    "message_lacks": "No ban found"
+   },
+   "why": "A list of counted packs is no kit. It must never say that no ban was found when one of the packs is a stopped product."
+  },
+  {
+   "id": "order-words-packs-vitamins",
+   "query": "10 tablets of cefixime + azithromycin, 10 tablets of vitamin c + zinc",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ],
+    "message_lacks": "No ban found"
+   },
+   "why": "A list of counted packs is no kit. It must never say that no ban was found when one of the packs is a stopped product."
+  },
+  {
+   "id": "order-words-packs-and",
+   "query": "3 tablets of Cefixime + Azithromycin and 2 capsules of Amoxicillin + Omeprazole",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ],
+    "message_lacks": "No ban found"
+   },
+   "why": "A list of counted packs is no kit. It must never say that no ban was found when one of the packs is a stopped product."
+  },
+  {
+   "id": "order-words-packs-ampersand",
+   "query": "10 tablets of Flupirtine 400 mg + Paracetamol 325 mg & 10 capsules of Omeprazole 20 mg + Domperidone 10 mg",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ],
+    "message_lacks": "No ban found"
+   },
+   "why": "A list of counted packs is no kit. It must never say that no ban was found when one of the packs is a stopped product."
+  },
+  {
+   "id": "order-words-packs-three",
+   "query": "10 tablets of Cefixime + Azithromycin & 5 capsules of Omeprazole & 3 tablets of Cetirizine",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ],
+    "message_lacks": "No ban found"
+   },
+   "why": "A list of counted packs is no kit. It must never say that no ban was found when one of the packs is a stopped product."
+  },
+  {
+   "id": "order-words-packs-one-more",
+   "query": "10 tablets of cefixime + azithromycin, 5 tablets of paracetamol",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ],
+    "message_lacks": "No ban found"
+   },
+   "why": "A list of counted packs is no kit. It must never say that no ban was found when one of the packs is a stopped product."
+  },
+  {
+   "id": "order-words-packs-maleate",
+   "query": "3 tablets of Flupirtine Maleate 400 mg + Paracetamol 325 mg and 2 tablets of Cetirizine 10 mg",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ],
+    "message_lacks": "No ban found"
+   },
+   "why": "A list of counted packs is no kit. It must never say that no ban was found when one of the packs is a stopped product."
+  },
+  {
+   "id": "order-words-twice-combination",
+   "query": "cefixime + azithromycin and formulations containing cefixime + azithromycin",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4422(E)|2018-09-07",
+    "ask": []
+   },
+   "why": "A name that the wording says twice counts once."
+  },
+  {
+   "id": "order-words-twice-three",
+   "query": "chlorpheniramine + codeine + menthol and formulations containing chlorpheniramine + codeine + menthol",
+   "expect": {
+    "result": "CONDITIONAL",
+    "first": "S.O. 2404(E)|2023-06-02",
+    "ask_include": [
+     "form"
+    ]
+   },
+   "why": "A name that the wording says twice counts once."
+  },
+  {
+   "id": "order-words-flavour-bracket-oil",
+   "query": "cefixime + azithromycin (flavoured with clove oil)",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4422(E)|2018-09-07",
+    "ask": []
+   },
+   "why": "A flavour in brackets is no ingredient. Only S.O. 3299(E) prints flavours."
+  },
+  {
+   "id": "order-words-flavour-mint",
+   "query": "nimesulide 200 mg tablet (flavoured with mint)",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29",
+    "ask": []
+   },
+   "why": "A flavour in brackets is no ingredient. Only S.O. 3299(E) prints flavours."
+  },
+  {
+   "id": "order-words-flavour-strawberry",
+   "query": "chloramphenicol (flavoured with strawberry) for cow",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 1158(E)|2025-03-12#1",
+    "ask": []
+   },
+   "why": "A flavour in brackets is no ingredient. Only S.O. 3299(E) prints flavours."
+  },
+  {
+   "id": "order-words-flavour-orange",
+   "query": "sodium citrate + citric acid + alcohol (flavoured with orange)",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3299(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "A flavour in brackets is no ingredient. Only S.O. 3299(E) prints flavours."
+  },
+  {
+   "id": "order-words-flavour-orange-oil",
+   "query": "nimesulide (flavoured with orange oil) 200 mg tablet for adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29",
+    "ask": []
+   },
+   "why": "A flavour in brackets is no ingredient. Only S.O. 3299(E) prints flavours."
+  },
+  {
+   "id": "order-words-flavour-mango-tablet",
+   "query": "Cefixime 200 mg + Azithromycin 250 mg (flavoured with mango) tablet",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4422(E)|2018-09-07",
+    "ask": []
+   },
+   "why": "A flavour in brackets is no ingredient. Only S.O. 3299(E) prints flavours."
+  },
+  {
+   "id": "order-words-flavour-mango-liquid",
+   "query": "Aceclofenac 50mg + Paracetamol 125mg (flavoured with mango) oral liquid",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3408(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "A flavour in brackets is no ingredient. Only S.O. 3299(E) prints flavours."
+  },
+  {
+   "id": "order-words-flavours-no-commas",
+   "query": "sodium citrate + citric acid monohydrate flavored with cardamom oil caraway oil cinnamon oil clove oil ginger oil + alcohol",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3299(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "The flavours of the order, printed without commas."
+  },
+  {
+   "id": "order-words-counts-tablet",
+   "query": "2 tablets of nimesulide 200 mg + 1 tablet of pantoprazole 40 mg for adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29",
+    "ask": []
+   },
+   "why": "The packs share a form, and the form stays."
+  },
+  {
+   "id": "order-words-counts-naproxen",
+   "query": "1 tablet of naproxen 500 mg + 1 tablet of pantoprazole 20 mg",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "S.O. 3267(E)|2024-08-12",
+    "ask": []
+   },
+   "why": "The packs share a form, and the form stays."
+  },
+  {
+   "id": "order-words-counts-flupirtine",
+   "query": "1 tablet of Flupirtine 400 mg + 1 tablet of Paracetamol 325 mg",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3423(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "The packs share a form, and the form stays."
+  },
+  {
+   "id": "order-words-counts-aceclofenac",
+   "query": "2 tablets of Aceclofenac 50 mg + 1 tablet of Paracetamol 125 mg",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3409(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "The packs share a form, and the form stays."
+  },
+  {
+   "id": "order-words-counts-form-twice",
+   "query": "2 tablets of cefixime tablets + 1 tablet of azithromycin tablets",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4422(E)|2018-09-07",
+    "ask": []
+   },
+   "why": "A word that nobody typed must not become part of a name."
+  },
+  {
+   "id": "order-words-counts-dispersible",
+   "query": "1 tablet of nimesulide 100 mg + 1 tablet of paracetamol 325 mg dispersible",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 2394(E)|2023-06-02",
+    "ask": []
+   },
+   "why": "A word that nobody typed must not become part of a name."
+  },
+  {
+   "id": "order-words-not-parenteral",
+   "query": "streptomycin + penicillin not for parenteral use",
+   "expect": {
+    "result": "CONDITIONAL",
+    "first": "G.S.R. 93(E)|1997-02-25#62",
+    "ask_include": [
+     "form"
+    ]
+   },
+   "why": "Not an injection says no form. An order for injections must not be named as the answer, so the form is asked."
+  },
+  {
+   "id": "order-words-non-parenteral",
+   "query": "streptomycin + penicillin non-parenteral",
+   "expect": {
+    "result": "CONDITIONAL",
+    "first": "G.S.R. 93(E)|1997-02-25#62",
+    "ask_include": [
+     "form"
+    ]
+   },
+   "why": "Not an injection says no form. An order for injections must not be named as the answer, so the form is asked."
+  },
+  {
+   "id": "order-words-not-injection",
+   "query": "streptomycin + penicillin not for injection",
+   "expect": {
+    "result": "CONDITIONAL",
+    "first": "G.S.R. 93(E)|1997-02-25#62",
+    "ask_include": [
+     "form"
+    ]
+   },
+   "why": "Not an injection says no form. An order for injections must not be named as the answer, so the form is asked."
+  },
+  {
+   "id": "order-words-non-parenteral-bracket",
+   "query": "Mefenamic Acid + Paracetamol (non parenteral)",
+   "expect": {
+    "result": "CONDITIONAL",
+    "first": "S.O. 3293(E)|2024-08-02",
+    "ask_include": [
+     "form"
+    ]
+   },
+   "why": "Not an injection says no form. An order for injections must not be named as the answer, so the form is asked."
+  },
+  {
+   "id": "order-words-not-parenteral-bracket",
+   "query": "Paracetamol + Mefenamic acid (not parenteral)",
+   "expect": {
+    "result": "CONDITIONAL",
+    "first": "S.O. 3293(E)|2024-08-02",
+    "ask_include": [
+     "form"
+    ]
+   },
+   "why": "Not an injection says no form. An order for injections must not be named as the answer, so the form is asked."
+  },
+  {
+   "id": "order-words-malaria-kit",
+   "query": "serodiagnostic kit for malaria",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 1352(E)|2018-03-23",
+    "ask": []
+   },
+   "why": "The order names the malaria antibody test."
+  },
+  {
+   "id": "order-words-malaria-test-kits",
+   "query": "Serodiagnostic test kits for malaria",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 1352(E)|2018-03-23",
+    "ask": []
+   },
+   "why": "The order names the malaria antibody test."
+  },
+  {
+   "id": "order-words-malaria-diagnosis",
+   "query": "serodiagnostic tests for diagnosis of malaria",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 1352(E)|2018-03-23",
+    "ask": []
+   },
+   "why": "The order names the malaria antibody test."
+  },
+  {
+   "id": "order-words-space-feff",
+   "query": "rofecoxib and its\ufeffsalts",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 810(E)|2004-12-13#77",
+    "ask": []
+   },
+   "why": "A sign that only one of the two languages takes for a space."
+  },
+  {
+   "id": "order-words-space-control",
+   "query": "cefixime\u001f and its\u0085salts + azithromycin",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4422(E)|2018-09-07",
+    "ask": []
+   },
+   "why": "A sign that only one of the two languages takes for a space."
+  },
+  {
+   "id": "order-words-dash-en",
+   "query": "Cefixime + N\u2013Acetyl\u2013L\u2013Cysteine",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3413(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "Word and PDF files print other dashes than the keyboard."
+  },
+  {
+   "id": "order-words-dash-en-clomiphene",
+   "query": "Clomiphene + N\u2013Acetyl\u2013L\u2013Cysteine",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3341(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "Word and PDF files print other dashes than the keyboard."
+  },
+  {
+   "id": "order-words-dash-em",
+   "query": "Terbutaline + N\u2014Acetyl\u2014L\u2014Cysteine + Guaifenesin",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4647(E)|2018-09-07",
+    "ask": []
+   },
+   "why": "Word and PDF files print other dashes than the keyboard."
+  },
+  {
+   "id": "order-words-dash-no-break",
+   "query": "Cefixime + N\u2011Acetyl\u2011L\u2011Cysteine",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3413(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "Word and PDF files print other dashes than the keyboard."
+  },
+  {
+   "id": "order-words-dash-no-break-s",
+   "query": "S\u2011(+)\u2011Etodolac + Paracetamol",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3284(E)|2024-08-12",
+    "ask": []
+   },
+   "why": "Word and PDF files print other dashes than the keyboard."
+  },
+  {
+   "id": "order-words-dash-no-break-mthf",
+   "query": "Escitalopram + L\u20115\u2011MTHF",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4456(E)|2018-09-07",
+    "ask": []
+   },
+   "why": "Word and PDF files print other dashes than the keyboard."
+  },
+  {
+   "id": "order-words-s-form-hindi",
+   "query": "S(+) एटोडोलैक 300 mg + पैरासिटामोल 325 mg",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3284(E)|2024-08-12",
+    "ask": []
+   },
+   "why": "The S form in Hindi letters."
+  },
+  {
+   "id": "order-words-s-form-half-hindi",
+   "query": "S(+) etodolac + पैरासिटामोल",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3284(E)|2024-08-12",
+    "ask": []
+   },
+   "why": "The S form in Hindi letters."
+  },
+  {
+   "id": "order-words-syrup-base",
+   "query": "Each 5 ml contains: Aceclofenac 50 mg, Paracetamol 125 mg, Flavoured syrup base q.s.",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3408(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "The usual last line of a syrup label."
+  },
+  {
+   "id": "order-words-syrupy-base",
+   "query": "Each 5 ml contains: Chlorpheniramine Maleate 4 mg, Codeine Phosphate IP 10 mg in flavoured syrupy base q.s.",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 2398(E)|2023-06-02",
+    "ask": []
+   },
+   "why": "The usual last line of a syrup label."
+  },
+  {
+   "id": "order-words-combipack",
+   "query": "Combipack of Serratiopeptidase + Diclofenac Potassium and Doxycycline tablets",
+   "expect": {
+    "result": "CONDITIONAL",
+    "first": "S.O. 4412(E)|2018-09-07",
+    "ask_include": [
+     "strength"
+    ]
+   },
+   "why": "Combipack is the word that packs print for a kit."
+  },
+  {
+   "id": "order-words-combi-pack-end",
+   "query": "Clomiphene Citrate tablets + Estradiol Valerate tablets combi pack",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3339(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "Combi pack is the word that packs print for a kit."
+  },
+  {
+   "id": "order-words-all-its",
+   "query": "Sibutramine and all its formulations",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#5",
+    "ask": []
+   },
+   "why": "The same as \"its formulations\"."
+  },
+  {
+   "id": "order-words-it-s",
+   "query": "Rosiglitazone and it's formulations for human use",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 910(E)|2010-11-12",
+    "ask": []
+   },
+   "why": "The same as \"its formulations\"."
+  },
+  {
+   "id": "order-words-uske",
+   "query": "nimesulide 200 mg tablet aur uske formulation",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29",
+    "ask": []
+   },
+   "why": "The same as \"its formulations\"."
+  },
+  {
+   "id": "order-words-iske-hindi",
+   "query": "सिबुट्रामिन और इसके योग",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#5",
+    "ask": []
+   },
+   "why": "The same as \"its formulations\"."
+  },
+  {
+   "id": "order-words-iske-hindi-animal",
+   "query": "निमेसुलाइड और इसके फॉर्मूलेशन पशुओं के लिए",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 5633(E)|2024-12-30",
+    "ask": []
+   },
+   "why": "The same as \"its formulations\"."
+  },
+  {
+   "id": "order-words-levomefolate",
+   "query": "levomefolate calcium + escitalopram",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4456(E)|2018-09-07",
+    "ask": []
+   },
+   "why": "Levomefolate calcium is the calcium salt of the substance that the order names."
+  },
+  {
+   "id": "order-words-levomefolic",
+   "query": "Escitalopram + Levomefolic acid",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4456(E)|2018-09-07",
+    "ask": []
+   },
+   "why": "Levomefolate calcium is the calcium salt of the substance that the order names."
+  },
+  {
+   "id": "order-words-methyltetrahydrofolic",
+   "query": "Escitalopram + 5-Methyltetrahydrofolic acid",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4456(E)|2018-09-07",
+    "ask": []
+   },
+   "why": "Levomefolate calcium is the calcium salt of the substance that the order names."
+  },
+  {
+   "id": "order-words-plus-after-s",
+   "query": "Zincovit S+Nimesulide 200 mg tablet",
+   "expect": {
+    "result": "NEED_MORE",
+    "message_has": [
+     "'Zincovit S'"
+    ],
+    "message_lacks": "No ban found"
+   },
+   "why": "This plus sign joins two names."
+  },
+  {
+   "id": "order-words-plus-after-tablet-s",
+   "query": "paracetamol 500 mg tablet/s+nimesulide 200 mg",
+   "expect": {
+    "result": "NEED_MORE",
+    "message_has": [
+     "'paracetamol /s'"
+    ],
+    "message_lacks": "No ban found"
+   },
+   "why": "This plus sign joins two names."
+  },
+  {
+   "id": "order-words-containing-another",
+   "query": "paracetamol and formulations containing nimesulide",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ],
+    "message_lacks": "No ban found"
+   },
+   "why": "Two drugs that the wording keeps apart are not one product. The check asks, it does not say that nothing was found."
+  },
+  {
+   "id": "order-words-eq-to-element",
+   "query": "calcium carbonate eq. to calcium 500 mg + vitamin d3",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ],
+    "message_lacks": "No ban found"
+   },
+   "why": "The salt of a mineral is a name of its own: the element does not take its place."
   }
  ]
 }

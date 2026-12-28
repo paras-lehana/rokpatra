@@ -1,6 +1,6 @@
 // Answers a question from the orders, by rules. Mirrors rokpatra/search.py, where the result is described; both must pass data/ask_cases.json.
 // No language model: a medicine goes to check(), a list comes from the registry, and everything else is the exact words of an order or no answer.
-import { ACTIVE, GROUP_NAMES, GROUP_WORDS, NUMBER as ORDER_NO, canonical, check, clean, distance, entryStatus, forChildren, formsSaid, knownNames, limitsOf, madeOn, namesVitamin, numberedIn, orderThen, orderWords, parseQuery, patients, plainUnits, readAge, respelt, signs, unitName, withoutDosePack, withoutPack } from '../../app/engine.js';
+import { ACTIVE, GROUP_NAMES, GROUP_WORDS, NUMBER as ORDER_NO, canonical, check, clean, distance, entryStatus, forChildren, formsSaid, knownNames, limitsOf, madeOn, namesVitamin, numberedIn, orderThen, orderWords, packsOf, parseQuery, patients, plainUnits, readAge, respelt, signs, unitName, withoutDosePack, withoutPack } from '../../app/engine.js';
 import { limits, whole } from '../../app/amounts.js';
 import { PRINTED } from '../../app/strings.js';
 import { standing } from '../orders/logic.js';
@@ -240,6 +240,7 @@ const SLOW = new Set([...RELEASE, 'sustained', 'extended', 'modified', 'controll
 const EATEN = new Set([...RELEASE, 'tablet', 'tablets']);                  // words that some printed names end in ("fluconazole tablet"), and that also say what the product is
 const JOINS = new Set(['&', '+', ',', '/', ';', 'and', 'aur', 'evam', 'plus', 'tatha', 'with', 'एवं', 'और', 'तथा']);
 const MARKS = new Set('+,;/&()[]:|=');
+const ASKS = new Set('is are the a in india kya hai hain है हैं क्या'.split(' '));
 const PIECES = new Set(['capsules', 'goli', 'goliya', 'goliyan', 'tablets', 'गोलियां', 'गोली']);
 const COUNTED = new Set([...PIECES, 'bottles', 'boxes', 'nos', 'packets', 'packs', 'pcs', 'pieces', 'sachets', 'strip', 'vials', 'day', 'days', 'din', 'mahine', 'month', 'months', 'old', 'saal', 'sal', 'strips', 'times', 'year', 'years', 'yr', 'yrs', 'दिन', 'महीने', 'वर्ष', 'साल']);
 const USUAL = new Set(['10', '12', '14', '15', '20', '28', '30']);         // tablets in a pack: "metformin 10 tablets" says how many, not how strong
@@ -296,8 +297,11 @@ function facts(registry) {
       if (!units.has(name)) { units.set(name, new Set()); printed.set(name, new Set()); }
       for (const s of [strength].flat()) if (s) { units.get(name).add(s.unit); if (s.unit === 'mg') printed.get(name).add(s.value); }
     }
-    // the names of a kit, and whether its order prints a form word for each
-    for (const e of registry.entries) if (e.form === 'kit' && e.match === 'exact') kits.set(nameKey(e.ingredients), (e.text.match(gi(FORM.source)) ?? []).length >= e.ingredients.length);
+    // the names of a kit: the kinds of form its order prints for each, and the packs it counts
+    for (const e of registry.entries) if (e.form === 'kit' && e.match === 'exact') {
+      const forms = e.text.match(gi(FORM.source)) ?? [];
+      kits.set(nameKey(e.ingredients), { forms: new Set(forms.length >= e.ingredients.length ? forms.map(kindSaid) : []), packs: packsOf(e.text) });
+    }
     kept.set(registry, { known, units, printed, twice, kits, sorted: [...known].sort(byText) });
   }
   return kept.get(registry);
@@ -328,13 +332,20 @@ function splitNames(text, known, aliases) {
   });
 }
 
+const kindSaid = word => /^(?:tab|goli|गोल|टै)/i.test(word) ? 'tablet' : /^(?:cap|कै)/i.test(word) ? 'capsule' : word.toLowerCase();
+/** readWords() for a line without the words that an order prints around its drugs. In a line that names no drug they are the question itself: "which parenterals are banned". */
+export function read(line, registry) {
+  const plain = orderWords(line), found = readWords(plain, registry, line);
+  return found.names.length || plain === line ? found : readWords(line, registry, line);
+}
 /** What a line says about one product. `unknown` is every word we have no meaning for: strange() takes the ordinary ones out, and what is left is said back.
  *  `joined` are those that stand next to a plus sign, a comma or an amount, so they belong to the product, and `pressed` those next to a plus sign.
  *  `alone` are ordinary words that stand where only a name can stand: "nice 100 mg tablet". `apart`: a bar stands between two of the names.
  *  A number without a unit is read as mg, and only when the orders give the strength of that medicine in mg. Two amounts for one name ("100/200 mg",
- *  "100 mg or 200 mg") are both kept, and an amount that finds no name takes the others out: the strength stays open. `kit`: the names, each with its own form word, are the kit of one order. */
-export function read(line, registry) {
-  const { known, units, printed, twice, kits } = facts(registry), { aliases } = registry, [ageless, age, ages] = readAge(patients(withoutBill(orderWords(line))));
+ *  "100 mg or 200 mg") are both kept, and an amount that finds no name takes the others out: the strength stays open. `kit`: the names are the kit of one order, and the line
+ *  calls them a kit, counts the packs like the order or writes only a form of that order behind each. `typed` is the line as it was written. */
+function readWords(line, registry, typed) {
+  const { known, units, printed, twice, kits } = facts(registry), { aliases } = registry, [ageless, age, ages] = readAge(patients(withoutBill(line)));
   const [heard, offers] = spoken(plainUnits(ageless), registry);
   let t = limits(splitNames(heard, known, aliases).replace(/(?<![\w/])w\/(?=\s)/gi, 'with')
     .replace(/\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:\/|per)\s*(?!5\s*ml)(?:\d+(?:\.\d+)?\s*)?ml\b|(?:\/|\bper)\s*5\s*ml\b/gi, ' '))      // a strength per ml cannot be compared
@@ -419,7 +430,7 @@ export function read(line, registry) {
   const loose = rest.filter(k => typeof k === 'number' && names.length && k > first && isNumber(k) && !COUNTED.has(at(k + 1)) && !isCount(k)).map(k => Number(bareAmount(low[k])));
   // An amount that belongs to nobody: none of the others is sure. "200 mg 10" is a count.
   if (!placed && ((names.length > 1 && packs.length) || loose.some(n => n >= 19 || unsaid))) for (const x of names) x.strength = null;
-  const q = parseQuery({ text: PLAIN.reduce((s, [rx, plain]) => s.replace(new RegExp(rx, 'gi'), plain), words.join(' ')), age, ages }, {});
+  const q = parseQuery({ text: PLAIN.reduce((s, [rx, plain]) => s.replace(new RegExp(rx, 'gi'), plain), words.join(' ')), age, ages, plain: true }, {});
   const core = x => x.replace(/^[-.%]+|[-.%]+$/g, ''), left = new Set(q.ingredients.flatMap(x => split(x.typed)).map(x => core(x.toLowerCase())));
   const spread = low[rest.find(k => names.length && typeof k === 'number' && k >= end && ['gel', 'soap'].includes(low[k]) && !JOINS.has(at(k + 1)))] ?? null;      // "vitamin E soap for back pain": not at the end, where check() takes it for the form
   let unknown = [];
@@ -443,8 +454,11 @@ export function read(line, registry) {
     unknown = [...unknown.filter(x => !split(heard.toLowerCase()).includes(x)), heard];
     joined.push(heard);
   }
-  const kit = q.form === 'kit' || (names.length > 1 && low.filter(isForm).length >= names.length) ? kits.get(nameKey(names)) : undefined;
-  return { names, unknown, joined, pressed, alone, apart, offers, kit: kit !== undefined, form: kit ? 'kit' : q.form ?? spread, release: q.release, coat: q.coat, age: q.age, ages: q.ages, species: q.species, animal: q.animal, child: q.child };
+  const order = kits.get(nameKey(names)), forms = low.filter(isForm).map(kindSaid), saidKit = q.kit || Boolean(order?.packs && packsOf(typed) === order.packs);
+  const each = order && forms.length >= names.length && forms.every(f => order.forms.size ? order.forms.has(f) : ['tablet', 'capsule'].includes(f))      // a number of strips or a dose beside a name: these are packs of their own
+    && rest.every(k => typeof k === 'string' || [MARKS, JOINS, ASKS].some(s => s.has(low[k])) || isForm(low[k]) || BANNED.exec(low[k])?.[0] === low[k]);
+  const kit = Boolean(order && (saidKit || each));
+  return { names, unknown, joined, pressed, alone, apart, offers, kit, form: kit && (saidKit || order.forms.size) ? 'kit' : q.form ?? spread, release: q.release, coat: q.coat, age: q.age, ages: q.ages, species: q.species, animal: q.animal, child: q.child };
 }
 
 /** Up to three names we know that are close to this word. */

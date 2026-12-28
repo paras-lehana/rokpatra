@@ -3161,6 +3161,289 @@
     ]
    },
    "why": "The words of an order around the drug. A limit in them keeps its meaning."
+  },
+  {
+   "id": "order-words-route-second-drug",
+   "text": "paracetamol by any route including oral + nimesulide 200 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 6091(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Only the words of the route go. A drug, an amount, an age or an animal behind them stays."
+  },
+  {
+   "id": "order-words-route-flupirtine",
+   "text": "Flupirtine 400 mg by any route including oral + Paracetamol 325 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3423(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Only the words of the route go. A drug, an amount, an age or an animal behind them stays."
+  },
+  {
+   "id": "order-words-route-child",
+   "text": "nimesulide by any route including oral for a child of 8",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 82(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Only the words of the route go. A drug, an amount, an age or an animal behind them stays."
+  },
+  {
+   "id": "order-words-route-cattle",
+   "text": "diclofenac by any route including oral for cattle",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 499(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Only the words of the route go. A drug, an amount, an age or an animal behind them stays."
+  },
+  {
+   "id": "order-words-packs-comma",
+   "text": "10 tablets of paracetamol + tapentadol, 6 tablets of ambroxol + cetirizine",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 4405(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A list of counted packs is no kit. It must never say that no ban was found when one of the packs is a stopped product."
+  },
+  {
+   "id": "order-words-packs-and",
+   "text": "3 tablets of Cefixime + Azithromycin and 2 capsules of Amoxicillin + Omeprazole",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 4422(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A list of counted packs is no kit. It must never say that no ban was found when one of the packs is a stopped product."
+  },
+  {
+   "id": "order-words-twice-combination",
+   "text": "cefixime + azithromycin and formulations containing cefixime + azithromycin",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 4422(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "A name that the wording says twice counts once."
+  },
+  {
+   "id": "order-words-twice-three",
+   "text": "chlorpheniramine + codeine + menthol and formulations containing chlorpheniramine + codeine + menthol",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 2404(E)"
+    ]
+   },
+   "why": "A name that the wording says twice counts once."
+  },
+  {
+   "id": "order-words-flavours-no-commas",
+   "text": "sodium citrate + citric acid monohydrate flavored with cardamom oil caraway oil cinnamon oil clove oil ginger oil + alcohol",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3299(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "The flavours of the order, printed without commas."
+  },
+  {
+   "id": "order-words-counts-tablet",
+   "text": "2 tablets of nimesulide 200 mg + 1 tablet of pantoprazole 40 mg for adult",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 6091(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "The packs share a form, and the form stays."
+  },
+  {
+   "id": "order-words-counts-flupirtine",
+   "text": "1 tablet of Flupirtine 400 mg + 1 tablet of Paracetamol 325 mg",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3423(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "The packs share a form, and the form stays."
+  },
+  {
+   "id": "order-words-not-parenteral",
+   "text": "streptomycin + penicillin not for parenteral use",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "G.S.R. 93(E)"
+    ]
+   },
+   "why": "Not an injection says no form. An order for injections must not be named as the answer, so the form is asked."
+  },
+  {
+   "id": "order-words-non-parenteral-bracket",
+   "text": "Mefenamic Acid + Paracetamol (non parenteral)",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 3293(E)"
+    ]
+   },
+   "why": "Not an injection says no form. An order for injections must not be named as the answer, so the form is asked."
+  },
+  {
+   "id": "order-words-malaria-kit",
+   "text": "serodiagnostic kit for malaria",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 1352(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "The order names the malaria antibody test."
+  },
+  {
+   "id": "order-words-dash-en",
+   "text": "Cefixime + N\u2013Acetyl\u2013L\u2013Cysteine",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3413(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Word and PDF files print other dashes than the keyboard."
+  },
+  {
+   "id": "order-words-dash-no-break-mthf",
+   "text": "Escitalopram + L\u20115\u2011MTHF",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 4456(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Word and PDF files print other dashes than the keyboard."
+  },
+  {
+   "id": "order-words-s-form-hindi",
+   "text": "S(+) एटोडोलैक 300 mg + पैरासिटामोल 325 mg",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3284(E)",
+     "प्रतिबंधित"
+    ]
+   },
+   "why": "The S form in Hindi letters."
+  },
+  {
+   "id": "order-words-syrup-base",
+   "text": "Each 5 ml contains: Aceclofenac 50 mg, Paracetamol 125 mg, Flavoured syrup base q.s.",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3408(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "The usual last line of a syrup label."
+  },
+  {
+   "id": "order-words-combi-pack-end",
+   "text": "Clomiphene Citrate tablets + Estradiol Valerate tablets combi pack",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 3339(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Combi pack is the word that packs print for a kit."
+  },
+  {
+   "id": "order-words-uske",
+   "text": "nimesulide 200 mg tablet aur uske formulation",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 6091(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "The same as \"its formulations\"."
+  },
+  {
+   "id": "order-words-iske-hindi",
+   "text": "सिबुट्रामिन और इसके योग",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 82(E)",
+     "प्रतिबंधित"
+    ]
+   },
+   "why": "The same as \"its formulations\"."
+  },
+  {
+   "id": "order-words-levomefolate",
+   "text": "levomefolate calcium + escitalopram",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 4456(E)",
+     "PROHIBITED"
+    ]
+   },
+   "why": "Levomefolate calcium is the calcium salt of the substance that the order names."
+  },
+  {
+   "id": "order-words-kit-syrups",
+   "text": "fluconazole syrup, azithromycin syrup, ornidazole syrup",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "3 products"
+    ]
+   },
+   "why": "Only the forms that the order prints, with no count beside each name, are its kit."
+  },
+  {
+   "id": "order-words-kit-strips",
+   "text": "Fluconazole 150 mg tablet 10 strips, Azithromycin 500 mg tablet 5 strips, Ornidazole 500 mg tablet 3 strips",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "3 products"
+    ]
+   },
+   "why": "Only the forms that the order prints, with no count beside each name, are its kit."
   }
  ]
 }
