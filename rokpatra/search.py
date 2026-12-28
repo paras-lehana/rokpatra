@@ -20,7 +20,7 @@ import unicodedata
 from datetime import date, timedelta
 
 from .drugs import canonical, clean, unit_name
-from .lookup import (ACTIVE, GROUP_NAMES, _DOSE_PACK, _PACK, _UNITS, _forms_said, _known, check, distance, entry_status, for_children, limits, limits_of, made_on, order_then, parse_query,
+from .lookup import (ACTIVE, GROUP_NAMES, _DOSE_PACK, _GROUP_WORDS, _PACK, _UNITS, _forms_said, _known, check, distance, entry_status, for_children, limits, limits_of, made_on, order_then, parse_query,
                      read_age, respelt, whole)
 from .spoken import find_names
 
@@ -151,7 +151,58 @@ wapasi lautana lautaya aata aati jata jati jaata jaati stockme gayab chalta chal
 जल्दी होगा होगी होंगे होना होने लगता लगती लगे चल चलेगा चलेगी चलता चलती जाना जाए जाएगी जाएगा जाती जाता पता मालूम पूछना बताना बताया कहा कहते बोला सुना ठीक सही गलत अच्छा अच्छी बहुत ज्यादा कम थोड़ा थोड़ी अगर लेकिन मगर क्योंकि इसलिए
 ताकि फिर दोबारा वैसे ऐसे ऐसी जैसे यहां वहां जब तब अब जिस जिसमें जिसे जिसका उसे इसे इन उन इनका उनका किसी किसको किसका किसके एक दो तीन चार पांच छह सात आठ नौ दस सुबह शाम रात रोज बार घंटे हफ्ते सप्ताह बिल बिना तरह तारीख नंबर संख्या
 कंपनी ब्रांड डिब्बा डिब्बे पत्ता पत्ते पैक पैकेट बोतल शीशी ट्यूब पिताजी माताजी दादी दादा नानी नाना चाचा चाची भैया बहन दोस्त पड़ोसी परिवार सरकारी विभाग मंत्रालय अधिसूचना जारी लागू अनुमति इजाजत छूट बनाना बनाने बनी बनती इस्तेमाल
-उपयोग प्रयोग खरीद खरीदी खरीदा खरीदना खरीदने बिकती बिकता बिकने दवाखाना केमिस्ट फार्मासिस्ट
+उपयोग प्रयोग खरीद खरीदी खरीदा खरीदना खरीदने बिकती बिकता बिकने दवाखाना केमिस्ट फार्मासिस्ट gave took run runs holding lying lie lies lay finding lost seized seize seizure raid raided caught arrest arrested cancelled canceled cancel
+cancellation licences licenses licensed crime criminal offence offense countries abroad foreign overseas neighbouring global worldwide usa uk uae america american europe european china japan germany france canada australia
+pakistan bangladesh nepal bhutan lanka singapore malaysia gulf dubai africa mumbai bombay kolkata calcutta bangalore bengaluru hyderabad pune ahmedabad surat jaipur lucknow kanpur nagpur indore bhopal patna ranchi chandigarh
+gurgaon gurugram noida ghaziabad faridabad agra varanasi meerut ludhiana amritsar srinagar jammu dehradun shimla guwahati bhubaneswar cuttack raipur kochi cochin trivandrum thiruvananthapuram coimbatore madurai mysore mysuru vizag
+visakhapatnam vijayawada vadodara rajkot nashik aurangabad thane goa jodhpur kota udaipur gwalior jabalpur allahabad prayagraj rajasthan gujarat maharashtra kerala tamil nadu telangana andhra pradesh odisha orissa bengal bihar
+jharkhand assam punjab haryana uttarakhand himachal kashmir ladakh sikkim tripura manipur meghalaya mizoram nagaland arunachal chhattisgarh madhya uttar puducherry north south east west northern southern eastern western cipla
+lupin alkem mankind torrent zydus cadila abbott glenmark intas macleods ranbaxy pfizer sanofi novartis gsk biocon wockhardt ipca ajanta lady ladies gentleman gentlemen teenager teenagers teens boyfriend girlfriend spouse mum mom
+dad papa mummy daddy parents parent niece nephew cousin colleague teacher student students driver worker workers farmer farmers villager villagers tourist traveller farm farms farming feed feeding shrimp shrimps aquaculture
+milking dairy hatchery kennel shelter zoo sahab saheb sahib sahiba karu karun karoon paas bachhi bachhe bachcha likh likhe likhna kaisa kaisi kahin wahi yahi yehi voh unka unki unke inka inki inke mujhko tumhare tumhara tera teri
+kehna kehta kehti sunna suna dekha dekho dekhna samajh samjhao jawab prashn chinta khatra khatarnak nuksan kanooni gairkanooni niyamon desh videsh rajya zila tehsil लिख लिखना गैरकानूनी कानूनी देश विदेश बछड़े बछड़ा चिकित्सक मना
+मनाही स्ट्रिप स्ट्रिप्स दुकानदार लाइसेंस जब्त छापा अपराध जानना मुंबई कोलकाता चेन्नई जयपुर लखनऊ पटना राजस्थान गुजरात महाराष्ट्र बिहार पंजाब हरियाणा उत्तर मध्य प्रदेश बंगाल केरल able across added advice afraid ahead alive almost
+always among amongst amount angry announce announced announcement annual anyone anybody apart appear appears approach argue around arrive arrived article articles attention authorities authorised authorized avoid avoided aware
+away awaiting basis became become becomes behind belong belongs beside besides best beware beyond bit bodies book books bottom budget build busy calendar call called calling calls cannot careful carefully catch caused causes
+causing chance chances channel cheaper child chose circular circulars citizen citizens civil claim claims closely collect collected comment comments commission committee community compare compared comparison complain complaint
+complaints complete completed completely concern concerned consider considered consult consulted consumer consumers contact context contrary controversy copies copy count course create created credit current cut damage data
+database dealer dealers dealing deals dear death deaths debate decide decided decision decisions decline deep defect defective defence delay delayed demand demanded depend depends describe described description desk despite
+destination develop developed die died difference differences difficult difficulty direct direction directions directly director discuss discussed discussion display distant doc docs document documents domestic doubt doubts dozen
+draft due duplicate duration during duty early earn economy edition editor effective effects effort efforts elderly electronic eligible email emails emergency employee employees enforce enforced enforcement enforcing enough
+enquire enquiry ensure enter entered equal error errors especially establish even event events eventually everybody everyone evidence exam examine example examples except exception exceptions existing expect expected expert
+experts explain explained explanation express extra face facing fact facts factual fail failed fair fairly faith fake famous far fault favour favourite fear feature federal feedback fees fifth fight file filed files fill filled
+final finally finance financial finish finished fired firmly fit fix follow followed following follows forbidden forget forgot forward fourth fraud freely frequent frequently front fully function funds further future game gazettes
+gazetted genuine glad globally governments grade grant granted great greater ground group groups grow growing guess guideline guidelines guilty hall handle handling happy hardly head heading herself himself history hope hopefully
+hoping hot hotel household huge hundred idea ideas identify ignore illegally imagine impact impose imposed improve inform informed initially inside instead institute instruction instructions intend intended interest interested
+internal internet introduce introduced investigate investigation involve involved item items itself join journal journalist justice key kinds knowing knowledge known lab labour lack language largest late latter laws lawful
+lawfully lawyer lead leader leading learn learned learnt least leave leaving led legally legislation letter letters liability liable line lines link links listed listing literature live lives load loan local locally location
+locked logo longer lose loss lot lots loud love lower lucky machine magazine mail major majority maker makers makes making manage manager manner mass master material meaning meant measure measures mechanism media meet meeting
+member members memo mental mentioning message messages method methods middle mind minor misuse misused mode model modern module moment money monitor mostly motive move moved movement multiple myself namely nation national
+nationwide native natural nature necessary negative network nevertheless newly news newspaper newspapers next nice nobody none note noted notes nothing noticed notices notified notify obey object objection objections obligation
+observe obtain obtained obvious obviously occur occurred offer offered offers offices officials often ongoing onward operate operating opinion opinions opportunity oppose opposite option options ordered ordering ordinary
+organisation organization original originally others otherwise ought ourselves outside outstanding overall owing own owned paid paper papers paragraph pardon partial partially parties partly partner party passenger path pay paying
+payment pending percent perhaps permanent permanently personal personally persons petition petitions phone photo photos physical physicians picture pictures planned planning plans play pleased plenty point pointed points policy
+political poor popular portal portion positive possess possession possibility post posted posting poster potential powers practice practices practitioner practitioners precise prefer preferred prepare prepared presence presented
+press presume pretty prevent prevented previous previously primary principal printing prior priority prison privately probable probably procedure proceed proceedings process processed processing produce produced producer producers
+producing production professional professor profit program programme progress project promise promised promote prompt proof protect protected protection prove proved proven provide provided provider provides providing provision
+provisions publication publish published pull punish punished purpose purposes push qualified quality quarter quoted raise raised range rare rarely rate rates rather reach reached reaction reactions reader reading ready real
+reasonable reduce reduced refer reference referred refers reform refuse refused regard regards region register registered registration registry regret regulate regulated regulation regulations regulator regulators regulatory
+reject rejected released relevant reliable reliance relied rely remain remains remark remarks remember remind reminder removal rename reopen repeat repeated replace replacement replied replies report reported reportedly reporting
+reports represent representative representatives request requested requests require required requirement requirements requires research researcher reserve resident residents resolve resource resources respect respective respond
+response responsible responsibility result resulted results resume resumed reveal revealed reverse review reviewed reviews revise revised revision right rights risk risks risky role room rough round route row ruled ruling rumour
+rumor rumours rumors rural satisfied satisfy save saved saying schedule scheduled schedules scheme school science scientific scientist scope screen search searched searching seat secret sections sector secure security seem seemed
+seems seldom self senior sense sentence serial series serve service services session sets setting settle settled share shared sharing sheet shift ship shipment shipped shipping shut side sign signature signed similarly simple
+simply site sites sixth size skip slip slow slowly social society sole solely solution solve sort sorts source sources space speak speaking spell spelling spend spent spite split spoke spoken spread square stage stand standard
+standards standing stands statement statements station statutory stay step steps stick stopping story strange stranger strict strictly strike string structure struck study style subject subjected submission submit submitted
+subsequent subsequently substance substances succeed success successful sudden suddenly suffer suffering sufficient suitable sum summary super supervision support supported supporting suppose supposed surely surprise surprised
+suspect suspected suspicious switch system systems talk talked talking target task tax teach team technical telephone telling tells temporary temporarily tend term terms test tested testing themselves thinks thorough thoroughly
+thousand thousands threat throughout throw thrown thus ticket tie tied tight tiny title told tool tools topic topics totally touch toward towards trace track trade trader traders trading tradition traditional traffic training
+transfer transferred transit translate translation transport travel travelling tribunal tried trouble truck trust truth try trying turn turned typical typically ultimately unable uncertain unclear undergo underneath understand
+understanding understood undertake unfortunately unhappy uniform union unique united university unknown unlawful unless unlike unlikely unsafe unsure unusual updates upload upon upper urban usage useful useless users usual usually
+vague value variety various vehicle vendor vendors verdict verification version versions victim victims video view views violate violated violation violations virtual visit visited visiting voice voluntary vote wait waited waiting
+walk wanting warn warned waste watch watched weekend welcome well whatever whatsapp whenever wherever whichever whoever wholly wide widely willing window wish wished withdraw withdrawal witness woman women wonder wondering worded
+wording workplace worried worry worse worst worth wrote yard yeah young younger yours yourself dosage dosing as ab du sun amazon flipkart excipient excipients titanium dioxide talc sunset tartrazine erythrosine ponceau lake
+temperature celsius moisture light
 """).split())
 CLASSES = {"vaccine", "vaccines", "antibiotic", "antibiotics", "steroid", "steroids", "टीका", "टीके"}      # ordinary in a question, an ingredient we cannot name when it is joined to one
 RELEASE = {"sr", "er", "xr", "cr", "pr"}
@@ -171,7 +222,8 @@ _ABOVE = re.compile(rf"(?:{_B}(?:above|over|exceeding|(?:more|greater|higher)\s+
 _BELOW = re.compile(rf"(?:{_B}(?:below|under|(?:less|lower)\s+than)\s+|<\s*){_BARE}{_NOT_MG}|(?<![\w.,/-]){_BARE}\s+(?:(?:से|के|se|ke)\s+)?(?:कम|नीचे|kam|ni+che|neeche){_E}", _RX)
 # What stands on a bill beside the product: the number of the batch, "Schedule H1", "45 M" for a man of 45.
 _BILL = re.compile(_B + r"(?:(?:batch|lot|bill|invoice|hsn|b)\.?\s?(?:no\.?|number|code|#)|batch|lot|hsn)\s*[:#.-]?\s*(?=[a-z/-]*[0-9])[a-z0-9/-]+" + _E + "|" + _B + r"sch(?:edule|\.)?\s+[a-z][0-9]?" + _E + "|"
-                   r"(?<![\w./-])(?:[0-9]{1,3}\s?/?\s?[mf]|[mf]\s?/\s?[0-9]{1,3})(?![\w/-])", _RX)
+                   r"(?<![\w./-])(?:[0-9]{1,3}\s?/?\s?[mf]|[mf]\s?/\s?[0-9]{1,3})(?![\w/-])|"
+                   r"(?:(?:below|under|above|exceeding|at)\s+)?(?<![\w.])[0-9]{1,2}\s?(?:[°º]|deg(?:rees?)?\.?)\s?c(?![a-z])|(?:below|under|exceeding)\s+[0-9]{1,2}\s?c(?![a-z])", _RX)
 
 # Words in a question -> the word the orders use.
 GLOSS = dict(p.split("=") for p in """लेबल=label चेतावनी=warning chetavani=warning विज्ञापन=advertisement vigyapan=advertisement आयात=import aayat=import ayat=import निर्यात=export niryat=export अस्पताल=hospital
@@ -271,6 +323,8 @@ def read(text, registry):
             name, beside = canonical(phrase, aliases), at(i - 1) in JOINS or at(i + n) in JOINS
             if n == 1 and beside and name not in known:
                 name = respelt(name, aliases, known)
+            if name not in known and {at(i - 1), at(i + n)} & {"+", "&", "with", "plus"}:             # "pain killer + diazepam" names a group; "which pain killer is banned" does not
+                name = next((g for g, rx in _GROUP_WORDS if rx.fullmatch(phrase)), name)
             if name in known and (len(phrase) > 3 or tokens[i].isupper() or beside or is_number(i + n)):      # "nac" and "cpm" are names beside another one or an amount
                 hit = (n, name, phrase)
                 break

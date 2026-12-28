@@ -627,7 +627,7 @@ function asMatch(e, fits, ask, onDate, whyNot = [], decide = null, misses = [], 
 /* ---------- orders that name only groups of drugs ("vitamins with analgesics") ---------- */
 // Members are ours, not the order's, so a hit is never a verdict: the answer is always that a pharmacist has to decide.
 // The words for a group, when they are typed in place of a name. They find the orders about the group and never a product.
-const GROUP_WORDS = Object.entries({
+export const GROUP_WORDS = Object.entries({
   'vitamin': '(?:multi)?vitamins?|विटामिन',
   'analgesic': 'analgesics?|anti[\\s\\-]?inflammator(?:y|ies)|nsaids?|pain\\s?killers?|antipyretics?',
   'sedative': 'sedatives?|tranquilli[sz]ers?|hypnotics?|anxiolytics?',
