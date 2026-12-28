@@ -241,9 +241,9 @@ test('the sample shows every group and carries the lines it promises', () => {
   assert.ok(lines.every(x => /^Sample/.test(x.line.product)));
 });
 
-test('the number in the red sign counts what is stopped today, not every line in the group', () => {
+test('the red sign, the print button and the group hold the same number: what is stopped today', () => {
   const lines = paste(SAMPLE), group = lines.filter(x => groupOf(x) === 'stop');
-  assert.equal(stopsNow(lines), 8); assert.equal(group.length, 9, 'one line of the sample was stopped on its bill date only');
+  assert.equal(stopsNow(lines), 8); assert.equal(group.length, 8, 'the group holds what the red sign counts'); assert.equal(lines.filter(x => groupOf(x) === 'then').length, 1, 'one line of the sample was stopped on its bill date only');
   assert.equal(stopsNow(group), 8, 'nothing outside the group is stopped today');
   const page = readFileSync(new URL('../../work/stock/stock.js', import.meta.url), 'utf8');
   assert.match(page, /\bn = stopsNow\(answers\)/, 'the sign and the words beside it take one number from here');

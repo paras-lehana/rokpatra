@@ -238,7 +238,7 @@ function drawTop(landed = false) {
     <details class="panel read" id="read"><summary>${te('mapTitle')}</summary>${columnsHtml(false)}</details>`;
   drawGroups(c);
 }
-const ICONS = { stop: 'prohibited', cond: 'restricted', ask: 'depends', near: 'similar', person: 'person', lifted: 'allowed_again', outside: 'not_found', unread: 'unread', none: 'not_found' };
+const ICONS = { stop: 'prohibited', then: 'prohibited', cond: 'restricted', ask: 'depends', near: 'similar', person: 'person', lifted: 'allowed_again', outside: 'not_found', unread: 'unread', none: 'not_found' };
 function drawGroups(c = counts()) {
   const button = (g, n, icon = '', tone = '') => `<button type="button" class="grp ${tone}" data-group="${g}" aria-pressed="${view.group === g}">${icon}<span>${te(g === 'all' || g === 'changed' ? g : 'g_' + g)}</span><b class="num">${num(n)}</b></button>`;
   $('#groups').innerHTML = button('all', list.lines.length) + GROUPS.filter(g => c[g] || view.group === g).map(g => button(g, c[g], STATUS[ICONS[g]].icon, STATUS[ICONS[g]].tone)).join('') + (c.changed ? button('changed', c.changed) : '');
@@ -265,7 +265,7 @@ function drawList() {
   $('#list').innerHTML = view.sections.map(([g, ids]) => {
     const limit = view.limit[g] ?? (single || g === 'stop' ? PAGE : 10), rest = ids.length - limit;
     const bulk = g === 'ask' && !list.opts.species ? ids.filter(i => list.lines[i].query.species == null && list.answers[i].a.ask?.includes('species')).length : 0;
-    return `<section class="group"><header class="group-h"><h2>${te('g_' + g)} <span class="num">${num(ids.length)}</span></h2>${['none', 'lifted', 'outside', 'unread'].includes(g) ? `<p>${te('n_' + g, { date: covers })}</p>` : ''}</header>
+    return `<section class="group"><header class="group-h"><h2>${te('g_' + g)} <span class="num">${num(ids.length)}</span></h2>${['then', 'none', 'lifted', 'outside', 'unread'].includes(g) ? `<p>${te('n_' + g, { date: covers })}</p>` : ''}</header>
       ${bulk > 1 ? `<div class="bulk"><p>${te('bulk', { n: num(bulk) })}</p><div class="chips"><button type="button" class="chip" data-all="human">${te('allHuman')}</button><button type="button" class="chip" data-all="animal">${te('allAnimal')}</button></div></div>` : ''}
       <ol class="lines">${ids.slice(0, limit).map(rowHtml).join('')}</ol>${rest > 0 ? `<button type="button" class="btn wide" data-more="${g}">${te('more', { n: num(Math.min(rest, 100)) })}</button>` : ''}</section>`;
   }).join('') || `<div class="empty panel"><p>${te('noHit', { q: view.find.trim() })}</p></div>`;

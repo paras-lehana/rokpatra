@@ -43,7 +43,7 @@ Run at 390x844 and 1366x768.
 21. Chloramphenicol, for an animal -> asks if the animal gives food. Yes -> prohibited, S.O. 1158(E).
 22. "TB test kit" -> both G.S.R. 432(E) (section 26A) and G.S.R. 433(E) (import only), and a person has to decide.
 23. A copy made by `scripts/build_web.py`, on a host that knows nothing of the project -> every page opens in English and Hindi with no 404 line and no error in the console.
-24. Stock room, sample list -> the number in the red sign, on the print button and of rows on the printed stop-sale sheet is the same (8). The group "Stop sale" may hold one more: a line that was stopped on its bill day only.
+24. Stock room, sample list -> the number in the red sign, on the print button and of rows on the printed stop-sale sheet and in the group "Stop sale" is the same (8). One line that was stopped on its bill day only has its own group, "Stopped on the bill date".
 25. Poster -> "This sheet shows the {n} newest orders.", no total. "For children" and the question "which orders are for children" name the same orders.
 26. Answer card in Hindi -> every step of the history is a Hindi sentence, order and case numbers as printed.
 27. Ask room: "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg on 1 May 2016" -> starts with "On 1 May 2016:" and names S.O. 807(E); the last column is headed with that day, not "Today". The same as a text message. With "mfg 05/2016 exp 04/2018" in it instead -> today's answer: dates printed on a pack are not the day that is asked about.

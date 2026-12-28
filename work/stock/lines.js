@@ -7,7 +7,7 @@ import { excelDay } from '../lib/table_file.js';
 
 export const ROLES = ['text', 'product', 'strength', 'form', 'batch', 'qty', 'bill', 'date', 'age', 'species', 'supplier'];
 /** Groups of the result, worst first. "outside": orders name the medicine, but their conditions do not fit the line. */
-export const GROUPS = ['stop', 'cond', 'ask', 'near', 'person', 'lifted', 'outside', 'unread', 'none'];
+export const GROUPS = ['stop', 'then', 'cond', 'ask', 'near', 'person', 'lifted', 'outside', 'unread', 'none'];
 const GROUP_OF = { prohibited: 'stop', suspended: 'stop', restricted: 'cond', depends: 'ask', similar: 'near', person: 'person', unknown: 'person',
   allowed_again: 'lifted', stayed: 'lifted', outside: 'outside', unread: 'unread', not_found: 'none' };
 export const isStop = a => a?.key === 'prohibited' || a?.key === 'suspended';
@@ -257,9 +257,9 @@ function short(r, q, byId, on) {
     forms: open.filter(m => m.ask.includes('form')).map(m => m.form), misses: r.matches[0]?.misses ?? [], decide: r.matches[0]?.decide ?? null,
   };
 }
-/** Stopped today or on the bill date: both need a person to act, so neither may hide in another group. */
-export const groupOf = ({ a, now }) => isStop(a) || isStop(now) ? 'stop' : a.group;
-/** The lines to take off the shelf now. A line stopped on its bill date only is in the group as well, but nobody has to act on it today. */
+/** Stopped today comes first. A line stopped on its bill date only has a group of its own: a person has to look at that bill, and the shelf is not touched. */
+export const groupOf = ({ a, now }) => isStop(now) ? 'stop' : isStop(a) ? 'then' : a.group;
+/** The lines to take off the shelf now: the number in the red sign, on the print button and of the group "Stop sale". */
 export const stopsNow = answers => answers.filter(x => isStop(x.now)).length;
 export const differs = ({ a, now }) => a !== now && a.key !== now.key;
 
