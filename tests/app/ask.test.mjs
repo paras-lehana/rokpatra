@@ -6,13 +6,13 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { check } from '../../app/engine.js';
-import { ask, language } from '../../work/lib/ask.js';
+import { WORDS_OF, ask, language } from '../../work/lib/ask.js';
 import { reply, measure } from '../../work/lib/message.js';
 import { WORDS, QUESTIONS, MESSAGES } from '../../work/ask/words.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url)), json = file => JSON.parse(readFileSync(root + file, 'utf8'));
 const reg = json('app/registry.json'), pages = json('work/ask/passages.json');
-const questions = json('data/ask_cases.json').cases, messages = json('data/message_cases.json').cases;
+const { cases: questions, everyday_hindi: hindi } = json('data/ask_cases.json'), messages = json('data/message_cases.json').cases;
 const long = (text, chars) => chars ? text.repeat(Math.floor(chars / text.length) + 1).slice(0, chars) : text;
 
 for (const c of questions) test(`ask: ${c.id}`, () => {
@@ -30,6 +30,27 @@ for (const c of messages) test(`message: ${c.id}`, () => {
   assert.equal(r.lang, want.lang_is ?? r.lang);
   for (const w of want.has ?? []) assert.ok(r.text.includes(w), r.text);
   for (const w of want.lacks ?? []) assert.ok(!r.text.includes(w), r.text);
+});
+
+test('everyday Hindi sentences name the ban', () => {
+  assert.ok(hindi.sentences.length >= 100);
+  for (const q of hindi.sentences) {
+    assert.equal(ask(q, reg, pages).rows[0]?.status, 'prohibited', q);
+    assert.ok(reply(q, reg).text.includes(hindi.order), q);
+  }
+});
+
+test('a list for a day we have not read yet gives the position on the last day we have', () => {
+  const last = reg.covers_until, after = new Date(Date.parse(last) + 864e5).toISOString().slice(0, 10), { total } = ask('which medicines are banned today', reg, pages);
+  for (const day of [last, after, reg.built_on]) for (const q of [`which medicines are banned on ${day}`, `${day} को कौन सी दवाएँ बंद हैं`]) {
+    const a = ask(q, reg, pages);
+    assert.deepEqual([a.kind, a.total, a.on], ['list', total, null], a.text);
+  }
+});
+
+test('no word of the lists stops the answer', () => {
+  const words = new Set([...Object.values(WORDS_OF).flatMap(l => [...l]), ...'gel soap kit dry bacha shrimp child excipient syrup drops cream injection'.split(' ')]);
+  for (const w of words) assert.ok(ask(`nimesulide ${w}/tablet`, reg, pages).text && reply(`nimesulide ${w}, 3 tablets`, reg).text, w);      // "nimesulide gel/tablet" once gave no answer at all
 });
 
 const python = process.env.PYTHON || 'python', none = spawnSync(python, ['--version'], { timeout: 15000 }).status !== 0 ? 'no Python' : false;

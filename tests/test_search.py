@@ -3,16 +3,20 @@ import csv
 import json
 import re
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from rokpatra import search  # noqa: E402
 from rokpatra.lookup import entry_status  # noqa: E402
+from rokpatra.messages import reply  # noqa: E402
 from rokpatra.search import CONDITION_HI, LIMIT, LONGEST, ask, language, passage_text, written_days  # noqa: E402
 
-CASES = json.loads((ROOT / "data/ask_cases.json").read_text(encoding="utf-8"))["cases"]
+SHARED = json.loads((ROOT / "data/ask_cases.json").read_text(encoding="utf-8"))
+CASES, HINDI = SHARED["cases"], SHARED["everyday_hindi"]
 REAL = json.loads((ROOT / "app/registry.json").read_text(encoding="utf-8"))
 PAGES = json.loads((ROOT / "work/ask/passages.json").read_text(encoding="utf-8"))
 ENTRIES = {e["id"]: e for e in REAL["entries"]}
@@ -105,10 +109,41 @@ def test_the_first_day_of_an_order_is_never_given_as_its_date():
     ("on 15/06/2024", "2024-06-15", None), ("15.6.2024", "2024-06-15", None), ("dated 1/6/24", "2024-06-01", None), ("2024/6/5", "2024-06-05", None), ("15062024", "2024-06-15", None),
     ("15th June, 2024", "2024-06-15", None), ("June 5th, 2019", "2019-06-05", None), ("15 जून 2020 को", "2020-06-15", None), ("Jan '20", "january 2020", None), ("05/2019", "may 2019", None),
     ("on 31.6.2024", "", "31.6.2024"), ("29/02/2023", "", "29/02/2023"), ("on 31 February 2020", "", "31 February 2020"), ("2024-13-01", "", "2024-13-01"), ("on 15 June", "", "15 June"), ("on 15/6", "", "on 15/6"),
-    ("exp 04/2028", "", None), ("Mfg. 12.05.2025", "", None), ("valid till 31/12/2028", "", None), ("glimepiride 2/15/850 mg", "2/15/850 mg", None), ("vitamins 40/5/12", "40/5/12", None), ("100 mg may cause", "may cause", None)])
+    ("exp 04/2028", "", None), ("Mfg. 12.05.2025", "", None), ("valid till 31/12/2028", "", None), ("glimepiride 2/15/850 mg", "2/15/850 mg", None), ("vitamins 40/5/12", "40/5/12", None), ("100 mg may cause", "may cause", None),
+    ("bill 20/5/14", "2014-05-20", None), ("sold 20-5-14", "2014-05-20", None), ("invoice 20.5.14", "2014-05-20", None), ("बिल दिनांक 1/5/14", "2014-05-01", None), ("20251201", "2025-12-01", None), ("w.e.f. 1.5.2014", "2014-05-01", None),
+    ("01 05 2016", "2016-05-01", None), ("2016 may 1", "2016-05-01", None), ("on first december 2025", "2025-12-01", None), ("पहली मई 2014 को", "2014-05-01", None), ("in may 14", "may 2014", None), ("early 2016", "", "early 2016"),
+    ("metformin 7.5/1000 mg", "7.5/1000 mg", None), ("1/7.5/1000 mg tablet", "1/7.5/1000 mg", None), ("EXP DEC/26", "", None), ("exp 12/DEC/26", "", None), ("batch AB12 05/2026", "", None), ("expired may 2026", "", None),
+    ("date of manufacture 05/2025", "", None), ("made in may 2025", "", None), ("packing date 05/2025", "", None)])
 def test_days_as_people_write_them(text, said, odd):
     line, wrong = written_days(text)
     assert wrong == odd and said in line and (odd is None or odd not in line)
+
+
+def test_everyday_hindi_names_the_ban():
+    assert len(HINDI["sentences"]) >= 100
+    lost = [q for q in HINDI["sentences"] if (ask(q, REAL, PAGES)["rows"] or [{}])[0].get("status") != "prohibited" or HINDI["order"] not in ask(q, REAL, PAGES)["text"] + reply(q, REAL)["text"] or HINDI["order"] not in reply(q, REAL)["text"]]
+    assert lost == []
+
+
+def test_a_list_for_a_day_we_have_not_read_yet():
+    """On the last day we have read, the day after and today, the list is the one of the last day, and it says so. It is never "nothing"."""
+    last = REAL["covers_until"]
+    next_day = (date.fromisoformat(last) + timedelta(1)).isoformat()
+    today = ask("which medicines are banned today", REAL, PAGES)["total"]
+    for day in {last, next_day, REAL["built_on"]}:
+        for q in ("which medicines are banned on " + day, day + " को कौन सी दवाएँ बंद हैं"):
+            a = ask(q, REAL, PAGES)
+            assert (a["kind"], a["total"], a["on"]) == ("list", today, None) and str(int(last[:4])) in a["text"], a["text"]
+
+
+def test_no_word_of_the_lists_stops_the_answer():
+    """Any word of ours beside a medicine and a form: "nimesulide gel/tablet" once gave no answer at all."""
+    words = {w for name in ("SALTS", "PRINTED", "OTHER_UNITS", "CLASSES", "SLOW", "EATEN", "JOINS", "MARKS", "PIECES", "COUNTED") for w in getattr(search, name)}
+    for w in sorted(words) + "gel soap kit dry bacha shrimp child excipient syrup drops cream injection".split():
+        a, m = ask(f"nimesulide {w}/tablet", REAL, PAGES), reply(f"nimesulide {w}, 3 tablets", REAL)
+        assert a["text"] and m["text"], w
+    for w in search.ORDINARY | search.STOP:
+        search.strange(search.read(f"nimesulide {w}/tablet", REAL))
 
 
 def test_hostile_and_long_questions_get_an_answer():

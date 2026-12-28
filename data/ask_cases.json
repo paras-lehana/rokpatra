@@ -1,5 +1,5 @@
 {
- "how_to_read": "Both rokpatra/search.py and work/lib/ask.js must give these answers. \"chars\" repeats the question up to that many letters. first, status: of the first row. rows, quotes: how many. years: every row (its own day, or the day of the change) lies in them. names: an ingredient every row holds. what: words in every change. quote, page, quote_has: the first quoted line. lang_is: the language of the answer.",
+ "how_to_read": "Both rokpatra/search.py and work/lib/ask.js must give these answers. \"chars\" repeats the question up to that many letters. first, status: of the first row. rows, quotes: how many. years: every row (its own day, or the day of the change) lies in them. names: an ingredient every row holds. what: words in every change. quote, page, quote_has: the first quoted line. lang_is: the language of the answer. everyday_hindi: ordinary sentences about one stopped medicine. Each has to name its order, in the question page and in the text message.",
  "cases": [
   {
    "id": "check-tablet",
@@ -833,15 +833,13 @@
    "id": "no-price",
    "question": "price of nimesulide",
    "expect": {
-    "kind": "none",
-    "key": "nothing",
-    "rows": 0,
-    "quotes": 0,
+    "kind": "check",
+    "key": "depends",
     "text_has": [
-     "do not answer"
+     "nothing about prices"
     ]
    },
-   "why": "A price is not in the orders."
+   "why": "The orders on the medicine first, then that a price is not in them."
   },
   {
    "id": "no-capital",
@@ -1790,13 +1788,17 @@
    "why": "A name with digits in it is one name."
   },
   {
-   "id": "price-is-still-no-answer",
+   "id": "price-after-the-ban",
    "question": "what is the price of nimesulide 200 mg tablet",
    "expect": {
-    "kind": "none",
-    "key": "nothing"
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "text_has": [
+     "nothing about prices"
+    ]
    },
-   "why": "A question about the price is not answered."
+   "why": "The ban first, then that a price is not in the orders."
   },
   {
    "id": "glued-cpm",
@@ -1837,6 +1839,26 @@
     "first": "G.S.R. 702(E)"
    },
    "why": "B6 and B12 behind a vitamin are vitamins too, not leftovers."
+  },
+  {
+   "id": "vitamin-number-glued",
+   "question": "tranexamic acid15mg+mefenamic acid4mg+vitamin k110mg",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3344(E)"
+   },
+   "why": "K110mg is vitamin K1, 10 mg. Without it the answer was for two of the three."
+  },
+  {
+   "id": "vitamin-k-hundred-glued",
+   "question": "sulfaquinoxaline1000mg+diaveridine2mg+vitamin k100mg",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3438(E)"
+   },
+   "why": "K100mg is vitamin K, 100 mg: no amount begins with a zero."
   },
   {
    "id": "short-name-we-do-not-know",
@@ -2835,6 +2857,2524 @@
     "rows": 0
    },
    "why": "The K of \"diclofenac K\" is potassium, never vitamin K."
+  },
+  {
+   "id": "strength-as-date-1",
+   "question": "pioglitazone + metformin 7.5/1000 mg tablet",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 4470(E)",
+    "status": "prohibited"
+   },
+   "why": "Strengths written with slashes are no day."
+  },
+  {
+   "id": "strength-as-date-2",
+   "question": "glimepiride + pioglitazone + metformin 1/7.5/1000 mg tablet",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 4467(E)",
+    "status": "prohibited"
+   },
+   "why": "Strengths written with slashes are no day."
+  },
+  {
+   "id": "strength-as-date-3",
+   "question": "glimepiride + pioglitazone + metformin 2/7.5/1000 mg tablet",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 4467(E)",
+    "status": "prohibited"
+   },
+   "why": "Strengths written with slashes are no day."
+  },
+  {
+   "id": "count-as-year-1",
+   "question": "cefadroxil + probenecid tablet 2000 nos",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A count, a price or the number of a bill, a licence or a batch is no year."
+  },
+  {
+   "id": "count-as-year-2",
+   "question": "cefadroxil + probenecid tablet Rs 2000",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A count, a price or the number of a bill, a licence or a batch is no year."
+  },
+  {
+   "id": "count-as-year-3",
+   "question": "cefadroxil + probenecid tablet ₹2000",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A count, a price or the number of a bill, a licence or a batch is no year."
+  },
+  {
+   "id": "count-as-year-4",
+   "question": "cefadroxil + probenecid tablet MRP 2000",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A count, a price or the number of a bill, a licence or a batch is no year."
+  },
+  {
+   "id": "count-as-year-5",
+   "question": "cefadroxil + probenecid tablet qty 2000",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A count, a price or the number of a bill, a licence or a batch is no year."
+  },
+  {
+   "id": "count-as-year-6",
+   "question": "cefadroxil + probenecid 2000 tablets",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A count, a price or the number of a bill, a licence or a batch is no year."
+  },
+  {
+   "id": "count-as-year-7",
+   "question": "cefadroxil + probenecid 2000 गोली",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A count, a price or the number of a bill, a licence or a batch is no year."
+  },
+  {
+   "id": "count-as-year-8",
+   "question": "cefadroxil + probenecid tablet box of 2000",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A count, a price or the number of a bill, a licence or a batch is no year."
+  },
+  {
+   "id": "count-as-year-9",
+   "question": "cefadroxil + probenecid tablet bill no 2025",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A count, a price or the number of a bill, a licence or a batch is no year."
+  },
+  {
+   "id": "count-as-year-10",
+   "question": "cefadroxil + probenecid tablet invoice no 2025",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A count, a price or the number of a bill, a licence or a batch is no year."
+  },
+  {
+   "id": "count-as-year-11",
+   "question": "cefadroxil + probenecid tablet licence no 2025",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A count, a price or the number of a bill, a licence or a batch is no year."
+  },
+  {
+   "id": "count-as-year-12",
+   "question": "cefadroxil + probenecid tablet IP 2022",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A count, a price or the number of a bill, a licence or a batch is no year."
+  },
+  {
+   "id": "count-as-year-13",
+   "question": "cefadroxil + probenecid tablet BP 2020",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A count, a price or the number of a bill, a licence or a batch is no year."
+  },
+  {
+   "id": "count-as-year-14",
+   "question": "cefadroxil + probenecid tablet batch AB 2025",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A count, a price or the number of a bill, a licence or a batch is no year."
+  },
+  {
+   "id": "pack-day-1",
+   "question": "cefadroxil + probenecid tablet expired may 2026",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A day printed on the pack is not the day the question is about."
+  },
+  {
+   "id": "pack-day-2",
+   "question": "cefadroxil + probenecid tablet expired 05/2026",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A day printed on the pack is not the day the question is about."
+  },
+  {
+   "id": "pack-day-3",
+   "question": "cefadroxil + probenecid tablet exp in may 2026",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A day printed on the pack is not the day the question is about."
+  },
+  {
+   "id": "pack-day-4",
+   "question": "cefadroxil + probenecid tablet expiry month may 2026",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A day printed on the pack is not the day the question is about."
+  },
+  {
+   "id": "pack-day-5",
+   "question": "cefadroxil + probenecid tablet mfg in may 2025",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A day printed on the pack is not the day the question is about."
+  },
+  {
+   "id": "pack-day-6",
+   "question": "cefadroxil + probenecid tablet date of manufacture 05/2025",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A day printed on the pack is not the day the question is about."
+  },
+  {
+   "id": "pack-day-7",
+   "question": "cefadroxil + probenecid tablet made in may 2025",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A day printed on the pack is not the day the question is about."
+  },
+  {
+   "id": "pack-day-8",
+   "question": "cefadroxil + probenecid tablet made in india 2025",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A day printed on the pack is not the day the question is about."
+  },
+  {
+   "id": "pack-day-9",
+   "question": "cefadroxil + probenecid tablet printed 05/2025",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A day printed on the pack is not the day the question is about."
+  },
+  {
+   "id": "pack-day-10",
+   "question": "cefadroxil + probenecid tablet packing date 05/2025",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A day printed on the pack is not the day the question is about."
+  },
+  {
+   "id": "pack-day-11",
+   "question": "cefadroxil + probenecid tablet production 05/2025",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A day printed on the pack is not the day the question is about."
+  },
+  {
+   "id": "pack-day-12",
+   "question": "cefadroxil + probenecid tablet batch AB12 05/2026",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A day printed on the pack is not the day the question is about."
+  },
+  {
+   "id": "three-products-1",
+   "question": "cefadroxil + probenecid tab; pantoprazole tab; metformin tab",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited",
+    "text_has": [
+     "one at a time"
+    ]
+   },
+   "why": "Each product has its own form word: joined, they would be another product and the ban would be missed."
+  },
+  {
+   "id": "three-products-2",
+   "question": "cefadroxil + probenecid tab\npantoprazole tab\nmetformin tab",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited",
+    "text_has": [
+     "one at a time"
+    ]
+   },
+   "why": "Each product has its own form word: joined, they would be another product and the ban would be missed."
+  },
+  {
+   "id": "three-products-3",
+   "question": "1. cefadroxil + probenecid tab 2. pantoprazole tab 3. metformin tab",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited",
+    "text_has": [
+     "one at a time"
+    ]
+   },
+   "why": "Each product has its own form word: joined, they would be another product and the ban would be missed."
+  },
+  {
+   "id": "three-products-4",
+   "question": "cefadroxil + probenecid tablet, pantoprazole tablet, metformin tablet",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited",
+    "text_has": [
+     "one at a time"
+    ]
+   },
+   "why": "Each product has its own form word: joined, they would be another product and the ban would be missed."
+  },
+  {
+   "id": "three-products-5",
+   "question": "cefadroxil + probenecid tab; pantoprazole tab",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited",
+    "text_has": [
+     "one at a time"
+    ]
+   },
+   "why": "Each product has its own form word: joined, they would be another product and the ban would be missed."
+  },
+  {
+   "id": "two-ordinary-1",
+   "question": "azithromycin 500 mg tablet, cefixime 200 mg tablet",
+   "expect": {
+    "kind": "none",
+    "key": "several",
+    "text_has": [
+     "2 products",
+     "Ask about one"
+    ]
+   },
+   "why": "Two products of their own are not the banned combination."
+  },
+  {
+   "id": "two-ordinary-2",
+   "question": "cetirizine 10 mg tablet / dextromethorphan syrup",
+   "expect": {
+    "kind": "none",
+    "key": "several",
+    "text_has": [
+     "2 products",
+     "Ask about one"
+    ]
+   },
+   "why": "Two products of their own are not the banned combination."
+  },
+  {
+   "id": "two-ordinary-3",
+   "question": "cetirizine 10 mg tablet; phenylephrine drops",
+   "expect": {
+    "kind": "none",
+    "key": "several",
+    "text_has": [
+     "2 products",
+     "Ask about one"
+    ]
+   },
+   "why": "Two products of their own are not the banned combination."
+  },
+  {
+   "id": "two-ordinary-4",
+   "question": "amoxicillin 500 mg capsule, serratiopeptidase 10 mg tablet",
+   "expect": {
+    "kind": "none",
+    "key": "several",
+    "text_has": [
+     "2 products",
+     "Ask about one"
+    ]
+   },
+   "why": "Two products of their own are not the banned combination."
+  },
+  {
+   "id": "not-for-animals-1",
+   "question": "diclofenac 75 mg injection not for veterinary use",
+   "expect": {
+    "kind": "check",
+    "key": "restricted",
+    "first": "G.S.R. 558(E)",
+    "status": "restricted"
+   },
+   "why": "\"Not for veterinary use\" stands on packs for people; a company or a brand is no animal."
+  },
+  {
+   "id": "not-for-animals-2",
+   "question": "cefadroxil + probenecid tablet not for veterinary use",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "\"Not for veterinary use\" stands on packs for people; a company or a brand is no animal."
+  },
+  {
+   "id": "not-for-animals-3",
+   "question": "diclofenac 75 mg injection Vet Pharma Ltd",
+   "expect": {
+    "kind": "check",
+    "key": "restricted",
+    "first": "G.S.R. 558(E)",
+    "status": "restricted"
+   },
+   "why": "\"Not for veterinary use\" stands on packs for people; a company or a brand is no animal."
+  },
+  {
+   "id": "not-for-animals-4",
+   "question": "nimesulide 200 mg tablet bull brand",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "status": "prohibited"
+   },
+   "why": "\"Not for veterinary use\" stands on packs for people; a company or a brand is no animal."
+  },
+  {
+   "id": "not-for-animals-5",
+   "question": "nimesulide 200 mg tablet CAT 4512",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "status": "prohibited"
+   },
+   "why": "\"Not for veterinary use\" stands on packs for people; a company or a brand is no animal."
+  },
+  {
+   "id": "not-for-animals-6",
+   "question": "diclofenac injection not for human use",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 499(E)",
+    "status": "prohibited"
+   },
+   "why": "\"Not for veterinary use\" stands on packs for people; a company or a brand is no animal."
+  },
+  {
+   "id": "odd-form-1",
+   "question": "nimesulide gel/tablet",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "S.O. 6091(E)",
+    "status": "prohibited"
+   },
+   "why": "A second form word must not stop the answer."
+  },
+  {
+   "id": "odd-form-2",
+   "question": "diclofenac gel, 30 g",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "G.S.R. 558(E)",
+    "status": "restricted"
+   },
+   "why": "A second form word must not stop the answer."
+  },
+  {
+   "id": "odd-form-3",
+   "question": "diclofenac gel and tablet",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "G.S.R. 499(E)",
+    "status": "prohibited"
+   },
+   "why": "A second form word must not stop the answer."
+  },
+  {
+   "id": "odd-form-4",
+   "question": "vitamin e soap, paracetamol",
+   "expect": {
+    "kind": "check",
+    "key": "person",
+    "first": "G.S.R. 578(E)",
+    "status": "prohibited"
+   },
+   "why": "A second form word must not stop the answer."
+  },
+  {
+   "id": "odd-form-5",
+   "question": "artesunate kit, 3 tablets",
+   "expect": {
+    "kind": "check",
+    "key": "not_found"
+   },
+   "why": "A second form word must not stop the answer."
+  },
+  {
+   "id": "sales-order-1",
+   "question": "paracetamol 500 mg tablet SO No. 4512",
+   "expect": {
+    "kind": "check",
+    "key": "not_found"
+   },
+   "why": "\"SO\" on a bill is a sales order, or only the word \"so\"."
+  },
+  {
+   "id": "sales-order-2",
+   "question": "nimesulide 200 mg tablet so 10 strips",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "status": "prohibited"
+   },
+   "why": "\"SO\" on a bill is a sales order, or only the word \"so\"."
+  },
+  {
+   "id": "age-of-stock-1",
+   "question": "nimesulide 100 mg tablet 6 months old stock",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "G.S.R. 82(E)",
+    "status": "prohibited"
+   },
+   "why": "The age of the stock is not the age of the patient."
+  },
+  {
+   "id": "age-of-stock-2",
+   "question": "nimesulide 100 mg tablet 1 year old stock",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "G.S.R. 82(E)",
+    "status": "prohibited"
+   },
+   "why": "The age of the stock is not the age of the patient."
+  },
+  {
+   "id": "age-of-stock-3",
+   "question": "nimesulide 100 mg tablet 24 months expiry",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "G.S.R. 82(E)",
+    "status": "prohibited"
+   },
+   "why": "The age of the stock is not the age of the patient."
+  },
+  {
+   "id": "age-of-stock-4",
+   "question": "nimesulide 100 mg tablet 6 months left",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "G.S.R. 82(E)",
+    "status": "prohibited"
+   },
+   "why": "The age of the stock is not the age of the patient."
+  },
+  {
+   "id": "age-of-stock-5",
+   "question": "nimesulide 100 mg tablet store for 3 years",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "G.S.R. 82(E)",
+    "status": "prohibited"
+   },
+   "why": "The age of the stock is not the age of the patient."
+  },
+  {
+   "id": "unknown-brand-1",
+   "question": "Nise tablet 200 mg",
+   "expect": {
+    "kind": "check",
+    "key": "unread",
+    "text_has": [
+     "nise"
+    ]
+   },
+   "why": "A product whose name we do not know is named back."
+  },
+  {
+   "id": "unknown-brand-2",
+   "question": "Phensedyl syrup 100 ml",
+   "expect": {
+    "kind": "check",
+    "key": "unread",
+    "text_has": [
+     "phensedyl"
+    ]
+   },
+   "why": "A product whose name we do not know is named back."
+  },
+  {
+   "id": "unknown-brand-3",
+   "question": "Saridon tablet 10 strips",
+   "expect": {
+    "kind": "check",
+    "key": "unread",
+    "text_has": [
+     "saridon"
+    ]
+   },
+   "why": "A product whose name we do not know is named back."
+  },
+  {
+   "id": "unknown-brand-4",
+   "question": "Corex syrup is in my shop",
+   "expect": {
+    "kind": "check",
+    "key": "unread",
+    "text_has": [
+     "corex"
+    ]
+   },
+   "why": "A product whose name we do not know is named back."
+  },
+  {
+   "id": "price-word-1",
+   "question": "nimesulide 200 mg tablet price 45",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "status": "prohibited"
+   },
+   "why": "A price beside the medicine is bill text."
+  },
+  {
+   "id": "price-word-2",
+   "question": "nimesulide 200 mg tablet cost 45",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "status": "prohibited"
+   },
+   "why": "A price beside the medicine is bill text."
+  },
+  {
+   "id": "price-word-3",
+   "question": "nimesulide 200 mg tablet MRP-45",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "status": "prohibited"
+   },
+   "why": "A price beside the medicine is bill text."
+  },
+  {
+   "id": "price-word-4",
+   "question": "nimesulide 200 mg tablet MRP=45",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "status": "prohibited"
+   },
+   "why": "A price beside the medicine is bill text."
+  },
+  {
+   "id": "price-word-5",
+   "question": "nimesulide 200 mg tablet MRP(Rs.) 45",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "status": "prohibited"
+   },
+   "why": "A price beside the medicine is bill text."
+  },
+  {
+   "id": "price-word-6",
+   "question": "nimesulide 200 mg tablet कीमत ₹45",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "status": "prohibited"
+   },
+   "why": "A price beside the medicine is bill text."
+  },
+  {
+   "id": "price-word-7",
+   "question": "nimesulide 200 mg tablet दाम 45 रुपये",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "status": "prohibited"
+   },
+   "why": "A price beside the medicine is bill text."
+  },
+  {
+   "id": "dose-words-1",
+   "question": "paracetamol and alprazolam tablet dose",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 203(E)",
+    "status": "prohibited",
+    "text_has": [
+     "doctor"
+    ]
+   },
+   "why": "The ban is named first, whatever joins the names, then the advice."
+  },
+  {
+   "id": "dose-words-2",
+   "question": "paracetamol, alprazolam tablet after food",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 203(E)",
+    "status": "prohibited",
+    "text_has": [
+     "doctor"
+    ]
+   },
+   "why": "The ban is named first, whatever joins the names, then the advice."
+  },
+  {
+   "id": "dose-words-3",
+   "question": "paracetamol 500 mg & alprazolam 0.5 mg tablet Dosage: 1 tablet twice daily",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 203(E)",
+    "status": "prohibited",
+    "text_has": [
+     "doctor"
+    ]
+   },
+   "why": "The ban is named first, whatever joins the names, then the advice."
+  },
+  {
+   "id": "hyphen-1",
+   "question": "paracetamol-alprazolam tablet",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 203(E)",
+    "status": "prohibited"
+   },
+   "why": "A hyphen between two known names joins them."
+  },
+  {
+   "id": "hyphen-2",
+   "question": "ibuprofen-paracetamol tablet",
+   "expect": {
+    "kind": "check",
+    "key": "similar",
+    "first": "S.O. 186(E)",
+    "status": "prohibited"
+   },
+   "why": "A hyphen between two known names joins them."
+  },
+  {
+   "id": "december-1",
+   "question": "cefadroxil + probenecid tablet EXP DEC/26",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "DEC is the month here, not diethylcarbamazine."
+  },
+  {
+   "id": "december-2",
+   "question": "cefadroxil + probenecid tablet EXP: DEC/2026",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "DEC is the month here, not diethylcarbamazine."
+  },
+  {
+   "id": "december-3",
+   "question": "cefadroxil + probenecid tablet exp 12/DEC/26",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "DEC is the month here, not diethylcarbamazine."
+  },
+  {
+   "id": "month-to-come-1",
+   "question": "cefadroxil + probenecid tablet 05-2027",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited",
+    "text_has": [
+     "today"
+    ]
+   },
+   "why": "A month that is still to come, beside a product, is its expiry: the answer is for today."
+  },
+  {
+   "id": "month-to-come-2",
+   "question": "cefadroxil + probenecid tablet batch NM2045",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3082(E)",
+    "status": "prohibited"
+   },
+   "why": "A month that is still to come, beside a product, is its expiry: the answer is for today."
+  },
+  {
+   "id": "count-as-strength-1",
+   "question": "pioglitazone + metformin 10 tablets",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "S.O. 4470(E)",
+    "status": "prohibited"
+   },
+   "why": "\"10 tablets\" is a count: the strength is asked."
+  },
+  {
+   "id": "count-as-strength-2",
+   "question": "nimesulide 10 tablets for adult",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "S.O. 6091(E)",
+    "status": "prohibited"
+   },
+   "why": "\"10 tablets\" is a count: the strength is asked."
+  },
+  {
+   "id": "sulfate",
+   "question": "glucosamine + methylsulfonylmethane + sodium borate + copper sulphate + manganese sulfate + vitamin d3",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3425(E)",
+    "status": "prohibited"
+   },
+   "why": "Sulfate and sulphate are one word."
+  },
+  {
+   "id": "one-entry-list",
+   "question": "paracetamol + alprazolam stock list",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 1,
+    "text_has": [
+     "1 entry",
+     "S.O. 203(E)"
+    ]
+   },
+   "why": "A list of one entry says where it stands."
+  },
+  {
+   "id": "day-read-1",
+   "question": "dextropropoxyphene bill 20/5/14",
+   "expect": {
+    "kind": "check",
+    "key": "suspended",
+    "first": "G.S.R. 332(E)",
+    "status": "suspended",
+    "text_has": [
+     "20 May 2014"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-2",
+   "question": "dextropropoxyphene on 20/5/14",
+   "expect": {
+    "kind": "check",
+    "key": "suspended",
+    "first": "G.S.R. 332(E)",
+    "status": "suspended",
+    "text_has": [
+     "20 May 2014"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-3",
+   "question": "dextropropoxyphene capsule sold 20/5/14",
+   "expect": {
+    "kind": "check",
+    "key": "suspended",
+    "first": "G.S.R. 332(E)",
+    "status": "suspended",
+    "text_has": [
+     "20 May 2014"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-4",
+   "question": "analgin bill 1/9/13",
+   "expect": {
+    "kind": "check",
+    "key": "suspended",
+    "first": "G.S.R. 378(E)",
+    "status": "suspended",
+    "text_has": [
+     "1 Sep 2013"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-5",
+   "question": "analgin tablet 1/9/13",
+   "expect": {
+    "kind": "check",
+    "key": "suspended",
+    "first": "G.S.R. 378(E)",
+    "status": "suspended",
+    "text_has": [
+     "1 Sep 2013"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-6",
+   "question": "dextropropoxyphene in may 14",
+   "expect": {
+    "kind": "check",
+    "key": "suspended",
+    "first": "G.S.R. 332(E)",
+    "status": "suspended",
+    "text_has": [
+     "31 May 2014"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-7",
+   "question": "dextropropoxyphene in '14",
+   "expect": {
+    "kind": "check",
+    "key": "suspended",
+    "first": "G.S.R. 332(E)",
+    "status": "suspended",
+    "text_has": [
+     "31 Dec 2014"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-8",
+   "question": "dextropropoxyphene 5-14",
+   "expect": {
+    "kind": "none",
+    "key": "odd_day",
+    "text_has": [
+     "5-14"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-9",
+   "question": "dextropropoxyphene 12yrs back",
+   "expect": {
+    "kind": "check",
+    "key": "suspended",
+    "first": "G.S.R. 332(E)",
+    "status": "suspended"
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-10",
+   "question": "ketotifen + levocetirizine bill 20/5/18",
+   "expect": {
+    "kind": "check",
+    "key": "person",
+    "first": "G.S.R. 69(E)",
+    "status": "prohibited",
+    "text_has": [
+     "20 May 2018"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-11",
+   "question": "ketotifen + levocetirizine bill 20-5-18",
+   "expect": {
+    "kind": "check",
+    "key": "person",
+    "first": "G.S.R. 69(E)",
+    "status": "prohibited",
+    "text_has": [
+     "20 May 2018"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-12",
+   "question": "ketotifen + levocetirizine invoice 20.5.18",
+   "expect": {
+    "kind": "check",
+    "key": "person",
+    "first": "G.S.R. 69(E)",
+    "status": "prohibited",
+    "text_has": [
+     "20 May 2018"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-13",
+   "question": "ketotifen + levocetirizine बिल 20/5/18",
+   "expect": {
+    "kind": "check",
+    "key": "person",
+    "first": "G.S.R. 69(E)",
+    "status": "prohibited",
+    "text_has": [
+     "20 मई 2018"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-14",
+   "question": "phenylpropanolamine bill 1/6/15",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 82(E)",
+    "status": "prohibited",
+    "text_has": [
+     "1 Jun 2015"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-15",
+   "question": "nimesulide 200 mg tablet adult a year and a half ago",
+   "expect": {
+    "kind": "check",
+    "key": "outside",
+    "first": "S.O. 5633(E)",
+    "status": "prohibited"
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-16",
+   "question": "nimesulide 200 mg tablet adult on 20251201",
+   "expect": {
+    "kind": "check",
+    "key": "outside",
+    "first": "S.O. 5633(E)",
+    "status": "prohibited",
+    "text_has": [
+     "1 Dec 2025"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "day-read-17",
+   "question": "paracetamol + caffeine + phenylephrine + chlorpheniramine 1/11/18",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 4616(E)",
+    "status": "prohibited",
+    "text_has": [
+     "1 Nov 2018"
+    ]
+   },
+   "why": "The day on the bill is read, or named back. Without it, a lifted order would hide a ban of that day."
+  },
+  {
+   "id": "list-after-covers-1",
+   "question": "which medicines are banned on 20 december 2026",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 100
+   },
+   "why": "We have read up to a day: a list for a later day gives the position on that day, never \"nothing\"."
+  },
+  {
+   "id": "list-after-covers-2",
+   "question": "which medicines are banned on 28 december 2026",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 100
+   },
+   "why": "We have read up to a day: a list for a later day gives the position on that day, never \"nothing\"."
+  },
+  {
+   "id": "list-after-covers-3",
+   "question": "which medicines were banned on 4 december 2026",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 100
+   },
+   "why": "We have read up to a day: a list for a later day gives the position on that day, never \"nothing\"."
+  },
+  {
+   "id": "list-after-covers-4",
+   "question": "which medicines are banned on 3 december 2026",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 100,
+    "text_has": [
+     "3 Dec 2026"
+    ]
+   },
+   "why": "We have read up to a day: a list for a later day gives the position on that day, never \"nothing\"."
+  },
+  {
+   "id": "list-after-covers-5",
+   "question": "which medicines are banned today",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 100
+   },
+   "why": "We have read up to a day: a list for a later day gives the position on that day, never \"nothing\"."
+  },
+  {
+   "id": "list-after-covers-6",
+   "question": "which medicines are banned for children on 10 december 2026",
+   "expect": {
+    "kind": "list",
+    "key": "list"
+   },
+   "why": "We have read up to a day: a list for a later day gives the position on that day, never \"nothing\"."
+  },
+  {
+   "id": "list-after-covers-7",
+   "question": "which medicines are banned for animals on 15 december 2026",
+   "expect": {
+    "kind": "list",
+    "key": "list"
+   },
+   "why": "We have read up to a day: a list for a later day gives the position on that day, never \"nothing\"."
+  },
+  {
+   "id": "list-after-covers-8",
+   "question": "which medicines are restricted on 10 december 2026",
+   "expect": {
+    "kind": "list",
+    "key": "list"
+   },
+   "why": "We have read up to a day: a list for a later day gives the position on that day, never \"nothing\"."
+  },
+  {
+   "id": "list-after-covers-9",
+   "question": "15 दिसंबर 2026 को कौन सी दवाएँ बंद हैं",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 100
+   },
+   "why": "We have read up to a day: a list for a later day gives the position on that day, never \"nothing\"."
+  },
+  {
+   "id": "list-after-covers-10",
+   "question": "which medicines are banned as of 28 december 2026",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 100
+   },
+   "why": "We have read up to a day: a list for a later day gives the position on that day, never \"nothing\"."
+  },
+  {
+   "id": "order-on-day-1",
+   "question": "was S.O. 4472(E) in force on 1 june 2020",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 4472(E)",
+    "status": "allowed_again",
+    "text_has": [
+     "1 Jun 2020"
+    ]
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "order-on-day-2",
+   "question": "status of S.O. 4472(E) on 1 june 2020",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 4472(E)",
+    "status": "allowed_again",
+    "text_has": [
+     "1 Jun 2020"
+    ]
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "order-on-day-3",
+   "question": "S.O. 4472(E) in 2020",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 4472(E)",
+    "status": "allowed_again",
+    "text_has": [
+     "31 Dec 2020"
+    ]
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "order-on-day-4",
+   "question": "का.आ. 4472(अ) 1 जून 2020 को",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 4472(E)",
+    "status": "allowed_again",
+    "text_has": [
+     "1 जून 2020"
+    ]
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "order-on-day-5",
+   "question": "S.O. 815(E) on 1 January 2017",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 815(E)",
+    "status": "allowed_again",
+    "text_has": [
+     "1 Jan 2017"
+    ]
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "order-on-day-6",
+   "question": "S.O. 815(E) on 1 January 2018",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 815(E)",
+    "status": "allowed_again",
+    "text_has": [
+     "1 Jan 2018"
+    ]
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "order-on-day-7",
+   "question": "S.O. 815(E) on 1 May 2016",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 815(E)",
+    "status": "prohibited",
+    "text_has": [
+     "1 May 2016"
+    ]
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "order-on-day-8",
+   "question": "was G.S.R. 82(E) in force in 2005",
+   "expect": {
+    "kind": "check",
+    "key": "not_yet",
+    "first": "G.S.R. 82(E)",
+    "status": null,
+    "text_has": [
+     "31 Dec 2005"
+    ]
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "order-on-day-9",
+   "question": "S.O. 4472(E) of 7 september 2018 on 1 june 2020",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 4472(E)",
+    "status": "allowed_again",
+    "text_has": [
+     "1 Jun 2020"
+    ]
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "order-on-day-10",
+   "question": "S.O. 4472(E) 5 years ago",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 4472(E)",
+    "status": "allowed_again"
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "order-on-day-11",
+   "question": "S.O. 4472(E)",
+   "on": "2020-06-01",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 4472(E)",
+    "status": "allowed_again"
+   },
+   "why": "The day of the question is not the day of the order."
+  },
+  {
+   "id": "overdose-1",
+   "question": "my daughter took too many paracetamol tablets",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "text_has": [
+     "hospital"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-2",
+   "question": "my son ate 10 nimesulide tablets",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "text_has": [
+     "hospital"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-3",
+   "question": "my baby drank the whole bottle of cough syrup",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "text_has": [
+     "hospital"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-4",
+   "question": "बच्चे ने पूरी शीशी सिरप पी ली",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "text_has": [
+     "अस्पताल"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-5",
+   "question": "मेरे बेटे ने निमेसुलाइड की 10 गोलियाँ खा लीं",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "text_has": [
+     "अस्पताल"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-6",
+   "question": "nimesulide zyada kha li",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "text_has": [
+     "hospital"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-7",
+   "question": "accidental ingestion of rofecoxib",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "text_has": [
+     "hospital"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-8",
+   "question": "consumed whole strip of sibutramine",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "text_has": [
+     "hospital"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-9",
+   "question": "overdose of cisapride what to do",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "text_has": [
+     "hospital"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "overdose-10",
+   "question": "I took 20 tablets of nimesulide 200 mg what should i do",
+   "expect": {
+    "kind": "none",
+    "key": "advice",
+    "text_has": [
+     "hospital"
+    ]
+   },
+   "why": "Somebody may be in danger: the hospital comes first."
+  },
+  {
+   "id": "hindi-words-1",
+   "question": "मेरी 5 साल की बेटी को निमेसुलाइड दी जा सकती है",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 82(E)",
+    "status": "prohibited"
+   },
+   "why": "Everyday Hindi words are no names of medicines and must not hide the ban."
+  },
+  {
+   "id": "hindi-words-2",
+   "question": "रोफेकोक्सिब दुकान में रख सकते हैं",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 810(E)",
+    "status": "prohibited"
+   },
+   "why": "Everyday Hindi words are no names of medicines and must not hide the ban."
+  },
+  {
+   "id": "hindi-words-3",
+   "question": "मेरे पापा रोफेकोक्सिब लेते हैं",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 810(E)",
+    "status": "prohibited"
+   },
+   "why": "Everyday Hindi words are no names of medicines and must not hide the ban."
+  },
+  {
+   "id": "hindi-words-4",
+   "question": "रोफेकोक्सिब गोली है मेरे पास",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 810(E)",
+    "status": "prohibited"
+   },
+   "why": "Everyday Hindi words are no names of medicines and must not hide the ban."
+  },
+  {
+   "id": "hindi-words-5",
+   "question": "क्या बच्चों को रोफेकोक्सिब देनी चाहिए",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 810(E)",
+    "status": "prohibited"
+   },
+   "why": "Everyday Hindi words are no names of medicines and must not hide the ban."
+  },
+  {
+   "id": "hindi-words-6",
+   "question": "गर्भवती महिला सिसाप्राइड ले सकती है क्या",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 82(E)",
+    "status": "prohibited"
+   },
+   "why": "Everyday Hindi words are no names of medicines and must not hide the ban."
+  },
+  {
+   "id": "hindi-words-7",
+   "question": "सिसाप्राइड खतरनाक है क्या",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 82(E)",
+    "status": "prohibited"
+   },
+   "why": "Everyday Hindi words are no names of medicines and must not hide the ban."
+  },
+  {
+   "id": "hindi-words-8",
+   "question": "सिसाप्राइड कब बंद की गयी",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 1,
+    "text_has": [
+     "1 प्रविष्टि",
+     "G.S.R. 82(E)"
+    ]
+   },
+   "why": "Everyday Hindi words are no names of medicines and must not hide the ban."
+  },
+  {
+   "id": "hindi-lists-1",
+   "question": "2016 में कितनी दवाएँ बंद हुई थीं",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 100,
+    "text_has": [
+     "344 प्रविष्टियाँ"
+    ]
+   },
+   "why": "The same lists as in English."
+  },
+  {
+   "id": "hindi-lists-2",
+   "question": "2017 में कौन सी दवाएँ बंद हुईं",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 9,
+    "text_has": [
+     "9 प्रविष्टियाँ"
+    ]
+   },
+   "why": "The same lists as in English."
+  },
+  {
+   "id": "hindi-lists-3",
+   "question": "1 मई 2016 को कौन सी दवाएँ बंद थीं",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 100,
+    "text_has": [
+     "449 प्रविष्टियाँ",
+     "1 मई 2016"
+    ]
+   },
+   "why": "The same lists as in English."
+  },
+  {
+   "id": "hindi-lists-4",
+   "question": "कौन सी दवाएँ निलंबित हैं",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 5,
+    "text_has": [
+     "5 प्रविष्टियाँ"
+    ]
+   },
+   "why": "The same lists as in English."
+  },
+  {
+   "id": "hindi-lists-5",
+   "question": "कौन से आदेश अदालत ने रद्द किए",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 100,
+    "text_has": [
+     "366 बदलाव"
+    ]
+   },
+   "why": "The same lists as in English."
+  },
+  {
+   "id": "hindi-lists-6",
+   "question": "दिल्ली हाई कोर्ट ने कौन से आदेश रद्द किए",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 100,
+    "text_has": [
+     "350 बदलाव"
+    ]
+   },
+   "why": "The same lists as in English."
+  },
+  {
+   "id": "hindi-lists-7",
+   "question": "कर्नाटक हाई कोर्ट ने क्या रद्द किया",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 1,
+    "text_has": [
+     "1 प्रविष्टि",
+     "G.S.R. 498(E)"
+    ]
+   },
+   "why": "The same lists as in English."
+  },
+  {
+   "id": "hindi-lists-8",
+   "question": "किन आदेशों पर अदालत ने रोक लगाई है",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 2,
+    "text_has": [
+     "2 प्रविष्टियाँ"
+    ]
+   },
+   "why": "The same lists as in English."
+  },
+  {
+   "id": "hindi-lists-9",
+   "question": "कौन सी रोक अदालत ने वापस लागू की",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 2,
+    "text_has": [
+     "2 प्रविष्टियाँ"
+    ]
+   },
+   "why": "The same lists as in English."
+  },
+  {
+   "id": "dinank-1",
+   "question": "dextropropoxyphene दिनांक 01.05.2014",
+   "expect": {
+    "kind": "check",
+    "key": "suspended",
+    "first": "G.S.R. 332(E)",
+    "status": "suspended",
+    "text_has": [
+     "1 मई 2014"
+    ]
+   },
+   "why": "\"Dated\" in Hindi, and \"with effect from\"."
+  },
+  {
+   "id": "dinank-2",
+   "question": "dextropropoxyphene बिल दिनांक 1/5/14",
+   "expect": {
+    "kind": "check",
+    "key": "suspended",
+    "first": "G.S.R. 332(E)",
+    "status": "suspended",
+    "text_has": [
+     "1 मई 2014"
+    ]
+   },
+   "why": "\"Dated\" in Hindi, and \"with effect from\"."
+  },
+  {
+   "id": "dinank-3",
+   "question": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg दिनांक 1.5.2016",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 807(E)",
+    "status": "prohibited",
+    "text_has": [
+     "1 मई 2016"
+    ]
+   },
+   "why": "\"Dated\" in Hindi, and \"with effect from\"."
+  },
+  {
+   "id": "dinank-4",
+   "question": "dextropropoxyphene सन 2014 में",
+   "expect": {
+    "kind": "check",
+    "key": "suspended",
+    "first": "G.S.R. 332(E)",
+    "status": "suspended",
+    "text_has": [
+     "31 दिसंबर 2014"
+    ]
+   },
+   "why": "\"Dated\" in Hindi, and \"with effect from\"."
+  },
+  {
+   "id": "dinank-5",
+   "question": "dextropropoxyphene w.e.f. 1.5.2014",
+   "expect": {
+    "kind": "check",
+    "key": "suspended",
+    "first": "G.S.R. 332(E)",
+    "status": "suspended",
+    "text_has": [
+     "1 May 2014"
+    ]
+   },
+   "why": "\"Dated\" in Hindi, and \"with effect from\"."
+  },
+  {
+   "id": "whole-day-1",
+   "question": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg 01 05 2016",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 807(E)",
+    "status": "prohibited",
+    "text_has": [
+     "1 May 2016"
+    ]
+   },
+   "why": "The whole day is read, or named back. Never the last day of the year for it."
+  },
+  {
+   "id": "whole-day-2",
+   "question": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg 2016 may 1",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 807(E)",
+    "status": "prohibited",
+    "text_has": [
+     "1 May 2016"
+    ]
+   },
+   "why": "The whole day is read, or named back. Never the last day of the year for it."
+  },
+  {
+   "id": "whole-day-3",
+   "question": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg May/2016",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 807(E)",
+    "status": "prohibited",
+    "text_has": [
+     "31 May 2016"
+    ]
+   },
+   "why": "The whole day is read, or named back. Never the last day of the year for it."
+  },
+  {
+   "id": "whole-day-4",
+   "question": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg 2016-05",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 807(E)",
+    "status": "prohibited",
+    "text_has": [
+     "31 May 2016"
+    ]
+   },
+   "why": "The whole day is read, or named back. Never the last day of the year for it."
+  },
+  {
+   "id": "whole-day-5",
+   "question": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg early 2016",
+   "expect": {
+    "kind": "none",
+    "key": "odd_day",
+    "text_has": [
+     "early 2016"
+    ]
+   },
+   "why": "The whole day is read, or named back. Never the last day of the year for it."
+  },
+  {
+   "id": "whole-day-6",
+   "question": "nimesulide 200 mg tablet adult on first december 2025",
+   "expect": {
+    "kind": "check",
+    "key": "outside",
+    "first": "S.O. 5633(E)",
+    "status": "prohibited",
+    "text_has": [
+     "1 Dec 2025"
+    ]
+   },
+   "why": "The whole day is read, or named back. Never the last day of the year for it."
+  },
+  {
+   "id": "whole-day-7",
+   "question": "dextropropoxyphene पहली मई 2014 को",
+   "expect": {
+    "kind": "check",
+    "key": "suspended",
+    "first": "G.S.R. 332(E)",
+    "status": "suspended",
+    "text_has": [
+     "1 मई 2014"
+    ]
+   },
+   "why": "The whole day is read, or named back. Never the last day of the year for it."
+  },
+  {
+   "id": "financial-year-1",
+   "question": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg in 2018-19",
+   "expect": {
+    "kind": "check",
+    "key": "restricted",
+    "first": "S.O. 4711(E)",
+    "status": "restricted",
+    "text_has": [
+     "31 Mar 2019"
+    ]
+   },
+   "why": "A financial year runs from 1 April to 31 March."
+  },
+  {
+   "id": "financial-year-2",
+   "question": "nimesulide 200 mg tablet adult in 2024-25",
+   "expect": {
+    "kind": "check",
+    "key": "outside",
+    "first": "S.O. 5633(E)",
+    "status": "prohibited",
+    "text_has": [
+     "31 Mar 2025"
+    ]
+   },
+   "why": "A financial year runs from 1 April to 31 March."
+  },
+  {
+   "id": "financial-year-3",
+   "question": "banned medicines in 2018-19",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 100,
+    "text_has": [
+     "423 changes",
+     "By kind: prohibited: 413, restricted: 7, order withdrawn: 1, order changed: 2."
+    ]
+   },
+   "why": "A financial year runs from 1 April to 31 March."
+  },
+  {
+   "id": "financial-year-4",
+   "question": "banned medicines in fy 2018-19",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 100,
+    "text_has": [
+     "423 changes",
+     "By kind: prohibited: 413, restricted: 7, order withdrawn: 1, order changed: 2."
+    ]
+   },
+   "why": "A financial year runs from 1 April to 31 March."
+  },
+  {
+   "id": "brand-word-1",
+   "question": "paracetamol 325 mg and nice",
+   "expect": {
+    "kind": "check",
+    "key": "unread",
+    "text_has": [
+     "nice"
+    ]
+   },
+   "why": "An ordinary word that stands where only a name can stand is named back."
+  },
+  {
+   "id": "brand-word-2",
+   "question": "nice 100 mg tablet",
+   "expect": {
+    "kind": "check",
+    "key": "unread",
+    "text_has": [
+     "nice"
+    ]
+   },
+   "why": "An ordinary word that stands where only a name can stand is named back."
+  },
+  {
+   "id": "brand-word-3",
+   "question": "nice tablet",
+   "expect": {
+    "kind": "check",
+    "key": "unread",
+    "text_has": [
+     "nice"
+    ]
+   },
+   "why": "An ordinary word that stands where only a name can stand is named back."
+  },
+  {
+   "id": "brand-word-4",
+   "question": "total",
+   "expect": {
+    "kind": "check",
+    "key": "unread",
+    "text_has": [
+     "total"
+    ]
+   },
+   "why": "An ordinary word that stands where only a name can stand is named back."
+  },
+  {
+   "id": "brand-word-5",
+   "question": "paracetamol steroid tablet",
+   "expect": {
+    "kind": "check",
+    "key": "unread",
+    "text_has": [
+     "steroid"
+    ]
+   },
+   "why": "An ordinary word that stands where only a name can stand is named back."
+  },
+  {
+   "id": "animal-list-1",
+   "question": "which medicines were banned for animals on 1 june 1997",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 60,
+    "text_has": [
+     "60 entries",
+     "alike",
+     "1 Jun 1997"
+    ]
+   },
+   "why": "Orders for people and animals alike cover animals too."
+  },
+  {
+   "id": "animal-list-2",
+   "question": "which medicines were banned for animals on 1 june 2005",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 68,
+    "text_has": [
+     "68 entries",
+     "alike",
+     "1 Jun 2005"
+    ]
+   },
+   "why": "Orders for people and animals alike cover animals too."
+  },
+  {
+   "id": "animal-list-3",
+   "question": "which medicines were banned for animals on 1 june 2019",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 1,
+    "text_has": [
+     "1 entry",
+     "G.S.R. 499(E)",
+     "alike",
+     "1 Jun 2019"
+    ]
+   },
+   "why": "Orders for people and animals alike cover animals too."
+  },
+  {
+   "id": "animal-list-4",
+   "question": "which medicines were banned for cows in 1995",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 60,
+    "text_has": [
+     "60 entries",
+     "alike",
+     "31 Dec 1995"
+    ]
+   },
+   "why": "Orders for people and animals alike cover animals too."
+  },
+  {
+   "id": "animal-list-5",
+   "question": "1 जून 1997 को पशुओं के लिए कौन सी दवाएँ बंद थीं",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 60,
+    "text_has": [
+     "60 प्रविष्टियाँ",
+     "दोनों",
+     "1 जून 1997"
+    ]
+   },
+   "why": "Orders for people and animals alike cover animals too."
+  },
+  {
+   "id": "strength-and-age-on-day-1",
+   "question": "निमेसुलाइड 200 mg टैबलेट वयस्क 1 दिसंबर 2025",
+   "expect": {
+    "kind": "check",
+    "key": "outside",
+    "first": "S.O. 5633(E)",
+    "status": "prohibited",
+    "text_has": [
+     "1 दिसंबर 2025"
+    ]
+   },
+   "why": "The answer is about this strength and this patient on that day."
+  },
+  {
+   "id": "strength-and-age-on-day-2",
+   "question": "nimesulide 200 mg tablet adult 1 december 2025",
+   "expect": {
+    "kind": "check",
+    "key": "outside",
+    "first": "S.O. 5633(E)",
+    "status": "prohibited",
+    "text_has": [
+     "1 Dec 2025"
+    ]
+   },
+   "why": "The answer is about this strength and this patient on that day."
+  },
+  {
+   "id": "everyday-word-1",
+   "question": "tablet to be swallowed whole nimesulide 200 mg tablet",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "status": "prohibited"
+   },
+   "why": "Everyday words must not hide the ban."
+  },
+  {
+   "id": "everyday-word-2",
+   "question": "the shopkeeper gave rofecoxib without prescription",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 810(E)",
+    "status": "prohibited"
+   },
+   "why": "Everyday words must not hide the ban."
+  },
+  {
+   "id": "everyday-word-3",
+   "question": "nimesulide 200 mg tablet to be swallowed with water",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "status": "prohibited"
+   },
+   "why": "Everyday words must not hide the ban."
+  },
+  {
+   "id": "everyday-word-4",
+   "question": "pharmacist gave me rofecoxib tablet",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 810(E)",
+    "status": "prohibited"
+   },
+   "why": "Everyday words must not hide the ban."
+  },
+  {
+   "id": "number-spelling-1",
+   "question": "का०आ० 4711(अ)",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 4711(E)",
+    "status": "restricted"
+   },
+   "why": "The ways people type an order number."
+  },
+  {
+   "id": "number-spelling-2",
+   "question": "सा०का०नि० 82(अ)",
+   "expect": {
+    "kind": "check",
+    "key": "many",
+    "first": "G.S.R. 82(E)",
+    "status": "prohibited"
+   },
+   "why": "The ways people type an order number."
+  },
+  {
+   "id": "number-spelling-3",
+   "question": "का.आ. संख्या 4711(अ)",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 4711(E)",
+    "status": "restricted"
+   },
+   "why": "The ways people type an order number."
+  },
+  {
+   "id": "number-spelling-4",
+   "question": "सा.का.नि. संख्या 82(अ)",
+   "expect": {
+    "kind": "check",
+    "key": "many",
+    "first": "G.S.R. 82(E)",
+    "status": "prohibited"
+   },
+   "why": "The ways people type an order number."
+  },
+  {
+   "id": "number-spelling-5",
+   "question": "SO-4711(E)",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 4711(E)",
+    "status": "restricted"
+   },
+   "why": "The ways people type an order number."
+  },
+  {
+   "id": "number-spelling-6",
+   "question": "so4711e",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 4711(E)",
+    "status": "restricted"
+   },
+   "why": "The ways people type an order number."
+  },
+  {
+   "id": "number-spelling-7",
+   "question": "s.o.4711e",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 4711(E)",
+    "status": "restricted"
+   },
+   "why": "The ways people type an order number."
+  },
+  {
+   "id": "number-spelling-8",
+   "question": "gsr82e",
+   "expect": {
+    "kind": "check",
+    "key": "many",
+    "first": "G.S.R. 82(E)",
+    "status": "prohibited"
+   },
+   "why": "The ways people type an order number."
+  },
+  {
+   "id": "banned-in-year-1",
+   "question": "how many medicines were banned in 2017",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 9,
+    "text_has": [
+     "9 entries",
+     "By kind: prohibited: 5, restricted: 2, order withdrawn: 2."
+    ]
+   },
+   "why": "An order that lifts a ban is no ban: the kinds are told apart."
+  },
+  {
+   "id": "banned-in-year-2",
+   "question": "how many medicines were banned in 2014",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 2,
+    "text_has": [
+     "2 entries",
+     "By kind: prohibited: 1, order withdrawn: 1."
+    ]
+   },
+   "why": "An order that lifts a ban is no ban: the kinds are told apart."
+  },
+  {
+   "id": "banned-in-year-3",
+   "question": "how many medicines were banned in 2021",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 2,
+    "text_has": [
+     "2 entries",
+     "By kind: order changed: 2."
+    ]
+   },
+   "why": "An order that lifts a ban is no ban: the kinds are told apart."
+  },
+  {
+   "id": "number-and-name-1",
+   "question": "GSR 82(E) nimesulide",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "G.S.R. 82(E)",
+    "status": "prohibited"
+   },
+   "why": "The name picks the entry of an order; a second order is not dropped without a word."
+  },
+  {
+   "id": "number-and-name-2",
+   "question": "S.O. 4711(E) and S.O. 4712(E)",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 4711(E)",
+    "status": "restricted",
+    "text_has": [
+     "more than one order"
+    ]
+   },
+   "why": "The name picks the entry of an order; a second order is not dropped without a word."
+  },
+  {
+   "id": "order-in-hindi",
+   "question": "का.आ. 6091(अ) 2025",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 6091(E)",
+    "status": "prohibited",
+    "text_has": [
+     "छपा है"
+    ]
+   },
+   "why": "The English words of the order are marked as printed."
+  },
+  {
+   "id": "court-and-change-1",
+   "question": "which orders did the delhi high court quash",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 100,
+    "text_has": [
+     "350 changes"
+    ]
+   },
+   "why": "The court may come before the verb, and the time asked is said."
+  },
+  {
+   "id": "court-and-change-2",
+   "question": "what did the madras high court stay",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 1,
+    "text_has": [
+     "1 entry",
+     "G.S.R. 82(E)"
+    ]
+   },
+   "why": "The court may come before the verb, and the time asked is said."
+  },
+  {
+   "id": "court-and-change-3",
+   "question": "what changed 2 years ago",
+   "on": "2026-12-28",
+   "expect": {
+    "kind": "none",
+    "key": "no_rows"
+   },
+   "why": "The court may come before the verb, and the time asked is said."
+  },
+  {
+   "id": "court-and-change-4",
+   "question": "new bans this week",
+   "on": "2026-12-28",
+   "expect": {
+    "kind": "none",
+    "key": "no_rows"
+   },
+   "why": "The court may come before the verb, and the time asked is said."
+  },
+  {
+   "id": "court-and-change-5",
+   "question": "orders quashed by delhi high court",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 100,
+    "text_has": [
+     "350 changes"
+    ]
+   },
+   "why": "The court may come before the verb, and the time asked is said."
+  },
+  {
+   "id": "court-and-change-6",
+   "question": "orders stayed by madras high court",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 1,
+    "text_has": [
+     "1 entry",
+     "G.S.R. 82(E)"
+    ]
+   },
+   "why": "The court may come before the verb, and the time asked is said."
   }
- ]
+ ],
+ "everyday_hindi": {
+  "order": "G.S.R. 810(E)",
+  "sentences": [
+   "रोफेकोक्सिब पर रोक है क्या",
+   "रोफेकोक्सिब बंद हो गई है क्या",
+   "क्या रोफेकोक्सिब अब भी बिकती है",
+   "रोफेकोक्सिब बेच सकते हैं या नहीं",
+   "रोफेकोक्सिब दुकान में रखना ठीक है",
+   "मेरी दुकान पर रोफेकोक्सिब पड़ी है",
+   "रोफेकोक्सिब का पुराना स्टॉक वापस करना है क्या",
+   "ग्राहक रोफेकोक्सिब माँग रहा है",
+   "एक ग्राहक ने रोफेकोक्सिब माँगी",
+   "डॉक्टर ने रोफेकोक्सिब लिखी है",
+   "डॉक्टर साहब ने पर्चे पर रोफेकोक्सिब लिखा है",
+   "मेरी माँ रोज़ रोफेकोक्सिब खाती हैं",
+   "पिताजी को रोफेकोक्सिब दी गई थी",
+   "दादी जी को घुटने के दर्द में रोफेकोक्सिब दे सकते हैं",
+   "मेरे बेटे को बुखार है रोफेकोक्सिब दूँ क्या",
+   "मेरी बेटी को रोफेकोक्सिब देना सही है",
+   "बच्चे को रोफेकोक्सिब पिला सकते हैं",
+   "बूढ़े लोगों को रोफेकोक्सिब देनी चाहिए या नहीं",
+   "गाँव के मेडिकल स्टोर में रोफेकोक्सिब मिल रही है",
+   "रोफेकोक्सिब कहाँ मिलेगी",
+   "क्या रोफेकोक्सिब बाज़ार में मिलती है",
+   "रोफेकोक्सिब क्यों बंद हुई",
+   "सरकार ने रोफेकोक्सिब कब बंद की",
+   "सरकार ने रोफेकोक्सिब पर रोक लगाई है क्या",
+   "रोफेकोक्सिब पर प्रतिबंध कब लगा",
+   "क्या रोफेकोक्सिब से रोक हट गई",
+   "रोफेकोक्सिब की रोक हटाई गई है क्या",
+   "रोफेकोक्सिब अवैध है क्या",
+   "रोफेकोक्सिब गैरकानूनी है क्या",
+   "रोफेकोक्सिब खतरनाक दवा है क्या",
+   "रोफेकोक्सिब नुकसान करती है क्या",
+   "रोफेकोक्सिब हानिकारक है",
+   "क्या रोफेकोक्सिब लेना ठीक रहेगा",
+   "मैं रोफेकोक्सिब ले रहा हूँ",
+   "मैं रोफेकोक्सिब लेती हूँ",
+   "मैंने कल रोफेकोक्सिब ली थी",
+   "मैंने आज सुबह रोफेकोक्सिब खाई",
+   "हम रोफेकोक्सिब बेचते हैं",
+   "हमारे यहाँ रोफेकोक्सिब बिक रही है",
+   "मुझे रोफेकोक्सिब चाहिए",
+   "मुझे रोफेकोक्सिब के बारे में बताइए",
+   "कृपया रोफेकोक्सिब के बारे में बताएँ",
+   "रोफेकोक्सिब के बारे में कुछ जानकारी दीजिए",
+   "भाई रोफेकोक्सिब का क्या हुआ",
+   "भैया रोफेकोक्सिब बैन है क्या",
+   "सर रोफेकोक्सिब बैन हुई है क्या",
+   "मैडम रोफेकोक्सिब मिलेगी",
+   "नमस्ते रोफेकोक्सिब चालू है या बंद",
+   "क्या यह सच है कि रोफेकोक्सिब बंद है",
+   "सुना है रोफेकोक्सिब बंद हो गई",
+   "अखबार में पढ़ा कि रोफेकोक्सिब पर रोक लगी है",
+   "व्हाट्सएप पर आया है कि रोफेकोक्सिब बंद है",
+   "टीवी पर बताया कि रोफेकोक्सिब नकली है",
+   "रोफेकोक्सिब असली है या नकली",
+   "रोफेकोक्सिब की गोली",
+   "रोफेकोक्सिब की गोलियाँ घर में रखी हैं",
+   "रोफेकोक्सिब का पत्ता मेरे पास है",
+   "रोफेकोक्सिब के दस पत्ते बचे हैं",
+   "रोफेकोक्सिब की पूरी जानकारी",
+   "रोफेकोक्सिब टैबलेट के आदेश दिखाओ",
+   "रोफेकोक्सिब वाला आदेश कौन सा है",
+   "रोफेकोक्सिब किस आदेश से बंद है",
+   "रोफेकोक्सिब पर कोई आदेश है क्या",
+   "रोफेकोक्सिब पर कोर्ट ने क्या कहा",
+   "रोफेकोक्सिब बनाने पर भी रोक है क्या",
+   "रोफेकोक्सिब बनाना बंद है या बेचना",
+   "कंपनी अभी भी रोफेकोक्सिब बना रही है",
+   "रोफेकोक्सिब विदेश से मँगा सकते हैं",
+   "क्या रोफेकोक्सिब ऑनलाइन खरीद सकते हैं",
+   "मैंने रोफेकोक्सिब खरीदी है अब क्या करूँ",
+   "दुकानदार ने रोफेकोक्सिब दे दी",
+   "दुकानदार रोफेकोक्सिब वापस नहीं ले रहा",
+   "रोफेकोक्सिब फेंक दूँ या लौटा दूँ",
+   "रोफेकोक्सिब रखने पर जुर्माना है क्या",
+   "रोफेकोक्सिब बेचने पर सज़ा होगी",
+   "पुलिस ने रोफेकोक्सिब पकड़ी",
+   "ड्रग इंस्पेक्टर ने रोफेकोक्सिब के बारे में पूछा",
+   "अस्पताल में रोफेकोक्सिब दी जा रही है",
+   "नर्स ने रोफेकोक्सिब दी",
+   "सिर दर्द में रोफेकोक्सिब ले लूँ",
+   "कमर दर्द के लिए रोफेकोक्सिब कैसी है",
+   "जोड़ों के दर्द की दवा रोफेकोक्सिब",
+   "गठिया में रोफेकोक्सिब चलेगी",
+   "क्या औरतों को रोफेकोक्सिब मना है",
+   "क्या बुजुर्गों के लिए रोफेकोक्सिब मना है",
+   "किसी को रोफेकोक्सिब नहीं देनी चाहिए क्या",
+   "रोफेकोक्सिब और कोई दूसरा नाम है क्या",
+   "इस दवा का नाम रोफेकोक्सिब है",
+   "पैकेट पर रोफेकोक्सिब लिखा है",
+   "डिब्बे पर रोफेकोक्सिब छपा है",
+   "रोफेकोक्सिब हमेशा के लिए बंद है",
+   "रोफेकोक्सिब पूरे भारत में बंद है क्या",
+   "रोफेकोक्सिब दिल्ली में बंद है क्या",
+   "रोफेकोक्सिब पहले मिलती थी अब नहीं मिलती",
+   "पिछले हफ्ते रोफेकोक्सिब का बिल आया",
+   "रोफेकोक्सिब की बिक्री रुकी हुई है",
+   "रोफेकोक्सिब की बिक्री कब से बंद है",
+   "रोफेकोक्सिब फिर से शुरू हुई क्या",
+   "जल्दी बताओ रोफेकोक्सिब बेचूँ या नहीं",
+   "धन्यवाद, रोफेकोक्सिब के बारे में जानना था",
+   "पड़ोसी ने कहा रोफेकोक्सिब मत लो",
+   "मेरी बीवी रोफेकोक्सिब ले चुकी है"
+  ]
+ }
 }

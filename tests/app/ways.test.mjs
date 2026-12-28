@@ -78,6 +78,7 @@ const WAYS = {
   'an ordinary phrase in front': p => `${next(6, ['please check', 'customer wants', 'we have', 'kya hum bech sakte hain', 'is it ok to sell'])} ${clean(p)}`,
   'the words of an order': p => `fixed dose combination of ${list(p, ' and ', full)}${end(p)}`,
   'a bill of a day after the ban': p => `${clean(p)} bill dated 1/12/2026`,
+  'the text of a bill and a pack': p => `${clean(p)} ${next(6, ['2000 nos', 'EXP DEC/26', 'expired may 2026', 'MRP 2000', 'batch AB12 05/2026', 'qty 2000', 'price 45', 'bill no 2025', 'mfg in may 2025', 'SO No. 4512'])}`,
   'a Hindi sentence': p => `क्या ${list(p, ' + ', bare)}${p.form ? ` ${PACK[p.form]?.[1] ?? p.form}` : ''}${p.tail.replace(' for cattle', ' गाय के लिए')} पर रोक है?`,
 };
 const EACH = 10, STRENGTHLESS = new Set(['other joiners', 'an ordinary phrase', 'a Hindi sentence']);      // these ways leave the amounts out, so an order with an amount has to ask

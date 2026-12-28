@@ -1,8 +1,9 @@
 // A reply for a phone with no app: someone sends the ingredients of a medicine as a text message and gets the order back.
 // Mirrors rokpatra/messages.py, where the result is described; both must pass data/message_cases.json. No phone number is connected.
-import { GROUP_NAMES, check, madeOn, orderThen, parseQuery, sameStrength, unitName, withoutDosePack } from '../../app/engine.js';
+import { ACTIVE, GROUP_NAMES, madeOn, orderThen, sameStrength, unitName, withoutDosePack } from '../../app/engine.js';
 import { standing } from '../orders/logic.js';
-import { ADVICE, SWALLOWED, ahead, and, askedDay, askedNumber, BANNED, BODY, cap, day, did, drug, fill, formWords, forUse, head, importOnly, language, limitWords, lookUp, notStarted, orderDays, period, read, stoppedAnyway, strange, tidy, writtenDays } from './ask.js';
+import { ADVICE, SOME_AMOUNT, SWALLOWED, ahead, and, askedAbout, askedDay, askedNumber, BANNED, besideNumber, BODY, byNumber, cap, day, did, drug, fill, formWords, forUse, head, importOnly, knownPart, language, limitWords, lookUp, notStarted, opened,
+  orderDays, period, products, read, stoppedAnyway, strange, tidy } from './ask.js';
 
 const LONGEST = 480, PARTS = 2;
 // The plain phone alphabet (GSM 03.38). A letter of the second set takes two places.
@@ -38,6 +39,7 @@ const STATUS = {
 };
 const TAILS = [[' Show your doctor or pharmacist. Orders read up to {until}.', ' डॉक्टर या फ़ार्मासिस्ट को दिखाएँ। {until} तक के आदेश।'],
   [' Show your doctor or pharmacist. Read up to {until}.', ' डॉक्टर/फ़ार्मासिस्ट को दिखाएँ। आदेश {until} तक।']];
+const SHORT_TAIL = [[' Read up to {until}.', ' आदेश {until} तक।']];
 const LAST_TAIL = [[' Show your doctor. Read up to {until}.', ' डॉक्टर को दिखाएँ। आदेश {until} तक।']];              // only when nothing fits with the others
 const SAY = {
   on_day: ['On {day}, ', '{day} को '],
@@ -65,6 +67,7 @@ const SAY = {
   also: [' Send also {ask}.', ' लिखें: {ask}।'],
   outside: ['{drug}: orders name it, such as {no} of {date}, but not for what you sent.{after} This does not clear the medicine.',
     '{drug}: {no}, {date} में आपकी बात नहीं है।{after} यह हरी झंडी नहीं।'],
+  outside_later: ['{drug}: orders name it, but not for what you sent.{after} This does not clear the medicine.', '{drug}: आदेश हैं, इस पर नहीं।{after} हरी झंडी नहीं।'],
   similar: ['{drug}: no exact match. Almost the same product is {status} by {no} of {date}: {text}.{after}',
     '{drug}: यही नहीं, पर लगभग ऐसी दवा {status}: {no}, {date}।{after}'],
   import_only: ['{drug}: {no} of {date} stops import only: {text}. A pharmacist has to decide if yours is covered.{after}',
@@ -89,6 +92,9 @@ const SAY = {
     '{drug} नाम नहीं मिला। क्या यह {offer} है? सही नाम और मात्रा भेजें।'],
   unread: ['We do not know the name {drug}. Send the ingredients printed on the pack, not the brand name, like: {example}.',
     '{drug} नाम नहीं मिला। ब्रांड नहीं, घटक लिखें, जैसे: {example}।'],
+  unread_stopped: ['We do not know the name {drug}. Without it: {text}: {status} by {no} of {date}.', '{drug} नाम नहीं मिला। बाकी {text}: {status}, {no}, {date}।'],
+  several: ['You sent {n} products. Send them one at a time, like: {example}. If it is one product, join its ingredients with +.', 'आपने {n} दवाएँ भेजीं। एक-एक करके भेजें। अगर एक ही दवा है, तो घटक + से जोड़ें।'],
+  one_of: ['You sent {n} products. {stopped} of them stopped: ', '{n} में से {stopped} पर रोक: '],
   order: ['{no} of {date}: {text}. {status} since {since}.', '{no}, {date}: {text}। {status}, {since} से।'],
   order_same: ['{no}, {status} since {date}: {text}.', '{no}, {date} से {status}: {text}।'],                      // the same day said once, for a long name
   new: ['New order {no}', 'अब {no}'],
@@ -97,6 +103,7 @@ const SAY = {
   before: [' Before it: {no} of {date}, {text}. {status} since {since}.', ' पहले {no}, {date}: {status}।'],
   many: ['{no} of {date} covers {n} entries. Send the name of the medicine.', '{no}, {date} में {n} प्रविष्टियाँ हैं। दवा का नाम भेजें।'],
   twice: ['{no} was used on {days}. Send the year too, like: {example}.', '{no}: {days}। साल भी लिखें, जैसे: {example}।'],
+  more_orders: [' Send each order on its own.', ' हर आदेश अलग भेजें।'],
   no_number: ['{no} is not among the orders we have read.', '{no} हमारे पढ़े आदेशों में नहीं है।'],
   help: ['RokPatra tells you if a government order stops a medicine. Send the ingredients printed on the pack, one medicine at a time, like: {example}. For Hindi, send HINDI.',
     'RokPatra: पैक पर छपे घटक भेजें, एक बार में एक दवा, जैसे: {example}। For English, send ENGLISH.'],
@@ -141,43 +148,67 @@ function again(ingredients, want, form, kind, then, printed) {
 }
 const has = (rx, text) => text.search(rx) >= 0;
 
+/** Who the medicine is for, when the message says so. */
+function whom({ age, ages, species, child }) {
+  const low = age ?? ages?.[0] ?? null;
+  return species === 'animal' ? ', पशु' : low !== null && low >= 18 ? ', वयस्क' : child || age !== null ? ', बच्चा' : '';
+}
+
 export function reply(text, registry, lang = null, on = null) {
-  let line = tidy(text);
+  let line = tidy(String(text ?? '').trim().replace(/\s*[\r\n]+\s*/g, ' ¶ '));      // a new line may stand between two products
   lang = has(HINDI, line) ? 'hi' : has(ENGLISH, line) ? 'en' : lang ?? language(line);
   line = line.replace(HINDI, ' ').replace(ENGLISH, ' ').trim();
-  const hi = lang === 'hi' ? 1 : 0, date = iso => hi ? iso.split('-').map(Number).reverse().join('.') : day(iso);
-  let lead = '', after = '';
+  const flat = line.replaceAll(' ¶ ', ' '), hi = lang === 'hi' ? 1 : 0, date = iso => hi ? iso.split('-').map(Number).reverse().join('.') : day(iso);
+  let lead = '', after = '', beside = '', dated = '';
   /** The fullest wording that fits in two parts. */
-  const send = (key, result, { tail = true, drugs = [''], texts = [''], example = EXAMPLE, ...values } = {}) => {
+  const send = (key, result, { tail = [TAILS, LAST_TAIL], drugs = [''], texts = [''], example = EXAMPLE, ...values } = {}) => {
     let out = '';
-    for (const more of new Set([after, ''])) for (const ends of tail ? [TAILS, LAST_TAIL] : [[['', '']]]) for (const k of [key].flat()) for (const words of texts) for (const name of drugs) for (const end of ends) {      // the next key only when no text fits under the one before it
-      out = lead + plain(fill(SAY[k], lang, { example, text: words, drug: name, after: more, ...values })) + fill(end, lang, { until: date(registry.covers_until) });
+    for (const number of new Set([beside, ''])) for (const more of new Set([after, ''])) for (const ends of tail || [[['', '']]]) for (const k of [key].flat()) for (const words of texts) for (const name of drugs) for (const end of ends) {      // the next key only when no text fits under the one before it
+      out = lead + plain(fill(SAY[k], lang, { example, text: words, drug: name, after: more, ...values })) + number + fill(end, lang, { until: date(registry.covers_until) });
       if (measure(out)[1] <= PARTS) return { text: out, parts: measure(out)[1], result, lang };
     }
     return { text: out, parts: measure(out)[1], result, lang };
   };
 
-  if ([...line].length > LONGEST) return send('long', 'TOO_LONG', { tail: false });
-  if (HELP.test(line)) return send('help', 'HELP', { tail: false });
-  const { number } = parseQuery(line, {});
-  let odd = null;
-  if (!number) [line, odd] = writtenDays(line);
-  const [when, bare] = number ? [null, line] : period(line, on ?? registry.built_on), then = askedDay(when, registry);
-  on = then ?? on;                                                        // "1 May 2016" in the message: the answer is for that day and says so
+  if ([...flat].length > LONGEST) return send('long', 'TOO_LONG', { tail: false });
+  if (HELP.test(flat)) return send('help', 'HELP', { tail: false });
+  if (SWALLOWED.test(flat)) return send('urgent', 'ADVICE', { tail: false });
+  let odd, given, when, bare;                                             // given: the order number in the message
+  [line, odd, given] = opened(line, registry);
+  [when, bare] = period(line, on ?? registry.built_on);
+  const start = ahead(when, registry);
+  let parts = given ? [] : products(bare, registry);
+  line = line.replaceAll('¶', ' ');
+  bare = bare.replaceAll('¶', ' ');
   let found = read(bare, registry);
-  if (SWALLOWED.test(line)) return send('urgent', 'ADVICE', { tail: false });
+  if (start && (found.names.length || found.form || SOME_AMOUNT.test(bare)) && !when.asked) {      // "05-2027" beside a product is a day on its pack
+    when = null;
+    dated = SAY.now[hi];
+  }
+  const then = askedDay(when, registry);
+  on = then ?? on;                                                        // "1 May 2016" in the message: the answer is for that day and says so
   if (ADVICE.test(withoutDosePack(line)) || (BODY.test(line) && !(BANNED.test(line) && found.names.length))) {
-    if (number || !stoppedAnyway(bare, registry, on)) return send('advice', 'ADVICE', { tail: false });
-    if (!forUse(bare)) found = read([ADVICE, BODY].reduce((s, rx) => s.replace(new RegExp(rx, 'gi'), ' '), bare), registry);      // an order stops this very product: that comes first
+    if (given || !stoppedAnyway(bare, registry, on)) return send('advice', 'ADVICE', { tail: false });
+    if (!forUse(bare)) { found = read(askedAbout(bare), registry); parts = []; }      // an order stops this very product: that comes first
   }
   if (odd) return send('odd_day', 'BAD_DATE', { tail: false, day: odd });      // never dropped without a word: the answer would be for today
-  const start = ahead(when, registry);
-  if (start) return send('future', 'BAD_DATE', { tail: false, day: start.endsWith('-01-01') && when.to === `${start.slice(0, 4)}-12-31` ? start.slice(0, 4) : day(start, lang) });
-  const oddWords = strange(found);
-  let a;
-  if (number) a = check(line, registry, on);
-  else if (found.names.length || (oddWords.length && oddWords.length <= 4)) a = lookUp(found, oddWords, registry, on);      // a word we do not know is said back, never dropped
-  else return send('help', 'HELP', { tail: false });
+  if (start && when) return send('future', 'BAD_DATE', { tail: false, day: start.endsWith('-01-01') && when.to === `${start.slice(0, 4)}-12-31` ? start.slice(0, 4) : day(start, lang) });
+  if (then) dated = SAY.on_day[hi].replace('{day}', date(then));
+  else if (when && !when.to && !on) dated = SAY.now[hi];                  // "last month" is no single day: the answer is for today and says so
+  if (parts.length) {                                                     // each product alone: joined, they would be another product
+    const all = parts.map(s => read(s, registry)), stopped = all.filter(x => { const b = lookUp(x, strange(x), registry, on); return b.result === 'MATCH' && ACTIVE.slice(0, 2).includes(b.status); });
+    if (!stopped.length) return send('several', 'NEED_MORE', { tail: false, n: all.length });
+    [found] = stopped;
+    lead = `${fill(SAY.one_of, lang, { n: all.length, stopped: stopped.length })} `;
+  }
+  const oddWords = strange(found), number = given ? byNumber(given, found, registry, on) : null;
+  let a = number;
+  if (a && given.more) beside = SAY.more_orders[hi];
+  if (!a) {
+    if (!found.names.length && !(oddWords.length && oddWords.length <= 4)) return send('help', 'HELP', { tail: false });
+    a = lookUp(found, oddWords, registry, on);                            // a word we do not know is said back, never dropped
+    if (given) beside = besideNumber(given, a, registry, lang);
+  }
   const { result, matches } = a;
 
   const groups = a.ingredients.filter(i => GROUP_NAMES.has(i.name)).map(i => cap(i.name));
@@ -188,10 +219,16 @@ export function reply(text, registry, lang = null, on = null) {
   if (a.ask.includes('name')) {
     const names = echo(a.unknown_names), drugs = [names, cut(names, 20)], offered = [...new Set(Object.values(a.suggestions).flat().map(cap))].slice(0, 2);
     if (!names) return send('help', 'HELP', { tail: false });
+    const known = knownPart(found, registry, on);
+    if (known) {                                                          // the word we do not know must never hide a ban
+      const [top] = known.matches, [no, made] = orderThen(registry.entries.find(e => e.id === top.id), on);
+      return send('unread_stopped', result, { drugs: [names, cut(names, 20), cut(names, 10)], texts: wordings(known.ingredients, lang).slice(hi && known.ingredients.length > 1 ? 1 : 0).map(w => dated + w), status: STATUS[top.status][hi], no, date: date(made) });
+    }
     if (offered.length) return send('offer', result, { tail: false, drugs, offer: offered.join(hi ? ' या ' : ' or ') });
     return send('unread', result, { tail: false, drugs });
   }
 
+  lead += dated;
   if (number) {
     if (!matches.length) return send('no_number', result, { no: askedNumber(a.message, lang) });
     const [m] = matches, no = m.via?.no ?? head(m.id)[0], days = orderDays(matches);
@@ -214,8 +251,6 @@ export function reply(text, registry, lang = null, on = null) {
   }
 
   const drugs = wordings(a.ingredients, lang);
-  if (then) lead = SAY.on_day[hi].replace('{day}', date(then));
-  else if (when && !when.to && !on) lead = SAY.now[hi];                   // "last month" is no single day: the answer is for today and says so
   const later = a.came_later;                                             // the date of an order is the day it was made; the day it starts is said apart
   if (later) after = fill(SAY[later.starts ? 'starts_later' : 'came_later'], lang, { no: later.no, date: date(later.date), starts: date(later.starts ?? later.date) });
   const notThen = then ? 'on_day_not_then' : 'not_then';
@@ -228,7 +263,11 @@ export function reply(text, registry, lang = null, on = null) {
   if (top.applies === 'class' && top.decide === 'group' && top.import_only) return send('import_only', result, { texts: [120, 60, 30].map(n => cut(top.text.replace(/\.+$/, ''), n)), ...where });
   if (top.applies === 'class') return send({ use: 'use', form: 'one_form', kind: 'one_test' }[top.decide] ?? 'person', result, { texts: [top.import_only ? fill(SAY.import, lang) : ''], form: formWords(top.form ?? '', lang), ...where });
   if (result === 'CONDITIONAL') {
-    if (!a.ask.length) return send(later ? ['outside', notThen] : 'outside', result, where);      // the order that came later is worth more than the one that does not fit
+    if (hi && later && !a.ask.length) {                                   // the strength and the patient make the sentence true, so they come before the words about the doctor
+      const full = send('outside_later', result, { ...where, tail: [SHORT_TAIL], drugs: [drugs[0] + whom(found), drugs[0]] });
+      if (full.parts <= PARTS && full.text.includes(after)) return full;
+    }
+    if (!a.ask.length) return send(later ? ['outside', 'outside_later'] : 'outside', result, where);      // the order that came later is worth more than the one that does not fit
     const which = a.questions.join(' ').includes('gives food'), named = matches.find(m => m.ask.includes('form') && m.form)?.form, [sample, exact] = KINDS[named] ?? OTHER_KIND;
     const want = a.ask.filter(k => k !== 'species' || !a.ask.includes('age')).map(k => k === 'form' && (found.form || named === 'kit') ? 'kind' : k === 'species' && which ? 'animal' : k);     // an age says that it is for a person
     const open = matches.filter(m => m.ask.includes('form') && m.form), forms = [...new Set(open.map(m => formWords(m.form, lang)))].join(', ');
