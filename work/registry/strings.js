@@ -43,15 +43,3 @@ hi: {
   tTitle: 'RokPatra: संभावित ग़लती', tEntry: 'प्रविष्टि', tMed: 'दवा, जैसी छपी है', tShow: 'हम दिखाते हैं', tSource: 'हमारा स्रोत', tData: '{built} का रजिस्टर, {upto} तक के आदेश', tWrong: 'क्या ग़लत है', tProof: 'कहाँ देखा गया',
 },
 };
-
-/** Hindi for the open questions the registry carries, found by how the English starts. One we do not know is shown in English. */
-const OPEN = [
-  [/^The Delhi High Court quashed this order in early 2019/, 'दिल्ली हाई कोर्ट ने 2019 की शुरुआत में यह आदेश रद्द किया और सरकार ने अपील की। बाद का कोई फ़ैसला हमें नहीं मिला, इसलिए नहीं कह सकते कि रोक आज लागू है या नहीं।'],
-  [/^The Supreme Court sent the oxytocin case to a larger bench/, 'सुप्रीम कोर्ट ने 22 अगस्त 2019 को ऑक्सीटोसिन का मामला बड़ी पीठ को भेजा। बाद का कोई फ़ैसला हमें नहीं मिला, इसलिए नहीं कह सकते कि निजी कंपनियाँ इसे भारत के लिए बना सकती हैं या नहीं।'],
-  [/^A CDSCO notice of 13 February 2019 cites a second Karnataka High Court order/, 'CDSCO की 13 फ़रवरी 2019 की सूचना इस रोक के ख़िलाफ़ कर्नाटक हाई कोर्ट के 24 जुलाई 2017 के दूसरे आदेश का ज़िक्र करती है। वह आदेश हमने नहीं पढ़ा, इसलिए नहीं कह सकते कि रोक आज लागू है या नहीं।'],
-  [/^CDSCO's list of 1 January 2018 says the Madras High Court has stayed this ban/, 'CDSCO की 1 जनवरी 2018 की सूची कहती है कि मद्रास हाई कोर्ट ने इस रोक को स्थगित किया है। बाद का कोई आदेश हमें नहीं मिला।'],
-  [/^The Delhi High Court judgment was seen only as a copy/, 'दिल्ली हाई कोर्ट का फ़ैसला सिर्फ़ एक लॉ फ़र्म की साइट पर रखी कॉपी से देखा गया।'],
-  [/^Petitions against some orders of 2023 and 2024 were pending/, '2023 और 2024 के कुछ आदेशों के ख़िलाफ़ याचिकाएँ अक्टूबर 2025 में दिल्ली हाई कोर्ट में बाक़ी थीं। ख़बर यह नहीं बताती कि कौन से आदेश, और कोई फ़ैसला हमें नहीं मिला।'],
-  [/^A petition is pending in the Supreme Court, SLP \(C\) 6591\/2026/, 'सुप्रीम कोर्ट में एक याचिका बाक़ी है, SLP (C) 6591/2026। हमें न कोई स्थगन मिला, न बाद का कोई आदेश।'],
-];
-export const openHindi = text => OPEN.find(([start]) => start.test(text ?? ''))?.[1];

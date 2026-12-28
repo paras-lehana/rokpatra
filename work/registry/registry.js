@@ -1,9 +1,10 @@
 import { day, esc, lang, loadRegistry, toast, translate, url } from '../../ui/shell.js';
 import { statusHtml, statusWord } from '../../ui/status.js';
 import { findOrders, toCsv } from './export.js';
-import { openHindi, S } from './strings.js';
+import { ours } from '../../app/history.js';
+import { S } from './strings.js';
 
-const $ = id => document.getElementById(id), t = translate(S), l = lang(), hi = l === 'hi';
+const $ = id => document.getElementById(id), t = translate(S), l = lang();
 const NB = '\u00a0', num = s => String(s ?? '').replace(/ /g, NB), en = s => `<span lang="en">${esc(s)}</span>`;
 const web = u => /^https:\/\//.test(u ?? '') ? u : '';
 const out = (u, text) => web(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${text}</a>` : text;
@@ -34,7 +35,7 @@ function contents() {
 const GROUP = { unsettled: 'kOpen', list: 'kOpen', names: 'kOpen', correction: 'kFix', second: 'kRead', missing: 'kFile', gazette: 'kFile', new: 'kFile', replaced: 'kFile' };
 const wide = matchMedia('(min-width:760px)').matches, FIRST = wide ? 8 : 5;
 let shown = 'kAll', open = false;
-const question = text => hi && openHindi(text) ? esc(openHindi(text)) : en(text);
+const question = text => { const o = ours(text, l, 'open'); return o.lang === l ? esc(o.text) : en(o.text); };
 function reason(w) {
   if (w.kind === 'unsettled') return `${statusHtml(w.status, l)} ${question(w.why)}`;
   if (w.kind === 'correction') {
