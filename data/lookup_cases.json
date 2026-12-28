@@ -3689,6 +3689,447 @@
     "ask": []
    },
    "why": "Two spellings of one word."
+  },
+  {
+   "id": "order-words-flavours-printed",
+   "query": "Sodium Citrate + Citric Acid Monohydrate Flavored with Cardamom Oil, Caraway Oil, Cinnamon Oil, Clove Oil, Ginger Oil + Alcohol",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3299(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "Flavours that the order itself prints beside its drugs make no other product."
+  },
+  {
+   "id": "order-words-flavours-items",
+   "query": "Sodium Citrate + Citric Acid + Alcohol + Cardamom Oil + Caraway Oil + Cinnamon Oil + Clove Oil + Ginger Oil",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3299(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "Flavours that the order itself prints beside its drugs make no other product."
+  },
+  {
+   "id": "order-words-flavours-some",
+   "query": "sodium citrate, citric acid, alcohol, clove oil",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3299(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "Flavours that the order itself prints beside its drugs make no other product."
+  },
+  {
+   "id": "order-words-flavours-bracket",
+   "query": "Sodium citrate + citric acid + alcohol (flavoured with cardamom oil and ginger oil)",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3299(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "Flavours that the order itself prints beside its drugs make no other product."
+  },
+  {
+   "id": "order-words-flavours-other-oil",
+   "query": "Sodium citrate + citric acid + alcohol + peppermint oil",
+   "expect": {
+    "result": "NEED_MORE",
+    "ids_exclude": [
+     "S.O. 3299(E)|2024-08-02"
+    ]
+   },
+   "why": "Peppermint oil is no flavour that S.O. 3299(E) prints: the class order of 1990 is told."
+  },
+  {
+   "id": "order-words-flavours-other-drug",
+   "query": "Sodium citrate + citric acid + alcohol + ginger oil + paracetamol",
+   "expect": {
+    "result": "NEED_MORE",
+    "ids_exclude": [
+     "S.O. 3299(E)|2024-08-02"
+    ]
+   },
+   "why": "The oils are flavours of S.O. 3299(E) only. Beside any other drug they stay part of the product."
+  },
+  {
+   "id": "order-words-flavours-class",
+   "query": "ginger oil + alcohol",
+   "expect": {
+    "result": "NEED_MORE",
+    "first": "G.S.R. 999(E)|1990-12-26#31"
+   },
+   "why": "The oils are flavours of S.O. 3299(E) only. Beside any other drug they stay part of the product."
+  },
+  {
+   "id": "order-words-s-form",
+   "query": "S(+) Etodolac + Paracetamol",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3284(E)|2024-08-12",
+    "ask": []
+   },
+   "why": "This plus sign belongs to the name."
+  },
+  {
+   "id": "order-words-s-form-strength",
+   "query": "S (+) Etodolac 300 mg + Paracetamol 325 mg",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3284(E)|2024-08-12",
+    "ask": []
+   },
+   "why": "This plus sign belongs to the name."
+  },
+  {
+   "id": "order-words-s-form-hyphens",
+   "query": "S-(+)-Etodolac + Paracetamol",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3284(E)|2024-08-12",
+    "ask": []
+   },
+   "why": "This plus sign belongs to the name."
+  },
+  {
+   "id": "order-words-s-form-short",
+   "query": "S+ Etodolac + Paracetamol",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3284(E)|2024-08-12",
+    "ask": []
+   },
+   "why": "This plus sign belongs to the name."
+  },
+  {
+   "id": "order-words-hard-gelatin",
+   "query": "Naproxen IP 250/500mg + Pantoprazole IP 20mg hard gelatin Capsules or Tablets",
+   "expect": {
+    "result": "CONDITIONAL",
+    "first": "S.O. 3267(E)|2024-08-12",
+    "ask_include": [
+     "strength"
+    ]
+   },
+   "why": "Words of the pack, not names. Two strengths stay open."
+  },
+  {
+   "id": "order-words-soft-gelatin",
+   "query": "Naproxen 500 mg + Pantoprazole 20 mg soft gelatin capsules",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "S.O. 3267(E)|2024-08-12",
+    "ask": []
+   },
+   "why": "Words of the pack, not names."
+  },
+  {
+   "id": "order-words-inner-capsule",
+   "query": "Mebeverine & Inner HPMC capsule (Streptococcus Faecalis + Clostridium butyricum + Bacillus mesentricus + Lactic Acid Bacillus)",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4516(E)|2018-09-07",
+    "ask": []
+   },
+   "why": "One capsule inside another is one product."
+  },
+  {
+   "id": "order-words-combi-pack",
+   "query": "3 tablets of Serratiopeptidase (enteric coated 20000 units) + Diclofenac Potassium & 2 tablets of Doxycycline",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4412(E)|2018-09-07",
+    "ask": []
+   },
+   "why": "A pack that holds tablets of several kinds is a kit."
+  },
+  {
+   "id": "order-words-count-of",
+   "query": "2 tablets of nimesulide",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask_include": [
+     "strength",
+     "age"
+    ]
+   },
+   "why": "How many tablets is neither a name nor a strength."
+  },
+  {
+   "id": "order-words-parenteral",
+   "query": "Parenteral preparations containing fixed dose combination of streptomycin with penicillins",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 93(E)|1997-02-25#62",
+    "ask": []
+   },
+   "why": "Parenteral is given as an injection."
+  },
+  {
+   "id": "order-words-penicillins",
+   "query": "streptomycin with penicillins injection",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 93(E)|1997-02-25#62",
+    "ask": []
+   },
+   "why": "The plural names the same drug."
+  },
+  {
+   "id": "order-words-penicillins-form",
+   "query": "streptomycin with penicillins",
+   "expect": {
+    "result": "CONDITIONAL",
+    "first": "G.S.R. 93(E)|1997-02-25#62",
+    "ask_include": [
+     "form"
+    ]
+   },
+   "why": "The order is about injections: without the form it is asked."
+  },
+  {
+   "id": "order-words-acetyl-l-cysteine",
+   "query": "Terbutaline + N-Acetyl-L-Cysteine + Guaifenesin",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4647(E)|2018-09-07",
+    "ask": []
+   },
+   "why": "A longer spelling of acetylcysteine."
+  },
+  {
+   "id": "order-words-methylfolate",
+   "query": "L-5-Methyltetrahydrofolate + Escitalopram",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4456(E)|2018-09-07",
+    "ask": []
+   },
+   "why": "A longer spelling of methylfolate."
+  },
+  {
+   "id": "order-words-kit",
+   "query": "fluconazole + azithromycin + ornidazole kit",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4438(E)|2018-09-07",
+    "ask": []
+   },
+   "why": "For a kit the order that names a kit comes first."
+  },
+  {
+   "id": "order-words-liquid-oral",
+   "query": "Tetracycline Liquid Oral preparations",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 578(E)|1983-07-23#19",
+    "ask": []
+   },
+   "why": "Liquid oral is oral liquid."
+  },
+  {
+   "id": "order-words-liquid-oral-2",
+   "query": "Demeclocycline liquid oral preparation",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 322(E)|1984-05-03#25",
+    "ask": []
+   },
+   "why": "Liquid oral is oral liquid."
+  },
+  {
+   "id": "order-words-liquid-oral-other-form",
+   "query": "tetracycline capsule preparation",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true
+   },
+   "why": "The order names liquids only."
+  },
+  {
+   "id": "order-words-dovers",
+   "query": "Dover's Powder Tablets I.P.",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 612(E)|1994-08-09#44",
+    "ask": []
+   },
+   "why": "The apostrophe makes no other name."
+  },
+  {
+   "id": "order-words-metisazone",
+   "query": "metisazone",
+   "expect": {
+    "result": "CONDITIONAL",
+    "first": "S.O. 4338(E)|2025-09-23#2.viii",
+    "ask_include": [
+     "species"
+    ]
+   },
+   "why": "The order prints both spellings."
+  },
+  {
+   "id": "order-words-metisazone-both",
+   "query": "Methisazone/ Metisazone for animals",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4338(E)|2025-09-23#2.viii",
+    "ask": []
+   },
+   "why": "Two spellings of one drug are one name."
+  },
+  {
+   "id": "order-words-fdc-of",
+   "query": "Fixed dose combination of nimesulide + paracetamol dispersible tablet",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 2394(E)|2023-06-02",
+    "ask": []
+   },
+   "why": "The words of an order around the drug. A limit in them keeps its meaning."
+  },
+  {
+   "id": "order-words-the-drug",
+   "query": "any preparation containing the drug Hydroxychloroquine",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "G.S.R. 219(E)|2020-03-26",
+    "ask": []
+   },
+   "why": "The words of an order around the drug. A limit in them keeps its meaning."
+  },
+  {
+   "id": "order-words-its-formulations",
+   "query": "Sibutramine and its formulations for human use",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#5",
+    "ask": []
+   },
+   "why": "The words of an order around the drug. A limit in them keeps its meaning."
+  },
+  {
+   "id": "order-words-its-formulations-animal",
+   "query": "Diclofenac and its formulations for animal use",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 499(E)|2008-07-04",
+    "ask": []
+   },
+   "why": "The words of an order around the drug. A limit in them keeps its meaning."
+  },
+  {
+   "id": "order-words-its-formulations-open",
+   "query": "Colistin and its formulations",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask_include": [
+     "species"
+    ]
+   },
+   "why": "The words of an order around the drug. A limit in them keeps its meaning."
+  },
+  {
+   "id": "order-words-above",
+   "query": "All oral formulations containing Nimesulide above 100 mg in immediate release dosage form",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29",
+    "ask": []
+   },
+   "why": "The words of an order around the drug. A limit in them keeps its meaning."
+  },
+  {
+   "id": "order-words-below",
+   "query": "All oral formulations containing Nimesulide below 100 mg in immediate release dosage form",
+   "expect": {
+    "result": "CONDITIONAL",
+    "first": "G.S.R. 82(E)|2011-02-10#1",
+    "ask_include": [
+     "age"
+    ]
+   },
+   "why": "The words of an order around the drug. A limit in them keeps its meaning."
+  },
+  {
+   "id": "order-words-below-12",
+   "query": "Nimesulide formulations for human use in children below 12 years of age",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1",
+    "ask": []
+   },
+   "why": "The words of an order around the drug. A limit in them keeps its meaning."
+  },
+  {
+   "id": "order-words-no-limit",
+   "query": "All oral formulations containing Nimesulide",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask_include": [
+     "strength",
+     "age"
+    ]
+   },
+   "why": "Without the limit it is asked."
+  },
+  {
+   "id": "order-words-single-dose",
+   "query": "Diclofenac injection for human use shall be in single unit dose pack only",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "G.S.R. 558(E)|2015-07-17",
+    "ask": []
+   },
+   "why": "The words of an order around the drug. A limit in them keeps its meaning."
+  },
+  {
+   "id": "order-words-with-it",
+   "query": "Pioglitazone and all formulations containing Pioglitazone for human use",
+   "expect": {
+    "result": "MATCH",
+    "status": "allowed_again",
+    "first": "G.S.R. 379(E)|2013-06-18"
+   },
+   "why": "The words of an order around the drug. A limit in them keeps its meaning."
+  },
+  {
+   "id": "order-words-unknown-name",
+   "query": "Zoltan and its formulations",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ]
+   },
+   "why": "A name we do not know stays one."
   }
  ]
 }

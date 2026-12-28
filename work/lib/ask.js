@@ -1,6 +1,6 @@
 // Answers a question from the orders, by rules. Mirrors rokpatra/search.py, where the result is described; both must pass data/ask_cases.json.
 // No language model: a medicine goes to check(), a list comes from the registry, and everything else is the exact words of an order or no answer.
-import { ACTIVE, GROUP_NAMES, GROUP_WORDS, NUMBER as ORDER_NO, canonical, check, clean, distance, entryStatus, forChildren, formsSaid, knownNames, limitsOf, madeOn, namesVitamin, numberedIn, orderThen, parseQuery, patients, plainUnits, readAge, respelt, signs, unitName, withoutDosePack, withoutPack } from '../../app/engine.js';
+import { ACTIVE, GROUP_NAMES, GROUP_WORDS, NUMBER as ORDER_NO, canonical, check, clean, distance, entryStatus, forChildren, formsSaid, knownNames, limitsOf, madeOn, namesVitamin, numberedIn, orderThen, orderWords, parseQuery, patients, plainUnits, readAge, respelt, signs, unitName, withoutDosePack, withoutPack } from '../../app/engine.js';
 import { limits, whole } from '../../app/amounts.js';
 import { PRINTED } from '../../app/strings.js';
 import { standing } from '../orders/logic.js';
@@ -286,17 +286,19 @@ export function tidy(text) {
 export const language = text => /[\u0900-\u097F]/.test(text) || ROMAN_HINDI.test(text) ? 'hi' : 'en';
 
 /* ---------- the medicine in a question ---------- */
-const kept = new WeakMap();
+const kept = new WeakMap(), nameKey = names => [...new Set(names.map(x => x.name))].sort(byText).join('+');
 /** What we need to know about the names of a registry: worked out once. */
 function facts(registry) {
   if (!kept.has(registry)) {
-    const units = new Map(), printed = new Map(), twice = new Set(), known = new Set([...knownNames(registry)].filter(n => !GROUP_NAMES.has(n) && n !== 'alcohol'));       // for a group the orders are searched
+    const units = new Map(), printed = new Map(), twice = new Set(), kits = new Map(), known = new Set([...knownNames(registry)].filter(n => !GROUP_NAMES.has(n) && n !== 'alcohol'));       // for a group the orders are searched
     for (const e of registry.entries) for (const [k, { name, strength }] of e.ingredients.entries()) {
       if (e.ingredients.findIndex(i => i.name === name) < k) twice.add(name);      // one order prints it twice, as two salts
       if (!units.has(name)) { units.set(name, new Set()); printed.set(name, new Set()); }
       for (const s of [strength].flat()) if (s) { units.get(name).add(s.unit); if (s.unit === 'mg') printed.get(name).add(s.value); }
     }
-    kept.set(registry, { known, units, printed, twice, sorted: [...known].sort(byText) });
+    // the names of a kit, and whether its order prints a form word for each
+    for (const e of registry.entries) if (e.form === 'kit' && e.match === 'exact') kits.set(nameKey(e.ingredients), (e.text.match(gi(FORM.source)) ?? []).length >= e.ingredients.length);
+    kept.set(registry, { known, units, printed, twice, kits, sorted: [...known].sort(byText) });
   }
   return kept.get(registry);
 }
@@ -330,11 +332,11 @@ function splitNames(text, known, aliases) {
  *  `joined` are those that stand next to a plus sign, a comma or an amount, so they belong to the product, and `pressed` those next to a plus sign.
  *  `alone` are ordinary words that stand where only a name can stand: "nice 100 mg tablet". `apart`: a bar stands between two of the names.
  *  A number without a unit is read as mg, and only when the orders give the strength of that medicine in mg. Two amounts for one name ("100/200 mg",
- *  "100 mg or 200 mg") are both kept, and an amount that finds no name takes the others out: the strength stays open. */
+ *  "100 mg or 200 mg") are both kept, and an amount that finds no name takes the others out: the strength stays open. `kit`: the names, each with its own form word, are the kit of one order. */
 export function read(line, registry) {
-  const { known, units, printed, twice } = facts(registry), { aliases } = registry, [ageless, age, ages] = readAge(patients(withoutBill(line)));
+  const { known, units, printed, twice, kits } = facts(registry), { aliases } = registry, [ageless, age, ages] = readAge(patients(withoutBill(orderWords(line))));
   const [heard, offers] = spoken(plainUnits(ageless), registry);
-  let t = limits(splitNames(heard, known, aliases).replace(/(?<![\w/])w\/(?=\s)/gi, 'with').replace(/\bs\s*\(\s*\+\s*\)/gi, 's ')
+  let t = limits(splitNames(heard, known, aliases).replace(/(?<![\w/])w\/(?=\s)/gi, 'with')
     .replace(/\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:\/|per)\s*(?!5\s*ml)(?:\d+(?:\.\d+)?\s*)?ml\b|(?:\/|\bper)\s*5\s*ml\b/gi, ' '))      // a strength per ml cannot be compared
     .replace(BOUND, (_, side, n) => ` ${side.toLowerCase() === 'above' ? '>' : '<'}${n} `);
   const said = SOME_AMOUNT.test(t);                                       // "above 100", "100 se upar". It may be an age when it is small, or when the amount was said: then it stays open
@@ -441,7 +443,8 @@ export function read(line, registry) {
     unknown = [...unknown.filter(x => !split(heard.toLowerCase()).includes(x)), heard];
     joined.push(heard);
   }
-  return { names, unknown, joined, pressed, alone, apart, offers, form: q.form ?? spread, release: q.release, coat: q.coat, age: q.age, ages: q.ages, species: q.species, animal: q.animal, child: q.child };
+  const kit = q.form === 'kit' || (names.length > 1 && low.filter(isForm).length >= names.length) ? kits.get(nameKey(names)) : undefined;
+  return { names, unknown, joined, pressed, alone, apart, offers, kit: kit !== undefined, form: kit ? 'kit' : q.form ?? spread, release: q.release, coat: q.coat, age: q.age, ages: q.ages, species: q.species, animal: q.animal, child: q.child };
 }
 
 /** Up to three names we know that are close to this word. */
@@ -773,6 +776,7 @@ export function products(line, registry) {
     if (m) k = m.index + m[0].length;
   }
   if (part.trim() && out.length) out = named(part) ? [...out, part] : [...out.slice(0, -1), `${out.at(-1)} , ${part}`];
+  if (out.length > 1) { const found = read(line, registry); if (found.kit && !strange(found).length) return []; }             // "A tablet, B tablet and C tablet" are together the kit that one order names
   return out.length > 1 ? out.map(s => s.trim()) : [];
 }
 

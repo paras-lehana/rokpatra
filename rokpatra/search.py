@@ -20,7 +20,7 @@ import unicodedata
 from datetime import date, timedelta
 
 from .drugs import canonical, clean, unit_name
-from .lookup import (ACTIVE, GROUP_NAMES, _DOSE_PACK, _GROUP_WORDS, _NUMBER as _ORDER_NO, _PACK, _SIGN, _UNITS, _forms_said, _known, check, distance, entry_status, for_children, limits, limits_of, made_on, numbered_in, order_then, parse_query, patients,
+from .lookup import (ACTIVE, GROUP_NAMES, _DOSE_PACK, _GROUP_WORDS, _NUMBER as _ORDER_NO, _PACK, _SIGN, _UNITS, _forms_said, _known, check, distance, entry_status, for_children, limits, limits_of, made_on, numbered_in, order_then, order_words, parse_query, patients,
                      names_vitamin, read_age, respelt, whole)
 from .spoken import find_names
 
@@ -306,16 +306,19 @@ def _facts(registry):
 
 
 def _read_facts(registry):
-    """(names we know, {name: units its orders print}, {name: amounts in mg its orders print}, names that one order prints twice). Words for a whole group are no names here: the orders are searched for them."""
-    units, printed, twice = {}, {}, set()
+    """(names we know, {name: units its orders print}, {name: amounts in mg its orders print}, names that one order prints twice, {names of a kit: does its order print a form word for each?}).
+    Words for a whole group are no names here: the orders are searched for them."""
+    units, printed, twice, kits = {}, {}, set(), {}
     for e in registry["entries"]:
         listed = [i["name"] for i in e["ingredients"]]
         twice.update(n for n in listed if listed.count(n) > 1)
+        if e["form"] == "kit" and e["match"] == "exact":
+            kits[frozenset(listed)] = len(_FORM.findall(e["text"])) >= len(listed)
         for i in e["ingredients"]:
             s = [x for x in (i["strength"] if isinstance(i["strength"], list) else [i["strength"]]) if x]
             units.setdefault(i["name"], set()).update(x["unit"] for x in s)
             printed.setdefault(i["name"], set()).update(x["value"] for x in s if x["unit"] == "mg")
-    return _known(registry) - GROUP_NAMES - {"alcohol"}, units, printed, twice
+    return _known(registry) - GROUP_NAMES - {"alcohol"}, units, printed, twice, kits
 
 
 def _spoken(text, known, aliases):
@@ -346,19 +349,19 @@ def _apart(text, known, aliases):
 
 
 def read(text, registry):
-    """What a line says about one product: {names: [{name, typed, strength}], unknown, joined, pressed, alone, apart, offers, form, release, coat, age, ages, species, animal, child}.
+    """What a line says about one product: {names: [{name, typed, strength}], unknown, joined, pressed, alone, apart, offers, kit, form, release, coat, age, ages, species, animal, child}.
 
     `unknown` is every word we have no meaning for: strange() takes the ordinary ones out, and what is left is said back. `joined` are those that stand next to a plus sign,
-    a comma or an amount, so they belong to the product, and `pressed` those next to a plus sign. `alone` are ordinary words that stand where only a name can stand: "nice 100 mg tablet". A number without a unit is read as mg, and only when the orders give the
-    strength of that medicine in mg. Two amounts for one name ("100/200 mg", "100 mg or 200 mg") are both kept, and an amount that finds no name takes the others out: the strength stays open."""
-    known, units, printed, twice = _facts(registry)
+    a comma or an amount, so they belong to the product, and `pressed` those next to a plus sign. `alone` are ordinary words that stand where only a name can stand: "nice 100 mg tablet". `kit`: the names, each with its own form word,
+    are the kit of one order. A number without a unit is read as mg, and only when the orders give the strength of that medicine in mg. Two amounts for one name ("100/200 mg", "100 mg or 200 mg") are both kept, and an amount that finds no name takes the others out: the strength stays open."""
+    known, units, printed, twice, kits = _facts(registry)
     aliases = registry["aliases"]
-    text, age, ages = read_age(patients(without_bill(text)))
+    text, age, ages = read_age(patients(without_bill(order_words(text))))
     for rx, unit in _UNITS:
         text = rx.sub(unit, text)
     text, offers = _spoken(text, known, aliases)
     text = _apart(text, known, aliases)
-    t = re.sub(r"\bs\s*\(\s*\+\s*\)", "s ", re.sub(r"(?<![\w/])w/(?=\s)", "with", text, flags=_RX), flags=_RX)
+    t = re.sub(r"(?<![\w/])w/(?=\s)", "with", text, flags=_RX)
     t = re.sub(r"\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:/|per)\s*(?!5\s*ml)(?:\d+(?:\.\d+)?\s*)?ml\b|(?:/|\bper)\s*5\s*ml\b", " ", t, flags=_RX)    # a strength per ml cannot be compared
     t = _BOUND.sub(lambda m: f" {'>' if m[1].lower() == 'above' else '<'}{m[2]} ", limits(t))
     said = _SOME_AMOUNT.search(t)
@@ -491,8 +494,9 @@ def read(text, registry):
     for heard in offers:                                                                 # what sounds nearly like a name counts as one word
         unknown = [w for w in unknown if w not in heard.lower().split()] + [heard]
         joined.append(heard)
-    return {"names": names, "unknown": unknown, "joined": joined, "pressed": pressed, "alone": alone, "apart": apart, "offers": offers, "form": q["form"] or spread, "release": q["release"], "coat": q["coat"], "age": q["age"], "ages": q["ages"],
-            "species": q["species"], "animal": q["animal"], "child": q["child"]}
+    kit = kits.get(frozenset(x["name"] for x in names)) if q["form"] == "kit" or len(names) > 1 and sum(bool(_FORM.fullmatch(w)) for w in low) >= len(names) else None
+    return {"names": names, "unknown": unknown, "joined": joined, "pressed": pressed, "alone": alone, "apart": apart, "offers": offers, "kit": kit is not None, "form": "kit" if kit else q["form"] or spread,
+            "release": q["release"], "coat": q["coat"], "age": q["age"], "ages": q["ages"], "species": q["species"], "animal": q["animal"], "child": q["child"]}
 
 
 def near(word, registry):
@@ -887,6 +891,8 @@ def products(line, registry):
         at = m.end() if m else at
     if part.strip() and out:
         out = [*out, part] if named(part) else [*out[:-1], out[-1] + " , " + part]
+    if len(out) > 1 and (found := read(line, registry))["kit"] and not strange(found):             # "A tablet, B tablet and C tablet" are together the kit that one order names
+        return []
     return [s.strip() for s in out] if len(out) > 1 else []
 
 

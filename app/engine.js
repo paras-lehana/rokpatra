@@ -165,6 +165,40 @@ function testKit(text) {
   return [null, text];
 }
 
+/* ---------- the words of an order around its drugs ---------- */
+// People copy a line of the Gazette: "any preparation containing the drug X", "X and its formulations for human use". A limit (a strength, an age, a form, an animal) always stays in the text.
+const MADE = '(?:formulations?|preparations?|products?|medicines?|drugs?)', KINDS = '(?:formulations?|preparations?|salts?|esters?|derivatives?)', ANY_WAY = String.raw`(?:name|manner|dosage\s+form)`;
+const ORDER_WORDS = [
+  [String.raw`([a-z0-9-]+(?:\s[a-z0-9-]+){0,2})\s+and\s+(?:(?:all|any|other)\s+)*${MADE}\s+containing\s+(?:\1|it)`, '$1'],                // "X and all formulations containing X"
+  [String.raw`(?:(?:,|&|and|or)\s*)?(?:its|their)\s+${KINDS}(?:\s*(?:,|&|and|or)\s*(?:(?:its|their)\s+)?${KINDS})*`, ' '],
+  [String.raw`in\s+any\s+${ANY_WAY}(?:(?:\s*,\s*|\s+(?:or|and)\s+)${ANY_WAY})*`, ' '],
+  [String.raw`(?:pharmaceutical\s+)?${MADE}\s+(?:(?:that|which)\s+)?contain(?:s|ing)?(?:\s+(?:the|said))*(?:\s+drugs?)?|(?:formulations?|preparations?)\s+of`, ' '],
+  [String.raw`formulations?|preparations?|dosage\s+forms?|as\s+a\s+drug|for\s+systemic\s+use|by\s+any\s+route(?:\s+including\s.*)?|(?:w\/w|v\/v|w\/v)\s+or\s+(?:w\/w|v\/v|w\/v)|whichever\s+is\s+appropriate`, ' '],
+  [String.raw`shall\s+be\s+(?:sold\s+)?in\s+(.*?)\s+only`, ' $1 '],
+  [String.raw`parenterals?(?:\s+use)?`, ' injection '], ['penicillins', 'penicillin'], [String.raw`\(\s*flavou?red\s+with\s([^()]*)\)|flavou?red\s+with`, 'with $1'], [String.raw`(?:skin\s*\/\s*eye|eye\s*\/\s*skin)\s+ointments?`, 'ointment'],
+  [String.raw`(?:hard|soft)[\s\-]+gelatine?(?:\s+shells?)?`, ' '], [String.raw`inner\s+(?:[a-z]+\s+){0,2}capsules?(?=\s*\()(.*)$`, '$1 capsule'],          // "A & Inner HPMC capsule (B + C)" is one capsule in another
+  [String.raw`(?:liquid\s+orals?|oral\s+liquids?)(?:\s+liquids?)?`, ' oral liquid '],
+  [String.raw`from\s+an?\s+organic\s+source|\(\s*(?:from\s+)?oyster\s+shells?\s*\)|(?:eq\.?|equivalent)\s*to\s+elemental\s+[a-z]+(?:\s+[0-9.]+\s*(?:mg|mcg|g))?`, ' '],      // the amount of the element is not that of the salt
+  [String.raw`serodiagnostic\s+(?:test\s+)?(?:kits?|tests?)\s+for(?:\s+(?:the\s+)?diagnosis\s+of)?`, 'serodiagnostic test for'],
+  [String.raw`dover(?:'?\s?s)?\s+powders?`, 'dovers powder'], [String.raw`(?:methisazone\s*\/\s*)?metisazone(?:\s*\/\s*methisazone)?`, 'methisazone'],        // one name in two spellings
+  [String.raw`n[\s\-]*acetyl[\s\-]*l[\s\-]*cysteine?`, 'acetylcysteine'], [String.raw`(?:l[\s\-]*)?(?:5[\s\-]*)?methyl[\s\-]*tetra[\s\-]*hydro[\s\-]*folate(?:\s+calcium)?|(?:l[\s\-]*)?5[\s\-]*mthf(?:\s+calcium)?`, 'methylfolate'],
+].map(([p, plain]) => [all(w(p)), plain]);
+const S_FORM = /(?<![a-z0-9'-])s(?:\s*-?\s*\(\s*\+\s*\)|\+)\s*-?\s*(?=[a-z]{4})/gi;                 // "S(+) Etodolac", "S-(+)-Etodolac": this plus joins nothing
+const COUNT_OF = all(w(String.raw`[0-9]{1,3}\s+(tablets?|capsules?)\s+of(?=\s+[a-z])`)), FULL_STOP = /(?<=[a-z]{3})\.\s*$/i;
+// One of these stands in every line that the rules above change: any other line costs one quick look.
+const ORDER_SAYS = ['formulation', 'preparation', 'contain', 'its ', 'their ', 'in any ', 'dosage form', 'as a drug', 'systemic', 'any route', 'w/w', 'v/v', 'shall be', 'parenteral', 'penicillins', 'flavored', 'flavoured',
+  'skin', 'eye', 'gelatin', 'inner ', 'liquid', 'organic', 'oyster', 'elemental', 'serodiag', 'dover', 'metisazone', 'cystein', 'folate', 'mthf', '(+)', '( +', '(+ ', 's+', 'tablet of ', 'tablets of ', 'capsule of ', 'capsules of '];
+/** The line without the words that an order prints around its drugs, and with its longer spellings in the short one. Every door reads a line through this: parseQuery() and read() in work/lib/ask.js.
+ *  Mirrors order_words() in rokpatra/lookup.py. */
+export function orderWords(text) {
+  const low = text.toLowerCase().trim().replace(/\s+/g, ' ');
+  if (!low.endsWith('.') && !ORDER_SAYS.some(x => low.includes(x))) return text;
+  text = text.replace(FULL_STOP, '').replace(S_FORM, 's ');
+  const counts = (text.match(COUNT_OF) ?? []).length;
+  if (counts === 1 || (counts && text.includes('+'))) text = text.replace(COUNT_OF, counts === 1 ? ' $1 ' : ' ') + (counts > 1 ? ' kit' : '');      // "3 tablets of A + B & 2 tablets of C" is a pack that holds both; without a plus sign it may be a list
+  return ORDER_WORDS.reduce((s, [rx, plain]) => s.replace(rx, plain), text);
+}
+
 /* ---------- ages (rokpatra/lookup.py has the same patterns, one by one) ---------- */
 // One reader for all the ways an age is written: "5 years", "18 months", "2 1/2 yrs", "below 12", "6-12 years", "डेढ़ साल", "infant".
 // A limit or a range is not an exact age. It stays [from, to), and an order whose own limit lies between the two asks for the age.
@@ -295,7 +329,7 @@ export function parseQuery(query, aliases) {
     return hit;
   };
   let age, ages;
-  [text, age, ages] = readAge(patients(withoutPack(text)));
+  [text, age, ages] = readAge(patients(withoutPack(orderWords(text))));
   if (age !== null) Object.assign(out, { age, ages: null }); else if (ages && out.age === null) out.ages = ages;
   text = perVolume(limits(whole(plainUnits(text)))).replace(all(AND), ' + ').replace(/(?<=[A-Za-z]{4})\s*\/\s*(?=[A-Za-z]{4})/g, ' + ');
   // "for adults & children", "human / cattle", "SR and IR", "drops, tablets": two answers to one question leave the question open.
@@ -376,6 +410,8 @@ function pairUp(entry, ings) {
   }
   return [out, left];
 }
+/** The flavours that an order prints beside its drugs: "Citric Acid Monohydrate Flavored with Cardamom Oil, Clove Oil + Alcohol". For this order they make no other product. */
+const flavours = entry => (/\bflavou?red\s+with\s+([^+]*)/i.exec(entry.text)?.[1] ?? '').split(/,|\band\b/).map(n => n.trim().toLowerCase());
 /** Orders print several strengths as columns: "Glimepiride 1mg/2mg + Metformin 850mg/850mg" means 1+850 and 2+850. */
 function strengthFits(pairs) {
   const need = pairs.filter(([e]) => e.strength).map(([e, i]) => [e.strength, i.strength]);
@@ -823,12 +859,13 @@ export function check(query, registry, onDate = null) {
       continue;
     }
     const [pairs, rest] = paired;
-    if ((e.match === 'exact' && rest.length) || (e.match === 'contains_with_other' && !rest.length)) continue;
+    if ((e.match === 'exact' && rest.length && !rest.every(i => flavours(e).includes(i.name))) || (e.match === 'contains_with_other' && !rest.length)) continue;
     const [fits, ask, whyNot, decide] = applies(e, pairs, q, status, onDate);
     matches.push(asMatch(e, fits, ask, onDate, whyNot, decide, fits === 'yes' && status === 'restricted' ? missed(e, pairs, q) : []));
   }
   classes = classes.filter(c => !(c.species === 'animal' && q.species === 'human') && !(c.species === 'human' && q.species === 'animal'));
-  const found = [...matches, ...classes].sort((a, b) => tier(a) - tier(b) || a.import_only - b.import_only || byText(b.since, a.since) || byText(a.id, b.id));
+  const other = m => q.form === 'kit' && m.form !== 'kit';                    // for a kit, the order that names a kit comes first
+  const found = [...matches, ...classes].sort((a, b) => tier(a) - tier(b) || a.import_only - b.import_only || other(a) - other(b) || byText(b.since, a.since) || byText(a.id, b.id));
   const groups = ings.filter(i => GROUP_NAMES.has(i.name)).map(i => i.typed);
   if (groups.length) {                        // "antihistamine" stands for many drugs, so an order about one of them would be missed
     const typed = `'${groups.join("' and '")}' ${groups.length === 1 ? 'is the name of a group, not of a drug' : 'are names of groups, not of drugs'}. Type each name printed on the pack.`;

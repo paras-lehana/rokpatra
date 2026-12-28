@@ -5390,6 +5390,223 @@
     ]
    },
    "why": "The court may come before the verb, and the time asked is said."
+  },
+  {
+   "id": "order-words-flavours",
+   "question": "Sodium Citrate + Citric Acid Monohydrate Flavored with Cardamom Oil, Caraway Oil, Cinnamon Oil, Clove Oil, Ginger Oil + Alcohol",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3299(E)"
+   },
+   "why": "Flavours that the order itself prints beside its drugs make no other product."
+  },
+  {
+   "id": "order-words-flavours-items",
+   "question": "is sodium citrate + citric acid + alcohol + ginger oil + clove oil banned?",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3299(E)"
+   },
+   "why": "Flavours that the order itself prints beside its drugs make no other product."
+  },
+  {
+   "id": "order-words-flavours-class",
+   "question": "ginger oil + alcohol",
+   "expect": {
+    "kind": "check",
+    "key": "person",
+    "first": "G.S.R. 999(E)"
+   },
+   "why": "The oils are flavours of S.O. 3299(E) only. Beside any other drug they stay part of the product."
+  },
+  {
+   "id": "order-words-s-form",
+   "question": "S-(+)-Etodolac + Paracetamol",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3284(E)"
+   },
+   "why": "This plus sign belongs to the name."
+  },
+  {
+   "id": "order-words-hard-gelatin",
+   "question": "Naproxen 500 mg + Pantoprazole 20 mg hard gelatin capsules",
+   "expect": {
+    "kind": "check",
+    "key": "restricted",
+    "first": "S.O. 3267(E)"
+   },
+   "why": "Words of the pack, not names."
+  },
+  {
+   "id": "order-words-inner-capsule",
+   "question": "Mebeverine & Inner HPMC capsule (Streptococcus Faecalis + Clostridium butyricum + Bacillus mesentricus + Lactic Acid Bacillus)",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 4516(E)"
+   },
+   "why": "One capsule inside another is one product."
+  },
+  {
+   "id": "order-words-combi-pack",
+   "question": "3 tablets of Serratiopeptidase (enteric coated 20000 units) + Diclofenac Potassium & 2 tablets of Doxycycline",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "S.O. 4412(E)"
+   },
+   "why": "One pack with tablets of several kinds is one product, not two."
+  },
+  {
+   "id": "order-words-two-counts",
+   "question": "10 tablets of nimesulide and 10 tablets of paracetamol",
+   "expect": {
+    "kind": "none",
+    "key": "several"
+   },
+   "why": "Two products without a plus sign stay two."
+  },
+  {
+   "id": "order-words-parenteral",
+   "question": "Parenteral preparations containing fixed dose combination of streptomycin with penicillins",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 93(E)"
+   },
+   "why": "Parenteral is given as an injection."
+  },
+  {
+   "id": "order-words-acetyl-l-cysteine",
+   "question": "Terbutaline + N-Acetyl L- Cysteine + Guaifenesin",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 4647(E)"
+   },
+   "why": "A longer spelling of acetylcysteine."
+  },
+  {
+   "id": "order-words-methylfolate",
+   "question": "L-5- Methyltetrahydrofolate calcium + Escitalopram",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 4456(E)"
+   },
+   "why": "A longer spelling of methylfolate."
+  },
+  {
+   "id": "order-words-oyster-shell",
+   "question": "Glucosamine Sulphate Potassium chloride + Calcium Carbonate from an organic source (oyster shell) eq. to elemental Calcium + Vitamin D3",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3430(E)"
+   },
+   "why": "Where the calcium comes from is no other ingredient."
+  },
+  {
+   "id": "order-words-kit-line",
+   "question": "Fluconazole Tablet, Azithromycin Tablet and Ornidazole Tablet",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 4438(E)"
+   },
+   "why": "All products of the line together are the kit that one order names."
+  },
+  {
+   "id": "order-words-kit-with-other",
+   "question": "Fluconazole Tablet, Azithromycin Tablet and Paracetamol Tablet",
+   "expect": {
+    "kind": "none",
+    "key": "several"
+   },
+   "why": "No order names this kit: a list is asked one at a time."
+  },
+  {
+   "id": "order-words-kit-part",
+   "question": "Fluconazole Tablet, Azithromycin Tablet",
+   "expect": {
+    "kind": "none",
+    "key": "several"
+   },
+   "why": "A part of a kit is a list."
+  },
+  {
+   "id": "order-words-liquid-oral",
+   "question": "Tetracycline Liquid Oral preparations",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 578(E)"
+   },
+   "why": "Liquid oral is oral liquid."
+  },
+  {
+   "id": "order-words-dovers",
+   "question": "Dover's Powder Tablets I.P.",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 612(E)"
+   },
+   "why": "The apostrophe makes no other name."
+  },
+  {
+   "id": "order-words-metisazone",
+   "question": "is metisazone banned for cattle",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 4338(E)"
+   },
+   "why": "The order prints both spellings."
+  },
+  {
+   "id": "order-words-test-kits",
+   "question": "Serodiagnostic test kits for diagnosis of tuberculosis",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 432(E)"
+   },
+   "why": "The words the order prints for the test."
+  },
+  {
+   "id": "order-words-malaria-test",
+   "question": "Antibody Detecting Rapid Diagnostic Tests for routine diagnosis of malaria",
+   "expect": {
+    "kind": "quote",
+    "key": "quote",
+    "quote": "G.S.R. 1074(E)"
+   },
+   "why": "The rule for tuberculosis kits does not touch the malaria tests."
+  },
+  {
+   "id": "order-words-above",
+   "question": "All oral formulations containing Nimesulide above 100 mg in immediate release dosage form",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)"
+   },
+   "why": "The words of an order around the drug. A limit in them keeps its meaning."
+  },
+  {
+   "id": "order-words-below",
+   "question": "All oral formulations containing Nimesulide below 100 mg in immediate release dosage form",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "G.S.R. 82(E)"
+   },
+   "why": "The words of an order around the drug. A limit in them keeps its meaning."
   }
  ],
  "everyday_hindi": {
