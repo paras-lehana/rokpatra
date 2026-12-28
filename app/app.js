@@ -17,7 +17,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const link = u => /^https:\/\//.test(u || '') ? esc(u) : null;
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage may be blocked */ } } };
 
-let lang = LANGS[store.get('rp-lang')] ? store.get('rp-lang') : 'en';
+let lang = LANGS[store.get('rp-lang')] ? store.get('rp-lang') : /^hi\b/i.test(navigator.language) ? 'hi' : 'en';      // the language of the phone, until a person chooses one
 let t = translator(lang);
 /** A line for the page. One that a draft language does not have yet is English and marked as English. told() takes a line that is already made. */
 const told = line => t.english.has(line) ? `<span lang="en">${esc(line)}</span>` : esc(line);

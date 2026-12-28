@@ -49,6 +49,18 @@ html:not(.loading) .cols{visibility:hidden}html:not(.ready,.failed) :is(#list,.s
 #ytable .tbl thead th{position:static}
 #ytable .tbl td{padding-block:.25rem}
 
+.answer{margin-bottom:.75rem;overflow-wrap:anywhere}
+.answer:focus{outline:0}
+.answer h2{font-size:1.375rem;line-height:1.25}
+.answer>*+*{margin-top:.5rem}
+.answer .is{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .625rem}
+.answer .big .st{font:700 1.375rem/1.35 var(--display);padding:.125rem .625rem}
+.answer .big svg{width:.9em;height:.9em}
+.answer .asks{padding-inline-start:1.125rem;list-style:disc}.answer .asks li+li{margin-top:.25rem}
+.answer .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.rest{margin-top:1rem;font:700 1.1875rem/1.3 var(--display)}
+.fit{font-weight:600}
+
 .listing .chips{margin-bottom:.625rem}
 .listing .chip{padding-inline:.75rem}
 .chip[disabled]{background:none;border-color:var(--foil-3);color:var(--ink-2);cursor:default}

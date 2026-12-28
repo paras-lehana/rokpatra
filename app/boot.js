@@ -1,7 +1,8 @@
-// Runs before the first paint, so a saved language never flashes English first.
+// Runs before the first paint, so Hindi never flashes English first. A chosen language wins; until then a Hindi phone gets Hindi (as in ui/shell.js).
 (function () {
-  var l = 'en';
-  try { l = localStorage.getItem('rp-lang') || 'en'; } catch (e) { /* storage may be blocked */ }
+  var l = null;
+  try { l = localStorage.getItem('rp-lang'); } catch (e) { /* storage may be blocked */ }
+  l = l || (/^hi\b/i.test(navigator.language) ? 'hi' : 'en');
   var r = document.documentElement;
   r.lang = l;
   if (/^#\/(answer|order|changes|how|watch|read)/.test(location.hash)) r.classList.add('deep');   // a link to an answer must not show the search page first

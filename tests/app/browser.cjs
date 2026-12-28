@@ -1,7 +1,7 @@
 // Real-browser check of the app. Needs a Playwright that is already installed somewhere:
 //   PLAYWRIGHT=<path to node_modules/playwright> AXE=<path to axe.min.js> node tests/app/browser.cjs [part ...]
-// Parts: nine, use, kinds, offline, voice, colour, code, watch, server, alone, native, big, look, rooms, drafts1, drafts2, axe. Each starts its own small server, so they can run side by side.
-// rooms makes a copy for a plain web host with scripts/build_web.py first and needs PYTHON=<path to python>.
+// Parts: nine, use, kinds, offline, voice, colour, code, watch, server, alone, native, big, look, rooms, front, drafts1, drafts2, axe. Each starts its own small server, so they can run side by side.
+// rooms and front make a copy for a plain web host with scripts/build_web.py first and need PYTHON=<path to python>.
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), zlib = require('node:zlib');
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const APP = path.resolve(process.env.APP || path.join(__dirname, '../../app')), SHOTS = process.env.SHOTS || '';
@@ -51,6 +51,29 @@ async function open(b, url, opt, { lang, init, hash = '', arg } = {}) {
 const QUICK = () => { window.clips = 0; window.Audio = class { play() { window.clips++; setTimeout(() => this.onended(), 5); return Promise.resolve(); } pause() {} }; };
 const verdict = p => p.locator('#verdict h1').innerText();
 const kind = p => p.locator('#v-answer .card').getAttribute('class');
+
+/** The copy for a plain web host, served from its own port the way such a host would. */
+async function webCopy() {
+  const folder = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'rokpatra-copy-')), missed = [];
+  require('node:child_process').execFileSync(process.env.PYTHON || 'python', [path.join(__dirname, '../../scripts/build_web.py'), '--out', folder], { timeout: 120000 });
+  const host = http.createServer((q, r) => {
+    let f = path.join(folder, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (f.endsWith(path.sep)) f += 'index.html';
+    if (!f.startsWith(folder) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { missed.push(q.url); r.writeHead(404, { 'content-type': 'text/html' }); return r.end('no'); }
+    r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
+  });
+  await new Promise(done => host.listen(0, '127.0.0.1', done));
+  return { at: `http://127.0.0.1:${host.address().port}/`, missed, close() { host.closeAllConnections(); host.close(); fs.rmSync(folder, { recursive: true, force: true }); } };
+}
+/** room() opens one page of that copy for a person who has chosen a language. */
+const visitor = (b, at, part) => ({
+  async room(where, lang, size = PHONE) {
+    const c = await b.newContext({ ...size, serviceWorkers: 'block' }), p = await c.newPage(); p.errs = [];
+    await c.addInitScript(l => { try { localStorage.setItem('rp-lang', l); } catch { /* no storage */ } }, lang);
+    p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); }); p.on('pageerror', e => p.errs.push('PAGE ' + e.message));
+    await p.goto(at + where); await p.waitForLoadState('networkidle'); return p;
+  },
+  shot: (p, name) => SHOTS && p.screenshot({ path: path.join(SHOTS, `${part}-${name}.png`) }),
+});
 
 /** Every main screen at one width: nothing wider than the phone, no cut words, big targets, nothing jumping. */
 const SIZES = { 320: { ...PHONE, viewport: { width: 320, height: 640 } }, 390: PHONE, 1366: DESK };
@@ -438,21 +461,7 @@ const parts = {
   look: (b, url) => looks(b, url, [['320', ['en', 'hi']], ['390', ['en', 'hi']], ['1366', ['en', 'hi']]]),
   /** The copy for a plain web host: every page opens and no address is missing. Then what the stock room, the poster, the ask room and the Hindi card say about numbers and steps. */
   async rooms(b) {
-    const folder = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'rokpatra-copy-')), missed = [];
-    require('node:child_process').execFileSync(process.env.PYTHON || 'python', [path.join(__dirname, '../../scripts/build_web.py'), '--out', folder], { timeout: 120000 });
-    const host = http.createServer((q, r) => {
-      let f = path.join(folder, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (f.endsWith(path.sep)) f += 'index.html';
-      if (!f.startsWith(folder) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { missed.push(q.url); r.writeHead(404, { 'content-type': 'text/html' }); return r.end('no'); }
-      r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
-    });
-    await new Promise(done => host.listen(0, '127.0.0.1', done));
-    const at = `http://127.0.0.1:${host.address().port}/`, room = async (where, lang, size = PHONE) => {
-      const c = await b.newContext({ ...size, serviceWorkers: 'block' }), p = await c.newPage(); p.errs = [];
-      await c.addInitScript(l => { try { localStorage.setItem('rp-lang', l); } catch { /* no storage */ } }, lang);
-      p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); }); p.on('pageerror', e => p.errs.push('PAGE ' + e.message));
-      await p.goto(at + where); await p.waitForLoadState('networkidle'); return p;
-    };
-    const shot = (p, name) => SHOTS && p.screenshot({ path: path.join(SHOTS, `rooms-${name}.png`) });
+    const { at, missed, close } = await webCopy(), { room, shot } = visitor(b, at, 'rooms');
     try {
       for (const lang of ['en', 'hi']) {
         const bad = [];
@@ -485,7 +494,74 @@ const parts = {
       const h = await room('app/#/answer?q=glimepiride+4+mg+%2B+pioglitazone+15+mg+%2B+metformin+500+mg&who=adult', 'hi'); await h.waitForSelector('.chain', { state: 'attached' });
       const steps = await h.locator('.chain > li').evaluateAll(all => all.map(li => [...li.querySelectorAll('p:not(.src)')].map(p => p.textContent).join(' ')));
       ok(steps.length > 1 && steps.every(s => /[\u0900-\u097F]/.test(s) && !/\b(?:by|the|of|and)\b/.test(s)) && steps.some(s => /\(E\)/.test(s)), 'the history on the Hindi card is in Hindi, order numbers as printed', steps.join(' | ')); await h.context().close();
-    } finally { host.closeAllConnections(); host.close(); fs.rmSync(folder, { recursive: true, force: true }); }
+    } finally { close(); }
+  },
+  async front(b) {
+    const { at, close } = await webCopy(), { room, shot } = visitor(b, at, 'front'), said = async l => (await l.innerText()).replace(/\s+/g, ' ').trim();
+    try {
+      // the language of a first visit, and a choice that is kept
+      const pages = ['', 'privacy.html', 'app/', 'work/stock/', 'work/orders/', 'work/ask/', 'work/registry/', 'work/poster/'];
+      for (const [phone, first, other] of [['hi-IN', 'hi', 'en'], ['en-IN', 'en', 'hi']]) {
+        const seen = [], after = [];
+        for (const where of pages) {
+          const c = await b.newContext({ ...PHONE, locale: phone, serviceWorkers: 'block' }), p = await c.newPage(); await p.goto(at + where); await p.waitForLoadState('networkidle');
+          const l = await p.evaluate(() => [document.documentElement.lang, localStorage.getItem('rp-lang')].join()); if (l !== first + ',') seen.push(`${where || 'front page'}: ${l}`);
+          await c.close();
+        }
+        ok(!seen.length, `a ${phone} phone sees ${first} on the first visit of every page, and nothing is stored`, seen.join(' | '));
+        const c = await b.newContext({ ...PHONE, locale: phone, serviceWorkers: 'block' }), p = await c.newPage(); await p.goto(at); await p.waitForLoadState('networkidle');
+        await p.click('[data-lang]'); await p.waitForFunction(l => document.documentElement.lang === l, other); await p.waitForLoadState('networkidle');
+        for (const where of pages) { await p.goto(at + where); await p.waitForLoadState('networkidle'); const l = await p.evaluate(() => document.documentElement.lang); if (l !== other) after.push(`${where || 'front page'}: ${l}`); }
+        ok(!after.length, `the same phone after choosing ${other}: every page keeps the choice`, after.join(' | ')); await c.close();
+      }
+      // the front page
+      for (const lang of ['en', 'hi']) {
+        const wide = [];
+        for (const [name, size] of [['320', SIZES[320]], ['390', PHONE], ['1440', { viewport: { width: 1440, height: 900 } }]]) for (const where of ['', 'privacy.html', 'work/registry/', 'work/orders/?q=nimesulide+200+mg', 'work/stock/']) {
+          const p = await room(where, lang, size), w = await p.evaluate(width => ({ over: document.documentElement.scrollWidth - width, out: [...document.querySelectorAll('.cmp')].filter(t => t.getBoundingClientRect().right > width).length }), size.viewport.width);
+          if (w.over > 0 || w.out) wide.push(`${where || 'front page'} at ${name}: +${w.over}`);
+          if (!where && name === '390') {
+            const marks = await p.locator('.soon').evaluateAll(all => all.filter(e => !e.hidden).map(e => e.dataset.f));
+            ok(!marks.length, `front page, ${lang}: nothing that works is marked as being built`, marks.join(' | '));
+            await p.locator('#how .tested').scrollIntoViewIfNeeded(); await shot(p, 'tested-' + lang);
+          }
+          await p.context().close();
+        }
+        ok(!wide.length, `front page and rooms, ${lang}: nothing wider than the screen at 320, 390 and 1440 px`, wide.join(' | '));
+      }
+      // the Orders room answers a medicine name the way the other rooms do
+      for (const [lang, depends, unread, then, head] of [['en', 'Depends', 'Name not known', 'Restricted', 'Orders this answer names'], ['hi', 'निर्भर करता है', 'नाम पहचाना नहीं', 'शर्त लागू', 'इस जवाब में आए आदेश']]) {
+        const p = await room('work/orders/', lang), answer = p.locator('#answer');
+        await p.fill('#q', 'nimesulide 200 mg'); await answer.waitFor(); const a = await said(answer), rows = await said(p.locator('#list'));
+        ok(a.includes(depends) && rows.startsWith(head) && /S\.O\. 6091\(E\)/.test(rows), `orders room, ${lang}: nimesulide 200 mg gets the answer of the lookup and the orders it names`, a.slice(0, 160)); await shot(p, 'orders-depends-' + lang);
+        await p.fill('#q', 'nimesulyde'); await p.waitForSelector('#answer [data-swap]'); const u = await said(answer);
+        await p.click('#answer [data-swap]'); await p.waitForFunction(() => !document.querySelector('#answer [data-swap]')); const fixed = await p.inputValue('#q');
+        ok(u.includes(unread) && /^nimesulide$/i.test(fixed) && await p.locator('#list .entry').count() > 0, `orders room, ${lang}: a name that is not known offers the close spelling, and the tap searches for it`, `${u.slice(0, 90)} -> ${fixed}`);
+        const plain = [];
+        for (const [q, no] of [['6091', 'S.O. 6091(E)'], ['2018', ''], ['delhi high court', '']]) {
+          await p.goto(at + 'work/orders/?q=' + encodeURIComponent(q)); await p.waitForSelector('#sum b'); const rows = await said(p.locator('#list'));
+          if (!await p.locator('#answer').isHidden() || !/\(E\)/.test(rows) || !rows.replace(/\s/g, ' ').includes(no)) plain.push(`${q}: ${rows.slice(0, 60)}`);
+        }
+        ok(!plain.length, `orders room, ${lang}: a number, a year and the name of a court are plain searches`, plain.join(' | '));
+        await p.context().close();
+        const d = await room('work/orders/?q=glimepiride+2+mg+%2B+pioglitazone+15+mg+%2B+metformin+1000+mg&on=2020-01-31', lang); await d.waitForSelector('#answer:not([hidden])'); const s = await said(d.locator('#answer'));
+        ok(s.includes(then) && /S\.O\. 4711\(E\)/.test(s) && /Metformin 500 ?mg/.test(s), `orders room, ${lang}: a past day shows the order and the condition of that day`, s.slice(0, 160)); await shot(d, 'orders-day-' + lang); await d.context().close();
+      }
+      // Stock check: the bill day has its own order, in the row and in the file
+      for (const lang of ['en', 'hi']) {
+        const p = await room('work/stock/', lang); await p.locator('main button', { hasText: /sample|नमूना/i }).first().click(); await p.waitForSelector('.line');
+        const row = p.locator('.line').filter({ has: p.locator('.then', { hasText: 'S.O. 4711(E)' }) }).first(), then = await said(row.locator('.then')), all = await said(row.locator('.line-a'));
+        ok(/Metformin 500 ?mg/i.test(then) && /S\.O\. 4472\(E\)/.test(all.slice(then.length)), `stock room, ${lang}: the row names the order of the bill day with its condition, and beside it the order of today`, all.slice(0, 220)); await row.scrollIntoViewIfNeeded(); await shot(p, 'stock-row-' + lang);
+        const [file] = await Promise.all([p.waitForEvent('download'), p.click('[data-csv]')]), csv = fs.readFileSync(await file.path(), 'utf8').split(/\r?\n/).filter(l => /S\.O\. 4711\(E\)/.test(l) && /S\.O\. 4472\(E\)/.test(l));
+        ok(csv.length === 1 && csv[0].indexOf('4711(E)') < csv[0].indexOf('4472(E)') && /Metformin 500 ?mg/i.test(csv[0]), `stock room, ${lang}: the CSV carries both orders and the condition`, csv.join(' / ').slice(0, 260)); await p.context().close();
+      }
+      // the registry page: two lists, and reasons in the language of the page
+      for (const [lang, two, desk] of [['en', 'two different things', 'in English'], ['hi', 'दो अलग चीज़ें', 'अंग्रेज़ी']]) {
+        const p = await room('work/registry/', lang), note = await said(p.locator('#waits .two')), why = await p.locator('#waitlist td:nth-child(3)').allInnerTexts(), to = await p.locator('#waitlist a').evaluateAll(all => all.map(a => a.getAttribute('href')));
+        ok(note.includes(two) && (await said(p.locator('#desk'))).includes(desk) && to.length && !to.some(h => /desk\//.test(h)), `registry, ${lang}: the waiting list and the desk are told apart, and no row leads to the desk`, note.slice(0, 120));
+        if (lang === 'hi') ok(why.length && why.every(w => !/\b(?:the|that|and|says)\b/.test(w)), 'registry, hi: every reason is a Hindi sentence', why[0]); await shot(p, 'registry-' + lang); await p.context().close();
+      }
+    } finally { close(); }
   },
   drafts1: (b, url) => looks(b, url, [['320', ['bn', 'ta', 'te', 'mr', 'gu']]]),
   drafts2: (b, url) => looks(b, url, [['320', ['kn', 'ml', 'pa', 'or', 'as']]]),

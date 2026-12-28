@@ -3,8 +3,8 @@ export const S = {
 en: {
   h1: 'Registry', loading: 'Loading the registry.', failed: 'The registry could not be loaded.', again: 'Try again', toc: 'On this page', show: 'Show',
   now: 'On {date} the orders we hold stop or restrict {n} medicines, combinations and groups.', rest: '{n} more were lifted, put on hold or are not settled:', rest1: '1 more was lifted, put on hold or is not settled:', upto: 'Data up to {date}. {n} orders read in the gazette itself.', nil: 'Not known. The registry file is missing.',
-  waitsT: 'What is waiting', toDesk: 'Open the review desk', kAll: 'All', kOpen: 'Not settled', kFix: 'Corrections', kRead: 'Second reading', kFile: 'Gazette files', order: 'Order', med: 'Medicine', fileTitle: 'Title of the file', why: 'Why it waits', todo: 'Next',
-  more: 'and {n} more', all: 'Show all {n}', fewer: 'Show fewer', noWait: 'Nothing waits here.', openOrder: 'Open the order', openSource: 'Open the source', openFile: 'Open the file', openDesk: 'Review desk',
+  waitsT: 'What is waiting', toDesk: 'Open the review desk (in English)', twoLists: 'This list and the review desk are two different things. What waits here is settled when we find the missing order or court decision, or read the gazette page again, and add it to the registry. The desk is for other pages, which Patram read in our tests: where its two readings did not agree, a person answers there.', kAll: 'All', kOpen: 'Not settled', kFix: 'Corrections', kRead: 'Second reading', kFile: 'Gazette files', order: 'Order', med: 'Medicine', fileTitle: 'Title of the file', why: 'Why it waits', todo: 'Next',
+  more: 'and {n} more', all: 'Show all {n}', fewer: 'Show fewer', noWait: 'Nothing waits here.', openOrder: 'Open the order', openSource: 'Open the source', openFile: 'Open the file', openScan: 'Open the scan',
   wFix: 'A later correction is not in our entry yet. {no} of {date}:', wList: 'CDSCO\'s list, row {row}: {official}. Our entry: {ours}. We hold no order that explains the difference.', wNames: 'CDSCO\'s list, row {row}, prints other ingredients under this number:',
   wScan: 'Read once from the scan. Patram has not read it yet.', wNofile: 'We know this order only from other papers. Its own gazette file is not in our folder.', wMissing: 'On CDSCO\'s page, not in our data.', wDraft: 'A draft on CDSCO\'s page, not in our data.', wGazette: 'We know this only from CDSCO\'s list. The gazette file is not read yet.', wNew: 'New on CDSCO\'s page since the last look.', wReplaced: 'The file at the same address has changed since we read it.',
   o_prohibited: 'prohibited', o_stayed: 'on hold by a court', o_withdrawn: 'withdrawn with conditions', o_quashed: 'quashed', 'o_under examination': 'under examination',
@@ -24,8 +24,8 @@ en: {
 hi: {
   h1: 'रजिस्टर', loading: 'रजिस्टर लोड हो रहा है।', failed: 'रजिस्टर लोड नहीं हो सका।', again: 'फिर कोशिश करें', toc: 'इस पन्ने पर', show: 'दिखाएँ',
   now: '{date} को हमारे पास मौजूद आदेश {n} दवाओं, मेलों और समूहों पर रोक या शर्त लगाते हैं।', rest: 'बाक़ी {n} पर रोक हट चुकी है, अदालत ने आदेश रोक रखा है या स्थिति तय नहीं है:', rest1: 'बाक़ी 1 पर रोक हट चुकी है, अदालत ने आदेश रोक रखा है या स्थिति तय नहीं है:', upto: 'डेटा {date} तक। {n} आदेश सीधे राजपत्र में पढ़े गए।', nil: 'पता नहीं। रजिस्टर की फ़ाइल नहीं मिली।',
-  waitsT: 'क्या बाक़ी है', toDesk: 'समीक्षा खोलें', kAll: 'सभी', kOpen: 'तय नहीं', kFix: 'शुद्धिपत्र', kRead: 'दूसरी जाँच', kFile: 'राजपत्र की फ़ाइलें', order: 'आदेश', med: 'दवा', fileTitle: 'फ़ाइल का शीर्षक', why: 'क्यों बाक़ी है', todo: 'आगे',
-  more: 'और {n}', all: 'सभी {n} दिखाएँ', fewer: 'कम दिखाएँ', noWait: 'यहाँ कुछ बाक़ी नहीं है।', openOrder: 'आदेश खोलें', openSource: 'स्रोत खोलें', openFile: 'फ़ाइल खोलें', openDesk: 'समीक्षा',
+  waitsT: 'क्या बाक़ी है', toDesk: 'समीक्षा खोलें (अंग्रेज़ी में)', twoLists: 'यह सूची और समीक्षा दो अलग चीज़ें हैं। यहाँ की बात तब तय होती है जब छूटा हुआ आदेश या अदालत का फ़ैसला मिल जाए, या राजपत्र का पन्ना दोबारा पढ़ लिया जाए, और हम उसे रजिस्टर में जोड़ दें। समीक्षा में दूसरे पन्ने हैं, जो Patram ने हमारी जाँच में पढ़े: जहाँ उसके दो पाठ अलग निकले, वहाँ जवाब कोई व्यक्ति देता है।', kAll: 'सभी', kOpen: 'तय नहीं', kFix: 'शुद्धिपत्र', kRead: 'दूसरी जाँच', kFile: 'राजपत्र की फ़ाइलें', order: 'आदेश', med: 'दवा', fileTitle: 'फ़ाइल का शीर्षक', why: 'क्यों बाक़ी है', todo: 'आगे',
+  more: 'और {n}', all: 'सभी {n} दिखाएँ', fewer: 'कम दिखाएँ', noWait: 'यहाँ कुछ बाक़ी नहीं है।', openOrder: 'आदेश खोलें', openSource: 'स्रोत खोलें', openFile: 'फ़ाइल खोलें', openScan: 'स्कैन खोलें',
   wFix: 'बाद का एक शुद्धिपत्र हमारी प्रविष्टि में अभी नहीं जुड़ा है। {date} का {no}:', wList: 'CDSCO की सूची, पंक्ति {row}: {official}। हमारी प्रविष्टि: {ours}। इस अंतर को समझाने वाला आदेश हमारे पास नहीं है।', wNames: 'CDSCO की सूची, पंक्ति {row}, इसी संख्या पर दूसरे घटक छापती है:',
   wScan: 'स्कैन से एक बार पढ़ा गया। Patram ने इसे अभी नहीं पढ़ा है।', wNofile: 'यह आदेश हमें सिर्फ़ दूसरे काग़ज़ों से पता है। इसकी अपनी राजपत्र फ़ाइल हमारे पास नहीं है।', wMissing: 'CDSCO के पन्ने पर है, हमारे डेटा में नहीं।', wDraft: 'CDSCO के पन्ने पर एक मसौदा, हमारे डेटा में नहीं।', wGazette: 'यह हमें सिर्फ़ CDSCO की सूची से पता है। राजपत्र की फ़ाइल अभी नहीं पढ़ी गई।', wNew: 'पिछली बार देखने के बाद CDSCO के पन्ने पर नई।', wReplaced: 'हमारे पढ़ने के बाद उसी पते पर फ़ाइल बदल गई है।',
   o_prohibited: 'प्रतिबंधित', o_stayed: 'अदालत ने रोक रखा है', o_withdrawn: 'शर्तों के साथ वापस', o_quashed: 'रद्द', 'o_under examination': 'विचाराधीन',
@@ -43,15 +43,3 @@ hi: {
   tTitle: 'RokPatra: संभावित ग़लती', tEntry: 'प्रविष्टि', tMed: 'दवा, जैसी छपी है', tShow: 'हम दिखाते हैं', tSource: 'हमारा स्रोत', tData: '{built} का रजिस्टर, {upto} तक के आदेश', tWrong: 'क्या ग़लत है', tProof: 'कहाँ देखा गया',
 },
 };
-
-/** Hindi for the open questions the registry carries, found by how the English starts. One we do not know is shown in English. */
-const OPEN = [
-  [/^The Delhi High Court quashed this order in early 2019/, 'दिल्ली हाई कोर्ट ने 2019 की शुरुआत में यह आदेश रद्द किया और सरकार ने अपील की। बाद का कोई फ़ैसला हमें नहीं मिला, इसलिए नहीं कह सकते कि रोक आज लागू है या नहीं।'],
-  [/^The Supreme Court sent the oxytocin case to a larger bench/, 'सुप्रीम कोर्ट ने 22 अगस्त 2019 को ऑक्सीटोसिन का मामला बड़ी पीठ को भेजा। बाद का कोई फ़ैसला हमें नहीं मिला, इसलिए नहीं कह सकते कि निजी कंपनियाँ इसे भारत के लिए बना सकती हैं या नहीं।'],
-  [/^A CDSCO notice of 13 February 2019 cites a second Karnataka High Court order/, 'CDSCO की 13 फ़रवरी 2019 की सूचना इस रोक के ख़िलाफ़ कर्नाटक हाई कोर्ट के 24 जुलाई 2017 के दूसरे आदेश का ज़िक्र करती है। वह आदेश हमने नहीं पढ़ा, इसलिए नहीं कह सकते कि रोक आज लागू है या नहीं।'],
-  [/^CDSCO's list of 1 January 2018 says the Madras High Court has stayed this ban/, 'CDSCO की 1 जनवरी 2018 की सूची कहती है कि मद्रास हाई कोर्ट ने इस रोक को स्थगित किया है। बाद का कोई आदेश हमें नहीं मिला।'],
-  [/^The Delhi High Court judgment was seen only as a copy/, 'दिल्ली हाई कोर्ट का फ़ैसला सिर्फ़ एक लॉ फ़र्म की साइट पर रखी कॉपी से देखा गया।'],
-  [/^Petitions against some orders of 2023 and 2024 were pending/, '2023 और 2024 के कुछ आदेशों के ख़िलाफ़ याचिकाएँ अक्टूबर 2025 में दिल्ली हाई कोर्ट में बाक़ी थीं। ख़बर यह नहीं बताती कि कौन से आदेश, और कोई फ़ैसला हमें नहीं मिला।'],
-  [/^A petition is pending in the Supreme Court, SLP \(C\) 6591\/2026/, 'सुप्रीम कोर्ट में एक याचिका बाक़ी है, SLP (C) 6591/2026। हमें न कोई स्थगन मिला, न बाद का कोई आदेश।'],
-];
-export const openHindi = text => OPEN.find(([start]) => start.test(text ?? ''))?.[1];

@@ -166,8 +166,8 @@
         <table class="cmp">
           <thead><tr><td></td><th scope="col" data-t="cmpA">First reading</th><th scope="col" data-t="cmpB">Second reading</th></tr></thead>
           <tbody>
-            <tr><th scope="row" data-t="cmp1">Number</th><td lang="en">S.O. 6091(E)</td><td lang="en">S.O. 6091(E)</td></tr>
-            <tr class="miss"><th scope="row" data-t="cmp2">Medicine</th><td lang="en">Nimesulide 100 mg</td><td lang="en">Nimesulide above 100 mg</td></tr>
+            <tr><th scope="row" data-t="cmp1">Number</th><td lang="en">S.O. <span class="nb">6091(E)</span></td><td lang="en">S.O. <span class="nb">6091(E)</span></td></tr>
+            <tr class="miss"><th scope="row" data-t="cmp2">Medicine</th><td lang="en">Nimesulide <span class="nb">100 mg</span></td><td lang="en">Nimesulide <span class="nb">above 100 mg</span></td></tr>
           </tbody>
         </table>
         <p data-t="cmpEnd">They differ, so a person is asked. The model was 76% sure of its first answer, and that answer was wrong.</p>
@@ -183,7 +183,7 @@
       <h3 data-t="tH">Tested on 40 orders kept aside</h3>
       <dl>
         <div><dt data-t="t1n">209 of 320</dt><dd data-t="t1">answers accepted, 3 of them wrong</dd></div>
-        <div><dt>111</dt><dd data-t="t2">sent to a person instead of guessing</dd></div>
+        <div><dt>111</dt><dd data-t="t2">sent to a person or left empty, not guessed</dd></div>
         <div><dt>60</dt><dd data-t="t3">wrong answers if one reading is trusted</dd></div>
       </dl>
       <p data-t="tEnd">The list of medicines is the hardest part. On 33 of the 40 orders it still goes to a person.</p>
@@ -207,9 +207,9 @@
       <details name="six"><summary><small data-t="w2">A chemist</small><span data-t="pq2">What on my shelf can I not sell from today?</span></summary>
         <div class="do"><p data-t="pa2">Paste the stock list or drop a file. Every line gets its own answer, and the list stays on your device.</p><a class="btn" href="work/stock/" data-t="pl2">Open Stock check</a> <em class="soon" data-f="11" data-t="soon">Being built</em><span class="shot"><img src="media/room-stock-en.webp" data-hi="media/room-stock-hi.webp" width="1200" height="1020" loading="lazy" decoding="async" alt="Stock check with a made-up sample list: how many lines are under an order that stops sale" data-t-alt="alt_stock"></span></div></details>
       <details name="six"><summary><small data-t="w3">A doctor</small><span data-t="pq3">What is stopped for children?</span></summary>
-        <div class="do"><p data-t="pa3">Ask in plain words. The answer is made of lines from the orders, each with its number and page.</p><a class="btn" href="work/ask/" data-t="pl3">Ask the orders</a> <em class="soon" data-f="16" data-t="soon">Being built</em><span class="shot"><img src="media/room-ask-en.webp" data-hi="media/room-ask-hi.webp" width="1200" height="1020" loading="lazy" decoding="async" alt="The Ask room answering what is stopped for children with orders, dates and pages" data-t-alt="alt_ask"></span></div></details>
+        <div class="do"><p data-t="pa3">Ask in plain words. The answer is made of lines from the orders, each with its order number and date.</p><a class="btn" href="work/ask/" data-t="pl3">Ask the orders</a> <em class="soon" data-f="16" data-t="soon">Being built</em><span class="shot"><img src="media/room-ask-en.webp" data-hi="media/room-ask-hi.webp" width="1200" height="1020" loading="lazy" decoding="async" alt="The Ask room answering what is stopped for children with orders, dates and pages" data-t-alt="alt_ask"></span></div></details>
       <details name="six"><summary><small data-t="w4">A drug inspector</small><span data-t="pq4">Was it banned on the day this bill was made?</span></summary>
-        <div class="do"><p data-t="pa4">Pick any past date. You see what stood on that day, with the page to print.</p><a class="btn" href="work/orders/" data-t="pl4">Open Orders</a> <em class="soon" data-f="14 15" data-t="soon">Being built</em><span class="shot"><img src="media/room-orders-en.webp" data-hi="media/room-orders-hi.webp" width="1200" height="1020" loading="lazy" decoding="async" alt="The Orders room set to 31 January 2020, with the glimepiride orders of that day" data-t-alt="alt_orders"></span></div></details>
+        <div class="do"><p data-t="pa4">Pick any past date. You see what stood on that day, with a sheet to print.</p><a class="btn" href="work/orders/" data-t="pl4">Open Orders</a> <em class="soon" data-f="14 15" data-t="soon">Being built</em><span class="shot"><img src="media/room-orders-en.webp" data-hi="media/room-orders-hi.webp" width="1200" height="1020" loading="lazy" decoding="async" alt="The Orders room set to 31 January 2020: a diabetes combination was restricted on that day by S.O. 4711(E), with its condition" data-t-alt="alt_orders"></span></div></details>
       <details name="six"><summary><small data-t="w5">A regulator</small><span data-t="pq5">What did a court change, and what is still unread?</span></summary>
         <div class="do"><p data-t="pa5">What is in force today, how each line was read, and which lines still wait for a person.</p><a class="btn" href="work/registry/" data-t="pl5">Open the registry</a> <em class="soon" data-f="17" data-t="soon">Being built</em><span class="shot"><img src="media/room-registry-en.webp" data-hi="media/room-registry-hi.webp" width="1200" height="1020" loading="lazy" decoding="async" alt="The Registry room: how many entries are in force and what still waits" data-t-alt="alt_registry"></span></div></details>
       <details name="six"><summary><small data-t="w6">A health worker</small><span data-t="pq6">How do I tell the whole village?</span></summary>
@@ -243,7 +243,7 @@
     <div>
       <h2 id="h-build" data-t="buildH">Build on the same orders</h2>
       <ul class="lines">
-        <li><b data-t="b1">Open data</b> <span data-t="b1t">The whole registry as JSON and CSV. Each release has a fingerprint and names the one before it.</span> <em class="soon" data-f="26" data-t="soon">Being built</em></li>
+        <li><b data-t="b1">Open data</b> <span data-t="b1t">The whole registry as JSON and CSV.</span> <em class="soon" data-f="26" data-t="soon">Being built</em></li>
         <li><b data-t="b2">API</b> <span data-t="b2t">Ask about one product, a list, or a past date.</span> <em class="soon" data-f="24" data-t="soon">Being built</em></li>
         <li><b data-t="b3">Feeds</b> <span data-t="b3t">New orders as Atom and JSON Feed.</span> <em class="soon" data-f="21" data-t="soon">Being built</em></li>
         <li><b data-t="b4">For AI assistants</b> <span data-t="b4t">An MCP server, so an assistant quotes the order and its page.</span> <em class="soon" data-f="25" data-t="soon">Being built</em></li>

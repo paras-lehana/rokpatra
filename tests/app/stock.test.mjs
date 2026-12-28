@@ -6,7 +6,7 @@ import { deflateRawSync } from 'node:zlib';
 import { check } from '../../app/engine.js';
 import { answerKey } from '../../ui/status.js';
 import { readTable, readText, excelDay, LIMITS } from '../../work/lib/table_file.js';
-import { answerer, bodyRows, csv, csvCell, dateOrder, differs, groupOf, GROUPS, guessColumns, isStop, narrow, parseDate, reader, readLine, roleOf, stopsNow } from '../../work/stock/lines.js';
+import { answerer, bodyRows, csv, csvCell, dateOrder, differs, groupOf, GROUPS, guessColumns, isStop, narrow, orderBehind, parseDate, reader, readLine, roleOf, stopsNow, twoAnswers } from '../../work/stock/lines.js';
 import { SAMPLE } from '../../work/stock/sample.js';
 import { WORDS } from '../../work/stock/strings.js';
 import { returnNote, stopSheet } from '../../work/stock/print.js';
@@ -163,6 +163,17 @@ test('an old bill names the order of that day, and the CSV its page and file', (
   const step = registry.entries.find(e => e.id === x.a.id).chain.find(s => s.no === 'S.O. 807(E)');
   assert.deepEqual([x.a.order.page, x.a.order.url], [step.page, step.source_url]);
   assert.deepEqual([x.now.order.no, x.now.order.date], ['S.O. 4472(E)', '2018-09-07']);
+});
+test('beside the word for the bill day stands the order of that day and its condition, not the order of today', () => {
+  const byId = new Map(registry.entries.map(e => [e.id, e])), x = paste(SAMPLE).find(l => l.line.date === '2020-06-15' && !isStop(l.a) && isStop(l.now));
+  const then = orderBehind(x.a, byId.get(x.a.id)), now = orderBehind(x.now, byId.get(x.now.id));
+  assert.equal(x.a.key, 'restricted'); assert.ok(twoAnswers(x));
+  assert.deepEqual([then.no, then.date], ['S.O. 4711(E)', '2018-09-07']); assert.match(then.condition, /Metformin 500 ?mg/); assert.ok(then.page && then.url);
+  assert.deepEqual([now.no, now.date, now.condition], ['S.O. 4472(E)', '2018-09-07', '']);
+  const same = one('Ingredients\tBill date\nglimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg tablet\t01/05/2016');
+  assert.ok(!differs(same) && twoAnswers(same), 'stopped then and now, by two orders: both are named');
+  assert.ok(!twoAnswers(one('Ingredients\tBill date\ncisapride 10 mg tablet\t01/05/2020')));
+  assert.deepEqual(Object.values(orderBehind({ key: 'unread' }, undefined)), ['', '', '', '', '', '', '']);
 });
 test('a strength column is shared out; a count that does not fit is asked, never guessed', () => {
   const row = s => one(`Ingredients\tStrength\nGlimepiride + Pioglitazone + Metformin\t${s}`);

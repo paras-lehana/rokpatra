@@ -3,7 +3,7 @@ import { STATUS, statusHtml, statusWord } from '../../ui/status.js';
 import { GROUP_NAMES, buildIndex, closest, eventStatus } from '../../app/engine.js';
 import { PRINTED, translator, unitName } from '../../app/strings.js';
 import { LIMITS } from '../lib/table_file.js';
-import { ROLES, GROUPS, answerer, bodyRows, csv, differs, groupOf, isStop, readLine, stopsNow } from './lines.js';
+import { ROLES, GROUPS, answerer, bodyRows, csv, differs, groupOf, isStop, orderBehind, readLine, stopsNow, twoAnswers } from './lines.js';
 import { returnNote, stopSheet } from './print.js';
 import { SAMPLE } from './sample.js';
 import { ours } from '../orders/words.js';
@@ -136,18 +136,22 @@ function say(line, a) {
 }
 const nearText = d => t('dif_' + d.kind, { yours: cap(d.yours), order: cap(d.order) });
 
+/** Under the word of an answer: the order that gave it on that day, and what its condition says. A long condition is cut here; the opened line holds all of it. */
+function behindHtml(a) {
+  const { condition } = orderBehind(a, byId.get(a.id)), misses = (a.misses ?? []).map(k => app('m_' + k)).join(' '), ours = own(condition);
+  return `${a.order ? `<p class="ref">${orderName(a.order)}</p>` : ''}${a.key === 'similar' ? `<p class="ref">${esc(nearText(a.near[0].difference))}</p>` : ''}${a.key === 'restricted' ? `${misses ? `<p class="ref">${esc(misses)}</p>` : ''}${condition ? `<p class="ref terms"><b>${te('condition')}:</b> <span${ours ? '' : ' lang="en"'}>${esc(ours ?? condition)}</span></p>` : ''}` : ''}`;
+}
 function rowHtml(i) {
   const line = list.lines[i], ans = list.answers[i], main = lead(ans), e = byId.get(main.id), open = view.open.has(i), names = namesOf(line);
   const facts = [['batch', line.batch], ['qty', line.qty], ['bill', [line.bill, line.date ? day(line.date) : line.dateRaw].filter(Boolean).join(', ')], ['from', line.supplier]].filter(x => x[1]);
-  const two = line.date && differs(ans);
+  const two = line.date && twoAnswers(ans);
   return `<li class="line g-${groupOf(ans)}${open ? ' is-open' : ''}" data-i="${i}">
     <div class="line-top">
       <div class="line-name"><span class="line-n num">${te('row', { n: line.n })}</span>
         <button type="button" class="line-go" aria-expanded="${open}" data-open><span${line.query ? ' lang="en"' : ''}>${esc(names || t('noName'))}</span></button>
         <span class="line-p">${esc(about(line))}</span></div>
       <dl class="line-f">${facts.map(([k, v]) => `<div><dt>${te(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-      <div class="line-a">${two ? `<p><span class="when">${te('on', { date: day(line.date) })}</span> ${mark(ans.a.key)}</p><p><span class="when">${te('today')}</span> ${mark(ans.now.key)}</p>` : `<p>${mark(main.key)}</p>`}
-        ${main.order ? `<p class="ref">${orderName(main.order)}</p>` : ''}${main.key === 'similar' ? `<p class="ref">${esc(nearText(main.near[0].difference))}</p>` : ''}</div>
+      <div class="line-a">${two ? `<div class="then"><p><span class="when">${te('on', { date: day(line.date) })}</span> ${mark(ans.a.key)}</p>${behindHtml(ans.a)}</div><div><p><span class="when">${te('today')}</span> ${mark(ans.now.key)}</p>${behindHtml(ans.now)}</div>` : `<p>${mark(main.key)}</p>${behindHtml(main)}`}</div>
       <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg>
     </div>
     ${line.dateNote ? `<p class="line-w">${te('d_' + line.dateNote, { raw: line.dateRaw.slice(0, 40), date: line.dateRaw.slice(0, 40) })}</p>` : ''}
@@ -202,7 +206,7 @@ function hintHtml(names) {
 
 /* the opened line */
 function moreHtml(i) {
-  const line = list.lines[i], { a, now } = list.answers[i], both = line.date && differs(list.answers[i]);
+  const line = list.lines[i], { a, now } = list.answers[i], both = line.date && twoAnswers(list.answers[i]);
   const others = a.others ?? [];
   return `<div class="more">${both ? `<h3>${te('on', { date: day(line.date) })}</h3>` : ''}${answerHtml(line, a)}${both ? `<h3>${te('today')}</h3>${answerHtml(line, now)}` : ''}
     ${others.length ? `<details class="others"><summary>${te('others', { n: num(others.length + a.more) })}</summary><ul>${others.map(id => { const e = byId.get(id); return `<li><a href="${orderUrl(id)}" target="_blank" rel="noopener">${orderName(e)}<span class="vh"> ${te('tab')}</span></a> <span lang="en">${esc(e.text)}</span></li>`; }).join('')}</ul></details>` : ''}
@@ -379,14 +383,14 @@ function print(kind) {
   window.print();
 }
 function saveCsv() {
-  const head = ['p_no', 'r_product', 'c_read', 'r_form', 'batch', 'qty', 'r_bill', 'r_date', 'r_supplier', 'c_for', 'c_answer', 'c_today', 'c_no', 'c_date', 'c_since', 'c_text', 'c_cond', 'c_page', 'c_link', 'c_open', 'c_typed', 'c_data'].map(k => t(k));
+  const head = ['p_no', 'r_product', 'c_read', 'r_form', 'batch', 'qty', 'r_bill', 'r_date', 'r_supplier', 'c_for', 'c_answer', 'c_no', 'c_date', 'c_since', 'c_text', 'c_cond', 'c_page', 'c_link', 'c_today', 'n_no', 'n_date', 'n_since', 'n_cond', 'c_open', 'c_typed', 'c_data'].map(k => t(k));
   const rows = list.rows.map((r, i) => {
     const l = list.lines[i];
-    if (!l) return [r.n, '', r.cells.filter(Boolean).join(' '), '', '', '', '', '', '', '', t('c_not'), '', '', '', '', '', '', '', '', '', '', reg.covers_until];
-    const ans = list.answers[i], a = lead(ans), e = byId.get(a.id), f = list.fix[l.n];
-    const open = a.key === 'depends' ? a.ask.map(k => k === 'species' && l.query.species === 'animal' ? app('qFood') : t({ species: 'qSpecies', strength: 'qStrength', form: 'qForm', age: 'qAge' }[k])).join(' ') : a.key === 'unread' || groupsOf(l).length ? say(l, a) : a.key === 'restricted' ? a.misses.map(k => app('m_' + k)).join(' ') : '';
-    return [l.n, l.product, namesOf(l), l.query?.form ?? '', l.batch, l.qty, l.bill, l.date ?? l.dateRaw, l.supplier, l.date ?? today, word(ans.a.key), word(ans.now.key), a.order?.no, a.order?.date, a.since, e?.text,
-      ['restricted', 'depends'].includes(a.key) ? e?.condition_text : '', a.order?.page, a.order?.url, open, f ? [f.text, ...Object.entries(f.strength ?? {}).map(x => x.join(' ')), f.formText, f.species, f.animalText, f.ageText].filter(Boolean).join(', ') : '', reg.covers_until];
+    if (!l) return [r.n, '', r.cells.filter(Boolean).join(' '), '', '', '', '', '', '', '', t('c_not'), ...Array(14).fill(''), reg.covers_until];
+    const ans = list.answers[i], a = ans.a, then = orderBehind(a, byId.get(a.id)), now = orderBehind(ans.now, byId.get(ans.now.id)), f = list.fix[l.n], asks = [a, ans.now].find(x => x.key === 'depends');
+    const open = asks && a.key !== 'unread' ? asks.ask.map(k => k === 'species' && l.query.species === 'animal' ? app('qFood') : t({ species: 'qSpecies', strength: 'qStrength', form: 'qForm', age: 'qAge' }[k])).join(' ') : a.key === 'unread' || groupsOf(l).length ? say(l, a) : a.key === 'restricted' ? a.misses.map(k => app('m_' + k)).join(' ') : '';
+    return [l.n, l.product, namesOf(l), l.query?.form ?? '', l.batch, l.qty, l.bill, l.date ?? l.dateRaw, l.supplier, l.date ?? today, word(a.key), then.no, then.date, then.since, then.text, then.condition, then.page, then.url,
+      word(ans.now.key), now.no, now.date, now.since, now.condition, open, f ? [f.text, ...Object.entries(f.strength ?? {}).map(x => x.join(' ')), f.formText, f.species, f.animalText, f.ageText].filter(Boolean).join(', ') : '', reg.covers_until];
   });
   const url = URL.createObjectURL(new Blob([csv([head, ...rows])], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a');
   a.href = url; a.download = `${t('fileStem')}-${today}.csv`; a.click();

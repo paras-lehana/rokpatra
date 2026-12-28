@@ -48,6 +48,12 @@ Run at 390x844 and 1366x768.
 26. Answer card in Hindi -> every step of the history is a Hindi sentence, order and case numbers as printed.
 27. Ask room: "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg on 1 May 2016" -> starts with "On 1 May 2016:" and names S.O. 807(E); the last column is headed with that day, not "Today". The same as a text message. With "mfg 05/2016 exp 04/2018" in it instead -> today's answer: dates printed on a pack are not the day that is asked about.
 28. Ask room: "nimesulide 100 mg + paracetamol 325 mg tablet for adult", then "Give the details in Check" -> the strip already shows the form and "adult", and only dispersible or not is asked.
+29. Orders room, type "nimesulide 200 mg" -> the answer of the lookup stands above the list ("Depends", what it depends on), then "Orders this answer names" with S.O. 6091(E). Type "nimesulyde" -> "Name not known" and a button "Use Nimesulide" that fills the search box. Never "Not found" for a medicine the lookup knows. "6091", "2018" and "delhi high court" stay plain searches of the list.
+30. Orders room, 31 January 2020, "glimepiride 2 mg + pioglitazone 15 mg + metformin 1000 mg" -> "Restricted" for that day, S.O. 4711(E) with its condition, and "Today: Prohibited" below.
+31. Stock room, sample list, line 5 (bill of 15 June 2020) -> S.O. 4711(E) and its condition beside "On 15 Jun 2020", S.O. 4472(E) beside "Today". The CSV has both orders and the condition in the same row.
+32. A phone set to Hindi, nothing chosen yet -> the front page, the app and every room open in Hindi. Tap "English" once -> every page is in English from then on, also after a reload. A phone set to any other language starts in English.
+33. Registry room -> above the list of what waits a note says that this list and the review desk are two different things and where each is settled. The desk button says "in English". No row of the list leads to the desk. In Hindi every reason is a Hindi sentence.
+34. Front page at 320, 390 and 1440 px in both languages -> no sideways scrolling, both readings in the table can be read, and nothing that works carries "Being built".
 
 ## Required validation
 - `python -m pytest -q` and `node --test "tests/app/*.test.mjs"` (Node 24 does not take the bare folder)
@@ -71,7 +77,9 @@ Run at 390x844 and 1366x768.
 - An answer to an order number says what the drug name leaves out: import only, animals that give food, a kit, an age. `limits_of()` in `rokpatra/lookup.py` and `limitsOf()` in `app/engine.js` hold this rule for the app, the question page, the messages, the API and the MCP server.
 - Order numbers are also read as the Hindi half prints them (सा.का.नि. and का.आ.).
 - The days on which the Delhi High Court set aside S.O. 4429(E), 4479(E) and 4379(E) come from page 33 of CDSCO's list of 22 November 2021. The three have different days.
-- `node tests/app/browser.cjs kinds` runs browser tests 17 to 22 and `rooms` 23 to 28 (`PLAYWRIGHT` names the module folder, `PYTHON` the interpreter; `rooms` builds the copy itself).
+- `node tests/app/browser.cjs kinds` runs browser tests 17 to 22, `rooms` 23 to 28 and `front` 29 to 34 (`PLAYWRIGHT` names the module folder, `PYTHON` the interpreter; `rooms` and `front` build the copy themselves).
+- The language of a first visit is one rule in four places: `lang()` in `ui/shell.js`, `site/boot.js`, `app/boot.js` and `app/app.js`. `tests/app/language.test.mjs` runs the same cases through all four. The Android app carries a copy of `app/`, so it has the rule after its next build.
+- "What is waiting" in the registry room comes from the registry (`scripts/build_facts.py`); the questions of the review desk come from pages Patram read in the tests. They share no item.
 - For a past day the answer names the order that stood on that day: `order_then()` in `rokpatra/lookup.py`, `orderThen()` in `app/engine.js`. Search, messages, orders room and stock room use these two and no copy of their own.
 - A day in a question or a text message is found by `asked_day()` in `rokpatra/search.py` and `askedDay()` in `work/lib/ask.js`; it wins over the `on` that was set, the answer says it first and returns it as `on`. A day from the last order day on gets today's answer. A number before a unit ("2000 iu") is no year.
 - Hindi for a condition stands in `PRINTED` (`app/strings.js`) and, for conditions of orders that restrict, again in `CONDITION_HI` (`rokpatra/search.py`); `tests/test_search.py` compares the two. A legal text without Hindi stays as printed, and the answer says that it is one.

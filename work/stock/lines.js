@@ -262,6 +262,12 @@ export const groupOf = ({ a, now }) => isStop(now) ? 'stop' : isStop(a) ? 'then'
 /** The lines to take off the shelf now: the number in the red sign, on the print button and of the group "Stop sale". */
 export const stopsNow = answers => answers.filter(x => isStop(x.now)).length;
 export const differs = ({ a, now }) => a !== now && a.key !== now.key;
+/** Two answers to show: the word changed since the bill, or the same word came from another order then. */
+export const twoAnswers = ans => differs(ans) || (ans.a !== ans.now && ans.a.order && ans.now.order && (ans.a.order.no !== ans.now.order.no || ans.a.order.date !== ans.now.order.date));
+/** The order behind one answer, on the day of that answer, for the row and the CSV. The condition is given when the answer turns on it. */
+export function orderBehind(a, entry) {
+  return { no: a.order?.no ?? '', date: a.order?.date ?? '', since: a.since ?? '', text: entry?.text ?? '', page: a.order?.page ?? '', url: a.order?.url ?? '', condition: ['restricted', 'depends'].includes(a.key) ? entry?.condition_text ?? '' : '' };
+}
 
 /** What the chain says happened on the day a status began: "Ban restored by ...". */
 export const sinceStep = (entry, since) => entry?.chain.filter(c => c.date === since && eventStatus(c.what)).at(-1) ?? null;

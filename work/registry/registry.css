@@ -21,7 +21,8 @@ p.then{margin-top:1rem}
 .panel{scroll-margin-top:76px}
 #body>.panel,#body>.pair{margin-top:.75rem}
 .head{align-items:center}
-.head>.btn{flex:none}
+.head>.btn{flex:none;max-width:100%}
+.two{max-width:68ch;margin-block:.5rem .875rem;color:var(--ink-2)}
 #waitlist{margin-top:.875rem}
 #waitlist .btn{margin-top:.875rem}
 #waitlist time{color:var(--ink-2);font-size:var(--t-s)}

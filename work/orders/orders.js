@@ -1,20 +1,22 @@
 import { esc, lang, loadRegistry, toast, translate, url } from '../../ui/shell.js';
 import { STATUS, statusHtml } from '../../ui/status.js';
 import { buildIndex, canonical, closest, key } from '../../app/engine.js';
+import { translator } from '../../app/strings.js';
 import * as watch from '../lib/watchlist.js';
-import { KINDS, PACK_MAX, READERS, STATUSES, buildRows, openById, ownStep, readUrl, standing, toUrl, view, yearSpan } from './logic.js';
+import { lookUp, sayAnswer, swapName } from './answer.js';
+import { KINDS, PACK_MAX, READERS, STATUSES, buildRows, matcher, openById, ownStep, readUrl, standing, toUrl, view, yearSpan } from './logic.js';
 import { WORDS, ours } from './words.js';
 import { chainHtml, conditionHtml, ctx, day, factsHtml, mark, names, nb, pictureHtml, pictureOf, questionsHtml, quoteHtml, scopeOf, sourceHtml } from './parts.js';
 import { printPack } from './pack.js';
 
 const $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const t = translate(WORDS), wide = matchMedia('(min-width:1080px)');
+const t = translate(WORDS), app = translator(lang()), wide = matchMedia('(min-width:1080px)');
 const SLICE = 60, X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
 const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const many = (n, one, more) => t(n === 1 ? one : more, { n });
 const session = { get: () => { try { return JSON.parse(sessionStorage.getItem('rp-pack')) ?? []; } catch { return []; } }, set: v => { try { sessionStorage.setItem('rp-pack', JSON.stringify(v)); } catch { /* the ticks then last until the page is closed */ } } };
 
-let reg, rows, index, first, years, state, shown, drawn = 0, listKey = '', scrollBefore = 0, cameFromList = false;
+let reg, rows, index, first, years, state, shown, asked = null, drawn = 0, listKey = '', scrollBefore = 0, cameFromList = false;
 const picked = new Set();
 const onDay = () => state.on || ctx.today;
 
@@ -87,36 +89,64 @@ function yearLine(y = state.year) {
   $('#yline').textContent = y ? yearText(y, shown.years.get(y) ?? zero) : '';
 }
 
+/* ---------- the answer above the list ---------- */
+/** The search text as a medicine, for the chosen day; null when it is an order number, a court, a year or another word of the orders. */
+function ask(on = state.on || null) {
+  const words = matcher(state.q, reg.aliases, rows);
+  return state.q ? lookUp(state.q, reg, index, on, () => rows.some(words)) : null;
+}
+const wordFor = (a, big) => `<span class="${big ? 'big' : ''}">${a.word ? `<span class="st ${STATUS[a.key].tone}">${STATUS[a.key].icon}<span>${esc(a.word)}</span></span>` : statusHtml(a.key, lang())}</span>`;
+function drawAnswer() {
+  const box = $('#answer'), how = on => ({ registry: reg, app, own: t, day, on });
+  box.hidden = !asked;
+  if (!asked) { box.textContent = ''; return; }
+  const a = sayAnswer(asked, how(state.on || null)), now = state.on && a.key !== 'unread' ? sayAnswer(ask(null), how(null)) : null;
+  const near = Object.entries(asked.near).flatMap(([typed, list]) => list.map(name => `<button type="button" class="btn" data-swap="${esc(typed)}" data-to="${esc(name)}">${esc(app('didYouMean', { drug: cap(name) }))}</button>`)).join('');
+  box.innerHTML = `<h2 lang="en">${esc(a.drug)}</h2>
+    <p class="is">${a.key === 'unread' ? '' : `<span class="small">${esc(t('on', { date: day(onDay()) }))}</span> `}${wordFor(a, true)}</p>
+    ${a.lines.map(l => `<p>${esc(l)}</p>`).join('')}
+    ${a.asks.length ? `<ul class="asks">${a.asks.map(q => `<li>${esc(q)}</li>`).join('')}</ul><p class="small">${esc(t('aExample', { q: '\u0001' })).replace('\u0001', `<b lang="en">${esc(a.example)}</b>`)}</p>` : ''}
+    ${near ? `<div class="acts">${near}</div>` : ''}${a.key === 'restricted' ? conditionHtml(a.entry) : ''}
+    ${now && now.key !== a.key ? `<p class="small now">${esc(t('nowIs'))}: ${wordFor(now)}</p>` : ''}`;
+}
+
 /* ---------- the list ---------- */
 function drawList() {
-  shown = view(rows, state, ctx.today, reg.aliases);
-  const { rows: found, counts, later } = shown, whole = state.on ? view(rows, { ...state, on: '' }, ctx.today, reg.aliases) : shown;
+  asked = ask();
+  drawAnswer();
+  shown = view(rows, state, ctx.today, reg.aliases, asked);
+  const { rows: found, counts, later } = shown, whole = state.on ? view(rows, { ...state, on: '' }, ctx.today, reg.aliases, asked) : shown;
   years.max = Math.max(8, ...[...whole.years.values()].flatMap(c => [c.made, c.court]));          // the date does not change the scale, so two days can be compared
   $('#status').innerHTML = STATUSES.map(s => `<button type="button" class="chip" data-status="${s}" aria-pressed="${state.status === s}"${counts[s] || state.status === s ? '' : ' disabled'}><i class="dot ${STATUS[s].tone}">${STATUS[s].icon}</i>${esc(STATUS[s][lang()])} <b>${counts[s]}</b></button>`).join('');
   drawYears(shown.years);
   const said = t(state.year ? 'sumYear' : 'sum', { n: many(found.length, 'n1', 'n'), year: state.year, date: day(onDay()) });
+  $('#sum').hidden = Boolean(asked && Object.keys(asked.near).length);                                                              // a name that is not known has no count
   $('#sum').innerHTML = `<b>${esc(said)}</b>${later ? ` ${esc(t('later', { n: later }))}` : ''}`;
   $('#clear').hidden = !(state.q || state.year || state.status || state.who || state.kind || state.read || state.wait);
   const box = $('#list'), few = found.length > 1 && found.length <= PACK_MAX;
   $('#tickall').hidden = !few; $('#tickall').textContent = few ? t('tickAll', { n: found.length }) : '';
   box.textContent = ''; drawn = 0;
-  if (!found.length) box.innerHTML = `<div class="empty"><h3>${esc(t('none'))}</h3><p>${esc(later ? t('noneLater', { n: later, date: day(onDay()) }) : t('noneT', { date: day(reg.covers_until) }))}</p>${later ? `<button type="button" class="btn" data-today>${esc(t('toToday'))}</button>` : ''}</div>`;
+  if (!found.length) box.innerHTML = `<div class="empty"><h3>${esc(t('none'))}</h3><p>${esc(later ? t('noneLater', { n: later, date: day(onDay()) }) : asked && Object.keys(asked.near).length ? t('noneName') : t('noneT', { date: day(reg.covers_until) }))}</p>${later ? `<button type="button" class="btn" data-today>${esc(t('toToday'))}</button>` : ''}</div>`;
   drawMore();
 }
-function rowHtml({ e, now, waiting }) {
-  const scope = scopeOf(e), no = nb(now.no);
+/** How an entry the answer names stands to what was typed. */
+const fitOf = id => asked.r.matches.find(m => m.id === id)?.applies ?? 'similar';
+function rowHtml({ e, now, waiting, named }) {
+  const scope = scopeOf(e), no = nb(now.no), mine = named !== null;
   return `<li><label class="tick"><input type="checkbox" data-tick="${esc(e.id)}"${picked.has(e.id) ? ' checked' : ''} aria-label="${esc(t('tick', { no, drug: names(e) }))}"></label>
-    <a class="entry" href="${hrefTo(e.id)}" data-id="${esc(e.id)}"${state.id === e.id ? ' aria-current="true"' : ''}><span class="no num">${esc(no)}</span><b lang="en">${esc(cap(e.text))}</b>${scope ? `<span class="small">${esc(scope)}</span>` : ''}</a>
+    <a class="entry" href="${hrefTo(e.id)}" data-id="${esc(e.id)}"${state.id === e.id ? ' aria-current="true"' : ''}><span class="no num">${esc(mine ? `${no}, ${day(now.date)}` : no)}</span><b lang="en">${esc(cap(e.text))}</b>${scope ? `<span class="small">${esc(scope)}</span>` : ''}${mine ? `<span class="small fit">${esc(t('fit_' + fitOf(e.id)))}</span>` : ''}</a>
     <span class="marks">${statusHtml(now.status, lang())}${waiting ? `<span class="wait">${esc(t('review'))}</span>` : ''}</span></li>`;
 }
-/** 764 rows are drawn a slice at a time, grouped by the date of the order. */
+/** 764 rows are drawn a slice at a time: first the entries the answer names, then the rest by the date of the order. */
+const groupOf = r => r.named !== null ? 'named' : r.now.date;
 function drawMore() {
   const box = $('#list'), { rows: found } = shown, end = Math.min(drawn + SLICE, found.length);
   let html = '', open = box.lastElementChild?.dataset.date;
   const put = () => { if (!html) return; let ul = box.lastElementChild?.dataset.date === open ? box.lastElementChild.querySelector('ul') : null;
-    if (!ul) { const s = document.createElement('section'), n = found.filter(r => r.now.date === open).length; s.dataset.date = open; s.innerHTML = `<h3>${esc(day(open))} <small>${esc(many(n, 'n1', 'n'))}</small></h3><ul></ul>`; box.append(s); ul = s.lastElementChild; }
+    if (!ul) { const s = document.createElement('section'), n = found.filter(r => groupOf(r) === open).length, rest = open !== 'named' && box.children.length === 1 && box.firstElementChild.dataset.date === 'named';
+      s.dataset.date = open; s.innerHTML = `${rest ? `<p class="rest">${esc(t('rest'))}</p>` : ''}<h3>${esc(open === 'named' ? t('named') : day(open))} <small>${esc(many(n, 'n1', 'n'))}</small></h3><ul></ul>`; box.append(s); ul = s.lastElementChild; }
     ul.insertAdjacentHTML('beforeend', html); html = ''; };
-  for (let i = drawn; i < end; i++) { if (found[i].now.date !== open) { put(); open = found[i].now.date; } html += rowHtml(found[i]); }
+  for (let i = drawn; i < end; i++) { if (groupOf(found[i]) !== open) { put(); open = groupOf(found[i]); } html += rowHtml(found[i]); }
   put(); drawn = end; $('#more').hidden = drawn >= found.length;
 }
 
@@ -275,6 +305,7 @@ function wire() {
     if ((el = at('a.entry')) && !(e.ctrlKey || e.metaKey || e.shiftKey || e.button)) { e.preventDefault(); $('[data-back]')?.removeAttribute('data-back'); el.dataset.back = ''; if (state.id !== el.dataset.id) go({ id: el.dataset.id }); }
     else if (at('[data-close]')) closeSide();
     else if ((el = at('[data-status]'))) go({ status: state.status === el.dataset.status ? '' : el.dataset.status });
+    else if ((el = at('[data-swap]'))) { const q = swapName(state.q, el.dataset.swap, el.dataset.to); $('#q').value = q; go({ q }, false); $('#answer').focus({ preventScroll: true }); }
     else if (at('[data-today]')) go({ on: '' });
     else if ((el = at('.day'))) go({ on: el.dataset.on === ctx.today ? '' : el.dataset.on });
     else if ((el = at('[data-whole]'))) { $('#q').value = el.dataset.whole; go({ q: el.dataset.whole, year: '', status: '', who: '', kind: '', read: '', wait: '', id: wide.matches ? state.id : '' }); if (!wide.matches) scrollTo(0, 0); }
