@@ -905,7 +905,7 @@
    "question": "which cough syrups are banned",
    "expect": {
     "kind": "none",
-    "key": "nothing",
+    "key": "illness",
     "rows": 0,
     "quotes": 0
    },
@@ -1602,6 +1602,128 @@
     "status": "restricted"
    },
    "why": "A question of a family: the orders about children, not a quotation that holds the word cold."
+  },
+  {
+   "id": "child-cough-no-ban-word",
+   "question": "cough syrup for a 3 year old",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "first": "S.O. 4595(E)"
+   },
+   "why": "A family names no medicine and does not say 'banned': the orders about children."
+  },
+  {
+   "id": "child-cold-no-ban-word",
+   "question": "cold medicine for my 2 year old",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "first": "S.O. 4595(E)"
+   },
+   "why": "Before, a quotation that holds the word cold was shown."
+  },
+  {
+   "id": "child-cough-hindi",
+   "question": "3 साल के बच्चे को खांसी की दवा दे सकते हैं",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "first": "S.O. 4595(E)"
+   },
+   "why": "The advice first, then the orders about children."
+  },
+  {
+   "id": "child-cough-hinglish",
+   "question": "bachche ko khansi ki dawa de sakte hain",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "first": "S.O. 4595(E)"
+   },
+   "why": "The same in Hindi with English letters."
+  },
+  {
+   "id": "safe-unknown-brand",
+   "question": "is dolo 650 safe",
+   "expect": {
+    "kind": "check",
+    "key": "unread"
+   },
+   "why": "A name we do not know is named back, also in a question for 'safe'."
+  },
+  {
+   "id": "safe-unknown-brand-child",
+   "question": "is crocin safe for children",
+   "expect": {
+    "kind": "check",
+    "key": "unread"
+   },
+   "why": "The same beside a child."
+  },
+  {
+   "id": "cow-fever-no-child-list",
+   "question": "fever medicine for a calf",
+   "expect": {
+    "kind": "none",
+    "key": "illness"
+   },
+   "why": "An animal is not a child: no list for children."
+  },
+  {
+   "id": "illness-painkiller",
+   "question": "which painkillers are banned",
+   "expect": {
+    "kind": "none",
+    "key": "illness",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "An illness or its cure is not in the orders: the answer says what to type."
+  },
+  {
+   "id": "illness-alone",
+   "question": "cough syrup",
+   "expect": {
+    "kind": "none",
+    "key": "illness",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "The word cough is not a name to look for on a pack."
+  },
+  {
+   "id": "illness-hindi",
+   "question": "दर्द की दवा बंद है क्या",
+   "expect": {
+    "kind": "none",
+    "key": "illness",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "The same in Hindi."
+  },
+  {
+   "id": "illness-hinglish",
+   "question": "dard ki dawa band hai kya",
+   "expect": {
+    "kind": "none",
+    "key": "illness",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "The same in Hindi with English letters."
+  },
+  {
+   "id": "illness-no-quote",
+   "question": "which fever medicines are banned",
+   "expect": {
+    "kind": "none",
+    "key": "illness",
+    "rows": 0,
+    "quotes": 0
+   },
+   "why": "Before, a passage about malaria tests was quoted."
   },
   {
    "id": "cough-syrup-for-children",

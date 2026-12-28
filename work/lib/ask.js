@@ -80,6 +80,7 @@ const LISTS = w('anything|kya|क्या|who|kis|kisne|kin|किस|किस
 const ONE_MIX = new RegExp(`${B}(?:combination|mixture)${E}`, 'gi');      // "combination of A and B" is one product, "combinations of A" are many
 const LISTS_NAME = w('orders|notifications|list|all|every|combinations?|mixtures?|how many|when|which|history|kab|kab se|suchi|kaun ?s[iae]|kons[iae]|'
   + 'kitn[ie]|aadesh|adesh|कब|सूची|लिस्ट|सभी|कौन|कितने|कितनी|आदेश|आदेशों|मेल');
+const ILL = w('cough|cold|flu|fever|pain|pain ?killers?|khaa?nsi|sardi|[zj]ukaa?m|bukhaa?r|dard|खांसी|खाँसी|सर्दी|ज़ुकाम|ज़ुकाम|जुकाम|बुखार|बुख़ार|दर्द');      // what a family writes when it does not know the name of the medicine
 const MAY = w('can|may|could|sell|sold|buy|take|give|legal|allowed|sakt[aei]|bech\\w*|सकते|सकता|सकती|बेच|बेचना|बेचें|ले|दे|दें');
 const SAYS = w('says?|said|text|read|quote|words?|written|printed|content|kya likha|likha|क्या लिखा|लिखा|शब्द|पाठ');
 const COURT = w('courts?|high court|supreme court|judges?|judge?ments?|quash(?:ed)?|set(?:ting)? aside|struck down|stay(?:ed)?|ada+lat\\w*|kort|'
@@ -884,6 +885,8 @@ const SAY = {
   long: ['Ask one short question, up to 300 letters.', 'एक छोटा सवाल पूछें, 300 अक्षरों तक।'],
   advice: ['Please ask a doctor or pharmacist about dose, side effects or what to take instead; this page only reads the orders.',
     'खुराक, साइड इफ़ेक्ट या बदले की दवा के बारे में कृपया डॉक्टर या फ़ार्मासिस्ट से पूछें; यह पेज सिर्फ़ आदेश पढ़ता है।'],
+  illness: ['The orders name ingredients, not what a medicine is for. Type the ingredients printed on the pack, like Nimesulide 200 mg tablet.',
+    'आदेशों में दवा के घटक लिखे होते हैं, यह नहीं कि दवा किस बीमारी की है। पैक पर छपे घटक लिखें, जैसे Nimesulide 200 mg tablet।'],
   nothing: ['The orders we have read, up to {until}, do not answer this.', '{until} तक हमारे पढ़े आदेशों में इसका जवाब नहीं है।'],
   odd_day: ['We cannot read {day} as a day. Write it like 15 June 2020, with the year.', '{day}: यह तारीख़ समझ नहीं आई। साल के साथ ऐसे लिखें: 15 जून 2020।'],
   future: ['{day} is still to come, so no order can be checked for it. Ask for today or for a day that has passed.',
@@ -1150,6 +1153,7 @@ function isAbout(registry, passages, n, names) {
 /* ---------- the answer ---------- */
 const REASON = /risk|therapeutic|justif|irrational|misuse|rational|harm|not to be used|safer alternative/i;
 
+const ILL_ONLY = new RegExp(`^(?:${ILL.source})$`, 'i');
 const LIST_WORDS = [COURT, STAYED, UPHELD, LIFTED, SUSPENDED, RESTRICTED, CHANGED, LISTS].map(rx => new RegExp(`^(?:${rx.source})$`, 'i'));
 
 export function ask(question, registry, passages, on = null, lang = null) {
@@ -1194,9 +1198,16 @@ export function ask(question, registry, passages, on = null, lang = null) {
   names = product.names.map(x => x.name);
   if (start && (names.length || product.form || SOME_AMOUNT.test(bare)) && !when.asked) when = null;      // "05-2027" beside a product is a day on its pack
   const past = askedDay(when, registry), ofThatDay = () => { on = past ?? on; then = past; };
+  const [low, high] = product.age !== null ? [product.age, product.age] : product.ages ?? [0, null];
+  const child = product.child || (product.age !== null && high < 18) || (product.ages && high !== null && high <= 18) ? 'named' : /age limit|उम्र|umar|umr/i.test(text) ? 'limit' : null;
+  const family = child === 'named' && !names.length && !odd && product.species !== 'animal' && ILL.test(text) && unknown.every(x => ORDINARY.has(x));      // "cough syrup for a 3 year old"
+  const advisedChild = () => {                                            // no medicine is named: the orders about children stand beside the advice
+    const found = family && listing(registry, { names: [], species: null, age: low || null, child, when: null, changed: false, on, lang, text });
+    return found ? answer(found.kind, found.kind, `${say('advice')} ${found.words}`, { rows: found.rows }) : null;
+  };
   if (ADVICE.test(withoutDosePack(text))) {                               // "multi dose vial" is no question about a dose
     ofThatDay();
-    return advised(bare);
+    return advisedChild() ?? advised(bare);
   }
 
   const quoted = (found, key = 'quote') => {                              // an answer made of passages: [[passage number, place]]
@@ -1268,7 +1279,7 @@ export function ask(question, registry, passages, on = null, lang = null) {
   }
   if (BODY.test(text) && !(banned && (names.length || lists))) {
     ofThatDay();
-    return advised(bare);
+    return advisedChild() ?? advised(bare);
   }
 
   if (wantsWhy && (names.length || suspicious.length)) {
@@ -1285,12 +1296,10 @@ export function ask(question, registry, passages, on = null, lang = null) {
 
   /* lists and changes */
   const species = product.species === 'animal' ? 'animal' : new RegExp(`${B}(?:humans?|people|इंसान|insan)${E}`, 'i').test(text) ? product.species : null;
-  const [low, high] = product.age !== null ? [product.age, product.age] : product.ages ?? [0, null];
-  const child = product.child || (product.age !== null && high < 18) || (product.ages && high !== null && high <= 18) ? 'named' : /age limit|उम्र|umar|umr/i.test(text) ? 'limit' : null;
   const [court, stayed, upheld, lifted, suspended, restricted, changed] = [COURT, STAYED, UPHELD, LIFTED, SUSPENDED, RESTRICTED, CHANGED].map(rx => rx.test(text));
   const state = court || stayed || upheld || lifted || suspended || restricted, exact = product.names.some(x => x.strength) || product.form;
   const wants = names.length ? (LISTS_NAME.test(names.length > 1 ? text.replace(ONE_MIX, ' ') : text) && !exact) || court || lifted || (when && !(exact && past)) : changed || when || (lists && (species || child || state || banned || ORDERS.test(text)));
-  const kids = child === 'named' && !names.length && (banned || NOT_OK.test(text)) && unknown.every(x => ORDINARY.has(x));      // "which cold medicine is banned for children"
+  const kids = family || (child === 'named' && !names.length && (banned || NOT_OK.test(text)) && unknown.every(x => ORDINARY.has(x)));      // "which cold medicine is banned for children"
   const meant = x => LIST_WORDS.some(rx => rx.test(x));                    // words that the list has used
   if ((wants || kids) && !suspicious.length && !product.alone.length && (names.length || kids || unknown.every(meant))) {
     const fits = { names, species, age: low || null, child, changed, lang, text, court, stayed, upheld, lifted, suspended, restricted };
@@ -1303,6 +1312,9 @@ export function ask(question, registry, passages, on = null, lang = null) {
     if (found) return answer(found.kind, found.kind, (!names.length && NOT_STOPPED.test(text) ? SAY.stopped_only[hi] : '') + first + found.words, { rows: found.rows });      // "which medicines are safe": the list is of the others
     if (!names.length) return when ? answer('none', 'no_rows', say('no_rows_then', { span: spanOf(when, lang) })) : plain('no_rows');
   }
+
+  // "which painkillers are banned": a passage that holds the word is no answer
+  if (!names.length && [...suspicious, ...product.alone].every(x => ILL_ONLY.test(x)) && ILL.test(text) && !SAYS.test(text) && !SOME_AMOUNT.test(bare) && unknown.every(x => ORDINARY.has(x) || ILL_ONLY.test(x))) return plain('illness');
 
   /* the words of the orders, then one medicine. A day in the question is never dropped: the answer is for that day and says so */
   ofThatDay();
@@ -1318,7 +1330,7 @@ export function ask(question, registry, passages, on = null, lang = null) {
     return lookedUp(oddWords.length ? lookUp(product, oddWords, registry, on) : a, product, end);
   }
   const sold = oddWords.length && (product.form || product.alone.length || SOME_AMOUNT.test(bare));      // "Nise tablet 200 mg": a product, even when no word of it is known
-  const pack = suspicious.length || sold || banned || MAY.test(text) || split(bare).length <= 3;
+  const pack = suspicious.length || sold || banned || MAY.test(text) || NOT_STOPPED.test(text) || split(bare).length <= 3;
   if (passages && topic.length && (known.length === topic.length || !pack) && !suspicious.length && !sold) {
     const found = find(topic, passages);
     if (found.length) return quoted(places(passages, found));

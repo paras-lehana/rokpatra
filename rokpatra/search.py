@@ -8,7 +8,7 @@ kind
   list     orders that fit the conditions in the question
   changes  what happened in a period; each row also has `when` and `what`
   quote    the words of an order; or, with key "word", our fixed line on what a word means
-  none     the orders do not answer it (key "nothing"), or it is a question for a doctor or pharmacist (key "advice")
+  none     the orders do not answer it (key "nothing"; "illness" when only an illness is named), or it is a question for a doctor or pharmacist (key "advice")
 
 `rows` holds at most LIMIT entries, `total` says how many there are. `on` is the day the answer is for; without it, today's position.
 `passages` is work/ask/passages.json (scripts/build_passages.py) or None. work/lib/ask.js mirrors this file; both must pass
@@ -92,6 +92,7 @@ LISTS = _w(r"anything|kya|क्या|who|kis|kisne|kin|किस|किसन�
            r"dikhao|dikhaiye|batao|bataiye|aadesh|adesh|dawa|dawai|dawaiya+n?|dawao|कौन|कौनसी|कौनसे|कितनी|कितने|सभी|सब|सूची|लिस्ट|दिखाओ|दिखाएं|दिखाइए|बताओ|बताएं|बताइए|आदेश|आदेशों|दवा|दवाएं|दवाइयां|दवाइयों|दवाओं")
 LISTS_NAME = _w(r"orders|notifications|list|all|every|combinations?|mixtures?|how many|when|which|history|kab|kab se|suchi|kaun ?s[iae]|kons[iae]|kitn[ie]|aadesh|adesh|कब|सूची|लिस्ट|सभी|कौन|कितने|कितनी|आदेश|आदेशों|मेल")
 ONE_MIX = _w("combination|mixture")                                        # "combination of A and B" is one product, "combinations of A" are many
+ILL = _w(r"cough|cold|flu|fever|pain|pain ?killers?|khaa?nsi|sardi|[zj]ukaa?m|bukhaa?r|dard|खांसी|खाँसी|सर्दी|ज़ुकाम|ज़ुकाम|जुकाम|बुखार|बुख़ार|दर्द")                            # what a family writes when it does not know the name of the medicine
 MAY = _w(r"can|may|could|sell|sold|buy|take|give|legal|allowed|sakt[aei]|bech\w*|सकते|सकता|सकती|बेच|बेचना|बेचें|ले|दे|दें")
 SAYS = _w(r"says?|said|text|read|quote|words?|written|printed|content|kya likha|likha|क्या लिखा|लिखा|शब्द|पाठ")
 COURT = _w(r"courts?|high court|supreme court|judges?|judge?ments?|quash(?:ed)?|set(?:ting)? aside|struck down|stay(?:ed)?|ada+lat\w*|kort|nyayalay|अदालत|अदालतों|कोर्ट|कोर्टों|न्यायालय|हाईकोर्ट")
@@ -999,6 +1000,8 @@ SAY = {
     "advice": ("Please ask a doctor or pharmacist about dose, side effects or what to take instead; this page only reads the orders.",
                "खुराक, साइड इफ़ेक्ट या बदले की दवा के बारे में कृपया डॉक्टर या फ़ार्मासिस्ट से पूछें; यह पेज सिर्फ़ आदेश पढ़ता है।"),
     "urgent": ("If someone has swallowed too much or the wrong medicine, go to a hospital or call a doctor now. This page only reads the orders.", "अगर किसी ने गलत दवा या बहुत ज़्यादा दवा निगल ली है, तो अभी अस्पताल जाएँ या डॉक्टर को बुलाएँ। यह पेज सिर्फ़ आदेश पढ़ता है।"),
+    "illness": ("The orders name ingredients, not what a medicine is for. Type the ingredients printed on the pack, like Nimesulide 200 mg tablet.",
+                "आदेशों में दवा के घटक लिखे होते हैं, यह नहीं कि दवा किस बीमारी की है। पैक पर छपे घटक लिखें, जैसे Nimesulide 200 mg tablet।"),
     "nothing": ("The orders we have read, up to {until}, do not answer this.", "{until} तक हमारे पढ़े आदेशों में इसका जवाब नहीं है।"),
     "odd_day": ("We cannot read {day} as a day. Write it like 15 June 2020, with the year.", "{day}: यह तारीख़ समझ नहीं आई। साल के साथ ऐसे लिखें: 15 जून 2020।"),
     "future": ("{day} is still to come, so no order can be checked for it. Ask for today or for a day that has passed.", "{day} अभी आया नहीं है, इसलिए उस दिन का जवाब नहीं दे सकते। आज का या किसी बीते दिन का सवाल पूछें।"),
@@ -1374,9 +1377,17 @@ def ask(question, registry, passages, on=None, lang=None):
     if to_come and (names or product["form"] or _SOME_AMOUNT.search(bare)) and not when["asked"]:                              # "05-2027" beside a product is a day on its pack
         when = None
     past = asked_day(when, registry)
+    low, high = (product["age"], product["age"]) if product["age"] is not None else product["ages"] or (0, None)
+    child = "named" if product["child"] or product["age"] is not None and high < 18 or product["ages"] and high is not None and high <= 18 else "limit" if re.search("age limit|उम्र|umar|umr", text, _RX) else None
+    family = bool(child == "named" and not names and not odd and product["species"] != "animal" and ILL.search(text) and set(product["unknown"]) <= ORDINARY)      # "cough syrup for a 3 year old"
+
+    def advised_child():                                                    # no medicine is named: the orders about children stand beside the advice
+        a = listing(registry, [], None, low or None, child, None, None, on, lang, text, dict.fromkeys(("court", "stayed", "upheld", "lifted", "suspended", "restricted"))) if family else None
+        return a and answer(a[0], a[1], say("advice") + " " + a[2], a[3], total=a[4])
+
     if ADVICE.search(_DOSE_PACK.sub(" ", text)):                            # "multi dose vial" is no question about a dose
         on, then = past or on, past
-        return advised(bare)
+        return advised_child() or advised(bare)
 
     def quoted(found, key="quote"):
         """An answer made of passages: [(passage number, place)]."""
@@ -1446,7 +1457,7 @@ def ask(question, registry, passages, on=None, lang=None):
         return looked_up(a, end=say("price"))
     if BODY.search(text) and not (BANNED.search(text) and (names or LISTS.search(text))):
         on, then = past or on, past
-        return advised(bare)
+        return advised_child() or advised(bare)
 
     odd_words = strange(product)
     if WHY.search(text) and (names or suspicious):
@@ -1464,8 +1475,6 @@ def ask(question, registry, passages, on=None, lang=None):
 
     # ---- lists and changes
     species = product["species"] if product["species"] == "animal" or re.search(_B + r"(?:humans?|people|इंसान|insan)" + _E, text, _RX) else None
-    low, high = (product["age"], product["age"]) if product["age"] is not None else product["ages"] or (0, None)
-    child = "named" if product["child"] or product["age"] is not None and high < 18 or product["ages"] and high is not None and high <= 18 else "limit" if re.search("age limit|उम्र|umar|umr", text, _RX) else None
     court, stayed, upheld, lifted = (rx.search(text) for rx in (COURT, STAYED, UPHELD, LIFTED))
     suspended, restricted = SUSPENDED.search(text), RESTRICTED.search(text)
     changed = CHANGED.search(text)
@@ -1475,7 +1484,7 @@ def ask(question, registry, passages, on=None, lang=None):
         wants = LISTS_NAME.search(ONE_MIX.sub(" ", text) if len(names) > 1 else text) and not exact or court or lifted or when and not (exact and past)        # one product on one day is looked up for that day
     else:
         wants = changed or when or LISTS.search(text) and (species or child or state or BANNED.search(text) or ORDERS.search(text))
-    kids = bool(child == "named" and not names and (BANNED.search(text) or NOT_OK.search(text)) and set(product["unknown"]) <= ORDINARY)        # "which cold medicine is banned for children"
+    kids = family or bool(child == "named" and not names and (BANNED.search(text) or NOT_OK.search(text)) and set(product["unknown"]) <= ORDINARY)        # "which cold medicine is banned for children"
     meant = lambda w: any(rx.fullmatch(w) for rx in (COURT, STAYED, UPHELD, LIFTED, SUSPENDED, RESTRICTED, CHANGED, LISTS))      # words that the list has used
     if (wants or kids) and not suspicious and not product["alone"] and (names or kids or all(map(meant, product["unknown"]))):
         state, first = dict(court=court, stayed=stayed, upheld=upheld, lifted=lifted, suspended=suspended, restricted=restricted), ""
@@ -1495,6 +1504,9 @@ def ask(question, registry, passages, on=None, lang=None):
         if not names:
             return answer("none", "no_rows", say("no_rows_then", span=_span(when, lang))) if when else plain("no_rows")
 
+    if not names and all(map(ILL.fullmatch, [*suspicious, *product["alone"]])) and ILL.search(text) and not SAYS.search(text) and not _SOME_AMOUNT.search(bare) and all(w in ORDINARY or ILL.fullmatch(w) for w in product["unknown"]):
+        return plain("illness")                                             # "which painkillers are banned": a passage that holds the word is no answer
+
     # ---- the words of the orders, then one medicine. A day in the question is never dropped: the answer is for that day and says so
     on, then = past or on, past
     topic = [w for w in dict.fromkeys(_terms(" ".join(product["unknown"]) + (" warning" if re.search("warning|चेतावनी", text, _RX) else "")
@@ -1511,7 +1523,7 @@ def ask(question, registry, passages, on=None, lang=None):
                 return quoted(_places(passages, found))
         return looked_up(look_up(product, odd_words, registry, on) if odd_words else a, product, end)
     sold = odd_words and (product["form"] or product["alone"] or _SOME_AMOUNT.search(bare))      # "Nise tablet 200 mg": a product, even when no word of it is known
-    pack = suspicious or sold or BANNED.search(text) or MAY.search(text) or len(bare.split()) <= 3
+    pack = suspicious or sold or BANNED.search(text) or MAY.search(text) or NOT_STOPPED.search(text) or len(bare.split()) <= 3
     if topic and (len(known_topic) == len(topic) or not pack) and not suspicious and not sold:
         found = _find(topic, passages) if passages else []
         if found:
