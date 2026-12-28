@@ -1,0 +1,2721 @@
+{
+ "speech": "made by a computer (Sooktam 2), no person spoke",
+ "models": {
+  "speaks": "bharatgenai/sooktam2@6e5dd62f1672bea7911bdedda01c8aa6ac85b6cc",
+  "writes": "bharatgenai/Shrutam-2@a540ff0337501b86fd9becae5c087d906ec22dff"
+ },
+ "dry": null,
+ "planned": 288,
+ "heard": 286,
+ "missing": 2,
+ "stopped": null,
+ "sample": {
+  "heard": "होली पर्व भारत में बहुसांस्कृतिक समाज के जीवंत रंगों का प्रतीक",
+  "wanted": "होली पर्व भारत में बहुसांस्कृतिक समाज के जीवंत रंगों का प्रतीक।"
+ },
+ "sentences": 72,
+ "languages": 10,
+ "all": {
+  "quiet": {
+   "first": 152,
+   "listed": 2,
+   "other": 0,
+   "nothing": 54,
+   "names": 208,
+   "extra": 0,
+   "files": 131
+  },
+  "noisy": {
+   "first": 119,
+   "listed": 0,
+   "other": 0,
+   "nothing": 89,
+   "names": 208,
+   "extra": 0,
+   "files": 131
+  }
+ },
+ "by_language": {
+  "hi": {
+   "quiet": {
+    "first": 93,
+    "listed": 2,
+    "other": 0,
+    "nothing": 27,
+    "names": 122,
+    "extra": 0,
+    "files": 71
+   },
+   "noisy": {
+    "first": 68,
+    "listed": 0,
+    "other": 0,
+    "nothing": 54,
+    "names": 122,
+    "extra": 0,
+    "files": 71
+   }
+  },
+  "mr": {
+   "quiet": {
+    "first": 9,
+    "listed": 0,
+    "other": 0,
+    "nothing": 5,
+    "names": 14,
+    "extra": 0,
+    "files": 10
+   },
+   "noisy": {
+    "first": 8,
+    "listed": 0,
+    "other": 0,
+    "nothing": 6,
+    "names": 14,
+    "extra": 0,
+    "files": 10
+   }
+  },
+  "ta": {
+   "quiet": {
+    "first": 8,
+    "listed": 0,
+    "other": 0,
+    "nothing": 6,
+    "names": 14,
+    "extra": 0,
+    "files": 10
+   },
+   "noisy": {
+    "first": 5,
+    "listed": 0,
+    "other": 0,
+    "nothing": 9,
+    "names": 14,
+    "extra": 0,
+    "files": 10
+   }
+  },
+  "te": {
+   "quiet": {
+    "first": 12,
+    "listed": 0,
+    "other": 0,
+    "nothing": 2,
+    "names": 14,
+    "extra": 0,
+    "files": 10
+   },
+   "noisy": {
+    "first": 9,
+    "listed": 0,
+    "other": 0,
+    "nothing": 5,
+    "names": 14,
+    "extra": 0,
+    "files": 10
+   }
+  },
+  "ml": {
+   "quiet": {
+    "first": 5,
+    "listed": 0,
+    "other": 0,
+    "nothing": 1,
+    "names": 6,
+    "extra": 0,
+    "files": 4
+   },
+   "noisy": {
+    "first": 4,
+    "listed": 0,
+    "other": 0,
+    "nothing": 2,
+    "names": 6,
+    "extra": 0,
+    "files": 4
+   }
+  },
+  "kn": {
+   "quiet": {
+    "first": 3,
+    "listed": 0,
+    "other": 0,
+    "nothing": 3,
+    "names": 6,
+    "extra": 0,
+    "files": 4
+   },
+   "noisy": {
+    "first": 4,
+    "listed": 0,
+    "other": 0,
+    "nothing": 2,
+    "names": 6,
+    "extra": 0,
+    "files": 4
+   }
+  },
+  "or": {
+   "quiet": {
+    "first": 4,
+    "listed": 0,
+    "other": 0,
+    "nothing": 2,
+    "names": 6,
+    "extra": 0,
+    "files": 4
+   },
+   "noisy": {
+    "first": 3,
+    "listed": 0,
+    "other": 0,
+    "nothing": 3,
+    "names": 6,
+    "extra": 0,
+    "files": 4
+   }
+  },
+  "bn": {
+   "quiet": {
+    "first": 11,
+    "listed": 0,
+    "other": 0,
+    "nothing": 3,
+    "names": 14,
+    "extra": 0,
+    "files": 10
+   },
+   "noisy": {
+    "first": 10,
+    "listed": 0,
+    "other": 0,
+    "nothing": 4,
+    "names": 14,
+    "extra": 0,
+    "files": 10
+   }
+  },
+  "gu": {
+   "quiet": {
+    "first": 3,
+    "listed": 0,
+    "other": 0,
+    "nothing": 3,
+    "names": 6,
+    "extra": 0,
+    "files": 4
+   },
+   "noisy": {
+    "first": 3,
+    "listed": 0,
+    "other": 0,
+    "nothing": 3,
+    "names": 6,
+    "extra": 0,
+    "files": 4
+   }
+  },
+  "pa": {
+   "quiet": {
+    "first": 4,
+    "listed": 0,
+    "other": 0,
+    "nothing": 2,
+    "names": 6,
+    "extra": 0,
+    "files": 4
+   },
+   "noisy": {
+    "first": 5,
+    "listed": 0,
+    "other": 0,
+    "nothing": 1,
+    "names": 6,
+    "extra": 0,
+    "files": 4
+   }
+  }
+ },
+ "by_voice": {
+  "a": {
+   "quiet": {
+    "first": 87,
+    "listed": 1,
+    "other": 0,
+    "nothing": 18,
+    "names": 106,
+    "extra": 0,
+    "files": 66
+   },
+   "noisy": {
+    "first": 56,
+    "listed": 0,
+    "other": 0,
+    "nothing": 50,
+    "names": 106,
+    "extra": 0,
+    "files": 66
+   }
+  },
+  "b": {
+   "quiet": {
+    "first": 65,
+    "listed": 1,
+    "other": 0,
+    "nothing": 36,
+    "names": 102,
+    "extra": 0,
+    "files": 65
+   },
+   "noisy": {
+    "first": 63,
+    "listed": 0,
+    "other": 0,
+    "nothing": 39,
+    "names": 102,
+    "extra": 0,
+    "files": 65
+   }
+  }
+ },
+ "without_a_medicine": {
+  "quiet": {
+   "first": 0,
+   "listed": 0,
+   "other": 0,
+   "nothing": 0,
+   "names": 0,
+   "extra": 0,
+   "files": 12
+  },
+  "noisy": {
+   "first": 0,
+   "listed": 0,
+   "other": 0,
+   "nothing": 0,
+   "names": 0,
+   "extra": 0,
+   "files": 12
+  }
+ },
+ "as_written": {
+  "first": 106,
+  "listed": 0,
+  "other": 0,
+  "nothing": 0,
+  "names": 106,
+  "extra": 0,
+  "files": 66
+ },
+ "mistakes": [
+  {
+   "id": "bn-01",
+   "lang": "bn",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "নিমেসুলাইড ট্যাবলেট কি নিষিদ্ধ?",
+   "heard": "নিমিলাইজার ট্যাবলেট কি নিষিদ্ধ ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "bn-03",
+   "lang": "bn",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "glimepiride",
+    "metformin"
+   ],
+   "text": "গ্লিমেপিরাইড আর মেটফরমিন একসঙ্গে আছে এমন ওষুধ দেখুন।",
+   "heard": "গ্লিমেপিরাইড আর ম্যাটফরমিল একসঙ্গে আছে এমন ওষুধ দেখুন",
+   "offered": [
+    {
+     "heard": "গ্লিমেপিরাইড",
+     "names": [
+      "glimepiride",
+      "glibenclamide",
+      "glipizide",
+      "gliclazide"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "bn-04",
+   "lang": "bn",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "paracetamol",
+    "tramadol"
+   ],
+   "text": "প্যারাসিটামল আর ট্রামাডল মেশানো ওষুধে কোনো আদেশ আছে?",
+   "heard": "প্যারাসিটামল আর ট্রামাডামল ম্যাসানো ঔষধে অনেক আদেশ আছে",
+   "offered": [
+    {
+     "heard": "প্যারাসিটামল",
+     "names": [
+      "paracetamol",
+      "piracetam"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "bn-05",
+   "lang": "bn",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "ketoprofen"
+   ],
+   "text": "কেটোপ্রোফেন নিয়ে কী আদেশ আছে?",
+   "heard": "ডেট্রোজেন নিয়ে কি আদেশ আছে ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "bn-05",
+   "lang": "bn",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "ketoprofen"
+   ],
+   "text": "কেটোপ্রোফেন নিয়ে কী আদেশ আছে?",
+   "heard": "ডেটোপ্রোফেন নিয়ে কি আদেশ আছে?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "bn-05",
+   "lang": "bn",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "ketoprofen"
+   ],
+   "text": "কেটোপ্রোফেন নিয়ে কী আদেশ আছে?",
+   "heard": "ক্লেটোপেন নিয়ে কি আদেশ আছে",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "bn-05",
+   "lang": "bn",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "ketoprofen"
+   ],
+   "text": "কেটোপ্রোফেন নিয়ে কী আদেশ আছে?",
+   "heard": "গ্যাটো প্রোফেন নিয়ে কি আদেশ আছে",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "gu-01",
+   "lang": "gu",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "નિમેસુલાઇડની ગોળી બંધ છે?",
+   "heard": "નિમસીડની ગોળી બંધ છે.",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "gu-01",
+   "lang": "gu",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "નિમેસુલાઇડની ગોળી બંધ છે?",
+   "heard": "નિમસીડની ગોળી બંધ છે",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "gu-01",
+   "lang": "gu",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "નિમેસુલાઇડની ગોળી બંધ છે?",
+   "heard": "નિઓસોલાઇડ ની ગોળી બંધ છે",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "gu-02",
+   "lang": "gu",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "glimepiride",
+    "metformin"
+   ],
+   "text": "ગ્લિમેપીરાઇડ અને મેટફોર્મિનની ગોળી.",
+   "heard": "ગ્લિમિરાઇડ અને મેટફોમીન ની ગોળી",
+   "offered": [],
+   "boxes": [
+    "nothing",
+    "nothing"
+   ]
+  },
+  {
+   "id": "gu-02",
+   "lang": "gu",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "glimepiride",
+    "metformin"
+   ],
+   "text": "ગ્લિમેપીરાઇડ અને મેટફોર્મિનની ગોળી.",
+   "heard": "ગ્લિમિરાઇડ અને મેટફોર્મની ગોળી",
+   "offered": [
+    {
+     "heard": "મેટફોર્મની",
+     "names": [
+      "metformin"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-02",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "nimesulide",
+    "paracetamol"
+   ],
+   "text": "निमेसुलाइड और पैरासिटामोल साथ में दे सकते हैं क्या?",
+   "heard": "नुसुरलाइड और पैरासिटामोल साथ में दे सकते हैं क्या ?",
+   "offered": [
+    {
+     "heard": "पैरासिटामोल",
+     "names": [
+      "paracetamol",
+      "piracetam"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-02",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "nimesulide",
+    "paracetamol"
+   ],
+   "text": "निमेसुलाइड और पैरासिटामोल साथ में दे सकते हैं क्या?",
+   "heard": "नुसुरलाइड और पैरासिटामोल साथ में दे सकते हैं क्या ?",
+   "offered": [
+    {
+     "heard": "पैरासिटामोल",
+     "names": [
+      "paracetamol",
+      "piracetam"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-03",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "glimepiride",
+    "pioglitazone",
+    "metformin"
+   ],
+   "text": "ग्लिमेपिराइड, पियोग्लिटाज़ोन और मेटफॉर्मिन वाली गोली के बारे में बताइए।",
+   "heard": "ग्लिमेपिराइड , पियोग्लिटाजोन और मेटपोनिन वाली गोली के बारे में बताइये",
+   "offered": [
+    {
+     "heard": "ग्लिमेपिराइड",
+     "names": [
+      "glimepiride",
+      "glibenclamide",
+      "glipizide",
+      "gliclazide"
+     ]
+    },
+    {
+     "heard": "पियोग्लिटाजोन",
+     "names": [
+      "pioglitazone",
+      "rosiglitazone"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-03",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "glimepiride",
+    "pioglitazone",
+    "metformin"
+   ],
+   "text": "ग्लिमेपिराइड, पियोग्लिटाज़ोन और मेटफॉर्मिन वाली गोली के बारे में बताइए।",
+   "heard": "हाँ",
+   "offered": [],
+   "boxes": [
+    "nothing",
+    "nothing",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-03",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "glimepiride",
+    "pioglitazone",
+    "metformin"
+   ],
+   "text": "ग्लिमेपिराइड, पियोग्लिटाज़ोन और मेटफॉर्मिन वाली गोली के बारे में बताइए।",
+   "heard": "हाँ",
+   "offered": [],
+   "boxes": [
+    "nothing",
+    "nothing",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-06",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "aceclofenac"
+   ],
+   "text": "एसिक्लोफेनेक पशुओं के लिए बंद है क्या?",
+   "heard": "एक्लीफेनिक पशुओं के लिए बंद है क्या ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-06",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "aceclofenac"
+   ],
+   "text": "एसिक्लोफेनेक पशुओं के लिए बंद है क्या?",
+   "heard": "एसेटिकोफेन्क पशुओं के लिए बंद है क्या ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-07",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "chlorpheniramine",
+    "phenylephrine"
+   ],
+   "text": "क्लोरफेनिरामाइन और फिनाइलेफ्रिन वाला सिरप तीन साल के बच्चे को दें?",
+   "heard": "क्लोरोफेरिना माइन और फिनाइलप्रीन वाला सिरप तीन साल के बच्चे को दें",
+   "offered": [
+    {
+     "heard": "फिनाइलप्रीन",
+     "names": [
+      "phenylephrine"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-07",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "chlorpheniramine",
+    "phenylephrine"
+   ],
+   "text": "क्लोरफेनिरामाइन और फिनाइलेफ्रिन वाला सिरप तीन साल के बच्चे को दें?",
+   "heard": "क्लोरोफेरिना माइन और फिनाइलेफ्रिन वाला सिरप तीन साल के बच्चे को दें",
+   "offered": [
+    {
+     "heard": "फिनाइलेफ्रिन",
+     "names": [
+      "phenylephrine"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-07",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "chlorpheniramine",
+    "phenylephrine"
+   ],
+   "text": "क्लोरफेनिरामाइन और फिनाइलेफ्रिन वाला सिरप तीन साल के बच्चे को दें?",
+   "heard": "हाँ",
+   "offered": [],
+   "boxes": [
+    "nothing",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-07",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "chlorpheniramine",
+    "phenylephrine"
+   ],
+   "text": "क्लोरफेनिरामाइन और फिनाइलेफ्रिन वाला सिरप तीन साल के बच्चे को दें?",
+   "heard": "हाँ",
+   "offered": [],
+   "boxes": [
+    "nothing",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-09",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "rimonabant"
+   ],
+   "text": "रिमोनाबैंट पर क्या आदेश है?",
+   "heard": "रिमोना बैंक पर क्या आदेश है ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-09",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "rimonabant"
+   ],
+   "text": "रिमोनाबैंट पर क्या आदेश है?",
+   "heard": "रिमोना बैंक पर क्या आदेश हैं ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-09",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "rimonabant"
+   ],
+   "text": "रिमोनाबैंट पर क्या आदेश है?",
+   "heard": "रिमोना बैंक पर क्या आदेश हैं ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-09",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "rimonabant"
+   ],
+   "text": "रिमोनाबैंट पर क्या आदेश है?",
+   "heard": "रिमोना बैंक पर क्या आदेश हैं ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-11",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "gatifloxacin"
+   ],
+   "text": "गैटीफ्लोक्सासिन की गोली बेच सकते हैं?",
+   "heard": "गैटिफ लेक्चर की गोली बेच सकते हैं",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-11",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "gatifloxacin"
+   ],
+   "text": "गैटीफ्लोक्सासिन की गोली बेच सकते हैं?",
+   "heard": "गैटिफ्लॉप्सिन की गोली बेच सकते हैं",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-11",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "gatifloxacin"
+   ],
+   "text": "गैटीफ्लोक्सासिन की गोली बेच सकते हैं?",
+   "heard": "कैटफिश शासन की गोली बेच सकते हैं",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-11",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "gatifloxacin"
+   ],
+   "text": "गैटीफ्लोक्सासिन की गोली बेच सकते हैं?",
+   "heard": "कैटफिश शासन की गोली बेच सकते हैं",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-13",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "sibutramine"
+   ],
+   "text": "सिबुट्रामाइन पर रोक कब लगी?",
+   "heard": "सिबुरामाइन पर रोक कब लगी ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-14",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "phenylpropanolamine"
+   ],
+   "text": "फिनाइलप्रोपेनोलामाइन वाली दवा दिखाइए।",
+   "heard": "फिनाइल प्रोप्रानोलामाइन वाली दवा दिखाइए",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-15",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "letrozole"
+   ],
+   "text": "लेट्रोज़ोल पर कौन सा आदेश है?",
+   "heard": "लेट्रोल पर कौन सा आदेश है ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-15",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "letrozole"
+   ],
+   "text": "लेट्रोज़ोल पर कौन सा आदेश है?",
+   "heard": "लेटजोल पर कौन सा आदेश है ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-15",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "letrozole"
+   ],
+   "text": "लेट्रोज़ोल पर कौन सा आदेश है?",
+   "heard": "मेट्रोजोल पर कौन सा आदेश है ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-16",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "chloramphenicol"
+   ],
+   "text": "क्लोरैम्फेनिकॉल पशु आहार में दे सकते हैं?",
+   "heard": "क्लोरेम्फॉल पशु आहार में दे सकते हैं",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-16",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "chloramphenicol"
+   ],
+   "text": "क्लोरैम्फेनिकॉल पशु आहार में दे सकते हैं?",
+   "heard": "क्लोरेम्फोन पशु आहार में दे सकते हैं",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-16",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "chloramphenicol"
+   ],
+   "text": "क्लोरैम्फेनिकॉल पशु आहार में दे सकते हैं?",
+   "heard": "क्लोरेम्फोल पशु आहार में दे सकते हैं",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-17",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "nitrofuran"
+   ],
+   "text": "नाइट्रोफ्यूरान मुर्गी को दे सकते हैं?",
+   "heard": "नाइट्रोजनುರान मुर्गी को दे सकते हैं",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-17",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "nitrofuran"
+   ],
+   "text": "नाइट्रोफ्यूरान मुर्गी को दे सकते हैं?",
+   "heard": "नाइट्रोजन मुर्गी को दें सकते हैं",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-18",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "colistin"
+   ],
+   "text": "कोलिस्टिन पर क्या रोक है?",
+   "heard": "पोलिथीन पर क्या रोक है ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-18",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "colistin"
+   ],
+   "text": "कोलिस्टिन पर क्या रोक है?",
+   "heard": "कोलेजन पर क्या रोग है ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-18",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "colistin"
+   ],
+   "text": "कोलिस्टिन पर क्या रोक है?",
+   "heard": "कोलेजन पर क्या रोग है",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-19",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "mefenamic acid",
+    "paracetamol"
+   ],
+   "text": "मेफेनामिक एसिड और पैरासिटामोल इंजेक्शन की जाँच कीजिए।",
+   "heard": "मैथनामिक एसिड और पैरासिटामोल इंजेक्शन की जांच कीजिए",
+   "offered": [
+    {
+     "heard": "पैरासिटामोल",
+     "names": [
+      "paracetamol",
+      "piracetam"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-21",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "निमेसुलाइड।",
+   "heard": "निमेसुला",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-22",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "paracetamol",
+    "caffeine",
+    "phenylephrine",
+    "chlorpheniramine"
+   ],
+   "text": "पैरासिटामोल, कैफीन, फिनाइलेफ्रिन और क्लोरफेनिरामाइन।",
+   "heard": "पैरासिटामॉल कैफीन फिनाइलेफिन और हाइड्रोफेनिरामाइन",
+   "offered": [
+    {
+     "heard": "पैरासिटामॉल",
+     "names": [
+      "paracetamol",
+      "piracetam"
+     ]
+    },
+    {
+     "heard": "कैफीन",
+     "names": [
+      "caffeine"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "first",
+    "nothing",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-23",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "dextromethorphan",
+    "bromhexine",
+    "guaifenesin"
+   ],
+   "text": "डेक्स्ट्रोमेथोर्फन, ब्रोमहेक्सिन और गुआइफेनेसिन।",
+   "heard": "डिस्ट्रूमेथोरफन ब्रोवैक्सिन और गुवाइफनेसिन",
+   "offered": [
+    {
+     "heard": "गुवाइफनेसिन",
+     "names": [
+      "guaifenesin"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-23",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "dextromethorphan",
+    "bromhexine",
+    "guaifenesin"
+   ],
+   "text": "डेक्स्ट्रोमेथोर्फन, ब्रोमहेक्सिन और गुआइफेनेसिन।",
+   "heard": "डेक्स्ट्रोमेथोरफेन ब्रौमहेक्सिन और गुआनेफनेसीन",
+   "offered": [
+    {
+     "heard": "डेक्स्ट्रोमेथोरफेन",
+     "names": [
+      "dextromethorphan"
+     ]
+    },
+    {
+     "heard": "ब्रौमहेक्सिन",
+     "names": [
+      "bromhexine"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-24",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "glucosamine",
+    "chondroitin"
+   ],
+   "text": "ग्लूकोसामाइन और कॉन्ड्रोइटिन।",
+   "heard": "ग्लूकोसाइन और कॉनड्रैक्टिन",
+   "offered": [],
+   "boxes": [
+    "nothing",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-24",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "glucosamine",
+    "chondroitin"
+   ],
+   "text": "ग्लूकोसामाइन और कॉन्ड्रोइटिन।",
+   "heard": "ग्लूकोसाइन रिंग ఓ কনड्रॉइट",
+   "offered": [],
+   "boxes": [
+    "nothing",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-24",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "glucosamine",
+    "chondroitin"
+   ],
+   "text": "ग्लूकोसामाइन और कॉन्ड्रोइटिन।",
+   "heard": "ग्लूकोसोमाइन एक कार्बोहाइड्रेट",
+   "offered": [
+    {
+     "heard": "ग्लूकोसोमाइन",
+     "names": [
+      "glucosamine"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-25",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "levocetirizine",
+    "ambroxol",
+    "phenylephrine"
+   ],
+   "text": "लेवोसेटिरिज़िन, एम्ब्रोक्सोल और फिनाइलेफ्रिन।",
+   "heard": "लेवोसेरिसिन एम्ब्रेक्सोल और फिनाइलेफिन",
+   "offered": [
+    {
+     "heard": "एम्ब्रेक्सोल",
+     "names": [
+      "ambroxol"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-26",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "cetirizine",
+    "ambroxol",
+    "salbutamol"
+   ],
+   "text": "सेटिरिज़िन, एम्ब्रोक्सोल और साल्बुटामोल।",
+   "heard": "सैटीरिज़न इम्रॉक्सोल और सालਬੂटामोल",
+   "offered": [
+    {
+     "heard": "सैटीरिज़न",
+     "names": [
+      "cetirizine"
+     ]
+    },
+    {
+     "heard": "सालਬੂटामोल",
+     "names": [
+      "salbutamol"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-27",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "ofloxacin",
+    "ornidazole"
+   ],
+   "text": "ओफ्लोक्सासिन और ऑर्निडाज़ोल।",
+   "heard": "ऑफ्लोकासिन औरर्निडाजोल",
+   "offered": [],
+   "boxes": [
+    "nothing",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-27",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "ofloxacin",
+    "ornidazole"
+   ],
+   "text": "ओफ्लोक्सासिन और ऑर्निडाज़ोल।",
+   "heard": "ऑफ्लोकसासन और निडाजोल",
+   "offered": [
+    {
+     "heard": "ऑफ्लोकसासन",
+     "names": [
+      "ofloxacin",
+      "fluoxetine"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-27",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "ofloxacin",
+    "ornidazole"
+   ],
+   "text": "ओफ्लोक्सासिन और ऑर्निडाज़ोल।",
+   "heard": "ऑफ्लोकासिन और अर्नीडाज़ोल",
+   "offered": [
+    {
+     "heard": "अर्नीडाज़ोल",
+     "names": [
+      "ornidazole"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-29",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "azithromycin",
+    "cefixime"
+   ],
+   "text": "एज़िथ्रोमाइसिन और सेफिक्सिम।",
+   "heard": "एजिथ्रोपीसीन और सैप्सिन",
+   "offered": [],
+   "boxes": [
+    "nothing",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-29",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "azithromycin",
+    "cefixime"
+   ],
+   "text": "एज़िथ्रोमाइसिन और सेफिक्सिम।",
+   "heard": "एजिथ्रोपाइन और सैफिकसिम",
+   "offered": [
+    {
+     "heard": "सैफिकसिम",
+     "names": [
+      "cefixime",
+      "cefuroxime",
+      "cephalexin"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-29",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "azithromycin",
+    "cefixime"
+   ],
+   "text": "एज़िथ्रोमाइसिन और सेफिक्सिम।",
+   "heard": "एज़्योरोमाइसिन और सेफ्टी",
+   "offered": [],
+   "boxes": [
+    "nothing",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-30",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "gliclazide",
+    "metformin"
+   ],
+   "text": "ग्लिक्लाज़ाइड और मेटफॉर्मिन।",
+   "heard": "ग्लिक्लाइड और मेट्रोपमिक",
+   "offered": [],
+   "boxes": [
+    "nothing",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-30",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "gliclazide",
+    "metformin"
+   ],
+   "text": "ग्लिक्लाज़ाइड और मेटफॉर्मिन।",
+   "heard": "गीकलाजाइड और मेटफर्मीन",
+   "offered": [
+    {
+     "heard": "मेटफर्मीन",
+     "names": [
+      "metformin",
+      "methapyrilene"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-30",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "gliclazide",
+    "metformin"
+   ],
+   "text": "ग्लिक्लाज़ाइड और मेटफॉर्मिन।",
+   "heard": "ग्लिक्लाइड और मेटफॉर्मिन",
+   "offered": [
+    {
+     "heard": "मेटफॉर्मिन",
+     "names": [
+      "metformin",
+      "methapyrilene"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-31",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "flupenthixol",
+    "melitracen"
+   ],
+   "text": "फ्लूपेंथिक्सोल और मेलिट्रासेन।",
+   "heard": "प्लुम्प्थिक सोल और मेलिटासेल",
+   "offered": [],
+   "boxes": [
+    "nothing",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-31",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "flupenthixol",
+    "melitracen"
+   ],
+   "text": "फ्लूपेंथिक्सोल और मेलिट्रासेन।",
+   "heard": "फ्लूपैथिक्सोल और मेलिट्रासेन",
+   "offered": [
+    {
+     "heard": "मेलिट्रासेन",
+     "names": [
+      "melitracen"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-31",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "flupenthixol",
+    "melitracen"
+   ],
+   "text": "फ्लूपेंथिक्सोल और मेलिट्रासेन।",
+   "heard": "फ्लू पिक सोल और मेलिट्रासेन",
+   "offered": [
+    {
+     "heard": "मेलिट्रासेन",
+     "names": [
+      "melitracen"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-32",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "clotrimazole",
+    "beclomethasone",
+    "neomycin",
+    "lignocaine"
+   ],
+   "text": "क्लोट्रिमाज़ोल, बेक्लोमेथासोन, नियोमाइसिन और लिग्नोकेन।",
+   "heard": "क्लोट्रीमाज़ोन ब्रिकलोमेथासोन न्यूमाइसीन और लिगनोकेन",
+   "offered": [
+    {
+     "heard": "लिगनोकेन",
+     "names": [
+      "lignocaine"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "nothing",
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-32",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "clotrimazole",
+    "beclomethasone",
+    "neomycin",
+    "lignocaine"
+   ],
+   "text": "क्लोट्रिमाज़ोल, बेक्लोमेथासोन, नियोमाइसिन और लिग्नोकेन।",
+   "heard": "क्लोट्रीमाज़ोल बैक्लोमेथासोन न्यूमाइसीन और लिग्नोकेन",
+   "offered": [
+    {
+     "heard": "क्लोट्रीमाज़ोल",
+     "names": [
+      "clotrimazole"
+     ]
+    },
+    {
+     "heard": "बैक्लोमेथासोन",
+     "names": [
+      "beclomethasone"
+     ]
+    },
+    {
+     "heard": "लिग्नोकेन",
+     "names": [
+      "lignocaine"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "first",
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-33",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "dicyclomine",
+    "omeprazole"
+   ],
+   "text": "डाइसाइक्लोमाइन और ओमेप्राज़ोल।",
+   "heard": "डाइसైకிளोमाइन और ओमेप्राजोल",
+   "offered": [
+    {
+     "heard": "ओमेप्राजोल",
+     "names": [
+      "omeprazole",
+      "esomeprazole"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-33",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "dicyclomine",
+    "omeprazole"
+   ],
+   "text": "डाइसाइक्लोमाइन और ओमेप्राज़ोल।",
+   "heard": "डाई साइक्लोमाइन और अमेपोलोल",
+   "offered": [],
+   "boxes": [
+    "nothing",
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-33",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "dicyclomine",
+    "omeprazole"
+   ],
+   "text": "डाइसाइक्लोमाइन और ओमेप्राज़ोल।",
+   "heard": "डाइ साइक्लोमाइन और सोमेप्राजोल",
+   "offered": [
+    {
+     "heard": "सोमेप्राजोल",
+     "names": [
+      "esomeprazole",
+      "omeprazole"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "listed"
+   ]
+  },
+  {
+   "id": "hi-34",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "dextropropoxyphene"
+   ],
+   "text": "डेक्स्ट्रोप्रोपोक्सीफीन।",
+   "heard": "डेक्स्ट्रोपोक्सी कितनी",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-34",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "dextropropoxyphene"
+   ],
+   "text": "डेक्स्ट्रोप्रोपोक्सीफीन।",
+   "heard": "डेक्स्टो पर പോक्सी फीन",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "hi-35",
+   "lang": "hi",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "chlorpheniramine",
+    "codeine"
+   ],
+   "text": "क्लोरफेनिरामाइन और कोडीन वाला सिरप बेच सकते हैं क्या?",
+   "heard": "क्लोरफिरामा माइन और कोडीन वाला सिरप बेच सकते हैं क्या ?",
+   "offered": [
+    {
+     "heard": "क्लोरफिरामा",
+     "names": [
+      "chloroform",
+      "chlorpheniramine"
+     ]
+    },
+    {
+     "heard": "कोडीन",
+     "names": [
+      "codeine"
+     ]
+    }
+   ],
+   "boxes": [
+    "listed",
+    "first"
+   ]
+  },
+  {
+   "id": "hi-35",
+   "lang": "hi",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "chlorpheniramine",
+    "codeine"
+   ],
+   "text": "क्लोरफेनिरामाइन और कोडीन वाला सिरप बेच सकते हैं क्या?",
+   "heard": "क्लोरोफेनरामाइन और कोकीन वाला सिरप बेच सकते हैं क्या ?",
+   "offered": [
+    {
+     "heard": "क्लोरोफेनरामाइन",
+     "names": [
+      "chlorpheniramine"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "kn-01",
+   "lang": "kn",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "ನಿಮೆಸುಲೈಡ್ ಮಾತ್ರೆ ನಿಷೇಧವೇ?",
+   "heard": "ನಿಮేవిధంగా ಮಾತ್ರ निषेध होय.",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "kn-01",
+   "lang": "kn",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "ನಿಮೆಸುಲೈಡ್ ಮಾತ್ರೆ ನಿಷೇಧವೇ?",
+   "heard": "ನಿಮೆಸೈಡ್ ಮಾತ್ರ ನಿಷೇಧವೆ",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "kn-01",
+   "lang": "kn",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "ನಿಮೆಸುಲೈಡ್ ಮಾತ್ರೆ ನಿಷೇಧವೇ?",
+   "heard": "ನಿಮಾಸುರೈಡ್ ಮಾತ್ರ ನಿಷೇಧವೇ ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "kn-02",
+   "lang": "kn",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "glimepiride",
+    "metformin"
+   ],
+   "text": "ಗ್ಲಿಮೆಪಿರೈಡ್ ಮತ್ತು ಮೆಟ್‌ಫಾರ್ಮಿನ್.",
+   "heard": "ಬ್ಲಿಂಪೆರೈಡ್ ಮತ್ತು ಮೆಟ್ಫಾರ್ಮಿನ್",
+   "offered": [
+    {
+     "heard": "ಮೆಟ್ಫಾರ್ಮಿನ್",
+     "names": [
+      "metformin",
+      "methapyrilene"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "kn-02",
+   "lang": "kn",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "glimepiride",
+    "metformin"
+   ],
+   "text": "ಗ್ಲಿಮೆಪಿರೈಡ್ ಮತ್ತು ಮೆಟ್‌ಫಾರ್ಮಿನ್.",
+   "heard": "ಗ್ಲಿಮೇರ್ಡ್ ಮತ್ತು ಮೆಟ್ ಫಾರ್ಮಿನ್",
+   "offered": [
+    {
+     "heard": "ಮೆಟ್ ಫಾರ್ಮಿನ್",
+     "names": [
+      "metformin",
+      "methapyrilene"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "ml-01",
+   "lang": "ml",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "നിമെസുലൈഡ് ഗുളിക നിരോധിച്ചോ?",
+   "heard": "നിമോസൈറ്റഡ് രോഗങ്ങൾ തടയിക്കാം ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "ml-01",
+   "lang": "ml",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "നിമെസുലൈഡ് ഗുളിക നിരോധിച്ചോ?",
+   "heard": "നിമെലൈഡ് ക്ലോക്ക് నిరోధിച്ചു",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "ml-02",
+   "lang": "ml",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "glimepiride",
+    "metformin"
+   ],
+   "text": "ഗ്ലിമെപിറൈഡും മെറ്റ്ഫോർമിനും.",
+   "heard": "ഗ്ലിമെറൈഡും മെട്ടെഫോർമിനും",
+   "offered": [
+    {
+     "heard": "മെട്ടെഫോർമിനും",
+     "names": [
+      "metformin",
+      "methapyrilene"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "mr-01",
+   "lang": "mr",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "निमेसुलाइड गोळीवर बंदी आहे का?",
+   "heard": "निमेसुद्धा गोळीवर बंदी आहे का?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "mr-01",
+   "lang": "mr",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "निमेसुलाइड गोळीवर बंदी आहे का?",
+   "heard": "निमेसुदाईट गोळीवर बंदी आहे का ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "mr-03",
+   "lang": "mr",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "glimepiride",
+    "metformin"
+   ],
+   "text": "ग्लिमेपिराइड आणि मेटफॉर्मिन असलेले औषध पाहा.",
+   "heard": "ग्लिमेपिराइड आणि मेटफॉमिन असलेले औषध पहा",
+   "offered": [
+    {
+     "heard": "ग्लिमेपिराइड",
+     "names": [
+      "glimepiride",
+      "glibenclamide",
+      "glipizide",
+      "gliclazide"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "mr-03",
+   "lang": "mr",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "glimepiride",
+    "metformin"
+   ],
+   "text": "ग्लिमेपिराइड आणि मेटफॉर्मिन असलेले औषध पाहा.",
+   "heard": "लिमिटेड आणि मेटफॉर्मीन असलेले औषध पहा",
+   "offered": [
+    {
+     "heard": "मेटफॉर्मीन",
+     "names": [
+      "metformin",
+      "methapyrilene"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "mr-03",
+   "lang": "mr",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "glimepiride",
+    "metformin"
+   ],
+   "text": "ग्लिमेपिराइड आणि मेटफॉर्मिन असलेले औषध पाहा.",
+   "heard": "लिमिटेड आणि मेटफॉर्मीन असलेले औषध पहा",
+   "offered": [
+    {
+     "heard": "मेटफॉर्मीन",
+     "names": [
+      "metformin",
+      "methapyrilene"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "mr-04",
+   "lang": "mr",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "paracetamol",
+    "tramadol"
+   ],
+   "text": "पॅरासिटामॉल आणि ट्रामाडॉल एकत्र असलेल्या औषधावर आदेश आहे का?",
+   "heard": "पॅरासिटामॉल आणि सामेंडॉल एकत्र असलेल्या औषधावर आदेश आहे का?",
+   "offered": [
+    {
+     "heard": "पॅरासिटामॉल",
+     "names": [
+      "paracetamol",
+      "piracetam"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "mr-04",
+   "lang": "mr",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "paracetamol",
+    "tramadol"
+   ],
+   "text": "पॅरासिटामॉल आणि ट्रामाडॉल एकत्र असलेल्या औषधावर आदेश आहे का?",
+   "heard": "पॅरासिटामॉल आणि त्रासाडॉल एकत्र असलेल्या औषधावर आदेश आहे का",
+   "offered": [
+    {
+     "heard": "पॅरासिटामॉल",
+     "names": [
+      "paracetamol",
+      "piracetam"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "mr-04",
+   "lang": "mr",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "paracetamol",
+    "tramadol"
+   ],
+   "text": "पॅरासिटामॉल आणि ट्रामाडॉल एकत्र असलेल्या औषधावर आदेश आहे का?",
+   "heard": "पॅरासिटामॉल आणि सामाडॉल एकत्र असलेल्या औषधावर आदेश आहे का?",
+   "offered": [
+    {
+     "heard": "पॅरासिटामॉल",
+     "names": [
+      "paracetamol",
+      "piracetam"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "mr-04",
+   "lang": "mr",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "paracetamol",
+    "tramadol"
+   ],
+   "text": "पॅरासिटामॉल आणि ट्रामाडॉल एकत्र असलेल्या औषधावर आदेश आहे का?",
+   "heard": "पॅरासिटामॉल आणि तमाडॉल एकत्र असलेल्या औषधावर आदेश आहे का",
+   "offered": [
+    {
+     "heard": "पॅरासिटामॉल",
+     "names": [
+      "paracetamol",
+      "piracetam"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "mr-05",
+   "lang": "mr",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "ketoprofen"
+   ],
+   "text": "केटोप्रोफेनवर कोणता आदेश आहे?",
+   "heard": "कॅटो कॉम्पियनवर कोणता आदेश आहे",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "mr-05",
+   "lang": "mr",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "ketoprofen"
+   ],
+   "text": "केटोप्रोफेनवर कोणता आदेश आहे?",
+   "heard": "लेटो प्रोफेनवर कोणता आदेश आहे",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "or-01",
+   "lang": "or",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "ନିମେସୁଲାଇଡ ବଟିକା ବନ୍ଦ କି?",
+   "heard": "ନମସୁରାଇଟ ବଟିକା ବନ୍ଦ କି",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "or-01",
+   "lang": "or",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "ନିମେସୁଲାଇଡ ବଟିକା ବନ୍ଦ କି?",
+   "heard": "ନମସୁରାଇଟ ବଟିକା ବନ୍ଦ କି",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "or-02",
+   "lang": "or",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "glimepiride",
+    "metformin"
+   ],
+   "text": "ଗ୍ଲିମେପିରାଇଡ ଓ ମେଟଫର୍ମିନ।",
+   "heard": "ଲିମିଟେଡ୍ ଓ ମ୍ୟାଟରମିନ୍",
+   "offered": [],
+   "boxes": [
+    "nothing",
+    "nothing"
+   ]
+  },
+  {
+   "id": "or-02",
+   "lang": "or",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "glimepiride",
+    "metformin"
+   ],
+   "text": "ଗ୍ଲିମେପିରାଇଡ ଓ ମେଟଫର୍ମିନ।",
+   "heard": "ଗ୍ଲିମ୍ପିରାଇଡର୍ ଓ ମେଟଫର୍ମିନ୍",
+   "offered": [
+    {
+     "heard": "ମେଟଫର୍ମିନ୍",
+     "names": [
+      "metformin",
+      "methapyrilene"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "pa-01",
+   "lang": "pa",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "ਨਿਮੇਸੁਲਾਈਡ ਦੀ ਗੋਲੀ ਬੰਦ ਹੈ?",
+   "heard": "ਨਿਮੇ ਸਲਾਈਟ ਦੀ ਗੋਲੀ ਬੰਦ ਹੈ",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "pa-02",
+   "lang": "pa",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "glimepiride",
+    "metformin"
+   ],
+   "text": "ਗਲਿਮੇਪਿਰਾਈਡ ਅਤੇ ਮੈਟਫਾਰਮਿਨ।",
+   "heard": "ਗਲੀਮੇ ਪੈਰਾਈਡ ਅਤੇ ਮੈਟਫੋਰਮ",
+   "offered": [
+    {
+     "heard": "ਗਲੀਮੇ ਪੈਰਾਈਡ",
+     "names": [
+      "glimepiride",
+      "glibenclamide",
+      "glipizide",
+      "gliclazide"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "pa-02",
+   "lang": "pa",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "glimepiride",
+    "metformin"
+   ],
+   "text": "ਗਲਿਮੇਪਿਰਾਈਡ ਅਤੇ ਮੈਟਫਾਰਮਿਨ।",
+   "heard": "ਗਲੀਮੇ ਪੈਰਾਈਡ ਅਤੇ ਮੈਟਫੋਰਮ",
+   "offered": [
+    {
+     "heard": "ਗਲੀਮੇ ਪੈਰਾਈਡ",
+     "names": [
+      "glimepiride",
+      "glibenclamide",
+      "glipizide",
+      "gliclazide"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "ta-01",
+   "lang": "ta",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "நிமெசுலைடு மாத்திரைக்குத் தடை உள்ளதா?",
+   "heard": "திமேச்சுலைட்டு மண் உறுக்கி கடல் உண்டதா ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "ta-01",
+   "lang": "ta",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "நிமெசுலைடு மாத்திரைக்குத் தடை உள்ளதா?",
+   "heard": "நினಿಮೆ ಚுலைட்டு మాదిరிக்கு தட்டெழுத",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "ta-01",
+   "lang": "ta",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "nimesulide"
+   ],
+   "text": "நிமெசுலைடு மாத்திரைக்குத் தடை உள்ளதா?",
+   "heard": "நீமை ಚுலைட்டு அளவு থকுதா",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "ta-02",
+   "lang": "ta",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "diclofenac"
+   ],
+   "text": "டைக்ளோஃபெனாக் ஊசியை மாட்டுக்குப் போடலாமா?",
+   "heard": "டைக்லோபெனாய்டு பூச்சியை மாட்டுக்குப் போட்டலாமா",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "ta-02",
+   "lang": "ta",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "diclofenac"
+   ],
+   "text": "டைக்ளோஃபெனாக் ஊசியை மாட்டுக்குப் போடலாமா?",
+   "heard": "டைக்ரோபெனாக் உச்சரிக்க மாட்டுக்கு போட்டலாமா",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "ta-02",
+   "lang": "ta",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "diclofenac"
+   ],
+   "text": "டைக்ளோஃபெனாக் ஊசியை மாட்டுக்குப் போடலாமா?",
+   "heard": "டைக்ரோபெனாக் ஊசியை மாடுக்கு போடலாமா",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "ta-02",
+   "lang": "ta",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "diclofenac"
+   ],
+   "text": "டைக்ளோஃபெனாக் ஊசியை மாட்டுக்குப் போடலாமா?",
+   "heard": "டைக்ரோபெனாக் ஊச்சியை மாட்டுக்கு போடலாமா",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "ta-03",
+   "lang": "ta",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "glimepiride",
+    "metformin"
+   ],
+   "text": "கிளிமெபிரைடு, மெட்ஃபார்மின் உள்ள மருந்தைப் பாருங்கள்.",
+   "heard": "கிழிமை பிரைட்டும் மெட் பார்மின் உள்ள மருந்தைப் பாருங்கள்",
+   "offered": [
+    {
+     "heard": "மெட் பார்மின்",
+     "names": [
+      "metformin",
+      "amidopyrine",
+      "methapyrilene"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "ta-03",
+   "lang": "ta",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "glimepiride",
+    "metformin"
+   ],
+   "text": "கிளிமெபிரைடு, மெட்ஃபார்மின் உள்ள மருந்தைப் பாருங்கள்.",
+   "heard": "கிழிமை பிறைட்டு மெட் ஃபார்மின் உள்ள மருந்தைப் பாருங்கள்.",
+   "offered": [
+    {
+     "heard": "மெட் ஃபார்மின்",
+     "names": [
+      "metformin",
+      "amidopyrine"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "ta-03",
+   "lang": "ta",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "glimepiride",
+    "metformin"
+   ],
+   "text": "கிளிமெபிரைடு, மெட்ஃபார்மின் உள்ள மருந்தைப் பாருங்கள்.",
+   "heard": "கிளிம பிரைட்டு மெட்ட பார்மின் உள்ள மருந்தை பாருங்கள்",
+   "offered": [
+    {
+     "heard": "மெட்ட பார்மின்",
+     "names": [
+      "metformin",
+      "amidopyrine",
+      "methapyrilene"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "ta-04",
+   "lang": "ta",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "paracetamol",
+    "tramadol"
+   ],
+   "text": "பாராசிட்டமால், டிராமடால் கலந்த மருந்துக்கு ஆணை உள்ளதா?",
+   "heard": "பாரাচிட்டமால் ராம்டால कलந்த மரணமடைந்தாரா?",
+   "offered": [
+    {
+     "heard": "பாரাচிட்டமால்",
+     "names": [
+      "paracetamol",
+      "piracetam"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "ta-04",
+   "lang": "ta",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "paracetamol",
+    "tramadol"
+   ],
+   "text": "பாராசிட்டமால், டிராமடால் கலந்த மருந்துக்கு ஆணை உள்ளதா?",
+   "heard": "பாரাচிட்டமால் , ட்ராம்டாலকলந்தா , மொரந்துட்டு আদি",
+   "offered": [
+    {
+     "heard": "பாரাচிட்டமால்",
+     "names": [
+      "paracetamol",
+      "piracetam"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "ta-04",
+   "lang": "ta",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "paracetamol",
+    "tramadol"
+   ],
+   "text": "பாராசிட்டமால், டிராமடால் கலந்த மருந்துக்கு ஆணை உள்ளதா?",
+   "heard": "పாரா चिट்மാൽ , ட்ராம டால कलंता மருது கோ ஆણે ઉડता",
+   "offered": [],
+   "boxes": [
+    "nothing",
+    "nothing"
+   ]
+  },
+  {
+   "id": "ta-05",
+   "lang": "ta",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "ketoprofen"
+   ],
+   "text": "கீட்டோபுரோஃபென் பற்றி என்ன ஆணை உள்ளது?",
+   "heard": "கீட்டோ புரோப்பின் பற்றி என்ன ஆணை உள்ளது",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "te-02",
+   "lang": "te",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "diclofenac"
+   ],
+   "text": "డైక్లోఫెనాక్ ఇంజెక్షన్ ఆవుకు వేయవచ్చా?",
+   "heard": "డైక్కోసన్ ఇంజెక్షన్ ఆవుకు వేయవచ్చా ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "te-02",
+   "lang": "te",
+   "voice": "a",
+   "noise": "quiet",
+   "names": [
+    "diclofenac"
+   ],
+   "text": "డైక్లోఫెనాక్ ఇంజెక్షన్ ఆవుకు వేయవచ్చా?",
+   "heard": "డైక్లోఫెన్ ఇంజెక్షన్ ఆవుకు వేయవచ్చా ?",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "te-03",
+   "lang": "te",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "glimepiride",
+    "metformin"
+   ],
+   "text": "గ్లిమెపిరైడ్, మెట్‌ఫార్మిన్ ఉన్న మందు చూడండి.",
+   "heard": "గ్లింకిరాయిడ్ మెట్ఫార్మిన్ ఉన్న మందు చూడండి",
+   "offered": [
+    {
+     "heard": "మెట్ఫార్మిన్",
+     "names": [
+      "metformin",
+      "methapyrilene"
+     ]
+    }
+   ],
+   "boxes": [
+    "nothing",
+    "first"
+   ]
+  },
+  {
+   "id": "te-04",
+   "lang": "te",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "paracetamol",
+    "tramadol"
+   ],
+   "text": "పారాసిటమాల్, ట్రమడాల్ కలిసిన మందుపై ఆదేశం ఉందా?",
+   "heard": "పారాసిటమాల్ డ్రమటాల్ కలిసిన మందు పై ఆదేశం ఉందా",
+   "offered": [
+    {
+     "heard": "పారాసిటమాల్",
+     "names": [
+      "paracetamol",
+      "piracetam"
+     ]
+    }
+   ],
+   "boxes": [
+    "first",
+    "nothing"
+   ]
+  },
+  {
+   "id": "te-05",
+   "lang": "te",
+   "voice": "a",
+   "noise": "noisy",
+   "names": [
+    "ketoprofen"
+   ],
+   "text": "కీటోప్రోఫెన్‌పై ఏ ఆదేశం ఉంది?",
+   "heard": "ఈటోప్రోఫైల్ పై ఏ ఆదేశం ఉంది",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "te-05",
+   "lang": "te",
+   "voice": "b",
+   "noise": "noisy",
+   "names": [
+    "ketoprofen"
+   ],
+   "text": "కీటోప్రోఫెన్‌పై ఏ ఆదేశం ఉంది?",
+   "heard": "కిటోప్రోటిక్ పై ఏ ఆదేశం ఉంది",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  },
+  {
+   "id": "te-05",
+   "lang": "te",
+   "voice": "b",
+   "noise": "quiet",
+   "names": [
+    "ketoprofen"
+   ],
+   "text": "కీటోప్రోఫెన్‌పై ఏ ఆదేశం ఉంది?",
+   "heard": "కీటోప్రోటోఫోల్ పై ఏ ఆదేశం ఉంది",
+   "offered": [],
+   "boxes": [
+    "nothing"
+   ]
+  }
+ ]
+}

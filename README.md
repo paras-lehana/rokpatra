@@ -60,7 +60,7 @@ It never gives an answer. It holds one back: a number that OCR does not show, or
 <!-- results:start -->
 On 40 test documents with 320 fields, RokPatra accepted 209 fields, 3 of them wrong, and sent the other 111 to a person or left them empty. That is 0.9 silent errors per 100 fields (95% interval 0.0 to 2.1, resampled by PDF file).
 
-| Reader | Accepted | Right among accepted | Silent errors per 100 fields (count) | Sent to a person |
+| Reader | Accepted | Right among accepted | Silent errors per 100 fields (count) | To a person or left empty |
 |---|---:|---:|---:|---:|
 | The PDF's own text | 224 of 320 | 89.7% | 7.2 (23) | 96 |
 | Tesseract, ordinary OCR | 320 of 320 | 80.0% | 20.0 (64) | 0 |
@@ -145,11 +145,25 @@ went online on 21 August 2024. For a sale between those days a lawyer has to say
 | | |
 |---|---|
 | Works today | Everything in the table above, in English and Hindi. The review desk, the feeds and the tool for AI assistants are in English only |
-| Needs a graphics card | Reading a new page with Patram, and speech through Shrutam-2 on the server (not yet tested with real speakers) |
+| Needs a graphics card | Reading a new page with Patram, and speech through Shrutam-2 on the server (tried with computer speech only, not with real speakers; numbers below) |
 | Drafts | Ten more languages, translated by machine and marked as drafts. No native reader has checked them |
 | Not connected | The text message reply has no phone number behind it |
 | Not built | Brand names, state drug control orders, quality-failure lists |
 | Not checked by a professional | A pharmacist has not reviewed the drug groups. A lawyer has not reviewed the court history |
+
+### Does it hear medicine names?
+
+A computer voice (Sooktam 2) said 72 sentences in 10 Indian languages. Shrutam-2 wrote them down, and the app's own matcher offered names from the registry.
+The sentences and the way of counting were fixed before the first result.
+
+| | Right name in the list the user sees | Nothing offered | Only wrong names |
+|---|---|---|---|
+| Without noise | 154 of 208 | 54 | 0 |
+| With light noise | 119 of 208 | 89 | 0 |
+
+Where nothing is offered, the user types the name. In 24 recordings that named no medicine, none was offered. One sentence of one voice is missing, because Sooktam 2 gave
+no sound for it. No person spoke, so this says nothing about people in a noisy shop. `python scripts/score_voice_names.py results/voice_names` counts again (it needs
+Node), and [every mistake is listed](results/voice_names/score.txt).
 
 ## What went wrong
 

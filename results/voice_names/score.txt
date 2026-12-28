@@ -1,0 +1,528 @@
+286 of 288 files have a transcript. NOT COMPLETE: 2 are missing (failed).
+The speech was made by a computer (Sooktam 2), no person spoke. It is clearer than a person in a shop.
+Shrutam-2 on its own sample recording: होली पर्व भारत में बहुसांस्कृतिक समाज के जीवंत रंगों का प्रतीक
+
+                               names said  in the list   first  wrong on top  only wrong  nothing  extra
+All, without noise                    208          154     152             2           0       54      0
+All, with light noise                 208          119     119             0           0       89      0
+Hindi, without noise                  122           95      93             2           0       27      0
+Hindi, with light noise               122           68      68             0           0       54      0
+Marathi, without noise                 14            9       9             0           0        5      0
+Marathi, with light noise              14            8       8             0           0        6      0
+Tamil, without noise                   14            8       8             0           0        6      0
+Tamil, with light noise                14            5       5             0           0        9      0
+Telugu, without noise                  14           12      12             0           0        2      0
+Telugu, with light noise               14            9       9             0           0        5      0
+Malayalam, without noise                6            5       5             0           0        1      0
+Malayalam, with light noise             6            4       4             0           0        2      0
+Kannada, without noise                  6            3       3             0           0        3      0
+Kannada, with light noise               6            4       4             0           0        2      0
+Odia, without noise                     6            4       4             0           0        2      0
+Odia, with light noise                  6            3       3             0           0        3      0
+Bengali, without noise                 14           11      11             0           0        3      0
+Bengali, with light noise              14           10      10             0           0        4      0
+Gujarati, without noise                 6            3       3             0           0        3      0
+Gujarati, with light noise              6            3       3             0           0        3      0
+Punjabi, without noise                  6            4       4             0           0        2      0
+Punjabi, with light noise               6            5       5             0           0        1      0
+Voice a, without noise                106           88      87             1           0       18      0
+Voice a, with light noise             106           56      56             0           0       50      0
+Voice b, without noise                102           66      65             1           0       36      0
+Voice b, with light noise             102           63      63             0           0       39      0
+The sentences as written              106          106     106             0           0        0      0
+No medicine said, without noise: 12 files, 0 times a medicine was offered.
+No medicine said, with light noise: 12 files, 0 times a medicine was offered.
+
+Files with a mistake: 122
+  bn-01 voice a, noisy: said nimesulide [nothing]
+     sentence   নিমেসুলাইড ট্যাবলেট কি নিষিদ্ধ?
+     transcript নিমিলাইজার ট্যাবলেট কি নিষিদ্ধ ?
+     offered    nothing
+  bn-03 voice a, noisy: said glimepiride + metformin [first, nothing]
+     sentence   গ্লিমেপিরাইড আর মেটফরমিন একসঙ্গে আছে এমন ওষুধ দেখুন।
+     transcript গ্লিমেপিরাইড আর ম্যাটফরমিল একসঙ্গে আছে এমন ওষুধ দেখুন
+     offered    গ্লিমেপিরাইড -> glimepiride, glibenclamide, glipizide, gliclazide
+  bn-04 voice b, quiet: said paracetamol + tramadol [first, nothing]
+     sentence   প্যারাসিটামল আর ট্রামাডল মেশানো ওষুধে কোনো আদেশ আছে?
+     transcript প্যারাসিটামল আর ট্রামাডামল ম্যাসানো ঔষধে অনেক আদেশ আছে
+     offered    প্যারাসিটামল -> paracetamol, piracetam
+  bn-05 voice a, noisy: said ketoprofen [nothing]
+     sentence   কেটোপ্রোফেন নিয়ে কী আদেশ আছে?
+     transcript ডেট্রোজেন নিয়ে কি আদেশ আছে ?
+     offered    nothing
+  bn-05 voice a, quiet: said ketoprofen [nothing]
+     sentence   কেটোপ্রোফেন নিয়ে কী আদেশ আছে?
+     transcript ডেটোপ্রোফেন নিয়ে কি আদেশ আছে?
+     offered    nothing
+  bn-05 voice b, noisy: said ketoprofen [nothing]
+     sentence   কেটোপ্রোফেন নিয়ে কী আদেশ আছে?
+     transcript ক্লেটোপেন নিয়ে কি আদেশ আছে
+     offered    nothing
+  bn-05 voice b, quiet: said ketoprofen [nothing]
+     sentence   কেটোপ্রোফেন নিয়ে কী আদেশ আছে?
+     transcript গ্যাটো প্রোফেন নিয়ে কি আদেশ আছে
+     offered    nothing
+  gu-01 voice a, quiet: said nimesulide [nothing]
+     sentence   નિમેસુલાઇડની ગોળી બંધ છે?
+     transcript નિમસીડની ગોળી બંધ છે.
+     offered    nothing
+  gu-01 voice b, noisy: said nimesulide [nothing]
+     sentence   નિમેસુલાઇડની ગોળી બંધ છે?
+     transcript નિમસીડની ગોળી બંધ છે
+     offered    nothing
+  gu-01 voice b, quiet: said nimesulide [nothing]
+     sentence   નિમેસુલાઇડની ગોળી બંધ છે?
+     transcript નિઓસોલાઇડ ની ગોળી બંધ છે
+     offered    nothing
+  gu-02 voice b, noisy: said glimepiride + metformin [nothing, nothing]
+     sentence   ગ્લિમેપીરાઇડ અને મેટફોર્મિનની ગોળી.
+     transcript ગ્લિમિરાઇડ અને મેટફોમીન ની ગોળી
+     offered    nothing
+  gu-02 voice b, quiet: said glimepiride + metformin [nothing, first]
+     sentence   ગ્લિમેપીરાઇડ અને મેટફોર્મિનની ગોળી.
+     transcript ગ્લિમિરાઇડ અને મેટફોર્મની ગોળી
+     offered    મેટફોર્મની -> metformin
+  hi-02 voice a, quiet: said nimesulide + paracetamol [nothing, first]
+     sentence   निमेसुलाइड और पैरासिटामोल साथ में दे सकते हैं क्या?
+     transcript नुसुरलाइड और पैरासिटामोल साथ में दे सकते हैं क्या ?
+     offered    पैरासिटामोल -> paracetamol, piracetam
+  hi-02 voice b, quiet: said nimesulide + paracetamol [nothing, first]
+     sentence   निमेसुलाइड और पैरासिटामोल साथ में दे सकते हैं क्या?
+     transcript नुसुरलाइड और पैरासिटामोल साथ में दे सकते हैं क्या ?
+     offered    पैरासिटामोल -> paracetamol, piracetam
+  hi-03 voice a, noisy: said glimepiride + pioglitazone + metformin [first, first, nothing]
+     sentence   ग्लिमेपिराइड, पियोग्लिटाज़ोन और मेटफॉर्मिन वाली गोली के बारे में बताइए।
+     transcript ग्लिमेपिराइड , पियोग्लिटाजोन और मेटपोनिन वाली गोली के बारे में बताइये
+     offered    ग्लिमेपिराइड -> glimepiride, glibenclamide, glipizide, gliclazide; पियोग्लिटाजोन -> pioglitazone, rosiglitazone
+  hi-03 voice b, noisy: said glimepiride + pioglitazone + metformin [nothing, nothing, nothing]
+     sentence   ग्लिमेपिराइड, पियोग्लिटाज़ोन और मेटफॉर्मिन वाली गोली के बारे में बताइए।
+     transcript हाँ
+     offered    nothing
+  hi-03 voice b, quiet: said glimepiride + pioglitazone + metformin [nothing, nothing, nothing]
+     sentence   ग्लिमेपिराइड, पियोग्लिटाज़ोन और मेटफॉर्मिन वाली गोली के बारे में बताइए।
+     transcript हाँ
+     offered    nothing
+  hi-06 voice a, noisy: said aceclofenac [nothing]
+     sentence   एसिक्लोफेनेक पशुओं के लिए बंद है क्या?
+     transcript एक्लीफेनिक पशुओं के लिए बंद है क्या ?
+     offered    nothing
+  hi-06 voice b, quiet: said aceclofenac [nothing]
+     sentence   एसिक्लोफेनेक पशुओं के लिए बंद है क्या?
+     transcript एसेटिकोफेन्क पशुओं के लिए बंद है क्या ?
+     offered    nothing
+  hi-07 voice a, noisy: said chlorpheniramine + phenylephrine [nothing, first]
+     sentence   क्लोरफेनिरामाइन और फिनाइलेफ्रिन वाला सिरप तीन साल के बच्चे को दें?
+     transcript क्लोरोफेरिना माइन और फिनाइलप्रीन वाला सिरप तीन साल के बच्चे को दें
+     offered    फिनाइलप्रीन -> phenylephrine
+  hi-07 voice a, quiet: said chlorpheniramine + phenylephrine [nothing, first]
+     sentence   क्लोरफेनिरामाइन और फिनाइलेफ्रिन वाला सिरप तीन साल के बच्चे को दें?
+     transcript क्लोरोफेरिना माइन और फिनाइलेफ्रिन वाला सिरप तीन साल के बच्चे को दें
+     offered    फिनाइलेफ्रिन -> phenylephrine
+  hi-07 voice b, noisy: said chlorpheniramine + phenylephrine [nothing, nothing]
+     sentence   क्लोरफेनिरामाइन और फिनाइलेफ्रिन वाला सिरप तीन साल के बच्चे को दें?
+     transcript हाँ
+     offered    nothing
+  hi-07 voice b, quiet: said chlorpheniramine + phenylephrine [nothing, nothing]
+     sentence   क्लोरफेनिरामाइन और फिनाइलेफ्रिन वाला सिरप तीन साल के बच्चे को दें?
+     transcript हाँ
+     offered    nothing
+  hi-09 voice a, noisy: said rimonabant [nothing]
+     sentence   रिमोनाबैंट पर क्या आदेश है?
+     transcript रिमोना बैंक पर क्या आदेश है ?
+     offered    nothing
+  hi-09 voice a, quiet: said rimonabant [nothing]
+     sentence   रिमोनाबैंट पर क्या आदेश है?
+     transcript रिमोना बैंक पर क्या आदेश हैं ?
+     offered    nothing
+  hi-09 voice b, noisy: said rimonabant [nothing]
+     sentence   रिमोनाबैंट पर क्या आदेश है?
+     transcript रिमोना बैंक पर क्या आदेश हैं ?
+     offered    nothing
+  hi-09 voice b, quiet: said rimonabant [nothing]
+     sentence   रिमोनाबैंट पर क्या आदेश है?
+     transcript रिमोना बैंक पर क्या आदेश हैं ?
+     offered    nothing
+  hi-11 voice a, noisy: said gatifloxacin [nothing]
+     sentence   गैटीफ्लोक्सासिन की गोली बेच सकते हैं?
+     transcript गैटिफ लेक्चर की गोली बेच सकते हैं
+     offered    nothing
+  hi-11 voice a, quiet: said gatifloxacin [nothing]
+     sentence   गैटीफ्लोक्सासिन की गोली बेच सकते हैं?
+     transcript गैटिफ्लॉप्सिन की गोली बेच सकते हैं
+     offered    nothing
+  hi-11 voice b, noisy: said gatifloxacin [nothing]
+     sentence   गैटीफ्लोक्सासिन की गोली बेच सकते हैं?
+     transcript कैटफिश शासन की गोली बेच सकते हैं
+     offered    nothing
+  hi-11 voice b, quiet: said gatifloxacin [nothing]
+     sentence   गैटीफ्लोक्सासिन की गोली बेच सकते हैं?
+     transcript कैटफिश शासन की गोली बेच सकते हैं
+     offered    nothing
+  hi-13 voice a, noisy: said sibutramine [nothing]
+     sentence   सिबुट्रामाइन पर रोक कब लगी?
+     transcript सिबुरामाइन पर रोक कब लगी ?
+     offered    nothing
+  hi-14 voice b, noisy: said phenylpropanolamine [nothing]
+     sentence   फिनाइलप्रोपेनोलामाइन वाली दवा दिखाइए।
+     transcript फिनाइल प्रोप्रानोलामाइन वाली दवा दिखाइए
+     offered    nothing
+  hi-15 voice a, noisy: said letrozole [nothing]
+     sentence   लेट्रोज़ोल पर कौन सा आदेश है?
+     transcript लेट्रोल पर कौन सा आदेश है ?
+     offered    nothing
+  hi-15 voice b, noisy: said letrozole [nothing]
+     sentence   लेट्रोज़ोल पर कौन सा आदेश है?
+     transcript लेटजोल पर कौन सा आदेश है ?
+     offered    nothing
+  hi-15 voice b, quiet: said letrozole [nothing]
+     sentence   लेट्रोज़ोल पर कौन सा आदेश है?
+     transcript मेट्रोजोल पर कौन सा आदेश है ?
+     offered    nothing
+  hi-16 voice a, noisy: said chloramphenicol [nothing]
+     sentence   क्लोरैम्फेनिकॉल पशु आहार में दे सकते हैं?
+     transcript क्लोरेम्फॉल पशु आहार में दे सकते हैं
+     offered    nothing
+  hi-16 voice b, noisy: said chloramphenicol [nothing]
+     sentence   क्लोरैम्फेनिकॉल पशु आहार में दे सकते हैं?
+     transcript क्लोरेम्फोन पशु आहार में दे सकते हैं
+     offered    nothing
+  hi-16 voice b, quiet: said chloramphenicol [nothing]
+     sentence   क्लोरैम्फेनिकॉल पशु आहार में दे सकते हैं?
+     transcript क्लोरेम्फोल पशु आहार में दे सकते हैं
+     offered    nothing
+  hi-17 voice a, noisy: said nitrofuran [nothing]
+     sentence   नाइट्रोफ्यूरान मुर्गी को दे सकते हैं?
+     transcript नाइट्रोजनುರान मुर्गी को दे सकते हैं
+     offered    nothing
+  hi-17 voice b, quiet: said nitrofuran [nothing]
+     sentence   नाइट्रोफ्यूरान मुर्गी को दे सकते हैं?
+     transcript नाइट्रोजन मुर्गी को दें सकते हैं
+     offered    nothing
+  hi-18 voice a, noisy: said colistin [nothing]
+     sentence   कोलिस्टिन पर क्या रोक है?
+     transcript पोलिथीन पर क्या रोक है ?
+     offered    nothing
+  hi-18 voice b, noisy: said colistin [nothing]
+     sentence   कोलिस्टिन पर क्या रोक है?
+     transcript कोलेजन पर क्या रोग है ?
+     offered    nothing
+  hi-18 voice b, quiet: said colistin [nothing]
+     sentence   कोलिस्टिन पर क्या रोक है?
+     transcript कोलेजन पर क्या रोग है
+     offered    nothing
+  hi-19 voice a, noisy: said mefenamic acid + paracetamol [nothing, first]
+     sentence   मेफेनामिक एसिड और पैरासिटामोल इंजेक्शन की जाँच कीजिए।
+     transcript मैथनामिक एसिड और पैरासिटामोल इंजेक्शन की जांच कीजिए
+     offered    पैरासिटामोल -> paracetamol, piracetam
+  hi-21 voice a, noisy: said nimesulide [nothing]
+     sentence   निमेसुलाइड।
+     transcript निमेसुला
+     offered    nothing
+  hi-22 voice a, noisy: said paracetamol + caffeine + phenylephrine + chlorpheniramine [first, first, nothing, nothing]
+     sentence   पैरासिटामोल, कैफीन, फिनाइलेफ्रिन और क्लोरफेनिरामाइन।
+     transcript पैरासिटामॉल कैफीन फिनाइलेफिन और हाइड्रोफेनिरामाइन
+     offered    पैरासिटामॉल -> paracetamol, piracetam; कैफीन -> caffeine
+  hi-23 voice a, noisy: said dextromethorphan + bromhexine + guaifenesin [nothing, nothing, first]
+     sentence   डेक्स्ट्रोमेथोर्फन, ब्रोमहेक्सिन और गुआइफेनेसिन।
+     transcript डिस्ट्रूमेथोरफन ब्रोवैक्सिन और गुवाइफनेसिन
+     offered    गुवाइफनेसिन -> guaifenesin
+  hi-23 voice a, quiet: said dextromethorphan + bromhexine + guaifenesin [first, first, nothing]
+     sentence   डेक्स्ट्रोमेथोर्फन, ब्रोमहेक्सिन और गुआइफेनेसिन।
+     transcript डेक्स्ट्रोमेथोरफेन ब्रौमहेक्सिन और गुआनेफनेसीन
+     offered    डेक्स्ट्रोमेथोरफेन -> dextromethorphan; ब्रौमहेक्सिन -> bromhexine
+  hi-24 voice a, noisy: said glucosamine + chondroitin [nothing, nothing]
+     sentence   ग्लूकोसामाइन और कॉन्ड्रोइटिन।
+     transcript ग्लूकोसाइन और कॉनड्रैक्टिन
+     offered    nothing
+  hi-24 voice b, noisy: said glucosamine + chondroitin [nothing, nothing]
+     sentence   ग्लूकोसामाइन और कॉन्ड्रोइटिन।
+     transcript ग्लूकोसाइन रिंग ఓ কনड्रॉइट
+     offered    nothing
+  hi-24 voice b, quiet: said glucosamine + chondroitin [first, nothing]
+     sentence   ग्लूकोसामाइन और कॉन्ड्रोइटिन।
+     transcript ग्लूकोसोमाइन एक कार्बोहाइड्रेट
+     offered    ग्लूकोसोमाइन -> glucosamine
+  hi-25 voice a, noisy: said levocetirizine + ambroxol + phenylephrine [nothing, first, nothing]
+     sentence   लेवोसेटिरिज़िन, एम्ब्रोक्सोल और फिनाइलेफ्रिन।
+     transcript लेवोसेरिसिन एम्ब्रेक्सोल और फिनाइलेफिन
+     offered    एम्ब्रेक्सोल -> ambroxol
+  hi-26 voice b, noisy: said cetirizine + ambroxol + salbutamol [first, nothing, first]
+     sentence   सेटिरिज़िन, एम्ब्रोक्सोल और साल्बुटामोल।
+     transcript सैटीरिज़न इम्रॉक्सोल और सालਬੂटामोल
+     offered    सैटीरिज़न -> cetirizine; सालਬੂटामोल -> salbutamol
+  hi-27 voice a, quiet: said ofloxacin + ornidazole [nothing, nothing]
+     sentence   ओफ्लोक्सासिन और ऑर्निडाज़ोल।
+     transcript ऑफ्लोकासिन औरर्निडाजोल
+     offered    nothing
+  hi-27 voice b, noisy: said ofloxacin + ornidazole [first, nothing]
+     sentence   ओफ्लोक्सासिन और ऑर्निडाज़ोल।
+     transcript ऑफ्लोकसासन और निडाजोल
+     offered    ऑफ्लोकसासन -> ofloxacin, fluoxetine
+  hi-27 voice b, quiet: said ofloxacin + ornidazole [nothing, first]
+     sentence   ओफ्लोक्सासिन और ऑर्निडाज़ोल।
+     transcript ऑफ्लोकासिन और अर्नीडाज़ोल
+     offered    अर्नीडाज़ोल -> ornidazole
+  hi-29 voice a, noisy: said azithromycin + cefixime [nothing, nothing]
+     sentence   एज़िथ्रोमाइसिन और सेफिक्सिम।
+     transcript एजिथ्रोपीसीन और सैप्सिन
+     offered    nothing
+  hi-29 voice a, quiet: said azithromycin + cefixime [nothing, first]
+     sentence   एज़िथ्रोमाइसिन और सेफिक्सिम।
+     transcript एजिथ्रोपाइन और सैफिकसिम
+     offered    सैफिकसिम -> cefixime, cefuroxime, cephalexin
+  hi-29 voice b, noisy: said azithromycin + cefixime [nothing, nothing]
+     sentence   एज़िथ्रोमाइसिन और सेफिक्सिम।
+     transcript एज़्योरोमाइसिन और सेफ्टी
+     offered    nothing
+  hi-30 voice a, noisy: said gliclazide + metformin [nothing, nothing]
+     sentence   ग्लिक्लाज़ाइड और मेटफॉर्मिन।
+     transcript ग्लिक्लाइड और मेट्रोपमिक
+     offered    nothing
+  hi-30 voice b, noisy: said gliclazide + metformin [nothing, first]
+     sentence   ग्लिक्लाज़ाइड और मेटफॉर्मिन।
+     transcript गीकलाजाइड और मेटफर्मीन
+     offered    मेटफर्मीन -> metformin, methapyrilene
+  hi-30 voice b, quiet: said gliclazide + metformin [nothing, first]
+     sentence   ग्लिक्लाज़ाइड और मेटफॉर्मिन।
+     transcript ग्लिक्लाइड और मेटफॉर्मिन
+     offered    मेटफॉर्मिन -> metformin, methapyrilene
+  hi-31 voice a, noisy: said flupenthixol + melitracen [nothing, nothing]
+     sentence   फ्लूपेंथिक्सोल और मेलिट्रासेन।
+     transcript प्लुम्प्थिक सोल और मेलिटासेल
+     offered    nothing
+  hi-31 voice b, noisy: said flupenthixol + melitracen [nothing, first]
+     sentence   फ्लूपेंथिक्सोल और मेलिट्रासेन।
+     transcript फ्लूपैथिक्सोल और मेलिट्रासेन
+     offered    मेलिट्रासेन -> melitracen
+  hi-31 voice b, quiet: said flupenthixol + melitracen [nothing, first]
+     sentence   फ्लूपेंथिक्सोल और मेलिट्रासेन।
+     transcript फ्लू पिक सोल और मेलिट्रासेन
+     offered    मेलिट्रासेन -> melitracen
+  hi-32 voice a, noisy: said clotrimazole + beclomethasone + neomycin + lignocaine [nothing, nothing, nothing, first]
+     sentence   क्लोट्रिमाज़ोल, बेक्लोमेथासोन, नियोमाइसिन और लिग्नोकेन।
+     transcript क्लोट्रीमाज़ोन ब्रिकलोमेथासोन न्यूमाइसीन और लिगनोकेन
+     offered    लिगनोकेन -> lignocaine
+  hi-32 voice a, quiet: said clotrimazole + beclomethasone + neomycin + lignocaine [first, first, nothing, first]
+     sentence   क्लोट्रिमाज़ोल, बेक्लोमेथासोन, नियोमाइसिन और लिग्नोकेन।
+     transcript क्लोट्रीमाज़ोल बैक्लोमेथासोन न्यूमाइसीन और लिग्नोकेन
+     offered    क्लोट्रीमाज़ोल -> clotrimazole; बैक्लोमेथासोन -> beclomethasone; लिग्नोकेन -> lignocaine
+  hi-33 voice a, noisy: said dicyclomine + omeprazole [nothing, first]
+     sentence   डाइसाइक्लोमाइन और ओमेप्राज़ोल।
+     transcript डाइसైకிளोमाइन और ओमेप्राजोल
+     offered    ओमेप्राजोल -> omeprazole, esomeprazole
+  hi-33 voice b, noisy: said dicyclomine + omeprazole [nothing, nothing]
+     sentence   डाइसाइक्लोमाइन और ओमेप्राज़ोल।
+     transcript डाई साइक्लोमाइन और अमेपोलोल
+     offered    nothing
+  hi-33 voice b, quiet: said dicyclomine + omeprazole [nothing, listed]
+     sentence   डाइसाइक्लोमाइन और ओमेप्राज़ोल।
+     transcript डाइ साइक्लोमाइन और सोमेप्राजोल
+     offered    सोमेप्राजोल -> esomeprazole, omeprazole
+  hi-34 voice a, noisy: said dextropropoxyphene [nothing]
+     sentence   डेक्स्ट्रोप्रोपोक्सीफीन।
+     transcript डेक्स्ट्रोपोक्सी कितनी
+     offered    nothing
+  hi-34 voice b, noisy: said dextropropoxyphene [nothing]
+     sentence   डेक्स्ट्रोप्रोपोक्सीफीन।
+     transcript डेक्स्टो पर പോक्सी फीन
+     offered    nothing
+  hi-35 voice a, quiet: said chlorpheniramine + codeine [listed, first]
+     sentence   क्लोरफेनिरामाइन और कोडीन वाला सिरप बेच सकते हैं क्या?
+     transcript क्लोरफिरामा माइन और कोडीन वाला सिरप बेच सकते हैं क्या ?
+     offered    क्लोरफिरामा -> chloroform, chlorpheniramine; कोडीन -> codeine
+  hi-35 voice b, noisy: said chlorpheniramine + codeine [first, nothing]
+     sentence   क्लोरफेनिरामाइन और कोडीन वाला सिरप बेच सकते हैं क्या?
+     transcript क्लोरोफेनरामाइन और कोकीन वाला सिरप बेच सकते हैं क्या ?
+     offered    क्लोरोफेनरामाइन -> chlorpheniramine
+  kn-01 voice a, noisy: said nimesulide [nothing]
+     sentence   ನಿಮೆಸುಲೈಡ್ ಮಾತ್ರೆ ನಿಷೇಧವೇ?
+     transcript ನಿಮేవిధంగా ಮಾತ್ರ निषेध होय.
+     offered    nothing
+  kn-01 voice a, quiet: said nimesulide [nothing]
+     sentence   ನಿಮೆಸುಲೈಡ್ ಮಾತ್ರೆ ನಿಷೇಧವೇ?
+     transcript ನಿಮೆಸೈಡ್ ಮಾತ್ರ ನಿಷೇಧವೆ
+     offered    nothing
+  kn-01 voice b, quiet: said nimesulide [nothing]
+     sentence   ನಿಮೆಸುಲೈಡ್ ಮಾತ್ರೆ ನಿಷೇಧವೇ?
+     transcript ನಿಮಾಸುರೈಡ್ ಮಾತ್ರ ನಿಷೇಧವೇ ?
+     offered    nothing
+  kn-02 voice a, noisy: said glimepiride + metformin [nothing, first]
+     sentence   ಗ್ಲಿಮೆಪಿರೈಡ್ ಮತ್ತು ಮೆಟ್‌ಫಾರ್ಮಿನ್.
+     transcript ಬ್ಲಿಂಪೆರೈಡ್ ಮತ್ತು ಮೆಟ್ಫಾರ್ಮಿನ್
+     offered    ಮೆಟ್ಫಾರ್ಮಿನ್ -> metformin, methapyrilene
+  kn-02 voice b, quiet: said glimepiride + metformin [nothing, first]
+     sentence   ಗ್ಲಿಮೆಪಿರೈಡ್ ಮತ್ತು ಮೆಟ್‌ಫಾರ್ಮಿನ್.
+     transcript ಗ್ಲಿಮೇರ್ಡ್ ಮತ್ತು ಮೆಟ್ ಫಾರ್ಮಿನ್
+     offered    ಮೆಟ್ ಫಾರ್ಮಿನ್ -> metformin, methapyrilene
+  ml-01 voice b, noisy: said nimesulide [nothing]
+     sentence   നിമെസുലൈഡ് ഗുളിക നിരോധിച്ചോ?
+     transcript നിമോസൈറ്റഡ് രോഗങ്ങൾ തടയിക്കാം ?
+     offered    nothing
+  ml-01 voice b, quiet: said nimesulide [nothing]
+     sentence   നിമെസുലൈഡ് ഗുളിക നിരോധിച്ചോ?
+     transcript നിമെലൈഡ് ക്ലോക്ക് నిరోధിച്ചു
+     offered    nothing
+  ml-02 voice a, noisy: said glimepiride + metformin [nothing, first]
+     sentence   ഗ്ലിമെപിറൈഡും മെറ്റ്ഫോർമിനും.
+     transcript ഗ്ലിമെറൈഡും മെട്ടെഫോർമിനും
+     offered    മെട്ടെഫോർമിനും -> metformin, methapyrilene
+  mr-01 voice b, noisy: said nimesulide [nothing]
+     sentence   निमेसुलाइड गोळीवर बंदी आहे का?
+     transcript निमेसुद्धा गोळीवर बंदी आहे का?
+     offered    nothing
+  mr-01 voice b, quiet: said nimesulide [nothing]
+     sentence   निमेसुलाइड गोळीवर बंदी आहे का?
+     transcript निमेसुदाईट गोळीवर बंदी आहे का ?
+     offered    nothing
+  mr-03 voice a, quiet: said glimepiride + metformin [first, nothing]
+     sentence   ग्लिमेपिराइड आणि मेटफॉर्मिन असलेले औषध पाहा.
+     transcript ग्लिमेपिराइड आणि मेटफॉमिन असलेले औषध पहा
+     offered    ग्लिमेपिराइड -> glimepiride, glibenclamide, glipizide, gliclazide
+  mr-03 voice b, noisy: said glimepiride + metformin [nothing, first]
+     sentence   ग्लिमेपिराइड आणि मेटफॉर्मिन असलेले औषध पाहा.
+     transcript लिमिटेड आणि मेटफॉर्मीन असलेले औषध पहा
+     offered    मेटफॉर्मीन -> metformin, methapyrilene
+  mr-03 voice b, quiet: said glimepiride + metformin [nothing, first]
+     sentence   ग्लिमेपिराइड आणि मेटफॉर्मिन असलेले औषध पाहा.
+     transcript लिमिटेड आणि मेटफॉर्मीन असलेले औषध पहा
+     offered    मेटफॉर्मीन -> metformin, methapyrilene
+  mr-04 voice a, noisy: said paracetamol + tramadol [first, nothing]
+     sentence   पॅरासिटामॉल आणि ट्रामाडॉल एकत्र असलेल्या औषधावर आदेश आहे का?
+     transcript पॅरासिटामॉल आणि सामेंडॉल एकत्र असलेल्या औषधावर आदेश आहे का?
+     offered    पॅरासिटामॉल -> paracetamol, piracetam
+  mr-04 voice a, quiet: said paracetamol + tramadol [first, nothing]
+     sentence   पॅरासिटामॉल आणि ट्रामाडॉल एकत्र असलेल्या औषधावर आदेश आहे का?
+     transcript पॅरासिटामॉल आणि त्रासाडॉल एकत्र असलेल्या औषधावर आदेश आहे का
+     offered    पॅरासिटामॉल -> paracetamol, piracetam
+  mr-04 voice b, noisy: said paracetamol + tramadol [first, nothing]
+     sentence   पॅरासिटामॉल आणि ट्रामाडॉल एकत्र असलेल्या औषधावर आदेश आहे का?
+     transcript पॅरासिटामॉल आणि सामाडॉल एकत्र असलेल्या औषधावर आदेश आहे का?
+     offered    पॅरासिटामॉल -> paracetamol, piracetam
+  mr-04 voice b, quiet: said paracetamol + tramadol [first, nothing]
+     sentence   पॅरासिटामॉल आणि ट्रामाडॉल एकत्र असलेल्या औषधावर आदेश आहे का?
+     transcript पॅरासिटामॉल आणि तमाडॉल एकत्र असलेल्या औषधावर आदेश आहे का
+     offered    पॅरासिटामॉल -> paracetamol, piracetam
+  mr-05 voice a, noisy: said ketoprofen [nothing]
+     sentence   केटोप्रोफेनवर कोणता आदेश आहे?
+     transcript कॅटो कॉम्पियनवर कोणता आदेश आहे
+     offered    nothing
+  mr-05 voice b, noisy: said ketoprofen [nothing]
+     sentence   केटोप्रोफेनवर कोणता आदेश आहे?
+     transcript लेटो प्रोफेनवर कोणता आदेश आहे
+     offered    nothing
+  or-01 voice b, noisy: said nimesulide [nothing]
+     sentence   ନିମେସୁଲାଇଡ ବଟିକା ବନ୍ଦ କି?
+     transcript ନମସୁରାଇଟ ବଟିକା ବନ୍ଦ କି
+     offered    nothing
+  or-01 voice b, quiet: said nimesulide [nothing]
+     sentence   ନିମେସୁଲାଇଡ ବଟିକା ବନ୍ଦ କି?
+     transcript ନମସୁରାଇଟ ବଟିକା ବନ୍ଦ କି
+     offered    nothing
+  or-02 voice a, noisy: said glimepiride + metformin [nothing, nothing]
+     sentence   ଗ୍ଲିମେପିରାଇଡ ଓ ମେଟଫର୍ମିନ।
+     transcript ଲିମିଟେଡ୍ ଓ ମ୍ୟାଟରମିନ୍
+     offered    nothing
+  or-02 voice a, quiet: said glimepiride + metformin [nothing, first]
+     sentence   ଗ୍ଲିମେପିରାଇଡ ଓ ମେଟଫର୍ମିନ।
+     transcript ଗ୍ଲିମ୍ପିରାଇଡର୍ ଓ ମେଟଫର୍ମିନ୍
+     offered    ମେଟଫର୍ମିନ୍ -> metformin, methapyrilene
+  pa-01 voice b, quiet: said nimesulide [nothing]
+     sentence   ਨਿਮੇਸੁਲਾਈਡ ਦੀ ਗੋਲੀ ਬੰਦ ਹੈ?
+     transcript ਨਿਮੇ ਸਲਾਈਟ ਦੀ ਗੋਲੀ ਬੰਦ ਹੈ
+     offered    nothing
+  pa-02 voice b, noisy: said glimepiride + metformin [first, nothing]
+     sentence   ਗਲਿਮੇਪਿਰਾਈਡ ਅਤੇ ਮੈਟਫਾਰਮਿਨ।
+     transcript ਗਲੀਮੇ ਪੈਰਾਈਡ ਅਤੇ ਮੈਟਫੋਰਮ
+     offered    ਗਲੀਮੇ ਪੈਰਾਈਡ -> glimepiride, glibenclamide, glipizide, gliclazide
+  pa-02 voice b, quiet: said glimepiride + metformin [first, nothing]
+     sentence   ਗਲਿਮੇਪਿਰਾਈਡ ਅਤੇ ਮੈਟਫਾਰਮਿਨ।
+     transcript ਗਲੀਮੇ ਪੈਰਾਈਡ ਅਤੇ ਮੈਟਫੋਰਮ
+     offered    ਗਲੀਮੇ ਪੈਰਾਈਡ -> glimepiride, glibenclamide, glipizide, gliclazide
+  ta-01 voice a, noisy: said nimesulide [nothing]
+     sentence   நிமெசுலைடு மாத்திரைக்குத் தடை உள்ளதா?
+     transcript திமேச்சுலைட்டு மண் உறுக்கி கடல் உண்டதா ?
+     offered    nothing
+  ta-01 voice b, noisy: said nimesulide [nothing]
+     sentence   நிமெசுலைடு மாத்திரைக்குத் தடை உள்ளதா?
+     transcript நினಿಮೆ ಚுலைட்டு మాదిరிக்கு தட்டெழுத
+     offered    nothing
+  ta-01 voice b, quiet: said nimesulide [nothing]
+     sentence   நிமெசுலைடு மாத்திரைக்குத் தடை உள்ளதா?
+     transcript நீமை ಚுலைட்டு அளவு থকுதா
+     offered    nothing
+  ta-02 voice a, noisy: said diclofenac [nothing]
+     sentence   டைக்ளோஃபெனாக் ஊசியை மாட்டுக்குப் போடலாமா?
+     transcript டைக்லோபெனாய்டு பூச்சியை மாட்டுக்குப் போட்டலாமா
+     offered    nothing
+  ta-02 voice a, quiet: said diclofenac [nothing]
+     sentence   டைக்ளோஃபெனாக் ஊசியை மாட்டுக்குப் போடலாமா?
+     transcript டைக்ரோபெனாக் உச்சரிக்க மாட்டுக்கு போட்டலாமா
+     offered    nothing
+  ta-02 voice b, noisy: said diclofenac [nothing]
+     sentence   டைக்ளோஃபெனாக் ஊசியை மாட்டுக்குப் போடலாமா?
+     transcript டைக்ரோபெனாக் ஊசியை மாடுக்கு போடலாமா
+     offered    nothing
+  ta-02 voice b, quiet: said diclofenac [nothing]
+     sentence   டைக்ளோஃபெனாக் ஊசியை மாட்டுக்குப் போடலாமா?
+     transcript டைக்ரோபெனாக் ஊச்சியை மாட்டுக்கு போடலாமா
+     offered    nothing
+  ta-03 voice a, noisy: said glimepiride + metformin [nothing, first]
+     sentence   கிளிமெபிரைடு, மெட்ஃபார்மின் உள்ள மருந்தைப் பாருங்கள்.
+     transcript கிழிமை பிரைட்டும் மெட் பார்மின் உள்ள மருந்தைப் பாருங்கள்
+     offered    மெட் பார்மின் -> metformin, amidopyrine, methapyrilene
+  ta-03 voice a, quiet: said glimepiride + metformin [nothing, first]
+     sentence   கிளிமெபிரைடு, மெட்ஃபார்மின் உள்ள மருந்தைப் பாருங்கள்.
+     transcript கிழிமை பிறைட்டு மெட் ஃபார்மின் உள்ள மருந்தைப் பாருங்கள்.
+     offered    மெட் ஃபார்மின் -> metformin, amidopyrine
+  ta-03 voice b, noisy: said glimepiride + metformin [nothing, first]
+     sentence   கிளிமெபிரைடு, மெட்ஃபார்மின் உள்ள மருந்தைப் பாருங்கள்.
+     transcript கிளிம பிரைட்டு மெட்ட பார்மின் உள்ள மருந்தை பாருங்கள்
+     offered    மெட்ட பார்மின் -> metformin, amidopyrine, methapyrilene
+  ta-04 voice a, noisy: said paracetamol + tramadol [first, nothing]
+     sentence   பாராசிட்டமால், டிராமடால் கலந்த மருந்துக்கு ஆணை உள்ளதா?
+     transcript பாரাচிட்டமால் ராம்டால कलந்த மரணமடைந்தாரா?
+     offered    பாரাচிட்டமால் -> paracetamol, piracetam
+  ta-04 voice b, noisy: said paracetamol + tramadol [first, nothing]
+     sentence   பாராசிட்டமால், டிராமடால் கலந்த மருந்துக்கு ஆணை உள்ளதா?
+     transcript பாரাচிட்டமால் , ட்ராம்டாலকলந்தா , மொரந்துட்டு আদি
+     offered    பாரাচிட்டமால் -> paracetamol, piracetam
+  ta-04 voice b, quiet: said paracetamol + tramadol [nothing, nothing]
+     sentence   பாராசிட்டமால், டிராமடால் கலந்த மருந்துக்கு ஆணை உள்ளதா?
+     transcript పாரா चिट்மാൽ , ட்ராம டால कलंता மருது கோ ஆણે ઉડता
+     offered    nothing
+  ta-05 voice a, noisy: said ketoprofen [nothing]
+     sentence   கீட்டோபுரோஃபென் பற்றி என்ன ஆணை உள்ளது?
+     transcript கீட்டோ புரோப்பின் பற்றி என்ன ஆணை உள்ளது
+     offered    nothing
+  te-02 voice a, noisy: said diclofenac [nothing]
+     sentence   డైక్లోఫెనాక్ ఇంజెక్షన్ ఆవుకు వేయవచ్చా?
+     transcript డైక్కోసన్ ఇంజెక్షన్ ఆవుకు వేయవచ్చా ?
+     offered    nothing
+  te-02 voice a, quiet: said diclofenac [nothing]
+     sentence   డైక్లోఫెనాక్ ఇంజెక్షన్ ఆవుకు వేయవచ్చా?
+     transcript డైక్లోఫెన్ ఇంజెక్షన్ ఆవుకు వేయవచ్చా ?
+     offered    nothing
+  te-03 voice a, noisy: said glimepiride + metformin [nothing, first]
+     sentence   గ్లిమెపిరైడ్, మెట్‌ఫార్మిన్ ఉన్న మందు చూడండి.
+     transcript గ్లింకిరాయిడ్ మెట్ఫార్మిన్ ఉన్న మందు చూడండి
+     offered    మెట్ఫార్మిన్ -> metformin, methapyrilene
+  te-04 voice a, noisy: said paracetamol + tramadol [first, nothing]
+     sentence   పారాసిటమాల్, ట్రమడాల్ కలిసిన మందుపై ఆదేశం ఉందా?
+     transcript పారాసిటమాల్ డ్రమటాల్ కలిసిన మందు పై ఆదేశం ఉందా
+     offered    పారాసిటమాల్ -> paracetamol, piracetam
+  te-05 voice a, noisy: said ketoprofen [nothing]
+     sentence   కీటోప్రోఫెన్‌పై ఏ ఆదేశం ఉంది?
+     transcript ఈటోప్రోఫైల్ పై ఏ ఆదేశం ఉంది
+     offered    nothing
+  te-05 voice b, noisy: said ketoprofen [nothing]
+     sentence   కీటోప్రోఫెన్‌పై ఏ ఆదేశం ఉంది?
+     transcript కిటోప్రోటిక్ పై ఏ ఆదేశం ఉంది
+     offered    nothing
+  te-05 voice b, quiet: said ketoprofen [nothing]
+     sentence   కీటోప్రోఫెన్‌పై ఏ ఆదేశం ఉంది?
+     transcript కీటోప్రోటోఫోల్ పై ఏ ఆదేశం ఉంది
+     offered    nothing
+
+For a page:
+A computer voice (Sooktam 2) said medicine names in 10 Indian languages, and Shrutam-2 wrote them down. Without noise the right name was in the list that you see 154 of 208 times, and 152 times on top. With light noise: 119 of 208, and 119 on top. Only wrong names were offered 0 times without noise and 0 times with it. No person spoke, so this does not show how well it hears people in a shop. 2 of 288 recordings are missing from this count.
+कंप्यूटर की आवाज़ (Sooktam 2) ने 10 भारतीय भाषाओं में दवाओं के नाम बोले और Shrutam-2 ने उन्हें लिखा। बिना शोर के, 208 में से 154 बार सही नाम उस सूची में था जो आपको दिखती है, और 152 बार सबसे ऊपर। हल्के शोर में, 208 में से 119 बार सूची में, और 119 बार सबसे ऊपर। सिर्फ़ गलत नाम बिना शोर के 0 बार और शोर में 0 बार दिखे। यह किसी इंसान की आवाज़ नहीं थी, इसलिए इससे यह पता नहीं चलता कि दुकान में बोलने वालों को यह कितना सही सुनता है। 288 में से 2 रिकॉर्डिंग इस गिनती में नहीं हैं।

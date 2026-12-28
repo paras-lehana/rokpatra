@@ -1,0 +1,37 @@
+{
+ "speech": "made by a computer (Sooktam 2), no person spoke",
+ "models": {
+  "speaks": "bharatgenai/sooktam2@6e5dd62f1672bea7911bdedda01c8aa6ac85b6cc",
+  "writes": "bharatgenai/Shrutam-2@a540ff0337501b86fd9becae5c087d906ec22dff"
+ },
+ "config": {
+  "seed": 20261228,
+  "speed": 0.95,
+  "speed_names": 0.85,
+  "quiet_db": 50,
+  "noise_db": 15,
+  "voice_dbfs": -23,
+  "edge_seconds": 0.3,
+  "budget_min": 80,
+  "give_up_after": 5
+ },
+ "list_sha256": "0bf6e7c7aad7b3403a978250118a129893bd156d3d52fc2b8f3466277e67ecaa",
+ "sentences": 72,
+ "planned": 288,
+ "written": 286,
+ "failed": 2,
+ "stopped": null,
+ "sample": {
+  "heard": "होली पर्व भारत में बहुसांस्कृतिक समाज के जीवंत रंगों का प्रतीक",
+  "wanted": "होली पर्व भारत में बहुसांस्कृतिक समाज के जीवंत रंगों का प्रतीक।"
+ },
+ "cards": [
+  "Tesla T4",
+  "Tesla T4"
+ ],
+ "python": "3.13.16",
+ "torch": "2.11.0+cu130",
+ "numpy": "2.1.3",
+ "minutes": 40.6,
+ "complete": false
+}
