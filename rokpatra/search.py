@@ -21,7 +21,7 @@ from datetime import date, timedelta
 
 from .drugs import canonical, clean, unit_name
 from .lookup import (ACTIVE, GROUP_NAMES, _DOSE_PACK, _PACK, _UNITS, _forms_said, _known, check, distance, entry_status, for_children, limits, limits_of, made_on, order_then, parse_query,
-                     read_age, whole)
+                     read_age, respelt, whole)
 from .spoken import find_names
 
 LIMIT = 100                                 # rows in one answer
@@ -110,13 +110,46 @@ abhi aaj kal pichle pichhle pichla wala wali wale mai main hum aap mera meri mer
 दिखाएं दिखाइए सब सभी सूची दवा दवाएं दवाई दवाइयां दवाइयों दवाओं आदेश आदेशों बंद रोक रोकी रोके बैन लगी लगा लगाई लगाया प्रतिबंध प्रतिबंधित भारत सरकार सकते सकता सकती ले लेना दे देना दें खा खाना बेच बेचना बेचने बेचें बिक्री कर करना करें रहा रही रहे गया गई गए हुआ हुई हुए
 नया नई नए नये आए आई आया आये ऑर्डर ऑर्डरों aaye aaya aayi aya aye ayi बदला बदली बदलाव बाद पहले तक अभी आज कल पिछले पिछली पिछला वाला वाली वाले मैं हम आप मेरा मेरी मेरे अपना अपनी अपने अदालत अदालतों कोर्ट ने दिया दी किया वापस हटी हटा हटाई दुकान मेडिकल स्टोर गोली लेकर शर्त साल वर्ष महीने दिन सीमा धारा साथ मिलेगी मिलेगा मिलती मिलता बिक देखिए कीजिए राजपत्र नाम जो कोई कुछ सकती बारे व एवं
 """).split())
-SALTS = set("""hydrochloride hcl dihydrochloride sodium potassium maleate phosphate sulphate sulfate citrate tartrate succinate fumarate mesylate besylate trihydrate dihydrate monohydrate anhydrous magnesium
-ip bp usp ep eq equivalent base micronised micronized""".split())
+SALTS = set("""hydrochloride hcl dihydrochloride sodium potassium maleate phosphate sulphate sulfate citrate tartrate succinate fumarate mesylate besylate magnesium""".split())
+PRINTED = set("trihydrate dihydrate monohydrate anhydrous ip bp usp ep eq equivalent base micronised micronized".split())      # words a pack prints behind a name
 UNITS = {"mg": "mg", "mgs": "mg", "mcg": "mcg", "ug": "mcg", "g": "g", "gm": "g", "gms": "g", "gram": "g", "grams": "g", "ml": "ml", "iu": "iu", "%": "%", "%ww": "%w/w", "%wv": "%w/v", "units": "units", "spunits": "sp units", "milligram": "mg", "milligrams": "mg",
          "microgram": "mcg", "micrograms": "mcg", "मिग्रा": "mg", "एमजी": "mg", "मिलीग्राम": "mg", "मिलि": "mg"}
-ORDINARY = set("""cough cold fever pain painkiller sugar diabetes bp headache allergy kaf कफ khansi bukhar dard sardi खांसी बुखार दर्द सर्दी शुगर import imports
-imported export exports penalty penalties punishment fine jail label labels labelling labeling packaging packing barcode qr code advertising advertisement warning warnings hospital
-hospitals vaccine vaccines antibiotic antibiotics steroid steroids आयात निर्यात जुर्माना सजा लेबल चेतावनी विज्ञापन अस्पताल टीका टीके""".split())      # never the name of a medicine
+OTHER_UNITS = {"million", "billion", "crore", "crores", "lakh", "lakhs", "lac", "miu", "meq", "mmol", "kg", "cm", "mm", "cc", "litre", "liter", "ltr", "spores", "cfu"}      # a number in front of these is no number of mg
+# Words that people write beside a medicine and that are no part of it. A word that is on none of these lists is said back to the person: it may be a name.
+ORDINARY = set(unicodedata.normalize("NFC", """
+cough coughing cold fever pain pains painful painkiller painkillers sugar diabetes diabetic bp headache allergy allergies allergic kaf acidity gas gastric vomiting vomit nausea diarrhoea diarrhea loose motion motions infection
+infections infected flu viral virus bacterial bacteria fungal worms itching itch rash rashes skin eye eyes ear ears nose nasal throat sore stomach belly abdominal tummy chest heart cardiac liver kidney kidneys lung lungs brain
+bone bones joint joints knee knees neck shoulder leg legs foot feet hand hands tooth teeth dental muscle muscles muscular body blood pressure cholesterol weight obesity asthma breathing cancer tb malaria dengue typhoid covid
+corona pneumonia ulcer ulcers piles wound wounds injury burn burns swelling inflammation arthritis gout migraine epilepsy fits anxiety depression stress sleep sleeping insomnia weakness anaemia anemia period periods menstrual
+runny running dry wet chronic acute severe mild low level levels disease diseases disorder symptom symptoms illness sick treatment treat treating treated therapy operation surgery problem problems issue issues condition market
+markets marketed available availability stock stocks stocked stockist stockists stores shops counter retail retailer retailers wholesale wholesaler wholesalers distributor distributors distribution distribute supplier suppliers
+supplied supply manufacture manufacturer manufacturers manufacturing company companies firm firms factory hospital hospitals clinic clinics nursing home warehouse godown shelf rack customer customers client clients buyer seller
+sellers bought purchased purchase receive received return returned returning returns refund deliver delivered delivery online website app near nearby everywhere anywhere city town village district state states place places area
+world keep keeping kept leftover remaining left unsold expired unexpired dispense dispensed dispensing prescribe prescribed prescription prescriptions quantity qty pcs pieces piece nos pkt pkts packet packets bottle bottles box
+boxes carton cartons tube tubes jar unit half double single couple few several total gel soap kit shampoo paste patch lozenge lozenges softgel softgels till yesterday tomorrow tonight morning evening night noon afternoon daily
+weekly monthly once twice thrice times hour hours minute minutes sunday monday tuesday wednesday thursday friday saturday again soon later earlier possible possibly correct wrong true false confirm confirmed clarify clear clearly
+guide guidance help helps suggest suggestion advise urgent urgently important immediately immediate status position situation case cases matter matters question questions query answer reply detail details checking checked verify
+verified valid invalid family relative relatives uncle aunt aunty grandmother grandfather grandma grandpa brother sister friend friends neighbour neighbor boss staff nurse owner officer inspector inspection police department
+authority cdsco dcgi fda ministry minister health public private official go goes going gone went work works working worked ask asked asking start started starting begin began continue continued put send sent sending got getting
+receiving gives giving given wants wanted needed needs think thought believe hear heard seen look looking looks feel feeling mention mentioned write writes carry carried open opened close closed permit permitted permission apply
+applies applied applicable affect affected affects cover covers covered include includes included exclude excluded excludes fall falls pass passed launch launched discontinue discontinued recall recalled recalls remove removed
+destroy destroyed dispose disposed regarding concerning related per via etc eg ie vs whether though although however therefore both either neither one two three four five six seven eight nine ten second third whole entire full
+part parts mainly general generally common commonly normal normally regular regularly special specific certain particular different similar separate separately together alone combined big small large little short fresh better
+cheap costly expensive strong heavy dangerous danger harmful serious easily easy quick quickly else exact proper properly sure actual manufactured pvt ltd limited pharma pharmaceutical pharmaceuticals laboratories labs flavour
+flavor flavoured flavored colour color red blue yellow white pink import imports imported importer export exports exporter penalty penalties punishment jail label labels labelling labeling packaging packing barcode qr code
+advertising advertisement warning warnings vaccine vaccines antibiotic antibiotics steroid steroids khansi bukhar dard sardi zukam jukam pet sar kamar ghutne jodon gala aankh kaan naak daant chot sujan khujli ulti dast neend
+kamzori khoon chahiye chahie milega milegi milta milti mila mili mil bhejo likho rakha rakhi rakhe rakh rakhna bacha bachi pada padi pade bahut bahot thoda thodi zyada jyada kam accha acha achha theek thik sahi galat pata malum
+maloom poochna puchna puch chalega chalegi chal turant jaldi subah shaam raat roz ghar gaon shehar bazaar bazar mandi dukaan dukandar grahak yahan wahan kisi kisko kiska jab agar lekin magar kyunki isliye phir fir dobara waise
+aise jaise batana bataya bolo bola kehte kaha hoga hogi honge hona hone rahna rehna kijiye karo karein karen karte karta karti dijiye lao laya laye ek teen char paanch sath saath bina tarah sarkari daktar marij mareez log purane
+wapasi lautana lautaya aata aati jata jati jaata jaati stockme gayab chalta chalti bikta bikti कफ खांसी बुखार दर्द सर्दी जुकाम शुगर पेट सिर सिरदर्द कमर पीठ घुटने घुटनों जोडों जोड़ों गला गले आंख आंखों कान नाक दांत दांतों चोट सूजन
+खुजली उल्टी दस्त गैस एसिडिटी एलर्जी नींद कमजोरी शरीर मधुमेह रक्तचाप बीपी दिल हृदय गुर्दे लीवर त्वचा संक्रमण फ्लू मलेरिया डेंगू कैंसर दमा अस्थमा टीबी बीमारी लक्षण आयात निर्यात जुर्माना सजा लेबल चेतावनी विज्ञापन अस्पताल अस्पतालों
+टीका टीके बाजार मार्केट उपलब्ध स्टॉक स्टाक मिल मिला मिली मिले मिलना चाहिए चाहिये रखा रखी रखे रखना रखने पड़ा पड़ी पड़े बची बचा बचे पुराने लौटाया लौटाई लौटाना वापसी ग्राहक ग्राहकों मरीज मरीजों घर गांव शहर राज्य जगह हर जरूरी तुरंत
+जल्दी होगा होगी होंगे होना होने लगता लगती लगे चल चलेगा चलेगी चलता चलती जाना जाए जाएगी जाएगा जाती जाता पता मालूम पूछना बताना बताया कहा कहते बोला सुना ठीक सही गलत अच्छा अच्छी बहुत ज्यादा कम थोड़ा थोड़ी अगर लेकिन मगर क्योंकि इसलिए
+ताकि फिर दोबारा वैसे ऐसे ऐसी जैसे यहां वहां जब तब अब जिस जिसमें जिसे जिसका उसे इसे इन उन इनका उनका किसी किसको किसका किसके एक दो तीन चार पांच छह सात आठ नौ दस सुबह शाम रात रोज बार घंटे हफ्ते सप्ताह बिल बिना तरह तारीख नंबर संख्या
+कंपनी ब्रांड डिब्बा डिब्बे पत्ता पत्ते पैक पैकेट बोतल शीशी ट्यूब पिताजी माताजी दादी दादा नानी नाना चाचा चाची भैया बहन दोस्त पड़ोसी परिवार सरकारी विभाग मंत्रालय अधिसूचना जारी लागू अनुमति इजाजत छूट बनाना बनाने बनी बनती इस्तेमाल
+उपयोग प्रयोग खरीद खरीदी खरीदा खरीदना खरीदने बिकती बिकता बिकने दवाखाना केमिस्ट फार्मासिस्ट
+""").split())
+CLASSES = {"vaccine", "vaccines", "antibiotic", "antibiotics", "steroid", "steroids", "टीका", "टीके"}      # ordinary in a question, an ingredient we cannot name when it is joined to one
 RELEASE = {"sr", "er", "xr", "cr", "pr"}
 SLOW = RELEASE | {"sustained", "extended", "modified", "controlled", "prolonged", "immediate", "release"}
 EATEN = RELEASE | {"tablet", "tablets"}        # words that some printed names end in ("fluconazole tablet"), and that also say what the product is
@@ -124,8 +157,17 @@ JOINS = {"+", ",", "/", "&", ";", "and", "with", "plus", "aur", "और", "ए�
 MARKS = set("+,;/&()[]:|=")
 _NUMBER = re.compile(r"[<>]?\d{1,7}(?:\.\d{1,4})?", re.A)
 _BOUND = re.compile(r"\b(above|below)\s+(\d{1,7}(?:\.\d{1,4})?)\s*(?=%|mgs?\b|mcg\b|gm?\b|iu\b|(?:sp\s+)?units?\b)", _RX)          # limits() in lookup.py writes every limit like this
-COUNTED = {"tablets", "goli", "goliyan", "goliya", "गोली", "गोलियां", "capsules", "times", "strips", "years", "year", "yrs", "yr", "months", "month", "days", "day", "old",
+PIECES = {"tablets", "goli", "goliyan", "goliya", "गोली", "गोलियां", "capsules"}
+COUNTED = PIECES | {"times", "strips", "strip", "pcs", "pieces", "nos", "units", "packs", "packets", "boxes", "bottles", "vials", "sachets", "years", "year", "yrs", "yr", "months", "month", "days", "day", "old",
            "saal", "sal", "mahine", "din", "साल", "वर्ष", "महीने", "दिन"}
+_SOME_AMOUNT = re.compile(r"\d\s*(?:mg|mcg|gm?|ml|iu|%)(?![a-z])", _RX)
+_BARE = r"([0-9]{1,7}(?:\.[0-9]+)?)"
+_NOT_MG = r"(?![0-9.,/-]|\s*(?:mgs?|mcg|gm?|iu|%|sp|units?|strips?|packs?|box(?:es)?|bottles?|pcs|pieces|years?|months?|days?|rs|rupees)(?![a-z]))"
+_ABOVE = re.compile(rf"(?:{_B}(?:above|over|exceeding|(?:more|greater|higher)\s+than)\s+|>\s*){_BARE}{_NOT_MG}|(?<![\w.,/-]){_BARE}\s+(?:(?:से|के|se|ke)\s+)?(?:ज\u093c?्यादा|अधिक|ऊपर|zya+da|jya+da|u+par|oopar|adhik){_E}", _RX)
+_BELOW = re.compile(rf"(?:{_B}(?:below|under|(?:less|lower)\s+than)\s+|<\s*){_BARE}{_NOT_MG}|(?<![\w.,/-]){_BARE}\s+(?:(?:से|के|se|ke)\s+)?(?:कम|नीचे|kam|ni+che|neeche){_E}", _RX)
+# What stands on a bill beside the product: the number of the batch, "Schedule H1", "45 M" for a man of 45.
+_BILL = re.compile(_B + r"(?:(?:batch|lot|bill|invoice|hsn|b)\.?\s?(?:no\.?|number|code|#)|batch|lot|hsn)\s*[:#.-]?\s*(?=[a-z/-]*[0-9])[a-z0-9/-]+" + _E + "|" + _B + r"sch(?:edule|\.)?\s+[a-z][0-9]?" + _E + "|"
+                   r"(?<![\w./-])(?:[0-9]{1,3}\s?/?\s?[mf]|[mf]\s?/\s?[0-9]{1,3})(?![\w/-])", _RX)
 
 # Words in a question -> the word the orders use.
 GLOSS = dict(p.split("=") for p in """लेबल=label चेतावनी=warning chetavani=warning विज्ञापन=advertisement vigyapan=advertisement आयात=import aayat=import ayat=import निर्यात=export niryat=export अस्पताल=hospital
@@ -145,26 +187,38 @@ def language(text):
 
 
 # ---- the medicine in a question -------------------------------------------------------------------------------------------------
+_facts_of = (None, None)
+
+
 def _facts(registry):
-    """(names we know, {name: units its orders print}, {name: amounts in mg its orders print}). Words for a whole group are no names here: the orders are searched for them."""
-    units, printed = {}, {}
+    global _facts_of
+    if _facts_of[0] is not registry:
+        _facts_of = (registry, _read_facts(registry))
+    return _facts_of[1]
+
+
+def _read_facts(registry):
+    """(names we know, {name: units its orders print}, {name: amounts in mg its orders print}, names that one order prints twice). Words for a whole group are no names here: the orders are searched for them."""
+    units, printed, twice = {}, {}, set()
     for e in registry["entries"]:
+        listed = [i["name"] for i in e["ingredients"]]
+        twice.update(n for n in listed if listed.count(n) > 1)
         for i in e["ingredients"]:
             s = [x for x in (i["strength"] if isinstance(i["strength"], list) else [i["strength"]]) if x]
             units.setdefault(i["name"], set()).update(x["unit"] for x in s)
             printed.setdefault(i["name"], set()).update(x["value"] for x in s if x["unit"] == "mg")
-    return _known(registry) - GROUP_NAMES - {"alcohol"}, units, printed
+    return _known(registry) - GROUP_NAMES - {"alcohol"}, units, printed, twice
 
 
 def _spoken(text, known, aliases):
     """Names written in Indian letters. One that sounds exactly like a name is taken; anything less is only offered."""
     offers = {}
-    if re.search(r"[\u0900-\u0D7F]", text):
+    if any(w not in STOP and w not in ORDINARY for w in re.findall(r"[\u0900-\u0D7F]+", text)):
         groups = {}
         for hit in find_names(text, sorted(known), aliases):
             groups.setdefault(hit["heard"], []).append(hit)
         for heard, hits in groups.items():
-            if not re.search(r"[\u0900-\u0D7F]", heard) or all(w in STOP for w in heard.lower().split()):
+            if not re.search(r"[\u0900-\u0D7F]", heard) or all(w in STOP or w in ORDINARY for w in heard.lower().split()):
                 continue
             if hits[0]["score"] == 1:
                 text = text.replace(heard, f" {hits[0]['name']} ")
@@ -174,32 +228,35 @@ def _spoken(text, known, aliases):
 
 
 def read(text, registry):
-    """What a line says about one product: {names: [{name, typed, strength}], unknown: [...], joined: [...], offers, form, release, coat, age, ages, species, animal, child}.
+    """What a line says about one product: {names: [{name, typed, strength}], unknown, joined, pressed, offers, form, release, coat, age, ages, species, animal, child}.
 
-    `unknown` are words we have no meaning for; `joined` are those that stand next to a plus sign, a comma or an amount, so they belong to
-    the product. A number without a unit is read as mg, and only when the orders give the strength of that medicine in mg. Two amounts for one
-    name ("100/200 mg", "100 mg or 200 mg") are both kept, so that the strength stays open."""
-    known, units, printed = _facts(registry)
+    `unknown` is every word we have no meaning for: strange() takes the ordinary ones out, and what is left is said back. `joined` are those that stand next to a plus sign,
+    a comma or an amount, so they belong to the product, and `pressed` those next to a plus sign. A number without a unit is read as mg, and only when the orders give the
+    strength of that medicine in mg. Two amounts for one name ("100/200 mg", "100 mg or 200 mg") are both kept, and an amount that finds no name takes the others out: the strength stays open."""
+    known, units, printed, twice = _facts(registry)
     aliases = registry["aliases"]
-    text, age, ages = read_age(_PACK.sub(" ", text))
-    text, offers = _spoken(text, known, aliases)
-    t = re.sub(r"मि\.?\s?ग्रा\.?|m\.g\.?", " mg ", text, flags=_RX)
-    t = re.sub(r"\bs\s*\(\s*\+\s*\)", "s ", t, flags=_RX)
-    t = re.sub(r"\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:/|per)\s*(?!5\s*ml)(?:\d+(?:\.\d+)?\s*)?ml\b|(?:/|\bper)\s*5\s*ml\b", " ", t, flags=_RX)    # a strength per ml cannot be compared
+    text, age, ages = read_age(_BILL.sub(" ", _PACK.sub(" ", text)))
     for rx, unit in _UNITS:
-        t = rx.sub(unit, t)
+        text = rx.sub(unit, text)
+    text, offers = _spoken(text, known, aliases)
+    t = re.sub(r"\bs\s*\(\s*\+\s*\)", "s ", text, flags=_RX)
+    t = re.sub(r"\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:/|per)\s*(?!5\s*ml)(?:\d+(?:\.\d+)?\s*)?ml\b|(?:/|\bper)\s*5\s*ml\b", " ", t, flags=_RX)    # a strength per ml cannot be compared
     t = _BOUND.sub(lambda m: f" {'>' if m[1].lower() == 'above' else '<'}{m[2]} ", limits(t))
-    t = re.sub(r"(?<!\d)\.|\.(?!\d)|[?!।\"“”'*#{}\\_~^@$]|[<>](?!\d)", " ", t)
+    said = _SOME_AMOUNT.search(t)
+    for rx, sign in ((_ABOVE, ">"), (_BELOW, "<")):                                       # "above 100", "100 se upar". It may be an age when it is small, or when the amount was said: then it stays open
+        t = rx.sub(lambda m: f" {sign}{m[1] or m[2]} " if not said and float(m[1] or m[2]) >= 19 else " ", t)
+    t = re.sub(r"(?<!\d)\.|\.(?!\d)|(?<=[a-z0-9])'s(?![a-z])|[?!।\"“”'*#{}\\_~^@$–—•·…]|[<>](?!\d)|(?<![\w\u0900-\u0D7F])-+|-+(?![\w\u0900-\u0D7F])", " ", t, flags=_RX)
     t = re.sub(r"(\d)\s*%\s*(?:w\s*/\s*([wv])|\(\s*w\s*/\s*([wv])\s*\))(?![a-z])", lambda m: f"{m[1]} %w{(m[2] or m[3]).lower()} ", t, flags=_RX)      # 2% w/w, 2% (w/w)
     t = re.sub(r"([+,;/&()\[\]:|=])", r" \1 ", t)
     t = re.sub(r"(\d)\s*(mg|mcg|gm|g|ml|iu|%)(?![a-z])", r"\1 \2 ", t, flags=_RX)
     t = re.sub(r"(\d)\s*(sp\s+)?units?(?![a-z])", lambda m: f"{m[1]} {'sp' if m[2] else ''}units ", t, flags=_RX)              # serratiopeptidase 10000 SP units
     t = re.sub(r"(?<=[a-z]{4})-?(?=\d)(?!\d-[a-z]{4})", " ", t, flags=_RX)
-    t = re.sub(r"(?<![a-z\d-])([a-z]{2,3})-?(?=\d+(?:\.\d+)? (?:mg|mcg|gm|g|iu|%)(?![a-z]))", r"\1 ", t, flags=_RX)      # CPM4mg, PCM325mg
+    t = re.sub(r"(?<![a-z\d-])([a-z]{2,3}|vit(?:amin)?\s+[ace])-?(?=\d+(?:\.\d+)? (?:mg|mcg|gm|g|iu|%)(?![a-z]))", r"\1 ", t, flags=_RX)      # CPM4mg, PCM325mg, vitamin C500mg
     tokens = t.split()
     low = [w.lower() for w in tokens]
-    names, rest, spare, i = [], [], [], 0
-    at = lambda k: low[k] if k < len(low) else ""
+    names, rest, spare, unsaid, first, i = [], [], [], False, None, 0
+    at = lambda k: low[k] if 0 <= k < len(low) else ""
+    is_number = lambda k: bool(_NUMBER.fullmatch(at(k)))
     while i < len(tokens):
         hit = None
         for n in range(min(6, len(tokens) - i), 0, -1):
@@ -207,13 +264,14 @@ def read(text, registry):
             if any(w in MARKS for w in part) or part[0][0].isdigit() and n == 1 and not re.match(r"\d-[a-z]{4}", part[0]) or n == 1 and part[0] in STOP:
                 continue
             phrase = " ".join(part)
-            name = canonical(phrase, aliases)
-            if name in known and (len(phrase) > 3 or tokens[i].isupper()):
+            name, beside = canonical(phrase, aliases), at(i - 1) in JOINS or at(i + n) in JOINS
+            if n == 1 and beside and name not in known:
+                name = respelt(name, aliases, known)
+            if name in known and (len(phrase) > 3 or tokens[i].isupper() or beside or is_number(i + n)):      # "nac" and "cpm" are names beside another one or an amount
                 hit = (n, name, phrase)
                 break
         if not hit:
-            number = _NUMBER.fullmatch(tokens[i])
-            if number and i + 1 < len(tokens) and low[i + 1] in UNITS:
+            if is_number(i) and at(i + 1) in UNITS:
                 spare.append(f"{tokens[i]} {UNITS[low[i + 1]]}")
                 i += 2
                 continue
@@ -221,34 +279,36 @@ def read(text, registry):
             i += 1
             continue
         n, name, phrase = hit
+        added, first = at(i - 1) in JOINS, i if first is None else first
         i += n
         release = phrase.split()[-1] if phrase.split()[-1] in EATEN else None
-        while i < len(tokens) and low[i] in SALTS:
+        while at(i) in SALTS | PRINTED:
             i += 1
         k = i
-        while at(k) and at(k) in SLOW | SALTS | {"(", ")"}:                               # "metformin (SR) 850 mg"
+        while at(k) in SLOW | SALTS | PRINTED | {"(", ")"}:                               # "metformin (SR) 850 mg"
             k += 1
-        if k > i and _NUMBER.fullmatch(at(k)) and at(k + 1) in UNITS:
+        if k > i and is_number(k) and at(k + 1) in UNITS:
             rest.extend(n for n in range(i, k) if low[n] in SLOW)
             i = k
         j = i
-        while j < len(tokens) and low[j] in ("(", ":", "="):
+        while at(j) in ("(", ":", "="):
             j += 1
         found = []                                                                       # [[amount, unit or None], ...]
-        while _NUMBER.fullmatch(at(j)):
+        while is_number(j):
             unit = UNITS.get(at(j + 1))
-            if not unit and at(j + 1) in COUNTED and not (float(low[j].strip("<>")) >= 10 and at(j + 1) in ("tablets", "goli", "goliyan", "goliya", "गोली", "गोलियां", "capsules")):
+            if at(j + 1) in OTHER_UNITS or not unit and at(j + 1) in COUNTED and not (float(low[j].strip("<>")) >= 10 and at(j + 1) in PIECES):
                 break
             found.append([low[j], unit])
             i = j = j + (2 if unit else 1)
             again = at(j) == "/" and at(j + 2) not in COUNTED or unit and at(j) in (",", ";", "&", "+", "and", "or") and at(j + 2) in UNITS and (j + 3 >= len(low) or low[j + 3] in MARKS or low[j + 3] in STOP)
-            if not again or not _NUMBER.fullmatch(at(j + 1)):
+            if not again or not is_number(j + 1):
                 break
             j += 1
+        unsaid = unsaid or bool(found) and not any(u for _, u in found)
         last = next((u for _, u in reversed(found) if u), "mg" if "mg" in units.get(name, ()) else None)
         strength = "/".join(f"{n.strip('<>') if len(found) > 1 else n} {u or last}" for n, u in found) if last and found else None
         same = next((x for x in names if x["name"] == name), None)
-        if not same:
+        if not same or added and name in twice:                                          # "metoprolol tartrate + metoprolol succinate"
             names.append({"name": name, "typed": phrase, "strength": strength})
         elif strength and strength != same["strength"]:                                 # "nimesulide 100 mg or nimesulide 200 mg"
             same["strength"] = "/".join(s.strip("<>") for s in (same["strength"], strength) if s)
@@ -256,7 +316,8 @@ def read(text, registry):
             rest.append(release)
     words = [w if isinstance(w, str) else tokens[w] for w in rest]
     bare = [w for w in words if _NUMBER.fullmatch(w)]
-    packs = list(dict.fromkeys(s for s in spare if not s.endswith(" ml")))                # "60 ml" is the size of a bottle
+    packs = [s for s in dict.fromkeys(spare) if not s.endswith(" ml") and not (s.endswith(" g") and float(s[:-2].strip("<>")) >= 5)]                # "60 ml" and "15 g" are the size of a bottle and a tube
+    placed = False
     if len(names) == 1 and packs:
         kept = [s for s in (names[0]["strength"], *packs) if s]
         names[0]["strength"] = "/".join(dict.fromkeys(s.strip("<>") if len(kept) > 1 else s for s in kept))
@@ -268,31 +329,38 @@ def read(text, registry):
             series = [v + " mg" for v in re.findall(r"\d+(?:\.\d+)?", re.search(r"\d[\d./\s]*", t)[0])]
         if len(series) == len(names):                                                    # one amount for each name, in their order, unless all may be strengths of the last one
             has = lambda x, s: s.endswith(" mg") and float(s[:-3]) in printed.get(x["name"], ())
-            if all(has(x, s) for x, s in zip(names, series)) or not all(has(names[-1], s) for s in series):
+            placed = all(has(x, s) for x, s in zip(names, series)) or not all(has(names[-1], s) for s in series)
+            if placed:
                 for x, s in zip(names, series):
                     x["strength"] = s if s.split(" ", 1)[1] in units.get(x["name"], ()) else None
+    loose = [float(low[k].strip("<>")) for k in rest if isinstance(k, int) and names and k > first and is_number(k) and at(k + 1) not in COUNTED]
+    if not placed and (len(names) > 1 and packs or any(n >= 19 or unsaid for n in loose)):      # an amount that belongs to nobody: none of the others is sure. "200 mg 10" is a count
+        for x in names:
+            x["strength"] = None
     line = " ".join(words)
     for rx, plain in PLAIN:
         line = rx.sub(plain, line)
     q = parse_query({"text": line, "age": age, "ages": ages}, {})
-    left = {w.lower() for x in q["ingredients"] for w in x["typed"].split()}
-    unknown, joined = [], []
+    left = {w.lower().strip("-.%") for x in q["ingredients"] for w in x["typed"].split()}
+    unknown, joined, pressed = [], [], []
     for k in rest:
         w = k if isinstance(k, str) else low[k]
-        if isinstance(k, str) or w in STOP or w in SALTS or w in UNITS or w in MARKS or w in unknown or w not in left:
+        if isinstance(k, str) or w in unknown or not any(c.isalpha() for c in w) or w in STOP or w in PRINTED or w in SLOW or w in UNITS or w in OTHER_UNITS or w.strip("-.%") not in left:
             continue
-        n = k + 1 + bool(_NUMBER.fullmatch(at(k + 1)))                                    # "oflox 200 + ..." and "oflox 200 mg + ..."
+        n = k + 1 + is_number(k + 1)                                                      # "oflox 200 + ..." and "oflox 200 mg + ..."
         amount = n > k + 1 and at(n) in UNITS
-        beside = bool(names) and (k > 1 and low[k - 1] in JOINS or at(n + amount) in JOINS)
-        if not re.search(r"[^\W\d_]{2}", w) and not (beside and re.fullmatch(r"[a-z]\d{1,2}", w) or (beside or not names) and re.search(r"[\u0900-\u097F]{2}", w)):       # "b6" or "डोलो" beside a name is a name
+        sides = (at(k - 1) if k > 1 else "", at(n + amount)) if names else ()
+        if w in SALTS and "+" not in sides or len(w) == 1 and not names:                 # "... + magnesium" is an ingredient, "(as sodium)" is not
             continue
         unknown.append(w)
-        if beside or amount:
+        if amount or any(s in JOINS for s in sides):
             joined.append(w)
+        if "+" in sides:
+            pressed.append(w)
     for heard in offers:                                                                 # what sounds nearly like a name counts as one word
         unknown = [w for w in unknown if w not in heard.lower().split()] + [heard]
         joined.append(heard)
-    return {"names": names, "unknown": unknown, "joined": joined, "offers": offers, "form": q["form"], "release": q["release"], "coat": q["coat"], "age": q["age"], "ages": q["ages"],
+    return {"names": names, "unknown": unknown, "joined": joined, "pressed": pressed, "offers": offers, "form": q["form"], "release": q["release"], "coat": q["coat"], "age": q["age"], "ages": q["ages"],
             "species": q["species"], "animal": q["animal"], "child": q["child"]}
 
 
@@ -306,10 +374,16 @@ def near(word, registry):
     return list(dict.fromkeys(n for _, n in found))[:3]
 
 
+def strange(product):
+    """Words beside the medicine that we do not understand and that are on no list of ordinary words. They may be part of the product, so they are never dropped: they are said back."""
+    of_a_class = lambda w: w in CLASSES or parse_query(w, {})["ingredients"][0]["name"] in GROUP_NAMES
+    return [w for w in product["unknown"] if w not in ORDINARY or w in product["pressed"] or w in product["joined"] and of_a_class(w)]
+
+
 def doubtful(product, line, registry):
-    """Unknown words that are probably names: joined to the product, close to a name we know, or next to a name in a short line."""
+    """Strange words that are probably names: joined to the product, close to a name we know, or next to a name in a short line."""
     brief = product["names"] and len(line.split()) <= 5
-    return [w for w in product["unknown"] if (w not in ORDINARY or w in product["joined"] and parse_query(w, {})["ingredients"][0]["name"] in GROUP_NAMES) and (brief or w in product["joined"] or near(w, registry))]
+    return [w for w in strange(product) if brief or w in product["joined"] or near(w, registry)]
 
 
 def look_up(product, extra, registry, on=None):
@@ -329,7 +403,7 @@ def stopped_anyway(text, registry, on=None):
     """check() for the product in a question about a dose or side effects, when an order stops it. None: only the advice is given."""
     line = BODY.sub(" ", ADVICE.sub(" ", text))
     found = read(line, registry)
-    if not found["names"] or len(found["names"]) > 1 and "+" not in line or doubtful(found, line, registry):
+    if not found["names"] or len(found["names"]) > 1 and "+" not in line or strange(found):
         return None
     a = look_up(found, [], registry, on)
     return a if a["result"] == "MATCH" and a["status"] in ACTIVE[:2] else None
@@ -430,7 +504,6 @@ _NO_YEAR = re.compile(r"(?<![\d./-])\d{1,2}" + _ST + r"[\s-]*(?:of\s+)?" + _MON_
                       + _B + r"(?:in|since|after|before|until|till|during)\s+" + _MON_ANY + r"(?!\s*\d)|" + _B + _MON_SURE + r"\s+(?:में|से|तक|को|me|mein|se|tak|ko)" + _E + "|"
                       + _B + r"(?:on|dated?|dt)" + _E + r"[\s.:]*\d{1,2}[./-]\d{1,2}" + _AFTER_DAY + r"|(?<![\d./-])\d{1,2}[./-]\d{1,2}(?=\s*(?:ko|को)" + _E + ")", _RX)
 _DAY_NEAR = re.compile(_B + r"(?:on|dated?|dt|of|since|from|after|before|until|till|up ?to|by|between|as)" + _N + "$", _RX), re.compile("^" + _N + r"(?:को|से|तक|में|ko|se|tak|me|mein)" + _E, _RX)
-_SOME_AMOUNT = re.compile(r"\d\s*(?:mg|mcg|gm?|ml|iu|%)(?![a-z])", _RX)
 
 
 def written_days(text):
@@ -872,6 +945,12 @@ def _holding(registry, no, on_day):
     return [e for e in registry["entries"] if (e["no"] == no and e["date"] == on_day) or any(s.get("no") == no and made_on(s) == on_day for s in e["chain"])]
 
 
+def _about(registry, passages, n, names):
+    """Is this passage from an order on exactly these ingredients, no more and no fewer?"""
+    order = passages["orders"][passages["passages"][n]["at"][0][0]]
+    return any({i["name"] for i in e["ingredients"]} == set(names) for e in _holding(registry, order[0], order[1]))
+
+
 # ---- the answer ------------------------------------------------------------------------------------------------------------------------
 REASON = re.compile(r"risk|therapeutic|justif|irrational|misuse|rational|harm|not to be used|safer alternative", _RX)
 
@@ -974,8 +1053,9 @@ def ask(question, registry, passages, on=None, lang=None):
     if BODY.search(text) and not (BANNED.search(text) and (names or LISTS.search(text))):
         return advised()
 
+    odd_words = strange(product)
     if WHY.search(text) and (names or suspicious):
-        a = look_up(product, suspicious, registry, past or on)
+        a = look_up(product, odd_words if names else suspicious, registry, past or on)
         if not passages or not a["matches"] and not a["similar"]:
             on, then = past or on, past
             return looked_up(a)
@@ -1022,21 +1102,22 @@ def ask(question, registry, passages, on=None, lang=None):
                                       + (" animal" if species == "animal" and product["unknown"] else "")))]
     seen = _index(passages)["where"] if passages else {}
     known_topic = [w for w in topic if w in seen]
-    if names and not suspicious:
-        if known_topic and not BANNED.search(text) and not all(x["strength"] for x in product["names"]):        # with every strength given it is a medicine to look up
+    if names:
+        a = look_up(product, [], registry, on)
+        stopped = a["result"] == "MATCH" and a["status"] in ACTIVE[:2]                          # a ban is said first, whatever else the line says
+        if known_topic and not stopped and not suspicious and set(_terms(" ".join(odd_words))) <= set(seen) and not BANNED.search(text) and not all(x["strength"] for x in product["names"]):        # with every strength given it is a medicine to look up
             must = [w for x in product["names"] for w in _terms(x["name"])[:1]]
-            found = _find(known_topic + must, passages, must)
+            found = [n for n in _find(known_topic + must, passages, must) if _about(registry, passages, n, names)]
             if found:
                 return quoted(_places(passages, found))
-        return looked_up(look_up(product, [], registry, on))
-    pack = names or suspicious or BANNED.search(text) or MAY.search(text) or len(bare.split()) <= 3
+        return looked_up(look_up(product, odd_words, registry, on) if odd_words else a)
+    pack = suspicious or BANNED.search(text) or MAY.search(text) or len(bare.split()) <= 3
     if topic and (len(known_topic) == len(topic) or not pack) and not suspicious:
         found = _find(topic, passages) if passages else []
         if found:
             return quoted(_places(passages, found))
-    extra = suspicious or [w for w in product["unknown"] if w not in ORDINARY]
-    if extra and pack and len(extra) <= 4:
-        return looked_up(look_up(product, extra, registry, on))
+    if odd_words and pack and (suspicious or len(odd_words) <= 4):
+        return looked_up(look_up(product, odd_words, registry, on))
     return plain("nothing")
 
 

@@ -2,7 +2,7 @@
 // Mirrors rokpatra/messages.py, where the result is described; both must pass data/message_cases.json. No phone number is connected.
 import { GROUP_NAMES, check, madeOn, orderThen, parseQuery, sameStrength, unitName, withoutDosePack } from '../../app/engine.js';
 import { standing } from '../orders/logic.js';
-import { ADVICE, SWALLOWED, ahead, and, askedDay, askedNumber, BANNED, BODY, cap, day, did, doubtful, drug, fill, formWords, head, ORDINARY, importOnly, language, limitWords, lookUp, notStarted, orderDays, period, read, stoppedAnyway, tidy, writtenDays } from './ask.js';
+import { ADVICE, SWALLOWED, ahead, and, askedDay, askedNumber, BANNED, BODY, cap, day, did, drug, fill, formWords, head, importOnly, language, limitWords, lookUp, notStarted, orderDays, period, read, stoppedAnyway, strange, tidy, writtenDays } from './ask.js';
 
 const LONGEST = 480, PARTS = 2;
 // The plain phone alphabet (GSM 03.38). A letter of the second set takes two places.
@@ -160,21 +160,19 @@ export function reply(text, registry, lang = null, on = null) {
   if (!number) [line, odd] = writtenDays(line);
   const [when, bare] = number ? [null, line] : period(line, on ?? registry.built_on), then = askedDay(when, registry);
   on = then ?? on;                                                        // "1 May 2016" in the message: the answer is for that day and says so
-  let line2 = bare, found = read(bare, registry);
+  let found = read(bare, registry);
   if (SWALLOWED.test(line)) return send('urgent', 'ADVICE', { tail: false });
   if (ADVICE.test(withoutDosePack(line)) || (BODY.test(line) && !(BANNED.test(line) && found.names.length))) {
     if (number || !stoppedAnyway(line, registry, on)) return send('advice', 'ADVICE', { tail: false });
-    line2 = [ADVICE, BODY].reduce((s, rx) => s.replace(new RegExp(rx, 'gi'), ' '), bare);      // an order stops this very product: that comes first
-    found = read(line2, registry);
+    found = read([ADVICE, BODY].reduce((s, rx) => s.replace(new RegExp(rx, 'gi'), ' '), bare), registry);      // an order stops this very product: that comes first
   }
-  const unknown = found.unknown.filter(x => !ORDINARY.has(x));
   if (odd) return send('odd_day', 'BAD_DATE', { tail: false, day: odd });      // never dropped without a word: the answer would be for today
   const start = ahead(when, registry);
   if (start) return send('future', 'BAD_DATE', { tail: false, day: start.endsWith('-01-01') && when.to === `${start.slice(0, 4)}-12-31` ? start.slice(0, 4) : day(start, lang) });
+  const oddWords = strange(found);
   let a;
   if (number) a = check(line, registry, on);
-  else if (found.names.length) a = lookUp(found, doubtful(found, line2, registry), registry, on);
-  else if (unknown.length && unknown.length <= 4) a = lookUp(found, unknown, registry, on);
+  else if (found.names.length || (oddWords.length && oddWords.length <= 4)) a = lookUp(found, oddWords, registry, on);      // a word we do not know is said back, never dropped
   else return send('help', 'HELP', { tail: false });
   const { result, matches } = a;
 

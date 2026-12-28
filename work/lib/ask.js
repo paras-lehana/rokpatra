@@ -1,6 +1,6 @@
 // Answers a question from the orders, by rules. Mirrors rokpatra/search.py, where the result is described; both must pass data/ask_cases.json.
 // No language model: a medicine goes to check(), a list comes from the registry, and everything else is the exact words of an order or no answer.
-import { ACTIVE, GROUP_NAMES, canonical, check, clean, distance, entryStatus, forChildren, formsSaid, knownNames, limitsOf, madeOn, orderThen, parseQuery, plainUnits, readAge, unitName, withoutDosePack, withoutPack } from '../../app/engine.js';
+import { ACTIVE, GROUP_NAMES, canonical, check, clean, distance, entryStatus, forChildren, formsSaid, knownNames, limitsOf, madeOn, orderThen, parseQuery, plainUnits, readAge, respelt, unitName, withoutDosePack, withoutPack } from '../../app/engine.js';
 import { limits, whole } from '../../app/amounts.js';
 import { PRINTED } from '../../app/strings.js';
 import { standing } from '../orders/logic.js';
@@ -108,18 +108,58 @@ diya di kiya wapas hata hati dukan medical store goli shart क्या है 
 बेचना बेचने बेचें बिक्री कर करना करें रहा रही रहे गया गई गए हुआ हुई हुए नया नई नए नये आए आई आया आये ऑर्डर ऑर्डरों aaye aaya aayi aya aye ayi बदला बदली बदलाव बाद पहले
 तक अभी आज कल पिछले पिछली पिछला वाला वाली वाले मैं हम आप मेरा मेरी मेरे अपना अपनी अपने अदालत अदालतों कोर्ट ने दिया दी किया वापस हटी हटा हटाई दुकान मेडिकल स्टोर गोली
 लेकर शर्त साल वर्ष महीने दिन सीमा धारा साथ मिलेगी मिलेगा मिलती मिलता बिक देखिए कीजिए राजपत्र नाम जो कोई कुछ सकती बारे व एवं`.split(/\s+/));
-const SALTS = new Set(`hydrochloride hcl dihydrochloride sodium potassium maleate phosphate sulphate sulfate citrate tartrate succinate fumarate mesylate besylate trihydrate dihydrate
-monohydrate anhydrous magnesium ip bp usp ep eq equivalent base micronised micronized`.split(/\s+/));
+const SALTS = new Set(`hydrochloride hcl dihydrochloride sodium potassium maleate phosphate sulphate sulfate citrate tartrate succinate fumarate mesylate besylate magnesium`.split(' '));
+const BEHIND = new Set('trihydrate dihydrate monohydrate anhydrous ip bp usp ep eq equivalent base micronised micronized'.split(' '));      // words a pack prints behind a name
 const UNITS = { mg: 'mg', mgs: 'mg', mcg: 'mcg', ug: 'mcg', g: 'g', gm: 'g', gms: 'g', gram: 'g', grams: 'g', ml: 'ml', iu: 'iu', '%': '%', '%ww': '%w/w', '%wv': '%w/v', units: 'units', spunits: 'sp units', milligram: 'mg', milligrams: 'mg', microgram: 'mcg', micrograms: 'mcg', 'मिग्रा': 'mg', 'एमजी': 'mg', 'मिलीग्राम': 'mg', 'मिलि': 'mg' };
-export const ORDINARY = new Set(['kaf', 'कफ', 'advertisement', 'advertising', 'allergy', 'antibiotic', 'antibiotics', 'barcode', 'bp', 'bukhar', 'code', 'cold', 'cough', 'dard', 'diabetes', 'export', 'exports', 'fever', 'fine', 'headache', 'hospital', 'hospitals', 'import', 'imported', 'imports', 'jail', 'khansi', 'label', 'labeling', 'labelling', 'labels', 'packaging', 'packing', 'pain', 'painkiller', 'penalties', 'penalty', 'punishment', 'qr', 'sardi', 'steroid', 'steroids', 'sugar', 'vaccine', 'vaccines', 'warning', 'warnings', 'अस्पताल', 'आयात', 'खांसी', 'चेतावनी', 'जुर्माना', 'टीका', 'टीके', 'दर्द', 'निर्यात', 'बुखार', 'लेबल', 'विज्ञापन', 'शुगर', 'सजा', 'सर्दी']);      // never the name of a medicine
+export const ORDINARY = new Set(`cough coughing cold fever pain pains painful painkiller painkillers sugar diabetes diabetic bp headache allergy allergies allergic kaf acidity gas gastric vomiting vomit nausea diarrhoea diarrhea loose motion motions infection
+infections infected flu viral virus bacterial bacteria fungal worms itching itch rash rashes skin eye eyes ear ears nose nasal throat sore stomach belly abdominal tummy chest heart cardiac liver kidney kidneys lung lungs brain
+bone bones joint joints knee knees neck shoulder leg legs foot feet hand hands tooth teeth dental muscle muscles muscular body blood pressure cholesterol weight obesity asthma breathing cancer tb malaria dengue typhoid covid
+corona pneumonia ulcer ulcers piles wound wounds injury burn burns swelling inflammation arthritis gout migraine epilepsy fits anxiety depression stress sleep sleeping insomnia weakness anaemia anemia period periods menstrual
+runny running dry wet chronic acute severe mild low level levels disease diseases disorder symptom symptoms illness sick treatment treat treating treated therapy operation surgery problem problems issue issues condition market
+markets marketed available availability stock stocks stocked stockist stockists stores shops counter retail retailer retailers wholesale wholesaler wholesalers distributor distributors distribution distribute supplier suppliers
+supplied supply manufacture manufacturer manufacturers manufacturing company companies firm firms factory hospital hospitals clinic clinics nursing home warehouse godown shelf rack customer customers client clients buyer seller
+sellers bought purchased purchase receive received return returned returning returns refund deliver delivered delivery online website app near nearby everywhere anywhere city town village district state states place places area
+world keep keeping kept leftover remaining left unsold expired unexpired dispense dispensed dispensing prescribe prescribed prescription prescriptions quantity qty pcs pieces piece nos pkt pkts packet packets bottle bottles box
+boxes carton cartons tube tubes jar unit half double single couple few several total gel soap kit shampoo paste patch lozenge lozenges softgel softgels till yesterday tomorrow tonight morning evening night noon afternoon daily
+weekly monthly once twice thrice times hour hours minute minutes sunday monday tuesday wednesday thursday friday saturday again soon later earlier possible possibly correct wrong true false confirm confirmed clarify clear clearly
+guide guidance help helps suggest suggestion advise urgent urgently important immediately immediate status position situation case cases matter matters question questions query answer reply detail details checking checked verify
+verified valid invalid family relative relatives uncle aunt aunty grandmother grandfather grandma grandpa brother sister friend friends neighbour neighbor boss staff nurse owner officer inspector inspection police department
+authority cdsco dcgi fda ministry minister health public private official go goes going gone went work works working worked ask asked asking start started starting begin began continue continued put send sent sending got getting
+receiving gives giving given wants wanted needed needs think thought believe hear heard seen look looking looks feel feeling mention mentioned write writes carry carried open opened close closed permit permitted permission apply
+applies applied applicable affect affected affects cover covers covered include includes included exclude excluded excludes fall falls pass passed launch launched discontinue discontinued recall recalled recalls remove removed
+destroy destroyed dispose disposed regarding concerning related per via etc eg ie vs whether though although however therefore both either neither one two three four five six seven eight nine ten second third whole entire full
+part parts mainly general generally common commonly normal normally regular regularly special specific certain particular different similar separate separately together alone combined big small large little short fresh better
+cheap costly expensive strong heavy dangerous danger harmful serious easily easy quick quickly else exact proper properly sure actual manufactured pvt ltd limited pharma pharmaceutical pharmaceuticals laboratories labs flavour
+flavor flavoured flavored colour color red blue yellow white pink import imports imported importer export exports exporter penalty penalties punishment jail label labels labelling labeling packaging packing barcode qr code
+advertising advertisement warning warnings vaccine vaccines antibiotic antibiotics steroid steroids khansi bukhar dard sardi zukam jukam pet sar kamar ghutne jodon gala aankh kaan naak daant chot sujan khujli ulti dast neend
+kamzori khoon chahiye chahie milega milegi milta milti mila mili mil bhejo likho rakha rakhi rakhe rakh rakhna bacha bachi pada padi pade bahut bahot thoda thodi zyada jyada kam accha acha achha theek thik sahi galat pata malum
+maloom poochna puchna puch chalega chalegi chal turant jaldi subah shaam raat roz ghar gaon shehar bazaar bazar mandi dukaan dukandar grahak yahan wahan kisi kisko kiska jab agar lekin magar kyunki isliye phir fir dobara waise
+aise jaise batana bataya bolo bola kehte kaha hoga hogi honge hona hone rahna rehna kijiye karo karein karen karte karta karti dijiye lao laya laye ek teen char paanch sath saath bina tarah sarkari daktar marij mareez log purane
+wapasi lautana lautaya aata aati jata jati jaata jaati stockme gayab chalta chalti bikta bikti कफ खांसी बुखार दर्द सर्दी जुकाम शुगर पेट सिर सिरदर्द कमर पीठ घुटने घुटनों जोडों जोड़ों गला गले आंख आंखों कान नाक दांत दांतों चोट सूजन
+खुजली उल्टी दस्त गैस एसिडिटी एलर्जी नींद कमजोरी शरीर मधुमेह रक्तचाप बीपी दिल हृदय गुर्दे लीवर त्वचा संक्रमण फ्लू मलेरिया डेंगू कैंसर दमा अस्थमा टीबी बीमारी लक्षण आयात निर्यात जुर्माना सजा लेबल चेतावनी विज्ञापन अस्पताल अस्पतालों
+टीका टीके बाजार मार्केट उपलब्ध स्टॉक स्टाक मिल मिला मिली मिले मिलना चाहिए चाहिये रखा रखी रखे रखना रखने पड़ा पड़ी पड़े बची बचा बचे पुराने लौटाया लौटाई लौटाना वापसी ग्राहक ग्राहकों मरीज मरीजों घर गांव शहर राज्य जगह हर जरूरी तुरंत
+जल्दी होगा होगी होंगे होना होने लगता लगती लगे चल चलेगा चलेगी चलता चलती जाना जाए जाएगी जाएगा जाती जाता पता मालूम पूछना बताना बताया कहा कहते बोला सुना ठीक सही गलत अच्छा अच्छी बहुत ज्यादा कम थोड़ा थोड़ी अगर लेकिन मगर क्योंकि इसलिए
+ताकि फिर दोबारा वैसे ऐसे ऐसी जैसे यहां वहां जब तब अब जिस जिसमें जिसे जिसका उसे इसे इन उन इनका उनका किसी किसको किसका किसके एक दो तीन चार पांच छह सात आठ नौ दस सुबह शाम रात रोज बार घंटे हफ्ते सप्ताह बिल बिना तरह तारीख नंबर संख्या
+कंपनी ब्रांड डिब्बा डिब्बे पत्ता पत्ते पैक पैकेट बोतल शीशी ट्यूब पिताजी माताजी दादी दादा नानी नाना चाचा चाची भैया बहन दोस्त पड़ोसी परिवार सरकारी विभाग मंत्रालय अधिसूचना जारी लागू अनुमति इजाजत छूट बनाना बनाने बनी बनती इस्तेमाल
+उपयोग प्रयोग खरीद खरीदी खरीदा खरीदना खरीदने बिकती बिकता बिकने दवाखाना केमिस्ट फार्मासिस्ट`.normalize('NFC').split(/\s+/));
+const CLASSES = new Set(['vaccine', 'vaccines', 'antibiotic', 'antibiotics', 'steroid', 'steroids', 'टीका', 'टीके']);
+const OTHER_UNITS = new Set(['million', 'billion', 'crore', 'crores', 'lakh', 'lakhs', 'lac', 'miu', 'meq', 'mmol', 'kg', 'cm', 'mm', 'cc', 'litre', 'liter', 'ltr', 'spores', 'cfu']);      // a number in front of these is no number of mg
 const RELEASE = new Set(['cr', 'er', 'pr', 'sr', 'xr']);
 const SLOW = new Set([...RELEASE, 'sustained', 'extended', 'modified', 'controlled', 'prolonged', 'immediate', 'release']);
 const EATEN = new Set([...RELEASE, 'tablet', 'tablets']);                  // words that some printed names end in ("fluconazole tablet"), and that also say what the product is
 const JOINS = new Set(['&', '+', ',', '/', ';', 'and', 'aur', 'plus', 'with', 'एवं', 'और', 'तथा']);
 const MARKS = new Set('+,;/&()[]:|=');
-const COUNTED = new Set(['capsules', 'day', 'days', 'din', 'goli', 'goliya', 'goliyan', 'mahine', 'month', 'months', 'old', 'saal', 'sal', 'strips', 'tablets', 'times', 'year', 'years', 'yr', 'yrs', 'गोलियां', 'गोली', 'दिन', 'महीने', 'वर्ष', 'साल']);
+const PIECES = new Set(['capsules', 'goli', 'goliya', 'goliyan', 'tablets', 'गोलियां', 'गोली']);
+const COUNTED = new Set([...PIECES, 'bottles', 'boxes', 'nos', 'packets', 'packs', 'pcs', 'pieces', 'sachets', 'strip', 'vials', 'day', 'days', 'din', 'mahine', 'month', 'months', 'old', 'saal', 'sal', 'strips', 'times', 'year', 'years', 'yr', 'yrs', 'दिन', 'महीने', 'वर्ष', 'साल']);
 const NUMBER = /^[<>]?\d{1,7}(?:\.\d{1,4})?$/;
 const BOUND = /\b(above|below)\s+(\d{1,7}(?:\.\d{1,4})?)\s*(?=%|mgs?\b|mcg\b|gm?\b|iu\b|(?:sp\s+)?units?\b)/gi;          // limits() in app/amounts.js writes every limit like this
+// What stands on a bill beside the product: the number of the batch, "Schedule H1", "45 M" for a man of 45.
+const BILL = new RegExp(`${B}(?:(?:batch|lot|bill|invoice|hsn|b)\\.?\\s?(?:no\\.?|number|code|#)|batch|lot|hsn)\\s*[:#.-]?\\s*(?=[a-z/-]*[0-9])[a-z0-9/-]+${E}|${B}sch(?:edule|\\.)?\\s+[a-z][0-9]?${E}|`
+  + '(?<![\\w./-])(?:[0-9]{1,3}\\s?/?\\s?[mf]|[mf]\\s?/\\s?[0-9]{1,3})(?![\\w/-])', 'gi');
+const SOME_AMOUNT = /\d\s*(?:mg|mcg|gm?|ml|iu|%)(?![a-z])/i, BARE = '([0-9]{1,7}(?:\\.[0-9]+)?)';
+const NOT_MG = '(?![0-9.,/-]|\\s*(?:mgs?|mcg|gm?|iu|%|sp|units?|strips?|packs?|box(?:es)?|bottles?|pcs|pieces|years?|months?|days?|rs|rupees)(?![a-z]))';
+const ABOVE = new RegExp(`(?:${B}(?:above|over|exceeding|(?:more|greater|higher)\\s+than)\\s+|>\\s*)${BARE}${NOT_MG}|(?<![\\w.,/-])${BARE}\\s+(?:(?:से|के|se|ke)\\s+)?(?:ज\\u093c?्यादा|अधिक|ऊपर|zya+da|jya+da|u+par|oopar|adhik)${E}`, 'gi');
+const BELOW = new RegExp(`(?:${B}(?:below|under|(?:less|lower)\\s+than)\\s+|<\\s*)${BARE}${NOT_MG}|(?<![\\w.,/-])${BARE}\\s+(?:(?:से|के|se|ke)\\s+)?(?:कम|नीचे|kam|ni+che|neeche)${E}`, 'gi');
 // Words in a question -> the word the orders use.
 const GLOSS = new Map(`लेबल=label चेतावनी=warning chetavani=warning विज्ञापन=advertisement vigyapan=advertisement आयात=import aayat=import ayat=import निर्यात=export niryat=export
 अस्पताल=hospital अस्पतालों=hospital aspatal=hospital समिति=committee बोर्ड=board शराब=alcohol sharab=alcohol टीका=vaccine टीके=vaccine tika=vaccine जोखिम=risk
@@ -139,12 +179,13 @@ const kept = new WeakMap();
 /** What we need to know about the names of a registry: worked out once. */
 function facts(registry) {
   if (!kept.has(registry)) {
-    const units = new Map(), printed = new Map(), known = new Set([...knownNames(registry)].filter(n => !GROUP_NAMES.has(n) && n !== 'alcohol'));       // for a group the orders are searched
-    for (const e of registry.entries) for (const { name, strength } of e.ingredients) {
+    const units = new Map(), printed = new Map(), twice = new Set(), known = new Set([...knownNames(registry)].filter(n => !GROUP_NAMES.has(n) && n !== 'alcohol'));       // for a group the orders are searched
+    for (const e of registry.entries) for (const [k, { name, strength }] of e.ingredients.entries()) {
+      if (e.ingredients.findIndex(i => i.name === name) < k) twice.add(name);      // one order prints it twice, as two salts
       if (!units.has(name)) { units.set(name, new Set()); printed.set(name, new Set()); }
       for (const s of [strength].flat()) if (s) { units.get(name).add(s.unit); if (s.unit === 'mg') printed.get(name).add(s.value); }
     }
-    kept.set(registry, { known, units, printed, sorted: [...known].sort(byText) });
+    kept.set(registry, { known, units, printed, twice, sorted: [...known].sort(byText) });
   }
   return kept.get(registry);
 }
@@ -152,11 +193,11 @@ function facts(registry) {
 /** Names written in Indian letters. One that sounds exactly like a name is taken; anything less is only offered. */
 function spoken(text, registry) {
   const offers = new Map();
-  if (/[\u0900-\u0D7F]/.test(text)) {
+  if ((text.match(/[\u0900-\u0D7F]+/g) ?? []).some(x => !STOP.has(x) && !ORDINARY.has(x))) {
     const groups = new Map();
     for (const hit of findNames(text, facts(registry).sorted, registry.aliases)) groups.set(hit.heard, [...groups.get(hit.heard) ?? [], hit]);
     for (const [heard, hits] of groups) {
-      if (!/[\u0900-\u0D7F]/.test(heard) || split(heard.toLowerCase()).every(x => STOP.has(x))) continue;
+      if (!/[\u0900-\u0D7F]/.test(heard) || split(heard.toLowerCase()).every(x => STOP.has(x) || ORDINARY.has(x))) continue;
       if (hits[0].score === 1) text = text.replaceAll(heard, () => ` ${hits[0].name} `);
       else offers.set(heard, hits.map(h => h.name).slice(0, 3));
     }
@@ -164,62 +205,73 @@ function spoken(text, registry) {
   return [text, offers];
 }
 
-/** What a line says about one product. `unknown` are words we have no meaning for; `joined` are those that belong to the product because
- *  they stand next to a plus sign, a comma or an amount. A number without a unit is read as mg, and only when the orders give the strength
- *  of that medicine in mg. Two amounts for one name ("100/200 mg", "100 mg or 200 mg") are both kept, so that the strength stays open. */
+/** What a line says about one product. `unknown` is every word we have no meaning for: strange() takes the ordinary ones out, and what is left is said back.
+ *  `joined` are those that stand next to a plus sign, a comma or an amount, so they belong to the product, and `pressed` those next to a plus sign.
+ *  A number without a unit is read as mg, and only when the orders give the strength of that medicine in mg. Two amounts for one name ("100/200 mg",
+ *  "100 mg or 200 mg") are both kept, and an amount that finds no name takes the others out: the strength stays open. */
 export function read(line, registry) {
-  const { known, units, printed } = facts(registry), { aliases } = registry, [ageless, age, ages] = readAge(withoutPack(line));
-  const [text, offers] = spoken(ageless, registry);
-  const tokens = split(limits(plainUnits(text.replace(/मि\.?\s?ग्रा\.?|m\.g\.?/gi, ' mg ').replace(/\bs\s*\(\s*\+\s*\)/gi, 's ')
-    .replace(/\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:\/|per)\s*(?!5\s*ml)(?:\d+(?:\.\d+)?\s*)?ml\b|(?:\/|\bper)\s*5\s*ml\b/gi, ' ')))      // a strength per ml cannot be compared
-    .replace(BOUND, (_, side, n) => ` ${side.toLowerCase() === 'above' ? '>' : '<'}${n} `)
-    .replace(/(?<!\d)\.|\.(?!\d)|[?!।"“”'*#{}\\_~^@$]|[<>](?!\d)/g, ' ').replace(/(\d)\s*%\s*(?:w\s*\/\s*([wv])|\(\s*w\s*\/\s*([wv])\s*\))(?![a-z])/gi, (_, d, x, y) => `${d} %w${(x ?? y).toLowerCase()} `)      // 2% w/w, 2% (w/w)
+  const { known, units, printed, twice } = facts(registry), { aliases } = registry, [ageless, age, ages] = readAge(withoutPack(line).replace(BILL, ' '));
+  const [text, offers] = spoken(plainUnits(ageless), registry);
+  let t = limits(text.replace(/\bs\s*\(\s*\+\s*\)/gi, 's ')
+    .replace(/\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:\/|per)\s*(?!5\s*ml)(?:\d+(?:\.\d+)?\s*)?ml\b|(?:\/|\bper)\s*5\s*ml\b/gi, ' '))      // a strength per ml cannot be compared
+    .replace(BOUND, (_, side, n) => ` ${side.toLowerCase() === 'above' ? '>' : '<'}${n} `);
+  const said = SOME_AMOUNT.test(t);                                       // "above 100", "100 se upar". It may be an age when it is small, or when the amount was said: then it stays open
+  for (const [rx, sign] of [[ABOVE, '>'], [BELOW, '<']]) t = t.replace(rx, (_, a, b) => !said && Number(a ?? b) >= 19 ? ` ${sign}${a ?? b} ` : ' ');
+  t = t.replace(/(?<!\d)\.|\.(?!\d)|(?<=[a-z0-9])'s(?![a-z])|[?!।"“”'*#{}\\_~^@$–—•·…]|[<>](?!\d)|(?<![\w\u0900-\u0D7F])-+|-+(?![\w\u0900-\u0D7F])/gi, ' ')
+    .replace(/(\d)\s*%\s*(?:w\s*\/\s*([wv])|\(\s*w\s*\/\s*([wv])\s*\))(?![a-z])/gi, (_, d, x, y) => `${d} %w${(x ?? y).toLowerCase()} `)      // 2% w/w, 2% (w/w)
     .replace(/([+,;/&()[\]:|=])/g, ' $1 ')
     .replace(/(\d)\s*(mg|mcg|gm|g|ml|iu|%)(?![a-z])/gi, '$1 $2 ')
     .replace(/(\d)\s*(sp\s+)?units?(?![a-z])/gi, (_, d, sp) => `${d} ${sp ? 'sp' : ''}units `).replace(/(?<=[a-z]{4})-?(?=\d)(?!\d-[a-z]{4})/gi, ' ')
-    .replace(/(?<![a-z\d-])([a-z]{2,3})-?(?=\d+(?:\.\d+)? (?:mg|mcg|gm|g|iu|%)(?![a-z]))/gi, '$1 '));      // CPM4mg, PCM325mg
-  const low = tokens.map(x => x.toLowerCase()), at = k => low[k] ?? '', isUnit = x => Object.hasOwn(UNITS, x), bareAmount = s => s.replace(/^[<>]+/, '');
+    .replace(/(?<![a-z\d-])([a-z]{2,3}|vit(?:amin)?\s+[ace])-?(?=\d+(?:\.\d+)? (?:mg|mcg|gm|g|iu|%)(?![a-z]))/gi, '$1 ');      // CPM4mg, PCM325mg, vitamin C500mg
+  const tokens = split(t), low = tokens.map(x => x.toLowerCase()), at = k => low[k] ?? '', isUnit = x => Object.hasOwn(UNITS, x), bareAmount = s => s.replace(/^[<>]+/, ''), isNumber = k => NUMBER.test(at(k));
   const names = [], rest = [], spare = [];
+  let unsaid = false, first = null;
   for (let i = 0; i < tokens.length;) {
     let hit = null;
     for (let n = Math.min(6, tokens.length - i); n > 0 && !hit; n--) {
       const part = low.slice(i, i + n);
       if (part.some(x => MARKS.has(x)) || (n === 1 && ((/^\d/.test(part[0]) && !/^\d-[a-z]{4}/.test(part[0])) || STOP.has(part[0])))) continue;
-      const phrase = part.join(' '), name = canonical(phrase, aliases);
-      if (known.has(name) && (phrase.length > 3 || (tokens[i] === tokens[i].toUpperCase() && tokens[i] !== low[i]))) hit = { n, name, phrase };
+      const phrase = part.join(' '), beside = JOINS.has(at(i - 1)) || JOINS.has(at(i + n));
+      let name = canonical(phrase, aliases);
+      if (n === 1 && beside && !known.has(name)) name = respelt(name, aliases, known);
+      // "nac" and "cpm" are names beside another one or an amount
+      if (known.has(name) && (phrase.length > 3 || (tokens[i] === tokens[i].toUpperCase() && tokens[i] !== low[i]) || beside || isNumber(i + n))) hit = { n, name, phrase };
     }
     if (!hit) {
-      if (NUMBER.test(tokens[i]) && Object.hasOwn(UNITS, low[i + 1] ?? '')) { spare.push(`${tokens[i]} ${UNITS[low[i + 1]]}`); i += 2; } else rest.push(i++);
+      if (isNumber(i) && isUnit(at(i + 1))) { spare.push(`${tokens[i]} ${UNITS[low[i + 1]]}`); i += 2; } else rest.push(i++);
       continue;
     }
-    const { name, phrase } = hit, last = phrase.split(' ').at(-1);
+    const { name, phrase } = hit, last = phrase.split(' ').at(-1), added = JOINS.has(at(i - 1));
+    first ??= i;
     i += hit.n;
-    while (SALTS.has(low[i])) i++;
+    while (SALTS.has(at(i)) || BEHIND.has(at(i))) i++;
     let k = i;
-    while (SLOW.has(at(k)) || SALTS.has(at(k)) || ['(', ')'].includes(at(k))) k++;      // "metformin (SR) 850 mg"
-    if (k > i && NUMBER.test(at(k)) && isUnit(at(k + 1))) { for (; i < k; i++) if (SLOW.has(low[i])) rest.push(i); }
+    while ([SLOW, SALTS, BEHIND].some(s => s.has(at(k))) || ['(', ')'].includes(at(k))) k++;      // "metformin (SR) 850 mg"
+    if (k > i && isNumber(k) && isUnit(at(k + 1))) { for (; i < k; i++) if (SLOW.has(low[i])) rest.push(i); }
     let j = i;
-    while (['(', ':', '='].includes(low[j])) j++;
+    while (['(', ':', '='].includes(at(j))) j++;
     const found = [];                                                     // [[amount, unit or null], ...]
-    while (NUMBER.test(at(j))) {
+    while (isNumber(j)) {
       const after = at(j + 1), unit = isUnit(after) ? UNITS[after] : null;
-      if (!unit && COUNTED.has(after) && !(Number(bareAmount(low[j])) >= 10 && ['tablets', 'goli', 'goliyan', 'goliya', 'गोली', 'गोलियां', 'capsules'].includes(after))) break;
+      if (OTHER_UNITS.has(after) || (!unit && COUNTED.has(after) && !(Number(bareAmount(low[j])) >= 10 && PIECES.has(after)))) break;
       found.push([low[j], unit]);
       i = j += unit ? 2 : 1;
       const again = (at(j) === '/' && !COUNTED.has(at(j + 2)))
         || (unit && [',', ';', '&', '+', 'and', 'or'].includes(at(j)) && isUnit(at(j + 2)) && (j + 3 >= low.length || MARKS.has(low[j + 3]) || STOP.has(low[j + 3])));
-      if (!again || !NUMBER.test(at(j + 1))) break;
+      if (!again || !isNumber(j + 1)) break;
       j++;
     }
+    unsaid ||= found.length > 0 && !found.some(([, u]) => u);
     const lastUnit = found.findLast(([, u]) => u)?.[1] ?? (units.get(name)?.has('mg') ? 'mg' : null);
     const strength = lastUnit && found.length ? found.map(([n, u]) => `${found.length > 1 ? bareAmount(n) : n} ${u ?? lastUnit}`).join('/') : null;
     const same = names.find(x => x.name === name);
-    if (!same) names.push({ name, typed: phrase, strength });
+    if (!same || (added && twice.has(name))) names.push({ name, typed: phrase, strength });      // "metoprolol tartrate + metoprolol succinate"
     else if (strength && strength !== same.strength) same.strength = [same.strength, strength].filter(Boolean).map(bareAmount).join('/');      // "nimesulide 100 mg or nimesulide 200 mg"
     if (EATEN.has(last)) rest.push(last);
   }
   const words = rest.map(x => typeof x === 'string' ? x : tokens[x]), bare = words.filter(x => NUMBER.test(x));
-  const packs = [...new Set(spare.filter(s => !s.endsWith(' ml')))];       // "60 ml" is the size of a bottle
+  const packs = [...new Set(spare)].filter(s => !s.endsWith(' ml') && !(s.endsWith(' g') && Number(bareAmount(s.slice(0, -2))) >= 5));       // "60 ml" and "15 g" are the size of a bottle and a tube
+  let placed = false;
   if (names.length === 1 && packs.length) {
     const all = [names[0].strength, ...packs].filter(Boolean);
     names[0].strength = [...new Set(all.map(s => all.length > 1 ? bareAmount(s) : s))].join('/');
@@ -228,31 +280,34 @@ export function read(line, registry) {
     let series = [];
     if (/\/[0-9]/.test(tail) && !names.slice(0, -1).some(x => x.strength)) series = tail.split(/\/(?=[0-9])/);      // "glimepiride + metformin 1 mg/500 mg"
     else if (!names.some(x => x.strength) && bare.length + spare.length === names.length && words.includes('/')) {      // "2/15/850 mg"
-      series = /\d[\d./\s]*/.exec(tokens.join(' '))[0].match(/\d+(?:\.\d+)?/g).map(v => `${v} mg`);
+      series = /\d[\d./\s]*/.exec(t)[0].match(/\d+(?:\.\d+)?/g).map(v => `${v} mg`);
     }
     // One amount for each name, in their order, unless all of them may be strengths of the last one.
-    if (series.length === names.length && (names.every((x, k) => has(x, series[k])) || !series.every(s => has(names.at(-1), s)))) {
-      names.forEach((x, k) => { x.strength = units.get(x.name)?.has(unitOf(series[k])) ? series[k] : null; });
-    }
+    placed = series.length === names.length && (names.every((x, k) => has(x, series[k])) || !series.every(s => has(names.at(-1), s)));
+    if (placed) names.forEach((x, k) => { x.strength = units.get(x.name)?.has(unitOf(series[k])) ? series[k] : null; });
   }
+  const loose = rest.filter(k => typeof k === 'number' && names.length && k > first && isNumber(k) && !COUNTED.has(at(k + 1))).map(k => Number(bareAmount(low[k])));
+  // An amount that belongs to nobody: none of the others is sure. "200 mg 10" is a count.
+  if (!placed && ((names.length > 1 && packs.length) || loose.some(n => n >= 19 || unsaid))) for (const x of names) x.strength = null;
   const q = parseQuery({ text: PLAIN.reduce((s, [rx, plain]) => s.replace(new RegExp(rx, 'gi'), plain), words.join(' ')), age, ages }, {});
-  const left = new Set(q.ingredients.flatMap(x => split(x.typed)).map(x => x.toLowerCase()));
+  const core = x => x.replace(/^[-.%]+|[-.%]+$/g, ''), left = new Set(q.ingredients.flatMap(x => split(x.typed)).map(x => core(x.toLowerCase())));
   let unknown = [];
-  const joined = [];
+  const joined = [], pressed = [];
   for (const k of rest) {
     const x = low[k];
-    if (typeof k === 'string' || [STOP, SALTS, MARKS].some(s => s.has(x)) || Object.hasOwn(UNITS, x) || unknown.includes(x) || !left.has(x)) continue;
-    const n = k + (NUMBER.test(at(k + 1)) ? 2 : 1), amount = n > k + 1 && isUnit(at(n));      // "oflox 200 + ..." and "oflox 200 mg + ..."
-    const beside = names.length > 0 && ((k > 1 && JOINS.has(low[k - 1])) || JOINS.has(at(amount ? n + 1 : n)));
-    if (!/\p{L}{2}/u.test(x) && !((beside && /^[a-z]\d{1,2}$/.test(x)) || ((beside || !names.length) && /[\u0900-\u097F]{2}/.test(x)))) continue;      // "b6" or "डोलो" beside a name is a name
+    if (typeof k === 'string' || unknown.includes(x) || !/\p{L}/u.test(x) || [STOP, BEHIND, SLOW, OTHER_UNITS].some(s => s.has(x)) || isUnit(x) || !left.has(core(x))) continue;
+    const n = k + (isNumber(k + 1) ? 2 : 1), amount = n > k + 1 && isUnit(at(n));      // "oflox 200 + ..." and "oflox 200 mg + ..."
+    const sides = names.length ? [k > 1 ? at(k - 1) : '', at(amount ? n + 1 : n)] : [];
+    if ((SALTS.has(x) && !sides.includes('+')) || ([...x].length === 1 && !names.length)) continue;      // "... + magnesium" is an ingredient, "(as sodium)" is not
     unknown.push(x);
-    if (beside || amount) joined.push(x);
+    if (amount || sides.some(s => JOINS.has(s))) joined.push(x);
+    if (sides.includes('+')) pressed.push(x);
   }
   for (const heard of offers.keys()) {                                    // what sounds nearly like a name counts as one word
     unknown = [...unknown.filter(x => !split(heard.toLowerCase()).includes(x)), heard];
     joined.push(heard);
   }
-  return { names, unknown, joined, offers, form: q.form, release: q.release, coat: q.coat, age: q.age, ages: q.ages, species: q.species, animal: q.animal, child: q.child };
+  return { names, unknown, joined, pressed, offers, form: q.form, release: q.release, coat: q.coat, age: q.age, ages: q.ages, species: q.species, animal: q.animal, child: q.child };
 }
 
 /** Up to three names we know that are close to this word. */
@@ -264,10 +319,15 @@ function near(word, registry) {
   return [...new Set(found.sort((a, b) => a[0] - b[0] || byText(a[1], b[1])).map(x => x[1]))].slice(0, 3);
 }
 
-/** Unknown words that are probably names: joined to the product, close to a name we know, or next to a name in a short line. */
-export function doubtful({ names, unknown, joined }, line, registry) {
-  const brief = names.length && split(line).length <= 5;
-  return unknown.filter(x => (!ORDINARY.has(x) || (joined.includes(x) && GROUP_NAMES.has(parseQuery(x, {}).ingredients[0]?.name))) && (brief || joined.includes(x) || near(x, registry).length));
+/** Words beside the medicine that we do not understand and that are on no list of ordinary words. They may be part of the product, so they are never dropped: they are said back. */
+export function strange({ unknown, joined, pressed }) {
+  const ofAClass = x => CLASSES.has(x) || GROUP_NAMES.has(parseQuery(x, {}).ingredients[0].name);
+  return unknown.filter(x => !ORDINARY.has(x) || pressed.includes(x) || (joined.includes(x) && ofAClass(x)));
+}
+/** Strange words that are probably names: joined to the product, close to a name we know, or next to a name in a short line. */
+function doubtful(product, line, registry) {
+  const brief = product.names.length && split(line).length <= 5;
+  return strange(product).filter(x => brief || product.joined.includes(x) || near(x, registry).length);
 }
 
 /** check() for what read() found. `extra` are the words that may be names we do not know. */
@@ -283,7 +343,7 @@ export function lookUp(product, extra, registry, on = null) {
 /** check() for the product in a question about a dose or side effects, when an order stops it. null: only the advice is given. */
 export function stoppedAnyway(text, registry, on = null) {
   const line = [ADVICE, BODY].reduce((s, rx) => s.replace(new RegExp(rx, 'gi'), ' '), text), found = read(line, registry);
-  if (!found.names.length || (found.names.length > 1 && !line.includes('+')) || doubtful(found, line, registry).length) return null;
+  if (!found.names.length || (found.names.length > 1 && !line.includes('+')) || strange(found).length) return null;
   const a = lookUp(found, [], registry, on);
   return a.result === 'MATCH' && ACTIVE.slice(0, 2).includes(a.status) ? a : null;
 }
@@ -372,7 +432,6 @@ const NO_YEAR = gi(`(?<![\\d./-])\\d{1,2}${ST}[\\s-]*(?:of\\s+)?${MON_SURE}|${B}
   + `${B}(?:in|since|after|before|until|till|during)\\s+${MON_ANY}(?!\\s*\\d)|${B}${MON_SURE}\\s+(?:में|से|तक|को|me|mein|se|tak|ko)${E}|`
   + `${B}(?:on|dated?|dt)${E}[\\s.:]*\\d{1,2}[./-]\\d{1,2}${AFTER_DAY}|(?<![\\d./-])\\d{1,2}[./-]\\d{1,2}(?=\\s*(?:ko|को)${E})`);
 const DAY_BEFORE = new RegExp(`${B}(?:on|dated?|dt|of|since|from|after|before|until|till|up ?to|by|between|as)${N}$`, 'i'), DAY_AFTER = new RegExp(`^${N}(?:को|से|तक|में|ko|se|tak|me|mein)${E}`, 'i');
-const SOME_AMOUNT = /\d\s*(?:mg|mcg|gm?|ml|iu|%)(?![a-z])/i;
 
 /** [the text with every day as 2024-06-15 and every month as "june 2024", the first day that cannot be read or null]. A day of the pack, after
  *  "exp" or "mfg", is taken out. A day that does not exist, or one without a year, is never dropped without a word: the answer would be for
@@ -746,6 +805,12 @@ const newest = rows => rows.sort((a, b) => byText(b.when ?? b.date, a.when ?? a.
 /** Entries whose chain holds this order. */
 const holding = (registry, no, date) => registry.entries.filter(e => (e.no === no && e.date === date) || e.chain.some(s => s.no === no && madeOn(s) === date));
 
+/** Is this passage from an order on exactly these ingredients, no more and no fewer? */
+function isAbout(registry, passages, n, names) {
+  const [no, date] = passages.orders[passages.passages[n].at[0][0]], same = new Set(names);
+  return holding(registry, no, date).some(e => new Set(e.ingredients.map(i => i.name)).size === same.size && e.ingredients.every(i => same.has(i.name)));
+}
+
 /* ---------- the answer ---------- */
 const REASON = /risk|therapeutic|justif|irrational|misuse|rational|harm|not to be used|safer alternative/i;
 
@@ -828,12 +893,12 @@ export function ask(question, registry, passages, on = null, lang = null) {
 
   const product = read(bare, registry), { unknown } = product;
   names = product.names.map(x => x.name);
-  const suspicious = doubtful(product, bare, registry);
+  const suspicious = doubtful(product, bare, registry), oddWords = strange(product);
   const banned = BANNED.test(text), lists = LISTS.test(text);
   if (BODY.test(text) && !(banned && (names.length || lists))) return advised();
 
   if (wantsWhy && (names.length || suspicious.length)) {
-    const a = lookUp(product, suspicious, registry, past ?? on), top = a.matches[0] ?? a.similar[0];
+    const a = lookUp(product, names.length ? oddWords : suspicious, registry, past ?? on), top = a.matches[0] ?? a.similar[0];
     if (!passages || !top) {
       on = past ?? on; then = past;
       return lookedUp(a);
@@ -867,20 +932,21 @@ export function ask(question, registry, passages, on = null, lang = null) {
   on = past ?? on; then = past;
   const topic = [...new Set(terms(unknown.join(' ') + (/warning|चेतावनी/i.test(text) ? ' warning' : '') + (species === 'animal' && unknown.length ? ' animal' : '')))];
   const known = passages ? topic.filter(x => indexOf(passages).where.has(x)) : [];
-  if (names.length && !suspicious.length) {
-    if (known.length && !banned && !product.names.every(x => x.strength)) {      // with every strength given it is a medicine to look up
-      const must = names.flatMap(x => terms(x).slice(0, 1)), found = find([...known, ...must], passages, must);
+  if (names.length) {
+    const a = lookUp(product, [], registry, on), stopped = a.result === 'MATCH' && ACTIVE.slice(0, 2).includes(a.status);      // a ban is said first, whatever else the line says
+    // with every strength given it is a medicine to look up
+    if (known.length && !stopped && !suspicious.length && terms(oddWords.join(' ')).every(x => known.includes(x)) && !banned && !product.names.every(x => x.strength)) {
+      const must = names.flatMap(x => terms(x).slice(0, 1)), found = find([...known, ...must], passages, must).filter(n => isAbout(registry, passages, n, names));
       if (found.length) return quoted(places(passages, found));
     }
-    return lookedUp(lookUp(product, [], registry, on));
+    return lookedUp(oddWords.length ? lookUp(product, oddWords, registry, on) : a);
   }
-  const pack = names.length || suspicious.length || banned || MAY.test(text) || split(bare).length <= 3;
+  const pack = suspicious.length || banned || MAY.test(text) || split(bare).length <= 3;
   if (passages && topic.length && (known.length === topic.length || !pack) && !suspicious.length) {
     const found = find(topic, passages);
     if (found.length) return quoted(places(passages, found));
   }
-  const extra = suspicious.length ? suspicious : unknown.filter(x => !ORDINARY.has(x));
-  if (extra.length && pack && extra.length <= 4) return lookedUp(lookUp(product, extra, registry, on));
+  if (oddWords.length && pack && (suspicious.length || oddWords.length <= 4)) return lookedUp(lookUp(product, oddWords, registry, on));
   return plain('nothing');
 }
 

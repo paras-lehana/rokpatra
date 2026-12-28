@@ -14,8 +14,8 @@ from itertools import chain, product
 
 from .drugs import unit_name
 from .lookup import GROUP_NAMES, _DOSE_PACK, _same_strength, check, made_on, parse_query
-from .search import (_N, _RX, _and, _fill, _w, ADVICE, SWALLOWED, BANNED, BODY, ORDINARY, ahead, asked_day, asked_number, cap, day, did, doubtful, drug, form_words, head, import_only, language, limit_words,
-                     look_up, not_started, order_days, order_then, period, read, stopped_anyway, tidy, written_days)
+from .search import (_N, _RX, _and, _fill, _w, ADVICE, SWALLOWED, BANNED, BODY, ahead, asked_day, asked_number, cap, day, did, drug, form_words, head, import_only, language, limit_words,
+                     look_up, not_started, order_days, order_then, period, read, stopped_anyway, strange, tidy, written_days)
 
 LONGEST = 480                               # letters in one incoming message: about three SMS
 PARTS = 2
@@ -181,10 +181,8 @@ def reply(text, registry, lang=None, on=None):
         return send("future", "BAD_DATE", tail=False, day=start[:4] if start[4:] == "-01-01" and when["to"] == start[:4] + "-12-31" else day(start, lang))
     if number:
         a = check(line, registry, on)
-    elif found["names"]:
-        a = look_up(found, doubtful(found, bare, registry), registry, on)
-    elif 0 < len(unknown := [w for w in found["unknown"] if w not in ORDINARY]) <= 4:
-        a = look_up(found, unknown, registry, on)
+    elif (odd_words := strange(found)) and len(odd_words) <= 4 or found["names"]:      # a word we do not know is said back, never dropped
+        a = look_up(found, odd_words, registry, on)
     else:
         return send("help", "HELP", tail=False)
     result, matches = a["result"], a["matches"]

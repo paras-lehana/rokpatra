@@ -1101,12 +1101,12 @@
    "question": "is vitamin + antacid banned",
    "expect": {
     "kind": "check",
-    "key": "person",
+    "key": "unread",
     "text_has": [
      "name of a group"
     ]
    },
-   "why": "A word for a group is no medicine name."
+   "why": "A word for a group is no medicine name. Two of them are named back, as on the check page."
   },
   {
    "id": "number-of-2016-on-its-day",
