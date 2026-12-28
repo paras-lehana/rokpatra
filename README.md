@@ -76,6 +76,10 @@ On 40 test documents with 320 fields, RokPatra accepted 209 fields, 3 of them wr
 All tables, by field and by kind of page: [`results/tables.md`](results/tables.md). Rules, pages and gold answers were frozen at 07:19 IST on 28 December 2026, before Patram read a test page. One line was changed at 09:29, when the answers were already saved: scoring had stopped on a day that Tesseract wrote as "L0". No answer of Patram is touched ([`data/hashes.json`](data/hashes.json), last lines). Threshold 0.7.
 <!-- results:end -->
 
+Every answer of the test, one mark each (`python scripts/draw_answers.py` draws it from the saved answers):
+
+![All 320 answers. Above, Patram alone: 60 wrong. Below, RokPatra: 209 accepted, 3 of them wrong, 111 for a person.](results/answers.svg)
+
 Run it yourself. It replays the saved model answers and needs no graphics card and no network. It stops if a page, a gold answer, a benchmark
 question, a prompt, the threshold or the code that decides has changed since the freeze, and it stops if an answer is missing:
 
