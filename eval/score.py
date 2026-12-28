@@ -230,7 +230,7 @@ def parsed(slot):
 
 
 def ours(slot, thresholds, off=(), pair=None, page_text=None):
-    """page_text is what ordinary OCR read on the same pages, a third witness for the number of the order. None when it did not run."""
+    """page_text is what ordinary OCR read on the same pages, a third look that can hold an answer back and never gives one. None when it did not run."""
     a, b = pair or parsed(slot)
     if "second_reading" in off:
         b, off = None, tuple(off) + ("hand_off", "hindi")
@@ -239,7 +239,7 @@ def ours(slot, thresholds, off=(), pair=None, page_text=None):
 
 
 def ocr_text(runs, ocr, doc_id, variant="clean"):
-    """What the OCR run of baseline B1 read on these pages, or None. Our system uses it for the notification number and nothing else."""
+    """What the OCR run of baseline B1 read on these pages, or None. Our system uses it to hold answers back, never to give one."""
     return ((runs.get(ocr) or {}).get((doc_id, variant), {}).get("OCR") or {}).get("raw_text") or None
 
 

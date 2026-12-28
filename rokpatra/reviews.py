@@ -117,7 +117,7 @@ def build_queue(base, saved, made_up=False):
             count[got["status"]] += 1
             if got["status"] == REVIEW:
                 a, b = mark(as_text(field, got["a"]), as_text(field, got["b"]), whole=field == "action")
-                items.append({"doc_id": doc_id, "field": field, "pages": pages, "reasons": got["reasons"], "readings": [r.lower() for r in sorted(slot)],
+                items.append({"doc_id": doc_id, "field": field, "pages": pages, "reasons": got["reasons"], "readings": [r.lower() for r in "AB" if r in slot],
                               "a": got["a"], "b": got["b"], "marked": {"a": a, "b": b}, "history": []})
     counts = {"documents": count["documents"], "accepted": count[ACCEPT], "review": count[REVIEW],
               "unanswered": count.total() - count["documents"] - count[ACCEPT] - count[REVIEW]}

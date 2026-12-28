@@ -181,7 +181,7 @@ def table_stress(rows, set_="stress"):
 
 
 ABLATIONS = (("second_reading", "without the second reading"), ("format", "without the format checks"), ("hand_off", "without the left-out-order check"),
-             ("hindi", "without the Hindi number and date"), ("ocr", "without ordinary OCR as a witness for the number"),
+             ("hindi", "without the Hindi number and date"), ("ocr", "without ordinary OCR as a third look at the page"),
              ("copied", "without holding answers against the copied words"), ("damage", "without the damage marks"),
              ("probability", "without token probability"), ("document", "without the rules for the whole document"))
 

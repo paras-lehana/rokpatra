@@ -1,4 +1,5 @@
 """readers.py with stand-ins for the two models: pictures, memory, cards and the sound file. No model, no network."""
+import importlib.util
 import io
 import sys
 import tempfile
@@ -78,6 +79,32 @@ def test_an_ordinary_picture_stays_as_it_is():
 def test_an_empty_page_is_not_believed_by_the_server():
     got = finished(reader(*ORDER), packed(Image.new("L", (1240, 1754), 250), format="PNG"))
     assert {d["status"] for d in got["fields"].values()} == {"abstain"} and all(d["reasons"][0].startswith("blank_page: ") for d in got["fields"].values())
+
+
+# ---------------------------------------------------------------- ordinary OCR beside the model
+def test_ordinary_ocr_looks_at_the_same_pages_and_can_hold_an_answer_back(monkeypatch):
+    page = packed(printed(), format="PNG")
+    plain = finished(reader(*ORDER), page)
+    monkeypatch.setattr(readers, "ordinary_ocr", lambda pages: {"raw_text": "The following draft of a notification is published. Objections and suggestions may be sent."})
+    held = finished(reader(*ORDER), page)
+    assert plain["fields"]["action"]["status"] == "accept" and held["fields"]["action"]["status"] == "review"
+    assert held["fields"]["action"]["reasons"][0].startswith("ocr_shows_more: ")
+
+
+def test_tesseract_is_asked_as_in_the_test_and_is_not_needed(monkeypatch):
+    page, asked = packed(printed(), format="PNG"), []
+
+    def run(command, input, **more):
+        asked.append((command, Image.open(io.BytesIO(input)).size))
+        return types.SimpleNamespace(returncode=0, stdout=b"S.O. 1101(E)")
+    monkeypatch.setattr(readers.shutil, "which", lambda name: None)
+    assert readers.ordinary_ocr([page]) is None
+    monkeypatch.setattr(readers.shutil, "which", lambda name: name)
+    monkeypatch.setattr(readers.subprocess, "run", run)
+    assert readers.ordinary_ocr([page, page]) == {"raw_text": "S.O. 1101(E)\fS.O. 1101(E)"}
+    spec = importlib.util.spec_from_file_location("run_baselines", ROOT / "kaggle" / "run_baselines.py"); baselines = importlib.util.module_from_spec(spec); spec.loader.exec_module(baselines)
+    size = Image.open(io.BytesIO(page)).size
+    assert asked == [(baselines.command(2), (size[0] * 2, size[1] * 2))] * 2
 
 
 # ---------------------------------------------------------------- memory and cards

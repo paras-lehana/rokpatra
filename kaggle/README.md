@@ -35,8 +35,8 @@ One step comes on top, because people hand in anything (`rokpatra/onepage.py`): 
 | the order uses the powers of another law | no answer about drugs; number and dates stay |
 | a ban, but the copied text names no law | everything about the drug is for a person |
 
-`read_page.py` has no ordinary OCR beside Patram, which our test has. So for an order in the middle of a gazette, where the Hindi on the page
-belongs to the next order, the number goes to a person here, while in the test it may be accepted.
+`read_page.py` also runs Tesseract on the pages when it is installed, as our test does; the notebook installs it. Without it that look is left out
+(`document.ocr` in the JSON is then false), and an order in the middle of a gazette, where the Hindi on the page belongs to the next order, has its number sent to a person.
 
 It never adds an answer. What it took back, and the status before, is in the JSON under `document.held`. The rest of the JSON has the shape of the
 server's `/api/read` answer.

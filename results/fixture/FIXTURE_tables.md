@@ -9,11 +9,11 @@ Made by `python evaluate.py --fixture` from saved model output. Data frozen 2026
 - Fields on one page are not independent, so the interval that resamples whole PDF files is the one to trust. It is still a little too narrow for so few files.
 - B0, B1 and B2 accept everything, so a blank counts as the answer "not stated". B3 counts every null or empty answer as Patram declining to answer. B0 cannot read pages without a text layer and abstains there. Two scanned orders exist elsewhere as a readable copy, and B0 gets that copy.
 - B2 is Patram's first reading accepted in full, after the same tidying our system uses.
-- Ours also uses the text of ordinary OCR (`fixture_text`, the run of B1) as a third witness, for the notification number and nothing else.
+- Ours also uses the text of ordinary OCR (`fixture_text`, the run of B1) as a third look at the page. It can hold an answer back: a number it does not show, an earlier order, a draft or a date line it does. It never gives an answer.
 - Gold answers: 18 documents by one AI reader, checked by a second; 14 documents by fixture.
 - Critical fields: notification_no, action, drugs, scope, acts_on.
-- Remark: ordinary OCR, the third witness for the notification number, has no text for 4 of 4 documents or pages of stress, so that check did not run there.
-- Remark: ordinary OCR, the third witness for the notification number, has no text for 18 of 18 documents or pages of dev, so that check did not run there.
+- Remark: ordinary OCR, the third look at the page, has no text for 4 of 4 documents or pages of stress, so its checks did not run there.
+- Remark: ordinary OCR, the third look at the page, has no text for 18 of 18 documents or pages of dev, so its checks did not run there.
 
 ## Test set 1: real scans
 
@@ -75,7 +75,7 @@ Ingredients, Ours: two readings + checks: 5 of 6 printed ingredients found, 5 of
 | without the format checks | 93.8 | 4.2 | 1 | 95.6 |
 | without the left-out-order check | 93.8 | 4.2 | 1 | 95.6 |
 | without the Hindi number and date | 95.8 | 6.2 | 1 | 93.5 |
-| without ordinary OCR as a witness for the number | 93.8 | 4.2 | 1 | 95.6 |
+| without ordinary OCR as a third look at the page | 93.8 | 4.2 | 1 | 95.6 |
 | without holding answers against the copied words | 93.8 | 4.2 | 1 | 95.6 |
 | without the damage marks | 93.8 | 4.2 | 1 | 95.6 |
 | without token probability | 95.8 | 6.2 | 2 | 93.5 |
@@ -149,7 +149,7 @@ Ingredients, Ours: two readings + checks: 12 of 12 printed ingredients found, 12
 | without the format checks | 89.1 | 0.0 | 0 | 100.0 |
 | without the left-out-order check | 89.1 | 0.0 | 0 | 100.0 |
 | without the Hindi number and date | 89.1 | 0.0 | 0 | 100.0 |
-| without ordinary OCR as a witness for the number | 89.1 | 0.0 | 0 | 100.0 |
+| without ordinary OCR as a third look at the page | 89.1 | 0.0 | 0 | 100.0 |
 | without holding answers against the copied words | 92.2 | 0.0 | 0 | 100.0 |
 | without the damage marks | 89.1 | 0.0 | 0 | 100.0 |
 | without token probability | 89.1 | 0.0 | 0 | 100.0 |
@@ -214,7 +214,7 @@ Ingredients, Ours: two readings + checks: 38 of 38 printed ingredients found, 38
 | without the format checks | 91.7 | 0.0 | 0 | 100.0 |
 | without the left-out-order check | 91.7 | 0.0 | 0 | 100.0 |
 | without the Hindi number and date | 91.7 | 0.0 | 0 | 100.0 |
-| without ordinary OCR as a witness for the number | 91.7 | 0.0 | 0 | 100.0 |
+| without ordinary OCR as a third look at the page | 91.7 | 0.0 | 0 | 100.0 |
 | without holding answers against the copied words | 93.8 | 0.0 | 0 | 100.0 |
 | without the damage marks | 91.7 | 0.0 | 0 | 100.0 |
 | without token probability | 92.4 | 0.7 | 1 | 99.2 |

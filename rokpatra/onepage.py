@@ -197,10 +197,10 @@ def read(document, reader):
         if "no_heading" in said:
             remarks.append(remark("no_heading"))
         whole = "accepted" if states == {ACCEPT} and not any(r["code"] in FOR_A_PERSON for r in remarks) else "ask a person"
-    return {"state": "done", "source": source, "run": run, "seconds": round(sum(x.get("seconds") or 0 for x in slot.values()), 2), "fields": fields,
+    return {"state": "done", "source": source, "run": run, "seconds": round(sum(slot[r].get("seconds") or 0 for r in "AB" if r in slot), 2), "fields": fields,
             "document": {"file": document["name"], "pages": [n for n, _ in document["pages"]], "pages_in_file": document["count"],
-                         "result": whole, "why": hold, "detail": detail, "held": held, "remarks": remarks},
-            "readings": {r: {"raw_text": slot[r]["raw_text"], "truncated": bool(slot[r].get("truncated")), "seconds": slot[r].get("seconds")} for r in sorted(slot)}}
+                         "result": whole, "why": hold, "detail": detail, "held": held, "remarks": remarks, "ocr": "OCR" in slot},
+            "readings": {r: {"raw_text": slot[r]["raw_text"], "truncated": bool(slot[r].get("truncated")), "seconds": slot[r].get("seconds")} for r in "AB" if r in slot}}
 
 
 # ---------------------------------------------------------------- loading the model
@@ -220,6 +220,8 @@ def install_packages():
     done = subprocess.run([sys.executable, "-m", "pip", "install", "-q", *load_runner().REQUIREMENTS])
     if done.returncode:
         raise CannotRead("The Python packages could not be installed. Is the internet switched on for this session?")
+    if ON_KAGGLE and not shutil.which("tesseract"):             # ordinary OCR, for one more look at the page; without it that look is left out
+        subprocess.run("apt-get update -qq && apt-get install -y -qq tesseract-ocr", shell=True, capture_output=True)
 
 
 def to_local_disk(folder, target, say=print):

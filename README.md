@@ -46,8 +46,8 @@ The eight fields are the notification number, order date, publication date, sect
 acts on. Two readings by one model can share a mistake, so the code also holds each answer against the words that reading B copied: a word that
 limits the order but is missing from the conditions, a strength that belongs to no ingredient, a gap in a numbered list, a weekday that does
 not fit the date. It looks at how sure the model was of each token of reading A, at the format of numbers and dates,
-and at the number and date on the Hindi half of the page. In the test it also has the text that ordinary OCR read on the same pages, and uses
-it for the notification number only. No model judges another model. The rules are in [`rokpatra/gate.py`](rokpatra/gate.py) and
+and at the number and date on the Hindi half of the page. Where Tesseract is installed, as in the test, ordinary OCR looks at the same pages too.
+It never gives an answer. It holds one back: a number that OCR does not show, or an earlier order, a draft or a date line that the readings left out. No model judges another model. The rules are in [`rokpatra/gate.py`](rokpatra/gate.py) and
 [`rokpatra/copied.py`](rokpatra/copied.py).
 
 ## Results

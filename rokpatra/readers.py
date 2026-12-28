@@ -12,7 +12,9 @@ import io
 import json
 import queue
 import secrets
+import os
 import shutil
+import subprocess
 import tempfile
 import threading
 import traceback
@@ -102,8 +104,11 @@ def for_the_model(data):
 
 
 # ---------------------------------------------------------------- saved answers
+OCR_RUN = "ocr_x2"      # the size that evaluate.py finds best on the development pages, and the one ordinary_ocr() uses
+
+
 class Saved(NamedTuple):
-    runs: dict          # {run: {(doc_id, variant): {"A": line, "B": line}}}
+    runs: dict          # {run: {(doc_id, variant): {"A": line, "B": line, "OCR": line of ordinary OCR on the same pages, where there is one}}}
     main: str | None    # the run that evaluate.py scores
     thresholds: dict
     remarks: list       # what was left out, in plain words
@@ -118,7 +123,7 @@ def _usable(line, made_up):
 
 
 def load_saved(base, made_up=False):
-    runs, remarks = {}, []
+    runs, remarks, seen = {}, [], {}
     for path in sorted((base / "cache").glob("*.jsonl")):
         with open(path, encoding="utf-8") as f:
             for n, text in enumerate(f, 1):
@@ -126,6 +131,8 @@ def load_saved(base, made_up=False):
                     continue
                 try:
                     line = json.loads(text)
+                    if str(line.get("reading")).lower() == "ocr" and (line.get("source") == FIXTURE_SOURCE if made_up else line["run"].startswith(OCR_RUN)):
+                        seen[line["doc_id"], line.get("variant") or "clean"] = line
                     if _usable(line, made_up):
                         if lacking := NEEDED - line.keys():
                             raise KeyError(*lacking)
@@ -133,6 +140,10 @@ def load_saved(base, made_up=False):
                         runs.setdefault(run_name(line["run"]), {}).setdefault(case, {})[line["reading"]] = line
                 except (ValueError, TypeError, AttributeError, KeyError):
                     remarks.append(f"Line {n} of cache/{path.name} is broken and was left out.")
+    for case, line in seen.items():                                             # the same third look as in the test
+        for cases in runs.values():
+            if case in cases:
+                cases[case]["OCR"] = line
     # As in evaluate.py, only documents of the docset count. Otherwise a long run of other pages would hide the real queue.
     docs = {d["doc_id"] for d in json.loads((base / "data" / "docset.json").read_text(encoding="utf-8"))}
     scored = {run: {case: slot for case, slot in cases.items() if case[0] in docs} for run, cases in runs.items()}
@@ -160,8 +171,26 @@ class SavedAnswers:
             return self._saved
 
 
+def ordinary_ocr(pages):
+    """What Tesseract reads on the same pages, set as in the test (kaggle/run_baselines.py). None where it is not installed: then its
+    checks are left out. It never gives an answer, it can only hold one back."""
+    if not shutil.which("tesseract"):
+        return None
+    command = ["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "3", "--dpi", "300"]
+    texts = []
+    for data in pages:
+        with Image.open(io.BytesIO(data)) as im:
+            twice = im.convert("L").resize((im.width * 2, im.height * 2), Image.Resampling.LANCZOS)
+            done = subprocess.run(command, input=png(twice), capture_output=True, timeout=120, env={**os.environ, "OMP_THREAD_LIMIT": "1"})
+        if done.returncode:
+            return None
+        texts.append(done.stdout.decode("utf-8", "replace"))
+    return {"raw_text": "\f".join(texts)}
+
+
 def judge(slot, thresholds, pictures=(), off=()):
-    """{field: {status, value, a, b, reasons, min_logprob}} for one document. slot = {"A": cache line, "B": cache line}.
+    """{field: {status, value, a, b, reasons, min_logprob}} for one document. slot = {"A": cache line, "B": cache line}, and "OCR" with
+    the text of ordinary OCR where there is one.
 
     pictures are the bytes of its pages. The review desk leaves them out: it shows the pages of the docset only, and a test
     sees to it that none of those is empty. off switches checks off, as in the ablation of evaluate.py."""
@@ -170,14 +199,14 @@ def judge(slot, thresholds, pictures=(), off=()):
     tokens = line.get("tokens")
     lowest = field_logprobs(line["raw_text"], tokens, a["_meta"]["spans"]) if tokens else {}
     whole = min(lp for _, lp in tokens) if tokens else None
-    decided = ours(slot, thresholds, off, pair=(a, b))
+    decided = ours(slot, thresholds, off, pair=(a, b), page_text=(slot.get("OCR") or {}).get("raw_text"))
     if pictures and "document" not in off and all(map(is_blank, pictures)):
         decided = hold_back(decided, "blank_page")
     return {f: {**decided[f], "a": a and a[f], "b": b and b[f], "min_logprob": lowest.get(f, whole)} for f in FIELDS}
 
 
 def _result(slot, thresholds, source, run, pictures):
-    return {"source": source, "run": run, "seconds": round(sum(line.get("seconds") or 0 for line in slot.values()), 2),
+    return {"source": source, "run": run, "seconds": round(sum(slot[r].get("seconds") or 0 for r in PROMPTS if r in slot), 2),
             "fields": judge(slot, thresholds, pictures)}
 
 
@@ -227,6 +256,8 @@ class PatramReader:
             slot[reading], parts = self._ask(pages, prompt)
             if parts:
                 smaller[reading] = parts
+        if seen := ordinary_ocr(pages):
+            slot["OCR"] = seen
         return slot, json.loads(self.thresholds_file.read_text(encoding="utf-8")), smaller
 
     def _ask(self, pages, prompt):

@@ -79,7 +79,7 @@ def evaluate(paths, run=None, partial=False):
         cases = {(r["doc_id"], r["variant"]) for r in of(rows, "OURS", set_)}
         without = [c for c in cases if score.ocr_text(runs, ocr, *c) is None]
         if without:
-            remarks.append(f"ordinary OCR, the third witness for the notification number, has no text for {len(without)} of {len(cases)} documents or pages of {set_}, so that check did not run there")
+            remarks.append(f"ordinary OCR, the third look at the page, has no text for {len(without)} of {len(cases)} documents or pages of {set_}, so its checks did not run there")
     orphans = {k for cases in runs.values() for k in cases if k[1] != "clean"} - set(stress)
     if orphans:
         remarks.append(f"{len(orphans)} damaged pages were read but are not in data/stress_manifest.json, so they are not scored")
@@ -99,8 +99,8 @@ def evaluate(paths, run=None, partial=False):
            "- Fields on one page are not independent, so the interval that resamples whole PDF files is the one to trust. It is still a little too narrow for so few files.",
            "- B0, B1 and B2 accept everything, so a blank counts as the answer \"not stated\". B3 counts every null or empty answer as Patram declining to answer. B0 cannot read pages without a text layer and abstains there. Two scanned orders exist elsewhere as a readable copy, and B0 gets that copy.",
            "- B2 is Patram's first reading accepted in full, after the same tidying our system uses.",
-           f"- Ours also uses the text of ordinary OCR (`{ocr}`, the run of B1) as a third witness, for the notification number and nothing else." if ocr else
-           "- Ordinary OCR has not run, so its text could not serve as a third witness for the notification number.",
+           f"- Ours also uses the text of ordinary OCR (`{ocr}`, the run of B1) as a third look at the page. It can hold an answer back: a number it does not show, an earlier order, a draft or a date line it does. It never gives an answer." if ocr else
+           "- Ordinary OCR has not run, so it could not serve as a third look at the page.",
            "- Gold answers: " + "; ".join(f"{n} documents by {who}" for who, n in Counter(g.get("labelled_by") or "unknown" for g in gold.values()).items()) + ".",
            "- Critical fields: " + ", ".join(f for f in FIELDS if f in score.CRITICAL) + "."]
     md += [f"- Remark: {r}." for r in remarks]
