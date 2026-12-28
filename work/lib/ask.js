@@ -37,7 +37,7 @@ export const ADVICE = w('(?<!fixed )(?<!fixed-)(?<!fix )(?<!the no )dos(?:e|es|i
   + 'what (?:should|can|do|could|must) (?:i|we|he|she|my \\w+) (?:take|give|use|eat|do)|what to (?:take|give|use|do)|'
   + 'which (?:medicine|tablet|drug|syrup|pill) (?:should|can|do) (?:i|we)|(?:good|useful|works?) for|cures?|'
   + 'best (?:medicine|tablet|drug|syrup|pill|treatment)|should (?:i|we|he|she|my \\w+) (?:stop|take|continue|keep|start|give|worry)|'
-  + '(?:stop|continue|keep|start) (?:taking|giving|using)|(?:took|swallowed|ate) (?:it|one|two|this|a|my)|(?:is|are) it ok|'
+  + '(?:stop|continue|keep|start) (?:taking|giving|using)|(?:took|swallowed|ate) (?:it|one|two|this|a|my)|(?:is|are) it ok(?! to (?:sell|stock|keep|buy))|'
   + '(?:have|has|had) (?:already )?taken|(?<!नियत )(?<!निश्चित )खुराक|डोज|ओवरडोज|कितनी (?:मात्रा|गोली|गोलियां|बार|दवा|लेनी|देनी|खानी|खाऊं|दूं)|'
   + 'कितना (?:लेना|देना|खाना|लूं|दूं)|कितने (?:बार|दिन)|साइड ?इफेक्ट[\\u0900-\\u097F]*|दुष्प्रभाव|दुष्परिणाम|नुकसान|(?:की|इसकी|उसकी) जगह|के बदले|बदले में|'
   + 'विकल्प|दूसरी दवा|क्या (?:लूं|लू|खाऊं|खाएं|दूं|दू|लेना चाहिए|देना चाहिए|खाना चाहिए)|कौन सी दवा (?:लूं|लें|दूं|दें|खाऊं|अच्छी)|(?:लेना|खाना|देना) बंद|'
@@ -46,11 +46,14 @@ export const ADVICE = w('(?<!fixed )(?<!fixed-)(?<!fix )(?<!the no )dos(?:e|es|i
   + 'kya (?:lu|loon|lun|khau|khaun|khaye|du|doon|dun|lena chahiye|dena chahiye|khana chahiye)|kaun ?si dawa\\w* (?:lu|loon|le|khau|achhi|achi)|'
   + '(?:lena|khana|dena) band|band kar (?:du|doon|dun|de)');
 export const SWALLOWED = w('(?<!be )swallowed(?! whole)|poison(?:ed|ing)?|(?:took|taken|ate|drank|given|gave)\\b.{0,60}\\bby mistake|galti se|गलती से|निगल[\\u0900-\\u097F]*');
+const FOR_USE = w('(?:for|against) (?:a |my |the |mild |bad |high )*(?:fever|cold|cough|pain|headache|diabetes|sugar|bp|blood pressure|infection|allergy|acidity|gas|diarrh?oea|vomiting|rash|flu|cancer|tb|asthma|malaria|covid|dengue)|'
+  + '(?:बुखार|खांसी|सर्दी|दर्द|सिरदर्द|शुगर|गैस|दस्त|उल्टी) के लिए|(?:bukhar|khansi|sardi|dard|sardard) ke liye');
 export const BODY = w('pregnan\\w+|breast ?feed\\w*|with (?:alcohol|milk|food)|alcohol with|drink\\w*|शराब (?:के साथ|पी)|(?:sharab|daru) (?:ke sath|pi)|'
   + 'interactions?|empty stomach|(?:before|after) food|'
   + '(?:medicine|tablet|syrup|pill|treatment|remedy|cure|good|treat) (?:for|against) (?:a |my |the |mild |bad |high )*(?:fever|cold|cough|pain|headache|diabetes|sugar|bp|blood pressure|infection|allergy|acidity|gas|diarrh?oea|vomiting|rash|flu|cancer|tb|asthma|malaria|covid|dengue)|'
   + 'गर्भवती|गर्भावस्था|(?:बुखार|खांसी|सर्दी|दर्द|सिरदर्द|शुगर|गैस|दस्त|उल्टी) (?:की|के लिए|में)|इलाज|ilaj|garbhvati|pregnant|'
   + '(?:bukhar|khansi|sardi|dard|sardard) (?:ki|ke liye|me|mein)');
+const PRINTS = w('warnings?|label\\w*|retail\\w*|imports?|exports?|penalt(?:y|ies)|punishment|advertis\\w+|चेतावनी|लेबल|आयात|निर्यात|सजा|जुर्माना|विज्ञापन');        // what an order may say about its medicine
 export const BANNED = w('ban(?:ned|s|ning)?|prohibit(?:ed|s|ions?)?|stopp?(?:ed|s)?|illegal|legal|barred|blocked|restrict(?:ed|ions?)|suspend(?:ed)?|रोक|'
   + 'रोकी|रोके|बैन|प्रतिबंध|प्रतिबंधित|बंद|band|bain|pratiban\\w+|rok|roki|roke');
 const NOT_OK = w("(?:not|isn't|aren't) (?:safe|allowed|permitted|ok)|unsafe");
@@ -66,6 +69,7 @@ const CHANGED = w('chang(?:e|es|ed)|happen(?:ed|s)?|haal|new|newest|latest|recen
 const LISTS = w('anything|kya|क्या|who|kis|kisne|किस|किसने|where|which|what|what\'s|whats|list|show|all|every|how many|names?|orders|notifications|medicines|'
   + 'drugs|combinations|kaun|kaun ?s[iae]|kons[iae]|kitn[ie]|sabhi|sab|suchi|dikhao|dikhaiye|batao|bataiye|aadesh|adesh|dawa|dawai|dawaiya+n?|dawao|कौन|'
   + 'कौनसी|कौनसे|कितनी|कितने|सभी|सब|सूची|दिखाओ|दिखाएं|दिखाइए|बताओ|बताएं|बताइए|आदेश|आदेशों|दवा|दवाएं|दवाइयां|दवाइयों|दवाओं');
+const ONE_MIX = new RegExp(`${B}(?:combination|mixture)${E}`, 'gi');      // "combination of A and B" is one product, "combinations of A" are many
 const LISTS_NAME = w('orders|notifications|list|all|every|combinations?|mixtures?|how many|when|which|history|kab|kab se|suchi|kaun ?s[iae]|kons[iae]|'
   + 'kitn[ie]|aadesh|adesh|कब|सूची|सभी|कौन|कितने|कितनी|आदेश|आदेशों|मेल');
 const MAY = w('can|may|could|sell|sold|buy|take|give|legal|allowed|sakt[aei]|bech\\w*|सकते|सकता|सकती|बेच|बेचना|बेचें|ले|दे|दें');
@@ -225,7 +229,7 @@ export function read(line, registry) {
     .replace(/(?<![a-z\d-])([a-z]{2,3}|vit(?:amin)?\s+[ace])-?(?=\d+(?:\.\d+)? (?:mg|mcg|gm|g|iu|%)(?![a-z]))/gi, '$1 ');      // CPM4mg, PCM325mg, vitamin C500mg
   const tokens = split(t), low = tokens.map(x => x.toLowerCase()), at = k => low[k] ?? '', isUnit = x => Object.hasOwn(UNITS, x), bareAmount = s => s.replace(/^[<>]+/, ''), isNumber = k => NUMBER.test(at(k));
   const names = [], rest = [], spare = [];
-  let unsaid = false, first = null;
+  let unsaid = false, first = null, end = 0;
   for (let i = 0; i < tokens.length;) {
     let hit = null;
     for (let n = Math.min(6, tokens.length - i); n > 0 && !hit; n--) {
@@ -267,6 +271,7 @@ export function read(line, registry) {
     const same = names.find(x => x.name === name);
     if (!same || (added && twice.has(name))) names.push({ name, typed: phrase, strength });      // "metoprolol tartrate + metoprolol succinate"
     else if (strength && strength !== same.strength) same.strength = [same.strength, strength].filter(Boolean).map(bareAmount).join('/');      // "nimesulide 100 mg or nimesulide 200 mg"
+    end = i;
     if (EATEN.has(last)) rest.push(last);
   }
   const words = rest.map(x => typeof x === 'string' ? x : tokens[x]), bare = words.filter(x => NUMBER.test(x));
@@ -291,6 +296,7 @@ export function read(line, registry) {
   if (!placed && ((names.length > 1 && packs.length) || loose.some(n => n >= 19 || unsaid))) for (const x of names) x.strength = null;
   const q = parseQuery({ text: PLAIN.reduce((s, [rx, plain]) => s.replace(new RegExp(rx, 'gi'), plain), words.join(' ')), age, ages }, {});
   const core = x => x.replace(/^[-.%]+|[-.%]+$/g, ''), left = new Set(q.ingredients.flatMap(x => split(x.typed)).map(x => core(x.toLowerCase())));
+  const spread = low[rest.find(k => names.length && typeof k === 'number' && k >= end && ['gel', 'soap'].includes(low[k]) && !JOINS.has(at(k + 1)))] ?? null;      // "vitamin E soap for back pain": not at the end, where check() takes it for the form
   let unknown = [];
   const joined = [], pressed = [];
   for (const k of rest) {
@@ -307,7 +313,7 @@ export function read(line, registry) {
     unknown = [...unknown.filter(x => !split(heard.toLowerCase()).includes(x)), heard];
     joined.push(heard);
   }
-  return { names, unknown, joined, pressed, offers, form: q.form, release: q.release, coat: q.coat, age: q.age, ages: q.ages, species: q.species, animal: q.animal, child: q.child };
+  return { names, unknown, joined, pressed, offers, form: q.form ?? spread, release: q.release, coat: q.coat, age: q.age, ages: q.ages, species: q.species, animal: q.animal, child: q.child };
 }
 
 /** Up to three names we know that are close to this word. */
@@ -340,12 +346,16 @@ export function lookUp(product, extra, registry, on = null) {
   return a;
 }
 
-/** check() for the product in a question about a dose or side effects, when an order stops it. null: only the advice is given. */
+/** Is it only said what the product is for? "Tablet for fever" beside a name is no question about a dose. */
+export const forUse = text => !ADVICE.test(withoutDosePack(text)) && !BODY.test(text.replace(new RegExp(FOR_USE, 'gi'), ' '));
+
+/** check() for the product in a question about a dose or side effects, when an order stops it. null: only the advice is given.
+ *  "Oxytetracycline syrup for cough" asks nothing about a dose: there an open question and a name we do not know are said too. */
 export function stoppedAnyway(text, registry, on = null) {
-  const line = [ADVICE, BODY].reduce((s, rx) => s.replace(new RegExp(rx, 'gi'), ' '), text), found = read(line, registry);
-  if (!found.names.length || (found.names.length > 1 && !line.includes('+')) || strange(found).length) return null;
-  const a = lookUp(found, [], registry, on);
-  return a.result === 'MATCH' && ACTIVE.slice(0, 2).includes(a.status) ? a : null;
+  const use = forUse(text), line = use ? text : [ADVICE, BODY].reduce((s, rx) => s.replace(new RegExp(rx, 'gi'), ' '), text), found = read(line, registry), odd = strange(found);
+  if (!found.names.length || (!use && ((found.names.length > 1 && !line.includes('+')) || odd.length))) return null;
+  const a = lookUp(found, odd, registry, on);
+  return (a.result === 'MATCH' && ACTIVE.slice(0, 2).includes(a.status)) || (use && a.result !== 'NOT_FOUND' && (a.ask.length || a.result !== 'CONDITIONAL')) ? a : null;
 }
 
 /* ---------- dates in a question ---------- */
@@ -368,6 +378,8 @@ const FROM_BEFORE = /(?:since|from|after|post|between)[^\w\u0900-\u097F]*(?:the\
 const FROM_AFTER = /^[^\w\u0900-\u097F]*(?:ke|के)?\s*(?:se|से|ba+d|बाद|onwards?|and later)(?![\w\u0900-\u097F])/i;
 const TO_BEFORE = /(?:before|until|till|up\s?to|by)[^\w\u0900-\u097F]*(?:the\s+)?$/i;
 const TO_AFTER = /^[^\w\u0900-\u097F]*(?:tak|तक|se\s+pe?hle|से\s+पहले)(?![\w\u0900-\u097F])/i;
+/** The word lists, for the test that compares them with those of rokpatra/search.py (tests/app/ways.test.mjs). */
+export const WORDS_OF = { STOP, ORDINARY, SALTS, PRINTED: BEHIND, OTHER_UNITS, CLASSES, SLOW, EATEN, JOINS, MARKS, PIECES, COUNTED, _MONTHS: MONTHS.keys() };
 const COUNT = new Map(Object.entries({ one: 1, two: 2, three: 3, six: 6, ek: 1, do: 2, teen: 3, 'एक': 1, 'दो': 2, 'तीन': 3, 'छह': 6, 'छः': 6,
   a: 1, an: 1, four: 4, five: 5, ten: 10, char: 4, chaar: 4, panch: 5, paanch: 5, 'चार': 4, 'पाँच': 5, 'पांच': 5, 'दस': 10 }));
 
@@ -848,17 +860,18 @@ export function ask(question, registry, passages, on = null, lang = null) {
     ({ kind, text: words, rows: rows.slice(0, LIMIT), quotes, covers_until, total, key, check: looked, on: then });
   const say = (key, values = {}) => fill(SAY[key], lang, { until, ...values });
   const plain = key => answer('none', key, say(key));
-  const advised = () => {                                                 // the advice, after the order when one stops this very product
-    const a = stoppedAnyway(text, registry, on);
+  const advised = line => {                                               // the advice, after the order when one stops this very product
+    const a = stoppedAnyway(line, registry, on);
     if (!a) return plain('advice');
     const byId = new Map(registry.entries.map(e => [e.id, e])), [key, words] = sayCheck(a, registry, lang, on);
-    return answer('check', key, `${words} ${say('advice')}`, { rows: a.matches.filter(m => m.applies !== 'no').map(m => rowOf(byId.get(m.id), on)), looked: a });
+    const lead = then && key !== 'unread' ? SAY.on_day[lang === 'hi' ? 1 : 0].replace('{day}', day(then, lang)) : '';
+    return answer('check', key, `${lead}${words} ${say('advice')}`, { rows: a.matches.filter(m => m.applies !== 'no').map(m => rowOf(byId.get(m.id), on)), looked: a });
   };
 
   if (!/[\p{L}\p{N}]/u.test(text)) return plain('empty');
   if ([...text].length > LONGEST) return plain('long');
   if (SWALLOWED.test(text)) return answer('none', 'advice', say('urgent'));
-  if (ADVICE.test(withoutDosePack(text))) return advised();                     // "multi dose vial" is no question about a dose
+  if (ADVICE.test(withoutDosePack(text))) return advised(text);                     // "multi dose vial" is no question about a dose
   if (PRICE.test(withoutPack(text))) return plain('nothing');                           // "MRP Rs. 45" on the pack is no question about a price
 
   const quoted = (found, key = 'quote') => {                              // an answer made of passages: [[passage number, place]]
@@ -922,7 +935,10 @@ export function ask(question, registry, passages, on = null, lang = null) {
   names = product.names.map(x => x.name);
   const suspicious = doubtful(product, bare, registry), oddWords = strange(product);
   const banned = BANNED.test(text), lists = LISTS.test(text);
-  if (BODY.test(text) && !(banned && (names.length || lists))) return advised();
+  if (BODY.test(text) && !(banned && (names.length || lists))) {
+    on = past ?? on; then = past;
+    return advised(bare);
+  }
 
   if (wantsWhy && (names.length || suspicious.length)) {
     const a = lookUp(product, names.length ? oddWords : suspicious, registry, past ?? on), top = a.matches[0] ?? a.similar[0];
@@ -942,7 +958,7 @@ export function ask(question, registry, passages, on = null, lang = null) {
   const child = product.child || (product.age !== null && high < 18) || (product.ages && high !== null && high <= 18) ? 'named' : /age limit|उम्र|umar|umr/i.test(text) ? 'limit' : null;
   const [court, stayed, upheld, lifted, suspended, restricted, changed] = [COURT, STAYED, UPHELD, LIFTED, SUSPENDED, RESTRICTED, CHANGED].map(rx => rx.test(text));
   const state = court || stayed || upheld || lifted || suspended || restricted, exact = product.names.some(x => x.strength) || product.form;
-  const wants = names.length ? (LISTS_NAME.test(text) && !exact) || court || lifted || (when && !(exact && past)) : changed || when || (lists && (species || child || state || banned || ORDERS.test(text)));
+  const wants = names.length ? (LISTS_NAME.test(names.length > 1 ? text.replace(ONE_MIX, ' ') : text) && !exact) || court || lifted || (when && !(exact && past)) : changed || when || (lists && (species || child || state || banned || ORDERS.test(text)));
   const kids = child === 'named' && !names.length && (banned || NOT_OK.test(text)) && unknown.every(x => ORDINARY.has(x));      // "which cold medicine is banned for children"
   if ((wants || kids) && !suspicious.length && (names.length || kids || !unknown.length)) {
     const fits = { names, species, age: low || null, child, changed, lang, text, court, stayed, upheld, lifted, suspended, restricted };
@@ -962,7 +978,7 @@ export function ask(question, registry, passages, on = null, lang = null) {
   if (names.length) {
     const a = lookUp(product, [], registry, on), stopped = a.result === 'MATCH' && ACTIVE.slice(0, 2).includes(a.status);      // a ban is said first, whatever else the line says
     // with every strength given it is a medicine to look up
-    if (known.length && !stopped && !suspicious.length && terms(oddWords.join(' ')).every(x => known.includes(x)) && !banned && !product.names.every(x => x.strength)) {
+    if (known.length && (oddWords.length || PRINTS.test(text)) && !stopped && !suspicious.length && terms(oddWords.join(' ')).every(x => known.includes(x)) && !banned && !product.names.every(x => x.strength)) {
       const must = names.flatMap(x => terms(x).slice(0, 1)), found = find([...known, ...must], passages, must).filter(n => isAbout(registry, passages, n, names));
       if (found.length) return quoted(places(passages, found));
     }

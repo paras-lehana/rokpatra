@@ -14,7 +14,7 @@ from itertools import chain, product
 
 from .drugs import unit_name
 from .lookup import GROUP_NAMES, _DOSE_PACK, _same_strength, check, made_on, parse_query
-from .search import (_N, _RX, _and, _fill, _w, ADVICE, SWALLOWED, BANNED, BODY, ahead, asked_day, asked_number, cap, day, did, drug, form_words, head, import_only, language, limit_words,
+from .search import (_N, _RX, _and, _fill, _w, ADVICE, SWALLOWED, BANNED, BODY, ahead, asked_day, asked_number, cap, day, did, drug, for_use, form_words, head, import_only, language, limit_words,
                      look_up, not_started, order_days, order_then, period, read, stopped_anyway, strange, tidy, written_days)
 
 LONGEST = 480                               # letters in one incoming message: about three SMS
@@ -175,10 +175,10 @@ def reply(text, registry, lang=None, on=None):
     if SWALLOWED.search(line):
         return send("urgent", "ADVICE", tail=False)
     if ADVICE.search(_DOSE_PACK.sub(" ", line)) or BODY.search(line) and not (BANNED.search(line) and found["names"]):
-        if number or not stopped_anyway(line, registry, on):
+        if number or not stopped_anyway(bare, registry, on):
             return send("advice", "ADVICE", tail=False)
-        bare = BODY.sub(" ", ADVICE.sub(" ", bare))                             # an order stops this very product: that comes first
-        found = read(bare, registry)
+        if not for_use(bare):                                                   # an order stops this very product: that comes first
+            found = read(BODY.sub(" ", ADVICE.sub(" ", bare)), registry)
     if odd:                                                                     # never dropped without a word: the answer would be for today
         return send("odd_day", "BAD_DATE", tail=False, day=odd)
     if start := ahead(when, registry):

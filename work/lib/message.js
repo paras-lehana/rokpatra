@@ -2,7 +2,7 @@
 // Mirrors rokpatra/messages.py, where the result is described; both must pass data/message_cases.json. No phone number is connected.
 import { GROUP_NAMES, check, madeOn, orderThen, parseQuery, sameStrength, unitName, withoutDosePack } from '../../app/engine.js';
 import { standing } from '../orders/logic.js';
-import { ADVICE, SWALLOWED, ahead, and, askedDay, askedNumber, BANNED, BODY, cap, day, did, drug, fill, formWords, head, importOnly, language, limitWords, lookUp, notStarted, orderDays, period, read, stoppedAnyway, strange, tidy, writtenDays } from './ask.js';
+import { ADVICE, SWALLOWED, ahead, and, askedDay, askedNumber, BANNED, BODY, cap, day, did, drug, fill, formWords, forUse, head, importOnly, language, limitWords, lookUp, notStarted, orderDays, period, read, stoppedAnyway, strange, tidy, writtenDays } from './ask.js';
 
 const LONGEST = 480, PARTS = 2;
 // The plain phone alphabet (GSM 03.38). A letter of the second set takes two places.
@@ -167,8 +167,8 @@ export function reply(text, registry, lang = null, on = null) {
   let found = read(bare, registry);
   if (SWALLOWED.test(line)) return send('urgent', 'ADVICE', { tail: false });
   if (ADVICE.test(withoutDosePack(line)) || (BODY.test(line) && !(BANNED.test(line) && found.names.length))) {
-    if (number || !stoppedAnyway(line, registry, on)) return send('advice', 'ADVICE', { tail: false });
-    found = read([ADVICE, BODY].reduce((s, rx) => s.replace(new RegExp(rx, 'gi'), ' '), bare), registry);      // an order stops this very product: that comes first
+    if (number || !stoppedAnyway(bare, registry, on)) return send('advice', 'ADVICE', { tail: false });
+    if (!forUse(bare)) found = read([ADVICE, BODY].reduce((s, rx) => s.replace(new RegExp(rx, 'gi'), ' '), bare), registry);      // an order stops this very product: that comes first
   }
   if (odd) return send('odd_day', 'BAD_DATE', { tail: false, day: odd });      // never dropped without a word: the answer would be for today
   const start = ahead(when, registry);

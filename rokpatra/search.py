@@ -55,7 +55,7 @@ ADVICE = _w(
     r"what (?:should|can|do|could|must) (?:i|we|he|she|my \w+) (?:take|give|use|eat|do)|what to (?:take|give|use|do)|"
     r"which (?:medicine|tablet|drug|syrup|pill) (?:should|can|do) (?:i|we)|(?:good|useful|works?) for|cures?|best (?:medicine|tablet|drug|syrup|pill|treatment)|"
     r"should (?:i|we|he|she|my \w+) (?:stop|take|continue|keep|start|give|worry)|(?:stop|continue|keep|start) (?:taking|giving|using)|"
-    r"(?:took|swallowed|ate) (?:it|one|two|this|a|my)|(?:is|are) it ok|(?:have|has|had) (?:already )?taken|"
+    r"(?:took|swallowed|ate) (?:it|one|two|this|a|my)|(?:is|are) it ok(?! to (?:sell|stock|keep|buy))|(?:have|has|had) (?:already )?taken|"
     r"(?<!नियत )(?<!निश्चित )खुराक|डोज|ओवरडोज|कितनी (?:मात्रा|गोली|गोलियां|बार|दवा|लेनी|देनी|खानी|खाऊं|दूं)|कितना (?:लेना|देना|खाना|लूं|दूं)|कितने (?:बार|दिन)|साइड ?इफेक्ट[\u0900-\u097F]*|"
     r"दुष्प्रभाव|दुष्परिणाम|नुकसान|(?:की|इसकी|उसकी) जगह|के बदले|बदले में|विकल्प|दूसरी दवा|क्या (?:लूं|लू|खाऊं|खाएं|दूं|दू|लेना चाहिए|देना चाहिए|खाना चाहिए)|"
     r"कौन सी दवा (?:लूं|लें|दूं|दें|खाऊं|अच्छी)|(?:लेना|खाना|देना) बंद|बंद कर (?:दूं|दें|दू)|"
@@ -63,9 +63,12 @@ ADVICE = _w(
     r"ki jagah|ke badle|badle me(?:in)?|dusri dawa\w*|doosri dawa\w*|kya (?:lu|loon|lun|khau|khaun|khaye|du|doon|dun|lena chahiye|dena chahiye|khana chahiye)|"
     r"kaun ?si dawa\w* (?:lu|loon|le|khau|achhi|achi)|(?:lena|khana|dena) band|band kar (?:du|doon|dun|de)")
 SWALLOWED = _w(r"(?<!be )swallowed(?! whole)|poison(?:ed|ing)?|(?:took|taken|ate|drank|given|gave)\b.{0,60}\bby mistake|galti se|गलती से|निगल[\u0900-\u097F]*")
+FOR_USE = _w(r"(?:for|against) (?:a |my |the |mild |bad |high )*(?:fever|cold|cough|pain|headache|diabetes|sugar|bp|blood pressure|infection|allergy|acidity|gas|diarrh?oea|vomiting|rash|flu|cancer|tb|asthma|malaria|covid|dengue)|"
+             r"(?:बुखार|खांसी|सर्दी|दर्द|सिरदर्द|शुगर|गैस|दस्त|उल्टी) के लिए|(?:bukhar|khansi|sardi|dard|sardard) ke liye")
 BODY = _w(r"pregnan\w+|breast ?feed\w*|with (?:alcohol|milk|food)|alcohol with|drink\w*|शराब (?:के साथ|पी)|(?:sharab|daru) (?:ke sath|pi)|interactions?|empty stomach|(?:before|after) food|(?:medicine|tablet|syrup|pill|treatment|remedy|cure|good|treat) (?:for|against) "
           r"(?:a |my |the |mild |bad |high )*(?:fever|cold|cough|pain|headache|diabetes|sugar|bp|blood pressure|infection|allergy|acidity|gas|diarrh?oea|vomiting|rash|flu|cancer|tb|asthma|malaria|covid|dengue)|"
           r"गर्भवती|गर्भावस्था|(?:बुखार|खांसी|सर्दी|दर्द|सिरदर्द|शुगर|गैस|दस्त|उल्टी) (?:की|के लिए|में)|इलाज|ilaj|garbhvati|pregnant|(?:bukhar|khansi|sardi|dard|sardard) (?:ki|ke liye|me|mein)")
+PRINTS = _w(r"warnings?|label\w*|retail\w*|imports?|exports?|penalt(?:y|ies)|punishment|advertis\w+|चेतावनी|लेबल|आयात|निर्यात|सजा|जुर्माना|विज्ञापन")        # what an order may say about its medicine
 BANNED = _w(r"ban(?:ned|s|ning)?|prohibit(?:ed|s|ions?)?|stopp?(?:ed|s)?|illegal|legal|barred|blocked|restrict(?:ed|ions?)|suspend(?:ed)?|रोक|रोकी|रोके|बैन|प्रतिबंध|प्रतिबंधित|बंद|"
             r"band|bain|pratiban\w+|rok|roki|roke")
 NOT_OK = _w(r"(?:not|isn't|aren't) (?:safe|allowed|permitted|ok)|unsafe")
@@ -80,6 +83,7 @@ CHANGED = _w(r"chang(?:e|es|ed)|happen(?:ed|s)?|haal|new|newest|latest|recent(?:
 LISTS = _w(r"anything|kya|क्या|who|kis|kisne|किस|किसने|where|which|what|what's|whats|list|show|all|every|how many|names?|orders|notifications|medicines|drugs|combinations|kaun|kaun ?s[iae]|kons[iae]|kitn[ie]|sabhi|sab|suchi|"
            r"dikhao|dikhaiye|batao|bataiye|aadesh|adesh|dawa|dawai|dawaiya+n?|dawao|कौन|कौनसी|कौनसे|कितनी|कितने|सभी|सब|सूची|दिखाओ|दिखाएं|दिखाइए|बताओ|बताएं|बताइए|आदेश|आदेशों|दवा|दवाएं|दवाइयां|दवाइयों|दवाओं")
 LISTS_NAME = _w(r"orders|notifications|list|all|every|combinations?|mixtures?|how many|when|which|history|kab|kab se|suchi|kaun ?s[iae]|kons[iae]|kitn[ie]|aadesh|adesh|कब|सूची|सभी|कौन|कितने|कितनी|आदेश|आदेशों|मेल")
+ONE_MIX = _w("combination|mixture")                                        # "combination of A and B" is one product, "combinations of A" are many
 MAY = _w(r"can|may|could|sell|sold|buy|take|give|legal|allowed|sakt[aei]|bech\w*|सकते|सकता|सकती|बेच|बेचना|बेचें|ले|दे|दें")
 SAYS = _w(r"says?|said|text|read|quote|words?|written|printed|content|kya likha|likha|क्या लिखा|लिखा|शब्द|पाठ")
 COURT = _w(r"courts?|high court|supreme court|judges?|judge?ments?|quash(?:ed)?|set(?:ting)? aside|struck down|stay(?:ed)?|ada+lat\w*|kort|nyayalay|अदालत|अदालतों|कोर्ट|कोर्टों|न्यायालय|हाईकोर्ट")
@@ -158,7 +162,7 @@ MARKS = set("+,;/&()[]:|=")
 _NUMBER = re.compile(r"[<>]?\d{1,7}(?:\.\d{1,4})?", re.A)
 _BOUND = re.compile(r"\b(above|below)\s+(\d{1,7}(?:\.\d{1,4})?)\s*(?=%|mgs?\b|mcg\b|gm?\b|iu\b|(?:sp\s+)?units?\b)", _RX)          # limits() in lookup.py writes every limit like this
 PIECES = {"tablets", "goli", "goliyan", "goliya", "गोली", "गोलियां", "capsules"}
-COUNTED = PIECES | {"times", "strips", "strip", "pcs", "pieces", "nos", "units", "packs", "packets", "boxes", "bottles", "vials", "sachets", "years", "year", "yrs", "yr", "months", "month", "days", "day", "old",
+COUNTED = PIECES | {"times", "strips", "strip", "pcs", "pieces", "nos", "packs", "packets", "boxes", "bottles", "vials", "sachets", "years", "year", "yrs", "yr", "months", "month", "days", "day", "old",
            "saal", "sal", "mahine", "din", "साल", "वर्ष", "महीने", "दिन"}
 _SOME_AMOUNT = re.compile(r"\d\s*(?:mg|mcg|gm?|ml|iu|%)(?![a-z])", _RX)
 _BARE = r"([0-9]{1,7}(?:\.[0-9]+)?)"
@@ -254,7 +258,7 @@ def read(text, registry):
     t = re.sub(r"(?<![a-z\d-])([a-z]{2,3}|vit(?:amin)?\s+[ace])-?(?=\d+(?:\.\d+)? (?:mg|mcg|gm|g|iu|%)(?![a-z]))", r"\1 ", t, flags=_RX)      # CPM4mg, PCM325mg, vitamin C500mg
     tokens = t.split()
     low = [w.lower() for w in tokens]
-    names, rest, spare, unsaid, first, i = [], [], [], False, None, 0
+    names, rest, spare, unsaid, first, end, i = [], [], [], False, None, 0, 0
     at = lambda k: low[k] if 0 <= k < len(low) else ""
     is_number = lambda k: bool(_NUMBER.fullmatch(at(k)))
     while i < len(tokens):
@@ -312,6 +316,7 @@ def read(text, registry):
             names.append({"name": name, "typed": phrase, "strength": strength})
         elif strength and strength != same["strength"]:                                 # "nimesulide 100 mg or nimesulide 200 mg"
             same["strength"] = "/".join(s.strip("<>") for s in (same["strength"], strength) if s)
+        end = i
         if release:
             rest.append(release)
     words = [w if isinstance(w, str) else tokens[w] for w in rest]
@@ -341,6 +346,7 @@ def read(text, registry):
     for rx, plain in PLAIN:
         line = rx.sub(plain, line)
     q = parse_query({"text": line, "age": age, "ages": ages}, {})
+    spread = next((low[k] for k in rest if names and isinstance(k, int) and k >= end and low[k] in ("gel", "soap") and at(k + 1) not in JOINS), None)      # "vitamin E soap for back pain": not at the end, where check() takes it for the form
     left = {w.lower().strip("-.%") for x in q["ingredients"] for w in x["typed"].split()}
     unknown, joined, pressed = [], [], []
     for k in rest:
@@ -360,7 +366,7 @@ def read(text, registry):
     for heard in offers:                                                                 # what sounds nearly like a name counts as one word
         unknown = [w for w in unknown if w not in heard.lower().split()] + [heard]
         joined.append(heard)
-    return {"names": names, "unknown": unknown, "joined": joined, "pressed": pressed, "offers": offers, "form": q["form"], "release": q["release"], "coat": q["coat"], "age": q["age"], "ages": q["ages"],
+    return {"names": names, "unknown": unknown, "joined": joined, "pressed": pressed, "offers": offers, "form": q["form"] or spread, "release": q["release"], "coat": q["coat"], "age": q["age"], "ages": q["ages"],
             "species": q["species"], "animal": q["animal"], "child": q["child"]}
 
 
@@ -400,13 +406,21 @@ def look_up(product, extra, registry, on=None):
 
 
 def stopped_anyway(text, registry, on=None):
-    """check() for the product in a question about a dose or side effects, when an order stops it. None: only the advice is given."""
-    line = BODY.sub(" ", ADVICE.sub(" ", text))
+    """check() for the product in a question about a dose or side effects, when an order stops it. None: only the advice is given.
+    "Oxytetracycline syrup for cough" asks nothing about a dose: there an open question and a name we do not know are said too."""
+    use = for_use(text)
+    line = text if use else BODY.sub(" ", ADVICE.sub(" ", text))
     found = read(line, registry)
-    if not found["names"] or len(found["names"]) > 1 and "+" not in line or strange(found):
+    odd = strange(found)
+    if not found["names"] or not use and (len(found["names"]) > 1 and "+" not in line or odd):
         return None
-    a = look_up(found, [], registry, on)
-    return a if a["result"] == "MATCH" and a["status"] in ACTIVE[:2] else None
+    a = look_up(found, odd, registry, on)
+    return a if a["result"] == "MATCH" and a["status"] in ACTIVE[:2] or use and a["result"] != "NOT_FOUND" and (a["ask"] or a["result"] != "CONDITIONAL") else None
+
+
+def for_use(text):
+    """Is it only said what the product is for? "Tablet for fever" beside a name is no question about a dose."""
+    return not ADVICE.search(_DOSE_PACK.sub(" ", text)) and not BODY.search(FOR_USE.sub(" ", text))
 
 
 # ---- dates in a question ----------------------------------------------------------------------------------------------------------
@@ -995,12 +1009,14 @@ def ask(question, registry, passages, on=None, lang=None):
     say = lambda key, **v: _fill(SAY[key], lang, until=until, **v)
     plain = lambda key: answer("none", key, say(key))
 
-    def advised():                                                          # the advice, after the order when one stops this very product
-        a = stopped_anyway(text, registry, on)
+    def advised(line):                                                      # the advice, after the order when one stops this very product
+        a = stopped_anyway(line, registry, on)
         if not a:
             return plain("advice")
         by_id = {e["id"]: e for e in registry["entries"]}
         key, words = say_check(a, registry, lang, on)
+        if then and key != "unread":
+            words = SAY["on_day"][lang == "hi"].replace("{day}", day(then, lang)) + words
         return answer("check", key, words + " " + say("advice"), [_row(by_id[m["id"]], on) for m in a["matches"] if m["applies"] != "no"], looked=a)
 
     if not re.search(r"[^\W_]", text):
@@ -1010,7 +1026,7 @@ def ask(question, registry, passages, on=None, lang=None):
     if SWALLOWED.search(text):
         return answer("none", "advice", say("urgent"))
     if ADVICE.search(_DOSE_PACK.sub(" ", text)):                            # "multi dose vial" is no question about a dose
-        return advised()
+        return advised(text)
     if PRICE.search(_PACK.sub(" ", text)):                                  # "MRP Rs. 45" on the pack is no question about a price
         return plain("nothing")
 
@@ -1082,7 +1098,8 @@ def ask(question, registry, passages, on=None, lang=None):
     names = [x["name"] for x in product["names"]]
     suspicious = doubtful(product, bare, registry)
     if BODY.search(text) and not (BANNED.search(text) and (names or LISTS.search(text))):
-        return advised()
+        on, then = past or on, past
+        return advised(bare)
 
     odd_words = strange(product)
     if WHY.search(text) and (names or suspicious):
@@ -1108,7 +1125,7 @@ def ask(question, registry, passages, on=None, lang=None):
     state = bool(court or stayed or upheld or lifted or suspended or restricted)
     exact = any(x["strength"] for x in product["names"]) or product["form"]
     if names:
-        wants = LISTS_NAME.search(text) and not exact or court or lifted or when and not (exact and past)        # one product on one day is looked up for that day
+        wants = LISTS_NAME.search(ONE_MIX.sub(" ", text) if len(names) > 1 else text) and not exact or court or lifted or when and not (exact and past)        # one product on one day is looked up for that day
     else:
         wants = changed or when or LISTS.search(text) and (species or child or state or BANNED.search(text) or ORDERS.search(text))
     kids = bool(child == "named" and not names and (BANNED.search(text) or NOT_OK.search(text)) and set(product["unknown"]) <= ORDINARY)        # "which cold medicine is banned for children"
@@ -1136,7 +1153,7 @@ def ask(question, registry, passages, on=None, lang=None):
     if names:
         a = look_up(product, [], registry, on)
         stopped = a["result"] == "MATCH" and a["status"] in ACTIVE[:2]                          # a ban is said first, whatever else the line says
-        if known_topic and not stopped and not suspicious and set(_terms(" ".join(odd_words))) <= set(seen) and not BANNED.search(text) and not all(x["strength"] for x in product["names"]):        # with every strength given it is a medicine to look up
+        if known_topic and (odd_words or PRINTS.search(text)) and not stopped and not suspicious and set(_terms(" ".join(odd_words))) <= set(seen) and not BANNED.search(text) and not all(x["strength"] for x in product["names"]):        # with every strength given it is a medicine to look up
             must = [w for x in product["names"] for w in _terms(x["name"])[:1]]
             found = [n for n in _find(known_topic + must, passages, must) if _about(registry, passages, n, names)]
             if found:
