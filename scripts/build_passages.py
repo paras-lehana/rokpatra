@@ -3,7 +3,7 @@
     python scripts/build_passages.py            build and print what went in and what was left out
 
 Only text a person can see on the page counts. Old scans carry hidden machine text behind the picture; it is full of misreadings, so a
-page is used only when its text is drawn visibly (PDF text render mode 3 means hidden). The Hindi half is set in old fonts that do not
+page is used only when its text is drawn visibly (PDF text render mode 3 means hidden) and the page is not one big picture. The Hindi half is set in old fonts that do not
 come out as Hindi, and is dropped.
 
 passages.json
@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from rokpatra.rules import split_orders  # noqa: E402
 
-FOLDERS = (("manifest.csv", "gazettes"), ("manifest_scans.csv", "gazettes_scans"), ("manifest_text_copies.csv", "gazettes_text_copies"))
+FOLDERS = (("manifest.csv", "gazettes"), ("manifest_new.csv", "gazettes/new"), ("manifest_scans.csv", "gazettes_scans"), ("manifest_text_copies.csv", "gazettes_text_copies"))
 OUT = ROOT / "work/ask/passages.json"
 HIDDEN = 3
 LONG = 750                                  # a passage stops growing here; a single longer sentence is kept whole
@@ -48,11 +48,19 @@ DIFFERS = re.compile(rf"\d+(?:\s?(?:st|nd|rd|th)\b)?(?:\s+{MONTH}\s*,?\s*\d{{4}}
 
 
 # ---- reading ---------------------------------------------------------------------------------------------------------------
+def is_scan(page):
+    """One picture covers the page, so any text in it was read by a machine, even when it is drawn (the gazette of 7 June 2012)."""
+    width, height = page.get_size()
+    boxes = (o.get_bounds() for o in page.get_objects(filter=[raw.FPDF_PAGEOBJ_IMAGE]))
+    return any((right - left) * (top - bottom) > .95 * width * height for left, bottom, right, top in boxes)
+
+
 def visible_pages(path):
     """(text of every page, or "" when its text is hidden or absent; is there hidden text?)"""
     texts, hidden = [], False
     for page in pdfium.PdfDocument(path):
-        modes = Counter(raw.FPDFTextObj_GetTextRenderMode(o.raw) == HIDDEN for o in page.get_objects(filter=[raw.FPDF_PAGEOBJ_TEXT]))
+        scan = is_scan(page)
+        modes = Counter(scan or raw.FPDFTextObj_GetTextRenderMode(o.raw) == HIDDEN for o in page.get_objects(filter=[raw.FPDF_PAGEOBJ_TEXT]))
         text = page.get_textpage().get_text_range() if modes[False] > modes[True] else ""
         hidden |= modes[True] > modes[False]
         texts.append(text.replace("\r", ""))

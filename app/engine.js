@@ -9,6 +9,8 @@ const HAS_UNIT = new RegExp(`\\d\\s*${UNIT}(?![a-z])`, 'i');
 const FORM_TAIL = /\s+(injections?|syrups?|suspensions?|tablets?|capsules?|oral\s+liquids?|eye\s+ointment|ointment|cream|lotion|topical\s+spray|(?:(?:ear|eye|nasal)\s+)?drops?|soap(?=\s*$))\s*$/i;
 const LEAD = /^\s*(?:(?:the|all|any|said|following|drugs?|products?)\s+)*(?:(?:combi\s*kit|fix(?:ed|es)?[\s-]+dose(?:\s+of)?\s+combinations?|fdcs?|combinations?)(?:\s*\((?:fdcs?|hereinafter[^)]*)\))?\s*(?:drugs?\s+)?(?:of|containing)?\s+(?:the\s+)?(?:drugs?\s+)?)*/i;
 
+/** A unit as people write it. The registry keeps units in one word. Same as unit_name() in rokpatra/drugs.py. */
+export const unitName = unit => ({ spunits: 'SP units', millionspores: 'million spores' })[unit] ?? unit;
 export function clean(text) {
   return String(text ?? '').replace(/\uFFFE/g, '-').replace(/\u00ad|\u200b/g, '').replace(/\u00a0/g, ' ')
     .replace(/[“”„]/g, '"').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
@@ -72,6 +74,7 @@ export function canonical(name, aliases = {}) {
 
 /* ---------- words in a typed or spoken question (rokpatra/lookup.py) ---------- */
 export const ACTIVE = ['prohibited', 'suspended', 'restricted'];
+const STOPPED = ACTIVE.slice(0, 2);      // a restricted medicine may still be sold on the conditions of its order
 const ASK_ORDER = ['name', 'date', 'strength', 'form', 'age', 'species'];
 const B = '(?<![\\p{L}\\p{N}_\\u0900-\\u097F])', E = '(?![\\p{L}\\p{N}_\\u0900-\\u097F])';   // word edges that also hold for Hindi
 const w = words => new RegExp(B + '(?:' + words + ')' + E, 'iu');
@@ -85,33 +88,68 @@ const CHILD_N = new RegExp(B + FOR + '(?:child|kid|boy|girl|baby|son|daughter)\\
 const CHILD = w(FOR + '(?:child(?:ren)?|kids?|boy|girl|baby|babies|infants?|toddlers?|paediatric|pediatric|बच्चा|बच्चे|बच्ची|बच्चों|शिशु)(?:\\s+(?:of|aged?))?');
 const ADULT = w(FOR + '(?:adults?|grown[\\s\\-]?up|man|woman|वयस्क|बड़ों|बड़े)');
 const HUMAN = w(FOR + '(?:human(?:s|\\s+beings?|\\s+use)?|person|people|patient|son|daughter|mother|father|wife|husband|बेटा|बेटे|बेटी|माँ|पिता|इंसान|मनुष्य|मानव)(?:\\s+use)?');
-const ANIMAL = w(FOR + '(?:animals?|veterinary|vet|cattle|cows?|calf|calves|bull|buffalo(?:es)?|goats?|sheep|pigs?|poultry|chickens?|hens?|fish|dogs?|cats?|horses?|' +
-  'livestock|गाय|भैंस|पशु|पशुओं|जानवर|बकरी|मुर्गी|कुत्ता|कुत्ते|बछड़ा)(?:\\s+use)?');
+const FOOD_WORDS = 'food[\\s\\-]+(?:producing\\s+)?animals?|cattle|cows?|calf|calves|bull|buffalo(?:es)?|goats?|sheep|pigs?|poultry|chickens?|hens?|fish(?!\\s+oil)|shrimps?|prawns?|livestock|' +
+  'गाय|भैंस|बकरी|मुर्गी|बछड़ा|मछली', PET_WORDS = 'dogs?|cats?|कुत्ता|कुत्ते|बिल्ली';
+const ANIMAL = w(`${FOR}(?:${FOOD_WORDS}|${PET_WORDS}|animals?|veterinary|vet|horses?|पशु|पशुओं|जानवर)(?:\\s+use)?`);
+const FOOD = w(FOOD_WORDS), PET = w(PET_WORDS);
 const PER_5_ML = /(?:\/|\bper)\s*5\s*ml\b/gi;                      // one spoon: the way the orders print liquid strengths
 const PER_ML = /\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:\/|per)\s*(?:\d+(?:\.\d+)?\s*)?ml\b/gi;   // cannot be compared, so the strength stays open
 const perVolume = text => text.replace(PER_5_ML, ' ').replace(PER_ML, ' ');
 const FILL = w('can\\s+(?:i|we|you)\\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\\s+liye|के\\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\\s+india|given\\s+to|aged?|of\\s+age|years?\\s+old');
 const MODIFIED = w('(?:sustained|extended|modified|controlled|prolonged)(?:[\\s\\-]*release)?|sr|er|xr|cr|pr');
 const IMMEDIATE = w('(?:immediate|normal|plain)[\\s\\-]*release|ir');
-const FORMS = [['eye ointment', 'eye\\s+ointment'], ['drops', '(?:eye|ear|nasal)\\s+drops?|drops'], ['oral liquid', 'oral\\s+(?:liquid|solution)'],
-  ['tablet', '(?:(?:dispersible|chewable|uncoated|(?:film|enteric)[\\s\\-]+coated)\\s+)?tablets?|tabs?|गोली|गोलियां|टैबलेट'], ['capsule', 'capsules?|caps?|कैप्सूल'], ['syrup', 'syrups?|सिरप'],
+// Forms. The first that fits is taken, so a kind ("eye drops") stands before the form it belongs to ("drops").
+const T = '(?:tablets?|tabs?|गोली|गोलियां|गोलियाँ|टैबलेट|टेबलेट)';
+const COATED = w('((?:not|non)[\\s\\-]*)?(?:(?:enteric|gastro)[\\s\\-]+(?:coated|resistant)|ec)');
+const SAID = [[w(`(?:not|non)[\\s\\-]*(?:a\\s+)?dispersible(?:\\s+${T})?`), ' plain tablet '],
+  [w(`(?:oro[\\s\\-]?dispersible|mouth[\\s\\-]+(?:dissolving|dispersible)|orally?[\\s\\-]+disintegrating)(?:\\s+${T})?`), ' tablet '],      // another kind than "dispersible"
+  [w('(?:(?:eye|ear|nasal|nose)\\s*(?:\\/|,|&|\\+|and|or)\\s*)+(?:eye|ear|nasal|nose)\\s+drops?'), ' drops ']];
+export const FORMS = [['eye ointment', '(?:eye|ophthalmic)\\s+ointment'], ['skin ointment', 'skin\\s+ointment'],
+  ['ear drops', 'ear\\s+drops?|कान\\s+(?:की|के|का)\\s+(?:ड्रॉप्स?|ड्राप्स?|बूंदें?|बूँदें?)'],
+  ['eye drops', '(?:eye|ophthalmic)\\s+drops?|(?:आँख|आंख|आँखों|आंखों)\\s+(?:की|के|का)\\s+(?:ड्रॉप्स?|ड्राप्स?|बूंदें?|बूँदें?)'],
+  ['nasal drops', '(?:nasal|nose)\\s+drops?'], ['drops', 'drops'], ['oral liquid', 'oral\\s+(?:liquid|solution)'], ['tonic', 'tonics?|टॉनिक'],
+  ['dispersible tablet', `(?:(?:uncoated|chewable|film[\\s\\-]+coated)\\s+)?(?:dispersible|घुलनशील|डिस्पर्सिबल)(?:\\s+(?:uncoated|chewable|film[\\s\\-]+coated))?(?:\\s+${T})?|${T}\\s+dispersible|dt(?:\\s+${T})?`],
+  ['plain tablet', `(?:(?:film|sugar|enteric)[\\s\\-]+coated|chewable|plain|ordinary|conventional)\\s+${T}`],
+  ['tablet', `(?:uncoated\\s+)?${T}`], ['capsule', 'capsules?|caps?|कैप्सूल'], ['syrup', 'syrups?|सिरप'],
   ['suspension', 'suspensions?|सस्पेंशन'], ['injection', 'injections?|inj|injectable|vial|ampoule|इंजेक्शन|सुई'],
-  ['ointment', 'ointment'], ['cream', 'cream'], ['lotion', 'lotion'], ['spray', '(?:topical\\s+)?spray'], ['kit', '(?:combi\\s?)?kit'],
-  ['inhaler', 'inhalers?|rotacaps?'], ['gel', 'gel(?=\\s*$)'], ['soap', 'soap(?=\\s*$)'], ['oral', 'oral|by\\s+mouth']].map(([n, p]) => [n, w(p)]);
-const NUMBER = new RegExp(B + '(g\\.?\\s?s\\.?\\s?r|s\\.?\\s?o)\\.?\\s*(?:no\\.?|number)?\\s*(\\d{1,5})\\s*(?:\\(\\s*e\\s*\\))?(?=[\\s,.;)]|$)', 'iu');
+  ['ointment', 'ointment'], ['cream', 'cream'], ['lotion', 'lotion'], ['topical spray', '(?:topical|skin)\\s+spray'], ['nasal spray', '(?:nasal|nose)\\s+spray'],
+  ['spray', 'spray'], ['kit', '(?:combi\\s?)?kit'],
+  ['inhaler', 'inhalers?|rotacaps?'], ['gel', 'gel(?=\\s*$)'], ['soap', 'soap(?=\\s*$)'], ['oral', 'oral(?!\\s+rehydration)|by\\s+mouth']].map(([n, p]) => [n, w(p)]);
+const KIND = { 'eye ointment': 'ointment', 'skin ointment': 'ointment', 'ear drops': 'drops', 'eye drops': 'drops', 'nasal drops': 'drops', 'dispersible tablet': 'tablet', 'plain tablet': 'tablet',
+  'topical spray': 'spray', 'nasal spray': 'spray' };
+const kindOf = form => KIND[form] ?? form;
+// Test kits have no ingredients. The two kinds that orders name, and the plain words that leave the kind open.
+export const TEST_KINDS = { 'tuberculosis test': 'serodiagnostic test for tuberculosis', 'malaria test': 'malaria antibody rapid test' };
+const TB = w('tb|t\\.b\\.|tuberculosis|tubercular|टीबी|टी\\.?\\s?बी\\.?|तपेदिक|क्षय(?:\\s*रोग)?'), MALARIA = w('malarial?|मलेरिया');
+const TEST = w('tests?|testing|rdts?|diagnostics?|diagnosis|sero[\\s\\-]?diagnostics?|serological|serology|elisa|जांच|जाँच|टेस्ट');
+const SERO = w('sero[\\s\\-]?diagnostics?|serological|serology|antibod(?:y|ies)|igg|igm|एंटीबॉडी|एंटीबाडी');
+const KIT_REST = w('kits?|rapid|cards?|strips?|devices?|blood|serum|based|detecting|detection|routine|commercial|antigens?|pf|pv|pan|ag|ab|on|for|of|the|or|किट|रैपिड|खून|ब्लड');
+const NUMBER = new RegExp(B + '(?:(g\\.?\\s?s\\.?\\s?r|सा\\.?\\s?का\\.?\\s?नि|जी\\.?\\s?एस\\.?\\s?आर)|s\\.?\\s?o|का\\.?\\s?आ|एस\\.?\\s?ओ)\\.?\\s*(?:no\\.?|number|सं\\.?)?\\s*(\\d{1,5})\\s*(?:\\(\\s*(?:e|अ|ई)\\s*\\))?(?=[\\s,.;)]|$)', 'iu');      // the Hindi half prints सा.का.नि. and का.आ.
 const YEAR = /(?<!\d)((?:19|20)\d\d)(?!\d)/;
+const DOSE_PACK = w('(?:single|multi(?:ple)?|unit)[\\s\\-]*(?:unit[\\s\\-]+)?(?:dose|use)(?:[\\s\\-]*(?:packs?|packing|containers?|units?))?');      // words for the size of a pack, never a name
+export const withoutDosePack = text => text.replace(all(DOSE_PACK), ' ');
 const LABEL = /\b(?:(?:each\s+(?:\d+\s*(?:ml|gm?)\s+)?(?:of\s+)?)?contains?|composition)\b\s*:?|\bexcipients?\b(?:\s*q\.?\s*s\b\.?)?/gi;   // pack words
-const ORAL = ['tablet', 'capsule', 'syrup', 'suspension', 'oral liquid', 'oral'];
-const LIQUID = ['syrup', 'suspension', 'oral liquid'];
+const ORAL = ['tablet', 'capsule', 'syrup', 'suspension', 'oral liquid', 'tonic', 'oral'];
+const LIQUID = ['syrup', 'suspension', 'oral liquid', 'tonic'];
+
+/** [name of the test, the other words], or [null, text]. "TB kit" alone can be a box of medicines, so a word for a test is needed. */
+function testKit(text) {
+  for (const [disease, plain] of [[TB, 'tuberculosis test'], [MALARIA, 'malaria test']]) if (disease.test(text) && (TEST.test(text) || SERO.test(text))) {
+    const name = SERO.test(text) ? TEST_KINDS[plain] : plain;
+    return [name, [disease, SERO, TEST, KIT_REST].reduce((t, rx) => t.replace(all(rx), ' '), text)];
+  }
+  return [null, text];
+}
 
 export function parseQuery(query, aliases) {
   const q = typeof query === 'string' ? { text: query } : { ...query };
   let text = clean(q.text || '').replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x966));
-  const out = { number: null, year: null, form: q.form || null, release: q.release || null, age: q.age ?? null, species: q.species || null, child: false, ingredients: [] };
+  const out = { number: null, year: null, form: q.form || null, release: q.release || null, coat: q.coat || null, age: q.age ?? null, species: q.species || null,
+    animal: q.animal || null, child: false, ingredients: [] };
   const m = NUMBER.exec(text);
   if (m) {
     const y = YEAR.exec(text.slice(m.index + m[0].length));
-    out.number = [m[1].toUpperCase().replace(/[^A-Z]/g, ''), Number(m[2])];
+    out.number = [m[1] ? 'GSR' : 'SO', Number(m[2])];
     out.year = y ? y[1] : null;
     return out;
   }
@@ -131,22 +169,36 @@ export function parseQuery(query, aliases) {
     if (c) out.age = Number(c[1]);
   }
   // "for adults & children", "human / cattle", "SR and IR", "drops, tablets": two answers to one question leave the question open.
+  const food = FOOD.test(text), pet = PET.test(text);
   const [child, adult, person, animal] = [CHILD, ADULT, HUMAN, ANIMAL].map(rx => Boolean(take(rx)));
   const human = person || child || adult;
   out.child = child;
   if (adult && !child) out.age = out.age ?? 18;
-  if (!out.species && human !== animal) out.species = animal ? 'animal' : 'human';
+  if (!out.animal && food !== pet) out.animal = food ? 'food' : 'other';
+  if (!out.species && human !== (animal || Boolean(q.animal))) out.species = human ? 'human' : 'animal';
   const modified = Boolean(take(MODIFIED)), immediate = Boolean(take(IMMEDIATE));
   if (!out.release && modified !== immediate) out.release = modified ? 'modified' : 'immediate';
+  let test;
+  [test, text] = testKit(text);
+  text = withoutDosePack(text);
+  for (const [rx, form] of SAID) text = text.replace(all(rx), form);
+  const coated = COATED.exec(text);
+  if (coated && !out.coat) out.coat = coated[1] ? 'none' : 'enteric';
   for (const [name, rx] of FORMS) if (take(rx)) {
-    const other = FORMS.some(([n, r]) => ![name, 'oral', 'kit'].includes(n) && r.test(text));
-    out.form = out.form || (other ? null : name);
+    const kind = kindOf(name), others = FORMS.filter(([n, r]) => ![name, kind, 'oral', 'kit'].includes(n) && r.test(text));
+    const said = !others.length ? name : others.every(([n]) => KIND[n] === kind) ? kind : null;       // "eye drops, ear drops" are drops, "drops, tablets" are open
+    if (!out.form || (said && KIND[said] === out.form)) out.form = said;                              // the words may say more than the field
+    text = text.replace(all(rx), ' ');                       // "injection, 10 ml vial": the same form said twice
     break;
   }
+  take(COATED);
   text = text.replace(LABEL, ' ').replace(all(FILL), ' ').replace(/[?!।]/g, ' ').replace(/\(\s*\)/g, ' ').replace(/(?:^|\s)(?:for|in|to)\s*$/, ' ');
-  let parts = q.ingredients?.length ? q.ingredients : parseCombo(text);
+  let parts = q.ingredients?.length ? q.ingredients : [...test ? [{ name: test }] : [], ...parseCombo(text)];
   if (q.strength && parts.length === 1) parts = [{ name: parts[0].name, strength: q.strength }];
-  for (const p of parts) out.ingredients.push({ name: canonical(p.name, aliases), typed: p.name, raw: p.strength ?? null, strength: parseStrength(p.strength) });
+  for (const p of parts) {
+    const name = canonical(p.name, aliases), group = Object.hasOwn(aliases, name) ? null : GROUP_WORDS.find(([, rx]) => rx.test(name));
+    out.ingredients.push({ name: testKit(p.name)[0] ?? group?.[0] ?? name, typed: p.name, raw: p.strength ?? null, strength: parseStrength(p.strength) });
+  }
   if (out.age != null && out.species == null && !animal) out.species = 'human';
   return out;
 }
@@ -169,11 +221,11 @@ export function entryStatus(entry, onDate) {
 
 /* ---------- does one entry apply? "yes", "no" or "depends" ---------- */
 const TO_MG = { g: 1000, gm: 1000, mg: 1, mcg: 0.001, 'µg': 0.001 };
-function sameStrength(rule, have) {
+export function sameStrength(rule, have) {
   const a = rule.unit.toLowerCase(), b = have.unit.toLowerCase();
   let x, y;
   if (a in TO_MG && b in TO_MG) { x = rule.value * TO_MG[a]; y = have.value * TO_MG[b]; }
-  else if (a.replace(/s+$/, '') === b.replace(/s+$/, '')) { x = rule.value; y = have.value; }
+  else if (a.replace(/s+$/, '') === b.replace(/s+$/, '') || ([a, b].includes('%') && a[0] === b[0])) { x = rule.value; y = have.value; }      // "2%" on a cream is the "2 %w/w" of the order
   else return null;
   return rule.op === '>' ? y > x + 1e-9 : rule.op === '<' ? y < x - 1e-9 : Math.abs(x - y) < 1e-6;
 }
@@ -205,32 +257,62 @@ function strengthFits(pairs) {
   }
   return seen.has('yes') ? 'yes' : seen.has('depends') ? 'depends' : 'no';
 }
+/** Does the form on the pack belong to the forms an order names? "depends" when the pack may be of the kind the order names. */
+function oneOf(named, q) {
+  const have = q.form, kind = kindOf(have);
+  if (!have || have === 'kit') return 'depends';      // a kit holds tablets, capsules or vials, and the word does not say which
+  let best = 'no';
+  for (const n of named) {
+    if (n === have || n === kind || (n === 'oral' && ORAL.includes(kind)) || (n === 'oral liquid' && LIQUID.includes(kind))) return 'yes';
+    if (n === 'dispersible tablet' && q.release === 'modified') continue;        // a sustained release tablet is not a dispersible one
+    if (KIND[n] === have || (LIQUID.includes(n) && LIQUID.includes(kind)) || (have === 'oral' && ORAL.includes(kindOf(n)))) best = 'depends';
+  }
+  return best;
+}
+/** `wanted`: the forms an order names, with commas between them. "person": whether it fits is not for us to say. */
 function formFits(wanted, q) {
   if (!wanted) return 'yes';
-  const want = wanted.toLowerCase(), v = [];
-  if (want.includes('immediate release')) v.push(q.release === 'modified' ? 'no' : 'yes');   // a pack that is not of the plain kind has to say so
-  if (want.includes('sustained release')) v.push(q.release === 'modified' ? 'yes' : q.release === 'immediate' ? 'no' : 'depends');
-  if (want.includes('kit')) v.push(q.form === 'kit' ? 'yes' : 'depends');
-  const names = FORMS.map(f => f[0]).filter(n => new RegExp(`\\b${n}\\b`).test(want));
-  if (names.length) {
-    const both = (a, b) => a.some(x => b.includes(x));
-    if (!q.form) v.push('depends');
-    else if (names.includes(q.form) || (names.includes('oral') && ORAL.includes(q.form))) v.push('yes');
-    else if ((LIQUID.includes(q.form) && both(names, LIQUID)) || (q.form === 'oral' && both(names, ORAL))) v.push('depends');
-    else v.push('no');
+  const v = [], named = [];
+  for (const part of wanted.toLowerCase().split(',').map(p => p.trim())) {
+    if (part === 'immediate release') v.push(q.release === 'modified' ? 'no' : 'yes');   // a pack that is not of the plain kind has to say so
+    else if (part === 'sustained release') v.push(q.release === 'modified' ? 'yes' : q.release === 'immediate' ? 'no' : 'depends');
+    else if (part === 'kit') v.push(q.form === 'kit' ? 'yes' : 'depends');
+    else if (part.startsWith('with enteric coated')) v.push({ enteric: 'yes', none: 'no' }[q.coat] ?? 'depends');          // one drug of the combination is printed as enteric coated
+    else if (part === 'tonic') v.push(q.form === 'tonic' ? 'yes' : !q.form || ORAL.includes(kindOf(q.form)) ? 'person' : 'no');    // no order says what a tonic is
+    else named.push(part);
   }
-  return v.includes('no') ? 'no' : v.includes('depends') ? 'depends' : 'yes';
+  if (named.length) v.push(oneOf(named, q));
+  return ['no', 'depends', 'person'].find(x => v.includes(x)) ?? 'yes';
 }
-function applies(entry, pairs, q) {
+/** An order that stops a drug for one use only, or for all but some uses. The use is not printed on a pack, so a person decides. */
+function byUse(entry, q, status, onDate) {
+  const use = entry.by_use;
+  if (!use || !ACTIVE.includes(status) || (onDate && use.from && onDate < use.from)) return 'yes';
+  return use.forms?.length ? { yes: 'person', no: 'yes' }[oneOf(use.forms, q)] ?? 'depends' : 'person';
+}
+/** -> [applies, questions still open, what the order names differently, who decides] */
+function applies(entry, pairs, q, status, onDate) {
   const v = {};
-  if (entry.species === 'animal') v.species = q.species === 'animal' ? 'yes' : q.species === 'human' ? 'no' : 'depends';
-  else if (entry.species === 'human' && q.species === 'animal') v.species = 'no';
+  if (entry.species === 'animal') {
+    v.species = q.species === 'animal' ? 'yes' : q.species === 'human' ? 'no' : 'depends';
+    if (entry.animals === 'food' && q.species === 'animal') v.species = { food: 'yes', other: 'no' }[q.animal] ?? 'depends';
+  } else if (entry.species === 'human' && q.species === 'animal') v.species = 'no';
   if (entry.age_below != null && q.species !== 'animal') v.age = q.age == null ? 'depends' : q.age < entry.age_below ? 'yes' : 'no';
   v.strength = strengthFits(pairs);
-  v.form = formFits(entry.form, q);
-  if (Object.values(v).includes('no')) return ['no', []];
+  const form = formFits(entry.form, q), use = byUse(entry, q, status, onDate);
+  v.form = form === 'no' ? 'no' : [form, use].includes('depends') ? 'depends' : form;
+  if (Object.values(v).includes('no')) return ['no', [], ASK_ORDER.filter(k => v[k] === 'no'), null];
   const ask = ASK_ORDER.filter(k => v[k] === 'depends');
-  return [ask.length ? 'depends' : 'yes', ask];
+  if (!ask.length && [form, use].includes('person')) return ['class', [], [], use === 'person' ? 'use' : 'form'];
+  return [ask.length ? 'depends' : 'yes', ask, [], null];
+}
+/** What was entered and lies outside the conditions a restriction prints. An answer that is still open is no miss: the conditions are shown. */
+function missed(entry, pairs, q) {
+  const only = entry.condition_fields ?? {}, out = [];
+  if (only.strength && strengthFits(pairs.map(([e, i]) => [{ strength: only.strength[e.name] }, i])) === 'no') out.push('strength');
+  if (only.form && formFits(only.form, q) === 'no') out.push('form');
+  if (only.age_from && q.age != null && q.age < only.age_from) out.push('age');
+  return out;
 }
 
 /* ---------- names that are close ---------- */
@@ -245,11 +327,13 @@ export function distance(a, b, limit = 2) {
   return row[b.length];
 }
 const byText = (a, b) => a < b ? -1 : a > b ? 1 : 0;
-export const knownNames = registry => new Set([...registry.entries.flatMap(e => e.ingredients.map(i => i.name)), ...Object.values(registry.aliases)]);
+/** Names that orders or our spelling list use. Only these are offered while typing. */
+const listedNames = registry => new Set([...registry.entries.flatMap(e => e.ingredients.map(i => i.name)), ...Object.values(registry.aliases)]);
+export const knownNames = registry => new Set([...listedNames(registry), ...Object.entries(TEST_KINDS).flat(), ...Object.values(GROUPS).flatMap(g => [...g])]);
 function suggestions(name, registry, known) {
   if (name.length < 4) return [];
   const limit = name.length < 6 ? 1 : 2;
-  const pool = new Map([...known].map(n => [n, n]));
+  const pool = new Map([...known].filter(n => !GROUP_NAMES.has(n)).map(n => [n, n]));
   for (const [k, v] of Object.entries(registry.aliases)) pool.set(k, v);
   const bare = name.replace(/(?:\s+\d+)+$/, '');       // "nimesulide 200": the unit is missing, so the number is not read as a strength
   if (bare !== name && pool.has(bare)) return [canonical(bare, registry.aliases)];
@@ -280,7 +364,7 @@ function similarOrders(ings, entries, onDate) {
 const SAYS = {
   prohibited: 'is prohibited', suspended: 'is suspended', restricted: 'is restricted: it may be sold only on the conditions in the order',
   allowed_again: 'was stopped earlier; that order was later withdrawn or set aside', stayed: 'was stopped, and a court has put that order on hold',
-  unknown: 'was stopped, and its position today is not settled',
+  unknown: 'was stopped, and its position {day} is not settled',
 };
 const QUESTION = {
   strength: 'What strength is printed on the pack?', form: 'Which form is it: tablet, SR tablet, syrup, injection?', age: 'How old is the patient?',
@@ -288,60 +372,185 @@ const QUESTION = {
   name: 'Please check the spelling, or type the ingredients printed on the pack (not the brand name).',
 };
 const NOT_CLEARANCE = 'This does not mean the product is cleared for use.';
+const NOT_NAMED = 'What you entered is not named there, which is not a statement about your product.';
+const MISS = {
+  strength: 'The conditions name only certain strengths, and the one you entered is not among them.',
+  form: 'The conditions name another form than the one you entered.', age: 'The conditions name adults only.',
+};
+const PART = { 'with enteric coated tablet': 'one drug as an enteric coated tablet', 'with enteric coated granules': 'one drug as enteric coated granules' };
+export const formsSaid = want => want.split(',').map(p => p.trim()).map(p => PART[p] ?? p).join(', ');
+/** What an order leaves out of its drug name, in words: "for animals, injection". A name alone would say too much. null when nothing is left out.
+ *  Takes an entry of the registry or a match of check(). */
+export function limitsOf(e) {
+  const said = e.text.toLowerCase(), forms = new Map((e.form ?? '').split(', ').filter(Boolean)                                  // part -> is it in the drug name?
+    .map(p => [p, (p.match(/[a-z]{3,}/g) ?? []).filter(x => x !== 'with').every(x => said.includes(x.replace(/s+$/, '')))]));
+  const kinds = [...forms.keys()].filter(p => p !== 'kit' && !p.includes(' release') && !p.startsWith('with '));
+  if (kinds.some(p => forms.get(p))) for (const p of kinds) forms.set(p, true);          // "syrup, suspension, oral liquid" are other words for one thing: one of them is enough
+  return [e.animals === 'food' && !said.includes('food') ? 'for food producing animals' : e.species === 'animal' && !said.includes('animal') ? 'for animals' : '',
+    e.age_below && !said.includes('children') ? `for children below ${e.age_below} years` : '', formsSaid([...forms].filter(([, there]) => !there).map(([p]) => p).join(', ')),
+    e.import_only || (e.condition_text ?? '').startsWith('Import only') ? 'import only' : ''].filter(Boolean).join(', ') || null;
+}
+const says = (m, onDate) => (m.import_only && m.status === 'prohibited' ? 'may not be imported' : SAYS[m.status]).replace('{day}', onDate ? `on ${onDate}` : 'today');
+/** The words of the order with what they leave out: "Colistin and its formulations, for food producing animals". */
+function scoped(m) {
+  const limits = (limitsOf(m) ?? '').split(', ').filter(p => p && p !== 'import only');            // says() names the import
+  return [limits.length ? m.text.replace(/\.+$/, '') : m.text, ...limits].join(', ');
+}
+/** [number, date] of the order that carried this entry on that day. Before S.O. 4471(E) of 2018 it was S.O. 806(E) of 2016.
+ *  Every answer about a past day takes the number and the date from here: check(), the rooms and the messages. The twin is order_then() in rokpatra/lookup.py. */
+export function orderThen(entry, onDate = null) {
+  const step = onDate && onDate < entry.date && entry.chain.findLast(s => s.date <= onDate && s.no && /^(?:Prohibited|Suspended|Restricted)/.test(s.what));
+  return step ? [step.no, step.date] : [entry.no, entry.date];
+}
+/** The words of the order, then its number and date: "Colistin and its formulations, for food producing animals (S.O. 2607(E), 2019-07-19)". */
+const namedOrder = (m, entry, onDate) => `${scoped(m)} (${orderThen(entry, onDate).join(', ')})`;
+const joined = words => [words.slice(0, -1).join(', '), words.at(-1)].filter(Boolean).join(' and ');
+/** The conditions as printed, closed with a full stop so that our next sentence does not run into them. */
+const stop = text => text && (text.endsWith('.') ? text : `${text}.`);
+
+/** What the orders that do not fit name instead: "S.O. 4471(E) names it only in other strengths". */
+function otherwise(matches, entries, onDate) {
+  const ways = new Map();
+  for (const m of matches) {
+    if (m.applies !== 'no' || !ACTIVE.includes(m.status)) continue;
+    const words = { strength: 'in other strengths', form: m.form ? `as ${formsSaid(m.form)}` : '', age: `for patients below ${m.age_below} years`,
+      species: m.animals === 'food' ? 'for food producing animals' : m.species === 'animal' ? 'for animals' : 'for people' };
+    const way = joined(m.why_not.map(k => words[k])), [no] = orderThen(entries.find(e => e.id === m.id), onDate);
+    if (!ways.has(way)) ways.set(way, []);
+    if (!ways.get(way).includes(no)) ways.get(way).push(no);
+  }
+  return ways.size ? [...[...ways].map(([way, numbers]) => `${joined(numbers)} ${numbers.length > 1 ? 'name' : 'names'} it only ${way}.`), NOT_NAMED].join(' ') : '';
+}
+/** The next question. Once the plain form is known, it names the kind that the order prints. */
+function question(kind, q, matches) {
+  if (kind === 'species' && q.species === 'animal') return 'Is it an animal that gives food, such as milk, eggs or meat (cattle, buffalo, goats, pigs, poultry, fish)?';
+  if (kind === 'form' && (q.form || q.release)) {
+    const named = [...new Set(matches.filter(m => m.ask.includes('form') && m.form).map(m => formsSaid(m.form)))];
+    if (named.length) return `The order names this form: ${named.join('; ')}. Is that what the pack says?`;
+  }
+  return QUESTION[kind];
+}
+
+/**
+ * For a past day on which nothing was found: the first order made after it that may cover the product today. { no, date } or null.
+ * "No ban found in the orders we have read" would be wrong when one of them came a day later.
+ */
+const CHILDREN = /\b(?:child(?:ren)?|infants?|pa?ediatric)\b/i;
+/** Does the order speak of children, by an age limit or by the word itself? The question page and the poster both ask here (for_children() in rokpatra/lookup.py).
+ *  `age`: only the orders about a child of that age. An order that says "for pediatric use" gives no age, so it always counts. */
+export function forChildren(entry, age = null) {
+  if (entry.age_below != null) return age == null || age < entry.age_below;
+  return CHILDREN.test(`${entry.text} ${entry.condition_text ?? ''}`);
+}
+
+function cameLater(query, registry, onDate) {
+  if (!onDate || onDate >= registry.covers_until) return null;
+  const now = new Set(check(query, registry).matches.filter(m => m.applies !== 'no').map(m => m.id));
+  const steps = registry.entries.filter(e => now.has(e.id)).map(e => e.chain.find(s => s.no)).filter(s => s.date > onDate);
+  const forImport = s => +s.what.includes('import only');                    // of two orders of one day, the one on making and selling is named
+  const [first] = steps.sort((a, b) => byText(a.date, b.date) || forImport(a) - forImport(b) || byText(a.no, b.no));
+  return first ? { no: first.no, date: first.date } : null;
+}
 
 function answer(result, message, registry, q, more = {}) {
   const base = {
     result, status: null, since: null, message, ask: [], questions: [], matches: [], similar: [], unknown_names: [], suggestions: {},
-    ingredients: q.ingredients.map(i => ({ name: i.name, strength: i.strength })), mentions: 0,
+    ingredients: q.ingredients.map(i => ({ name: i.name, strength: i.strength })), mentions: 0, came_later: null,
     covers_until: registry.covers_until, orders_read: registry.sources_count, ...more,
   };
-  base.questions = base.ask.map(a => QUESTION[a]);
+  base.questions = base.ask.map(a => question(a, q, base.matches));
   return base;
 }
 /** The conditions shown are those of the present order, so a past day with another status shows none. */
-function asMatch(e, fits, ask, onDate) {
-  const [status, since] = entryStatus(e, onDate);
-  return { id: e.id, text: e.text, action: e.action, applies: fits, ask, status, since, strengths: e.ingredients.map(i => i.strength), form: e.form,
-    age_below: e.age_below, species: e.species, condition_text: status === e.status ? e.condition_text : null, open_questions: e.open_questions };
+function asMatch(e, fits, ask, onDate, whyNot = [], decide = null, misses = [], via = null) {
+  const [status, since] = entryStatus(e, onDate), step = ({ no, date, what }) => ({ no, date, what });
+  return { id: e.id, text: e.text, action: e.action, applies: fits, ask, why_not: whyNot, decide: fits === 'class' ? decide ?? 'group' : decide, misses: status === e.status ? misses : [], status, since,
+    strengths: e.ingredients.map(i => i.strength), form: e.form, age_below: e.age_below, species: e.species, animals: e.animals ?? null, condition_text: status === e.status ? e.condition_text : null,
+    import_only: (e.condition_text ?? '').startsWith('Import only'), open_questions: e.open_questions, via: via && step(via),
+    later: via ? e.chain.filter(c => c.date > via.date && !(onDate && c.date > onDate)).map(step) : [] };
 }
 /* ---------- orders that name only groups of drugs ("vitamins with analgesics") ---------- */
 // Members are ours, not the order's, so a hit is never a verdict: the answer is always that a pharmacist has to decide.
+// The words for a group, when they are typed in place of a name. They find the orders about the group and never a product.
+const GROUP_WORDS = Object.entries({
+  'vitamin': '(?:multi)?vitamins?|विटामिन',
+  'analgesic': 'analgesics?|anti[\\s\\-]?inflammator(?:y|ies)|nsaids?|pain\\s?killers?|antipyretics?',
+  'sedative': 'sedatives?|tranquilli[sz]ers?|hypnotics?|anxiolytics?',
+  'antihistamine': 'anti[\\s\\-]?histamin(?:es?|ics?)',
+  'cough suppressant': 'anti[\\s\\-]?tussives?|cough\\s+suppressants?',
+  'antidiarrhoeal': 'anti[\\s\\-]?diarrh?o?eals?',
+  'electrolyte': 'electrolytes?',
+  'h2 blocker': 'h[\\s\\-]?2\\s+(?:blockers?|(?:receptor\\s+)?antagonists?)',
+  'antacid': 'antacids?',
+  'tb drug': 'anti[\\s\\-]?(?:tb|tubercular)(?:\\s+(?:drugs?|medicines?))?|tb\\s+(?:drugs?|medicines?)',
+  'worm medicine': 'anthelmintics?|de?worm(?:ing|er)s?(?:\\s+medicines?)?|worm\\s+medicines?',
+  'laxative': 'laxatives?|purgatives?|cathartics?',
+  'antispasmodic': 'anti[\\s\\-]?spasmodics?',
+  'enzyme': '(?:digestive\\s+)?enzymes?',
+  'bronchodilator': 'broncho[\\s\\-]?dilators?',
+  'sulphonamide': 'sul(?:ph|f)onamides?|sul(?:ph|f)a\\s+drugs?',
+  'stimulant': '(?:cns\\s+|central\\s+nervous\\s+system\\s+)?stimulants?',
+  'glycerophosphate': 'glycero\\s?phosphates?',
+  'essential oil': 'essential\\s+oils?',
+  'ayurvedic drug': '(?:ayurvedic|siddha|unani)(?:\\s+(?:drugs?|medicines?))?|आयुर्वेदिक(?:\\s+(?:दवा|दवाई|औषधि))?',
+}).map(([g, p]) => [g, new RegExp(`^(?:${p})$`, 'iu')]);
+export const GROUP_NAMES = new Set(GROUP_WORDS.map(([g]) => g));
 const GROUPS = Object.fromEntries(Object.entries({
-  "vitamin": 'vitamin a|thiamine|riboflavin|nicotinamide|calcium pantothenate|pyridoxine|biotin|folic acid|methylfolate|cyanocobalamin|mecobalamin|vitamin c|vitamin d3|calcitriol|vitamin e|vitamin k1',
-  "analgesic": 'paracetamol|aspirin|ibuprofen|diclofenac|aceclofenac|nimesulide|naproxen|ketoprofen|dexketoprofen|ketorolac|mefenamic acid|meloxicam|piroxicam|lornoxicam|tenoxicam|indomethacin|etoricoxib|celecoxib|etodolac|s-etodolac|analgin|propyphenazone|antipyrine|tramadol|tapentadol|pentazocine|codeine|morphine|tolfenamic acid|oxyphenbutazone|sodium salicylate|flupirtine',
-  "sedative": 'diazepam|chlordiazepoxide|lorazepam|clonazepam|alprazolam|nitrazepam|etizolam|phenobarbitone|zolpidem|buspirone|chlormezanone|chlorpromazine|trifluoperazine|haloperidol',
-  "antihistamine": 'chlorpheniramine|cetirizine|levocetirizine|fexofenadine|bilastine|ebastine|rupatadine|diphenhydramine|promethazine|pheniramine|cyproheptadine|hydroxyzine|triprolidine|buclizine|meclizine|doxylamine|methdilazine|terfenadine|ketotifen|loratadine|desloratadine|azelastine|acrivastine',
-  "cough suppressant": 'codeine|dextromethorphan|pholcodine|noscapine',
-  "antidiarrhoeal": 'loperamide|diphenoxylate|racecadotril|kaolin|pectin|attapulgite|activated charcoal',
-  "electrolyte": 'oral rehydration salts|sodium chloride|potassium chloride',
-  "h2 blocker": 'ranitidine|famotidine|cimetidine|nizatidine|roxatidine|lafutidine',
-  "antacid": 'aluminium hydroxide|magnesium hydroxide|magnesium trisilicate|magnesium carbonate|calcium carbonate|magaldrate|sodium bicarbonate',
-  "tb drug": 'isoniazid|rifampicin|pyrazinamide|ethambutol|ethionamide',
-  "worm medicine": 'albendazole|mebendazole|levamisole|pyrantel|praziquantel|diethylcarbamazine|ivermectin',
-  "laxative": 'bisacodyl|lactulose|isabgol|docusate|sodium picosulfate|senna|liquid paraffin',
-  "antispasmodic": 'dicyclomine|hyoscine|drotaverine|mebeverine|camylofin|propantheline|pitofenone|fenpiverinium|clidinium',
-  "enzyme": 'pancreatin|pancrelipase|lipase|amylase|protease|papain|fungal diastase|pepsin|lactase',
-}).map(([k, v]) => [k, new Set(v.split('|'))]));
-const GROUP_ORDERS = {                          // order -> pairs of groups it joins
-  "G.S.R. 578(E)|1983-07-23#2": [["vitamin", "analgesic"], ["vitamin", "sedative"]],
-  "G.S.R. 578(E)|1983-07-23#9": [["antihistamine", "antidiarrhoeal"]],
-  "G.S.R. 578(E)|1983-07-23#11": [["vitamin", "analgesic"]],
-  "G.S.R. 578(E)|1983-07-23#17": [["vitamin", "tb drug"]],
-  "G.S.R. 999(E)|1990-12-26#28": [["sedative", "analgesic"]],
-  "G.S.R. 999(E)|1990-12-26#30": [["h2 blocker", "antacid"]],
-  "G.S.R. 69(E)|1991-02-11#34": [["antihistamine", "antihistamine"]],
-  "G.S.R. 69(E)|1991-02-11#35": [["worm medicine", "laxative"]],
-  "G.S.R. 69(E)|1991-02-11#37": [["laxative", "enzyme"], ["antispasmodic", "enzyme"]],
-  "G.S.R. 731(E)|1994-09-30#51": [["antidiarrhoeal", "electrolyte"]],
-  "G.S.R. 395(E)|1999-05-19#39": [["cough suppressant", "antihistamine"]],
+  'vitamin': 'vitamin a|thiamine|riboflavin|nicotinamide|calcium pantothenate|pyridoxine|biotin|folic acid|methylfolate|cyanocobalamin|mecobalamin|vitamin c|vitamin d3|calcitriol|vitamin e|vitamin k1',
+  'analgesic': 'paracetamol|aspirin|ibuprofen|diclofenac|aceclofenac|nimesulide|naproxen|ketoprofen|dexketoprofen|ketorolac|mefenamic acid|meloxicam|piroxicam|lornoxicam|tenoxicam|indomethacin|etoricoxib|celecoxib|etodolac|s-etodolac|analgin|propyphenazone|antipyrine|tramadol|tapentadol|pentazocine|codeine|morphine|tolfenamic acid|oxyphenbutazone|sodium salicylate|flupirtine',
+  'sedative': 'diazepam|chlordiazepoxide|lorazepam|clonazepam|alprazolam|nitrazepam|etizolam|phenobarbitone|zolpidem|buspirone|chlormezanone|chlorpromazine|trifluoperazine|haloperidol',
+  'antihistamine': 'chlorpheniramine|cetirizine|levocetirizine|fexofenadine|bilastine|ebastine|rupatadine|diphenhydramine|promethazine|pheniramine|cyproheptadine|hydroxyzine|triprolidine|buclizine|meclizine|doxylamine|methdilazine|terfenadine|ketotifen|loratadine|desloratadine|azelastine|acrivastine',
+  'cough suppressant': 'codeine|dextromethorphan|pholcodine|noscapine',
+  'antidiarrhoeal': 'loperamide|diphenoxylate|racecadotril|kaolin|pectin|attapulgite|activated charcoal',
+  'electrolyte': 'oral rehydration salts|sodium chloride|potassium chloride',
+  'h2 blocker': 'ranitidine|famotidine|cimetidine|nizatidine|roxatidine|lafutidine',
+  'antacid': 'aluminium hydroxide|magnesium hydroxide|magnesium trisilicate|magnesium carbonate|calcium carbonate|magaldrate|sodium bicarbonate',
+  'tb drug': 'isoniazid|rifampicin|pyrazinamide|ethambutol|ethionamide',
+  'worm medicine': 'albendazole|mebendazole|levamisole|pyrantel|praziquantel|diethylcarbamazine|ivermectin',
+  'laxative': 'bisacodyl|lactulose|isabgol|docusate|sodium picosulfate|senna|liquid paraffin',
+  'antispasmodic': 'dicyclomine|hyoscine|drotaverine|mebeverine|camylofin|propantheline|pitofenone|fenpiverinium|clidinium',
+  'enzyme': 'pancreatin|pancrelipase|lipase|amylase|protease|papain|fungal diastase|pepsin|lactase',
+  'bronchodilator': 'salbutamol|levosalbutamol|terbutaline|formoterol|salmeterol|theophylline|etofylline|aminophylline|doxofylline|acebrophylline|choline theophyllinate|bambuterol|ephedrine|ipratropium|tiotropium',
+  'penicillin': 'penicillin|penicillin v|amoxicillin|ampicillin|cloxacillin|dicloxacillin|flucloxacillin|piperacillin',
+  'sulphonamide': 'sulfamethoxazole|sulfadiazine|sulfadoxine|sulfadimidine|sulfaguanidine|phthalylsulfathiazole|succinylsulfathiazole',
+  'tetracycline': 'tetracycline|oxytetracycline|demeclocycline|doxycycline|minocycline|chlortetracycline',
+  'ascorbic acid': 'vitamin c',
+  'stimulant': 'caffeine|strychnine|nikethamide',
+  'glycerophosphate': 'sodium glycerophosphate|calcium glycerophosphate|potassium glycerophosphate|manganese glycerophosphate|iron glycerophosphate',
+  'essential oil': 'eucalyptus oil|peppermint oil|clove oil|cinnamon oil|cardamom oil|caraway oil|ginger oil|anise oil|dill oil|fennel oil|lemon oil|orange oil|lavender oil|tea tree oil',
+  'alcohol': 'alcohol',
+  'ayurvedic drug': 'ashwagandha|shatavari|brahmi|tulsi|triphala|guggul|arjuna|giloy|shilajit|neem|amla|punarnava|gokhru|safed musli|kutki|vasaka|bhringraj|haritaki|trikatu|herbal',
+}).map(([k, v]) => [k, new Set([...v.split('|'), ...GROUP_NAMES.has(k) ? [k] : []])]));
+const GROUP_ORDERS = {                          // order -> pairs of groups it joins. '*': any other name. null: the group alone is enough
+  'G.S.R. 578(E)|1983-07-23#2': [['vitamin', 'analgesic'], ['vitamin', 'sedative']],
+  'G.S.R. 578(E)|1983-07-23#9': [['antihistamine', 'antidiarrhoeal']],
+  'G.S.R. 578(E)|1983-07-23#10': [['penicillin', 'sulphonamide']],
+  'G.S.R. 578(E)|1983-07-23#11': [['vitamin', 'analgesic']],
+  'G.S.R. 578(E)|1983-07-23#12': [['tetracycline', 'ascorbic acid']],
+  'G.S.R. 578(E)|1983-07-23#17': [['vitamin', 'tb drug']],
+  'G.S.R. 999(E)|1990-12-26#28': [['sedative', 'analgesic']],
+  'G.S.R. 999(E)|1990-12-26#30': [['h2 blocker', 'antacid']],
+  'G.S.R. 999(E)|1990-12-26#31': [['essential oil', 'alcohol']],
+  'G.S.R. 69(E)|1991-02-11#34': [['antihistamine', 'antihistamine']],
+  'G.S.R. 69(E)|1991-02-11#35': [['worm medicine', 'laxative']],
+  'G.S.R. 69(E)|1991-02-11#37': [['laxative', 'enzyme'], ['antispasmodic', 'enzyme']],
+  'G.S.R. 731(E)|1994-09-30#51': [['antidiarrhoeal', 'electrolyte']],
+  'G.S.R. 633(E)|1995-09-13#56': [['ayurvedic drug', '*']],
+  'G.S.R. 395(E)|1999-05-19#39': [['cough suppressant', 'antihistamine']],
+  'G.S.R. 395(E)|1999-05-19#40': [['cough suppressant', 'bronchodilator'], ['antihistamine', 'bronchodilator']],
+  'G.S.R. 395(E)|1999-05-19#41': [['glycerophosphate', null], ['stimulant', 'vitamin']],
+  'G.S.R. 290(E)|2008-04-16#36': [['bronchodilator', 'cough suppressant'], ['bronchodilator', 'antihistamine']],
 };
+const GROUP_FORMS = { 'G.S.R. 395(E)|1999-05-19#41': [...LIQUID, 'oral'] };         // "liquid oral tonic preparations"
 /** Could a product with these ingredient names (a set) fall under this class order? */
-function inClass(e, names) {
-  const pairs = GROUP_ORDERS[e.id];
-  if (pairs) {
-    if (e.id.endsWith('#17') && names.size === 2 && names.has('isoniazid') && names.has('pyridoxine')) return false;   // the order itself leaves this pair out
-    const all = [...names];
-    return pairs.some(([a, b]) => all.some(x => GROUPS[a].has(x) && all.some(y => y !== x && GROUPS[b].has(y))));
+function inClass(e, names, form) {
+  if (form && !(GROUP_FORMS[e.id] ?? [form]).includes(form)) return false;
+  if (e.id.endsWith('#17') && names.size === 2 && names.has('isoniazid') && names.has('pyridoxine')) return false;   // the order itself leaves this pair out
+  const each = [...names];
+  for (const [a, b] of GROUP_ORDERS[e.id] ?? []) {
+    const mine = each.filter(x => GROUPS[a].has(x));
+    if (mine.length && (b === null || (b === '*' ? each.some(x => !GROUPS[a].has(x)) : mine.some(x => each.some(y => y !== x && GROUPS[b].has(y)))))) return true;
+    if (each.length === 1 && GROUP_NAMES.has(each[0]) && [a, b].includes(each[0])) return true;              // only the word for the group was typed
   }
   // an order about combinations says nothing about a product with one ingredient
   return e.ingredients.some(i => names.has(i.name)) && (names.size > 1 || !e.text.toLowerCase().includes('combination'));
@@ -356,21 +565,43 @@ function tier(m) {
   if (ACTIVE.includes(m.status)) return (m.status === 'restricted' ? 2 : 0) + asks;
   return ['unknown', 'stayed'].includes(m.status) ? 4 + 2 * asks : 7 + asks;
 }
+/** Does this printed number, "S.O. 815(E)", carry the series and the number that were asked for? */
+function numbered(no, [series, n]) {
+  const found = /\d+/.exec(no ?? '');
+  return Boolean(found) && no.split('(')[0].replace(/[^A-Z]/g, '') === series && Number(found[0]) === n;
+}
+/** null, or the step of the chain that carries this order number. {} when it is the entry's own number.
+ *  An order that was quashed, replaced, changed or withdrawn later lives on only in the chain of the entry it became. */
+export function numberedIn(entry, number, year = null) {
+  if (numbered(entry.no, number) && (!year || entry.date.startsWith(year))) return {};
+  return entry.chain.find(c => numbered(c.no, number) && (!year || c.date.startsWith(year))) ?? null;
+}
 function byNumber(q, registry, onDate) {
-  const [series, n] = q.number;
-  let hits = registry.entries.filter(e => e.no.split('(')[0].replace(/[^A-Z]/g, '') === series && Number(/\d+/.exec(e.no)[0]) === n);
-  if (q.year) hits = hits.filter(e => e.date.startsWith(q.year));
-  const matches = hits.map(e => asMatch(e, 'yes', [], onDate));
-  const days = [...new Set(hits.map(e => e.date))].sort();
+  const [series, n] = q.number, hits = [];
+  for (const e of registry.entries) { const step = numberedIn(e, q.number, q.year); if (step) hits.push([e, step.date ? step : null]); }
+  const matches = hits.map(([e, via]) => asMatch(e, 'yes', [], onDate, [], null, [], via));
+  const days = [...new Set(hits.map(([e, via]) => (via ?? e).date))].sort();
   const printed = `${[...series].join('.')}. ${n}(E)`;
-  if (!hits.length) return answer('NOT_FOUND', `${printed} is not among the ${registry.sources_count} orders we have read, up to ${registry.covers_until}.`, registry, q);
+  if (!hits.length) {
+    const other = q.year ? [...new Set(registry.entries.flatMap(e => { const step = numberedIn(e, q.number); return step ? [step.date ?? e.date] : []; }))].sort() : [];
+    return answer('NOT_FOUND', `${printed}${q.year ? ` of ${q.year}` : ''} is not among the ${registry.sources_count} orders we have read, up to ${registry.covers_until}.`
+      + (other.length ? ` There is another order with this number, of ${other.join(' and ')}.` : ''), registry, q);
+  }
   if (days.length > 1) return answer('NEED_MORE', `${printed} was used ${days.length} times, on ${days.join(' and ')}. They are different orders.`, registry, q, { ask: ['date'], matches });
+  const early = onDate && onDate < days[0] ? `${printed} of ${days[0]} had not been made yet on ${onDate}.` : '';
   if (hits.length > 1) {
     const states = new Set(matches.map(m => m.status));
-    return answer('MATCH', `${hits[0].no} of ${hits[0].date} covers ${hits.length} entries. Read the one for your product.`, registry, q, { matches, status: states.size === 1 ? matches[0].status : null });
+    return answer('MATCH', early || `${printed} of ${days[0]} covers ${hits.length} entries. Read the one for your product.`, registry, q, { matches, status: states.size === 1 ? matches[0].status : null });
   }
-  const e = hits[0], m = matches[0];
-  return answer('MATCH', `${e.no} of ${e.date}: ${e.text} ${SAYS[m.status] ?? 'had not been acted on yet'}.`, registry, q, { matches, status: m.status, since: m.since });
+  const [e, via] = hits[0], m = matches[0], more = { matches, status: m.status, since: m.since };
+  const words = scoped(m), stands = m.status ? `${words}${words === m.text ? '' : ','} ${says(m, onDate)}` : `${e.no} of ${e.date} had not started yet on ${onDate}`, said = (...parts) => parts.filter(Boolean).join(' ');
+  if (early) {                                  // the number is of a later day; an older order may have stood for the same product
+    const [old, made] = orderThen(e, onDate);
+    return answer('MATCH', early + (m.status ? ` Before it came ${old} of ${made}. On ${onDate}: ${stands}, since ${m.since}.` : ''), registry, q, more);
+  }
+  if (!via) return answer('MATCH', said(m.status ? `${e.no} of ${e.date}: ${stands}.` : `${stands}.`, stop(m.condition_text)), registry, q, more);
+  const then = m.later.length ? ` After that: ${m.later.map(c => `${c.date}, ${c.what}`).join('; ')}.` : '';
+  return answer('MATCH', said(`${printed} of ${via.date}: ${via.what}.${then} Where it stands ${onDate ? `on ${onDate}` : 'today'}: ${stands}${m.status ? `, since ${m.since}` : ''}.`, stop(m.condition_text)), registry, q, more);
 }
 
 export function check(query, registry, onDate = null) {
@@ -383,61 +614,85 @@ export function check(query, registry, onDate = null) {
     const hint = Object.entries(near).filter(([, s]) => s.length).map(([n, s]) => `'${n}': did you mean ${s.join(' or ')}?`).join('; ');
     return answer('NEED_MORE', [text, hint].filter(Boolean).join(' '), registry, q, { ask: ['name'], unknown_names: names, suggestions: near });
   }
-  const matches = [], mine = new Set(ings.map(i => i.name));
+  const matches = [], mine = new Set(ings.map(i => i.name)), named = m => namedOrder(m, entries.find(e => e.id === m.id), onDate);
   let classes = [];
   for (const e of entries) {
-    if (entryStatus(e, onDate)[0] === null) continue;
+    const [status] = entryStatus(e, onDate);
+    if (status === null) continue;
     if (e.match === 'class') {
-      if (inClass(e, mine)) classes.push(asMatch(e, 'class', [], onDate));
+      if (inClass(e, mine, q.form)) classes.push(asMatch(e, 'class', [], onDate));
       continue;
     }
     const paired = pairUp(e, ings);
-    if (!paired) continue;
+    if (!paired) {
+      const kind = mine.size === 1 && TEST_KINDS[ings[0].name];       // a test, and the pack does not say of which kind
+      if (kind && e.ingredients.some(i => i.name === kind)) classes.push(asMatch(e, 'class', [], onDate, [], 'kind'));
+      continue;
+    }
     const [pairs, rest] = paired;
     if ((e.match === 'exact' && rest.length) || (e.match === 'contains_with_other' && !rest.length)) continue;
-    matches.push(asMatch(e, ...applies(e, pairs, q), onDate));
+    const [fits, ask, whyNot, decide] = applies(e, pairs, q, status, onDate);
+    matches.push(asMatch(e, fits, ask, onDate, whyNot, decide, fits === 'yes' && status === 'restricted' ? missed(e, pairs, q) : []));
   }
   classes = classes.filter(c => !(c.species === 'animal' && q.species === 'human') && !(c.species === 'human' && q.species === 'animal'));
-  const found = [...matches, ...classes].sort((a, b) => tier(a) - tier(b) || byText(b.since, a.since) || byText(a.id, b.id));
+  const found = [...matches, ...classes].sort((a, b) => tier(a) - tier(b) || a.import_only - b.import_only || byText(b.since, a.since) || byText(a.id, b.id));
+  const groups = ings.filter(i => GROUP_NAMES.has(i.name)).map(i => i.typed);
+  if (groups.length) {                        // "antihistamine" stands for many drugs, so an order about one of them would be missed
+    const typed = `'${groups.join("' and '")}' ${groups.length === 1 ? 'is the name of a group, not of a drug' : 'are names of groups, not of drugs'}. Type each name printed on the pack.`;
+    const [top] = found.sort((a, b) => (a.applies !== 'class') - (b.applies !== 'class'));
+    const first = top ? `${top.applies === 'class' ? 'Orders cover whole groups' : 'An order names a part of it'}: ${named(top)}. ` : '';
+    return answer('NEED_MORE', first + typed, registry, q, top ? { matches: found, status: top.status, since: top.since }
+      : { ask: ['name'], unknown_names: groups, suggestions: Object.fromEntries(groups.map(g => [g, []])) });
+  }
   const near = similarOrders(ings, entries, onDate);
   // A close product that is stopped is always shown next to a weaker hit. It is the answer when the only orders found are about
   // part of the product and do not fit (say, an animal order for one ingredient).
   const whole = found.some(m => m.strengths.length === ings.length);
   if (found.length && (found[0].applies !== 'no' || whole || !near.length)) {
-    const top = found[0], [no, rest] = top.id.split('|'), first = `${top.text} (${no}, ${rest.split('#')[0]})`;
+    const top = found[0], first = named(top);
     const more = { matches: found, status: top.status, since: top.since, similar: near };
+    const say = (...parts) => parts.filter(Boolean).join(' ');
     if (top.applies === 'yes') {
-      let tail = top.condition_text ? ` ${top.condition_text}` : '';
-      if (!['prohibited', 'suspended'].includes(top.status)) tail += ` ${NOT_CLEARANCE}`;
-      return answer('MATCH', `${first} ${SAYS[top.status]}, since ${top.since}.${tail}`, registry, q, more);
+      const open = !['prohibited', 'suspended'].includes(top.status);
+      return answer('MATCH', say(`${first} ${says(top, onDate)}, since ${top.since}.`, ...top.misses.map(k => MISS[k]), stop(top.condition_text), open && otherwise(found, entries, onDate), open && NOT_CLEARANCE), registry, q, more);
     }
-    if (top.applies === 'class') return answer('NEED_MORE', `An order covers a whole class of drugs: ${first}. A pharmacist has to decide whether this product belongs to it.`, registry, q, more);
+    if (top.applies === 'class') {
+      const covers = { use: 'An order covers this drug for some uses only, or leaves some uses out', form: 'An order covers this product in one kind of form only', kind: 'An order covers one kind of this test only' }[top.decide]
+        ?? (top.import_only ? 'An order stops import only' : 'An order covers a whole class of drugs');
+      const whether = top.decide === 'group' && !top.import_only ? 'belongs to it' : 'is covered';
+      return answer('NEED_MORE', say(`${covers}: ${first}.`, ['use', 'kind'].includes(top.decide) && stop(top.condition_text), `A pharmacist has to decide whether this product ${whether}.`), registry, q, more);
+    }
     if (top.applies === 'depends') {
       const ask = ASK_ORDER.filter(a => found.some(m => m.applies === 'depends' && m.ask.includes(a)));
-      return answer('CONDITIONAL', `An order exists, and whether it applies depends on what is on the pack or who takes it: ${first} ${SAYS[top.status]}.`, registry, q, { ask, ...more });
+      return answer('CONDITIONAL', `An order exists, and whether it applies depends on what is on the pack or who takes it: ${first} ${says(top, onDate)}.`, registry, q, { ask, ...more });
     }
-    return answer('CONDITIONAL', `Orders exist for this drug, but their conditions do not fit what you entered. ${NOT_CLEARANCE}`, registry, q, more);
+    return answer('CONDITIONAL', say('Orders exist for this drug, but their conditions do not fit what you entered.', otherwise(found, entries, onDate), NOT_CLEARANCE), registry, q, more);
   }
-  const none = `No ban found in the ${registry.sources_count} orders we have read, up to ${registry.covers_until}.`;
+  const after = cameLater(query, registry, onDate);
+  const none = after ? `No ban in force on ${onDate} found in the ${registry.sources_count} orders we have read. An order that came later may cover it: ${after.no} of ${after.date}.`
+    : `No ban found in the ${registry.sources_count} orders we have read, up to ${registry.covers_until}.`;
   if (near.length) {
     const d = near[0].difference;
     const how = { swapped: `yours has ${d.yours} where the order has ${d.order}`, added: `yours also has ${d.yours}`, missing: `the order also has ${d.order}` }[d.kind];
-    return answer('SIMILAR', `${none} But a very close product is stopped: ${near[0].text} (${how}). Ask a pharmacist.`, registry, q, { similar: near, matches: found });
+    return answer('SIMILAR', `${none} But a very close product is under an order: ${near[0].text} (${how}). Ask a pharmacist.`, registry, q, { similar: near, matches: found, came_later: after });
   }
-  const seen = entries.filter(e => e.match === 'exact' && ACTIVE.includes(entryStatus(e, onDate)[0]) && [...mine].every(n => e.ingredients.some(i => i.name === n))).length;
-  const extra = seen ? ` The same name is part of ${seen} stopped combinations, so enter every ingredient on the pack.` : '';
-  return answer('NOT_FOUND', `${none}${extra} ${NOT_CLEARANCE}`, registry, q, { mentions: seen });
+  // Orders that stop this name only together with others: an exact combination, "with any other drug", or a class of combinations.
+  const together = e => e.match === 'exact' || e.match === 'contains_with_other' || (e.match === 'class' && e.text.toLowerCase().includes('combination'));
+  const seen = entries.filter(e => together(e) && STOPPED.includes(entryStatus(e, onDate)[0]) && [...mine].every(n => e.ingredients.some(i => i.name === n))).length;
+  const extra = seen ? ` The same name is part of ${seen} stopped combination${seen > 1 ? 's' : ''}, so enter every ingredient on the pack.` : '';
+  return answer('NOT_FOUND', `${none}${extra} ${NOT_CLEARANCE}`, registry, q, { mentions: seen, came_later: after });
 }
 
 /* ---------- for the screen only: suggestions while typing, and names in spoken text ---------- */
+/** known: every name we can say something about. listed: the names in the orders themselves; only those can ever change. */
 export function buildIndex(registry) {
-  const known = knownNames(registry), rows = [...known].map(n => ({ find: n, name: n }));
+  const known = knownNames(registry), listed = listedNames(registry), rows = [...listed].map(n => ({ find: n, name: n }));
   for (const [k, v] of Object.entries(registry.aliases)) if (k !== v) rows.push({ find: k, name: v, via: k });
-  return { known, rows: rows.sort((a, b) => byText(a.find, b.find)), registry };
+  return { known, listed, rows: rows.sort((a, b) => byText(a.find, b.find)), registry };
 }
-/** Words that packs print around the names: "Each uncoated tablet contains:", "125 mg/5 ml". */
+/** Words that packs print around the names: "Each uncoated tablet contains:", "125 mg/5 ml". The words for the form stay: some orders name dispersible or enteric coated tablets only. */
 export function plainPack(text) {
-  return perVolume(clean(text).replace(/\beach\b([^:+,]*?)\bcontains?\b\s*:?/gi, (_, unit) => /tablet|capsule/i.exec(unit)?.[0].toLowerCase() ?? '')).trim();
+  return perVolume(clean(text).replace(/\beach\b([^:+,]*?)\bcontains?\b\s*:?/gi, (_, unit) => /(?:(?:dispersible|enteric[\s-]+coated|chewable|film[\s-]+coated)\s+)?(?:tablet|capsule)/i.exec(unit)?.[0].toLowerCase() ?? '')).trim();
 }
 export function suggest(typed, idx, max = 5) {
   const k = key(typed), seen = new Set(), out = [];

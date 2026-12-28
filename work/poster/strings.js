@@ -14,11 +14,11 @@ export const PAPER = {
   en: { head: 'Check before you sell', latest: 'Newest drug orders in force', animals: 'Orders on medicines for animals', children: 'Orders on medicines for children', watch: 'Orders on the medicines we watch', upto: 'Up to {date}',
     stop: 'Do not sell. Keep aside and return to the stockist.', stopAge: 'Do not sell for children below {n} years.', stopLimit: 'What the order covers: {cond}',
     hold: 'Sale is suspended. Keep aside and ask the drug inspector.', cond: 'Condition: {cond}', condLong: 'Sell only on the conditions printed in this order. Read the order first.',
-    age: 'Children below {n}\u00a0years', child: 'Children', many: '{n} names in this order', again: 'Ban restored {date}', shows: 'This sheet shows {n} of {m} such orders.' },
+    age: 'Children below {n}\u00a0years', child: 'Children', many: '{n} names in this order', again: 'Ban restored {date}', shows: 'This sheet shows the {n} newest orders.' },
   hi: { head: 'बेचने से पहले जाँचें', latest: 'दवाओं पर लागू सबसे नए आदेश', animals: 'पशुओं की दवाओं पर आदेश', children: 'बच्चों की दवाओं पर आदेश', watch: 'हमारी निगरानी सूची की दवाओं पर आदेश', upto: '{date} तक',
     stop: 'न बेचें। अलग रखें और स्टॉकिस्ट को लौटाएँ।', stopAge: '{n} साल से छोटे बच्चों के लिए न बेचें।', stopLimit: 'आदेश किस पर लागू है: {cond}',
     hold: 'बिक्री निलंबित है। अलग रखें और औषधि निरीक्षक से पूछें।', cond: 'शर्त: {cond}', condLong: 'केवल इस आदेश में छपी शर्तों पर बेचें। पहले आदेश पढ़ें।',
-    age: '{n}\u00a0साल से छोटे बच्चे', child: 'बच्चे', many: 'इस आदेश में {n} नाम', again: 'रोक फिर लागू: {date}', shows: 'ऐसे {m} आदेशों में से {n} इस पन्ने पर हैं।' },
+    age: '{n}\u00a0साल से छोटे बच्चे', child: 'बच्चे', many: 'इस आदेश में {n} नाम', again: 'रोक फिर लागू: {date}', shows: 'इस पन्ने पर {n} सबसे नए आदेश हैं।' },
 };
 /** Our line -> the line of the phone app that says the same. `cond` and `stopLimit` are only labels there, so the condition is added after them. */
 export const FROM_APP = { head: 'h1', latest: 'chSub', stopLimit: 'cond', upto: 'dataUpTo', animals: 'uAnimal', children: 'child', age: 'ageUnder', child: 'child', cond: 'cCond' };

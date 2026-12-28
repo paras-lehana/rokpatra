@@ -52,7 +52,7 @@ function sheet(items, shown) {
 <header class="mast"><h2><span>${say('head')}</span></h2><p class="dateline"><b>${say(state.show, { date })}</b>${top ? '' : `<span>${say('upto', { date })}</span>`}</p></header>
 <ol class="rows">${shown.map(row).join('')}</ol>
 <footer class="tail"><div>${address && `<p class="check">${say('h1')}${address}</p>`}<p class="safety">${say('safety')}</p>
-<p>${say('shows', { n: countOrders(shown), m: countOrders(items) })}</p>${draft && !top ? '' : `<p>${say('dataUpTo', { date })}</p>`}<p>RokPatra. ${say('footWho')}</p></div>${qr}</footer></article>`;
+<p>${say('shows', { n: countOrders(shown) })}</p>${draft && !top ? '' : `<p>${say('dataUpTo', { date })}</p>`}<p>RokPatra. ${say('footWho')}</p></div>${qr}</footer></article>`;
 }
 
 /** Sets the largest type at which everything fits, and takes the last order off when even the smallest does not. Nothing is ever cut. */

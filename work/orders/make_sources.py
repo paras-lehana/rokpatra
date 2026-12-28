@@ -13,11 +13,14 @@ from pathlib import Path
 import pypdfium2 as pdfium
 
 ROOT = Path(__file__).resolve().parents[2]
-MANIFESTS = (("manifest.csv", "gazettes"), ("manifest_scans.csv", "gazettes_scans"), ("manifest_text_copies.csv", "gazettes_text_copies"))
+MANIFESTS = (("manifest.csv", "gazettes"), ("manifest_new.csv", "gazettes/new"), ("manifest_scans.csv", "gazettes_scans"), ("manifest_text_copies.csv", "gazettes_text_copies"))
 HEADING = re.compile(r"(S\.\s?O\.?|G\.\s?S\.\s?R\.?)\s*(\d{1,5})\s*\(\s*E\s*\)\s*\.?\s*[—–\u2015-]")
 POWERS = re.compile(r"powers?\s+conferred\s+(?:by|under)(.{0,120}?)\bAct\b", re.S | re.I)
 SECTION = re.compile(r"\b(\d{1,2})\s?([A-Z]?)\b")
 KNOWN = {"10A", "26A", "26B"}
+SEEN = {"G.S.R. 884(E)|2009-12-11": "10A", "G.S.R. 432(E)|2012-06-07": "26A", "G.S.R. 433(E)|2012-06-07": "10A",      # pictures, read by eye on the page
+        "G.S.R. 303(E)|1991-06-07": "10A",         # page 2; the text under that picture garbles the number of the order
+        "S.O. 4707(E)|2018-09-07": "26A"}      # page 529; the text of that gazette heads the order S.O. 4607(E), a misprint that S.O. 4972(E) corrects
 
 
 def files():
@@ -67,6 +70,7 @@ def main():
         found = texts[url] if isinstance(texts[url], str) else texts[url].get(e["no"])
         if not found and own["read_by"].startswith("patram"):
             found = (pictures.get((re.sub(r"\s", "", e["no"]), e["date"])) or "").replace(",", "+")
+        found = found or SEEN.get(f"{e['no']}|{e['date']}")
         if found and set(found.split("+")) <= KNOWN:
             sections[f"{e['no']}|{e['date']}"] = found
     out = {"built_on": registry["built_on"], "files": dict(sorted(fingerprints.items())), "sections": dict(sorted(sections.items()))}

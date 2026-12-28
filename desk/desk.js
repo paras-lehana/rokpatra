@@ -90,7 +90,8 @@ async function load() {
   live = true;
   const wait = () => AbortSignal.timeout(20000);
   let res = await fetch('../api/queue', { signal: wait() }).catch(() => null);
-  if (!res || !res.headers.get('content-type')?.includes('json')) {      // no server behind this page
+  const none = res?.ok && (await res.clone().json().catch(() => null))?.server === false;      // the web copy says so itself, whatever type its host gives the file
+  if (none || !res || !res.headers.get('content-type')?.includes('json')) {      // no server behind this page
     live = false;
     res = await fetch('queue.json', { cache: 'no-store', signal: wait() }).catch(() => null);
   }

@@ -8,7 +8,7 @@ import { parsePackCode, scanFormats, scanPack } from '../../app/packcode.js';
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const registry = read('../../app/registry.json'), idx = buildIndex(registry);
 const { cases } = read('../../data/packcode_cases.json');
-const EMPTY = { kind: 'unknown', names: [], brand: null, batch: null, made: null, expires: null, maker: null, host: null, form: null, release: null };
+const EMPTY = { kind: 'unknown', names: [], brand: null, batch: null, made: null, expires: null, maker: null, host: null, form: null, release: null, coat: null };
 
 test('there are enough cases, each with its own id', () => {
   assert.ok(cases.length >= 25);

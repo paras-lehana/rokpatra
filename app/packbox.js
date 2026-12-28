@@ -46,7 +46,7 @@ export async function packBox(ui) {
       const items = new FormData(e.target).getAll('n').map(i => ({ name: pack.names[i].name, strength: pack.names[i].strength ?? null }));
       if (!items.length) return ui.setErr('#pcnone', t('pcKeep'));
       dlg.close();
-      Object.assign(ui.state, { items, form: pack.form, release: pack.release });
+      Object.assign(ui.state, { items, form: pack.form, release: pack.release, coat: pack.coat, animal: null });
       location.hash = ui.hashFor(ui.state);
     };
     $('#pcok').scrollIntoView({ block: 'nearest' }); $('#pcok input').focus({ preventScroll: true });

@@ -21,7 +21,7 @@ Any document may go in. One that is not an Indian drug order should end without 
 3. For your own pages: *Add Input > Upload*, then PDF, PNG, JPEG, TIFF or WebP files. One file is one document, and one document is one order: of a longer PDF the first 4 pages are read, and of several orders only the first. The answer says so."""),
 
     ("markdown", "settings-text", "**Settings.** The address of the code, and the folder where Kaggle puts your files."),
-    ("code", "settings", """REPO = "https://github.com/OWNER/rokpatra"   # the address of the project
+    ("code", "settings", """REPO = "https://github.com/paras-lehana/rokpatra"   # the address of the project
 MY_FILES = "/kaggle/input"                   # everything you uploaded is found under this folder
 SAVE_IN = "/kaggle/working/answers"          # the reports and the JSON answers, also in the Output tab"""),
 
@@ -31,8 +31,6 @@ SAVE_IN = "/kaggle/working/answers"          # the reports and the JSON answers,
 attached = glob.glob("/kaggle/input/**/read_page.py", recursive=True)
 CODE = os.path.dirname(attached[0]) if attached else "/kaggle/working/rokpatra"
 if not attached and not os.path.isdir(CODE):
-    if "OWNER" in REPO:
-        raise RuntimeError("Put the address of the project into REPO in the cell above.")
     subprocess.run(["git", "clone", "--quiet", "--depth", "1", REPO, CODE], check=True)
 sys.path.insert(0, CODE)
 import read_page

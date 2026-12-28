@@ -2,7 +2,8 @@
 import { translate, loadRegistry, lang, esc, url } from '../../ui/shell.js';
 import { answerKey, statusHtml } from '../../ui/status.js';
 import { listen, voiceSupported } from '../../app/voice.js';
-import { ask, cap, day as dayIn, language, terms } from '../lib/ask.js';
+import { unitName } from '../../app/engine.js';
+import { ask, cap, day as dayIn, language, limitWords, period, read, terms } from '../lib/ask.js';
 import { reply, measure } from '../lib/message.js';
 import { ours } from '../orders/words.js';
 import { WORDS, QUESTIONS, MESSAGES } from './words.js';
@@ -31,27 +32,34 @@ ${/^https:\/\//.test(q.url) ? `<a href="${esc(q.url)}#page=${+q.page}" target="_
 ${q.also ? `<span>${t(q.also === 1 ? 'also1' : 'also', { n: q.also })}</span>` : ''}</figcaption></figure>`;
 }
 
-function table(rows, registry) {
+function table(rows, registry, on) {
   const byId = new Map(registry.entries.map(e => [e.id, e])), timed = rows.some(r => r.when);
   const line = (r, n) => {
-    const at = byId.get(r.id)?.chain.find(s => s.no === r.no && s.page)?.page, step = timed && ours(r.what, page), where = [r.when !== r.date && day(r.date), at && t('page', { n: +at })];
+    const at = byId.get(r.id)?.chain.find(s => s.no === r.no && s.page)?.page, step = timed && ours(r.what, page), where = [r.when !== r.date && day(r.date), at && t('page', { n: +at })], limits = cap(limitWords(byId.get(r.id), page).slice(2));      // what the printed name leaves out: animals that give food, import only
     return `<tr${n >= FEW ? ' hidden' : ''}>${timed ? `<td><b class="num">${esc(day(r.when))}</b><span class="sub" lang="${step.lang}">${esc(step.text)}</span></td>` : ''}
-<td><span class="drug" lang="en">${esc(r.text)}</span></td>
+<td><span class="drug" lang="en">${esc(r.text)}</span>${limits && `<span class="sub">${esc(limits)}</span>`}</td>
 <td><a href="${room(r.id)}">${esc(r.no)}</a>${where.filter(Boolean).map(w => `<span class="sub num">${esc(w)}</span>`).join('')}</td>
 <td>${statusHtml(r.status, page)}${r.when === r.since ? '' : `<span class="sub num">${esc(t('since', { date: day(r.since) }))}</span>`}</td></tr>`;
   };
-  return `<table class="tbl${timed ? ' timed' : ''}"><caption class="vh">${t('caption')}</caption><thead><tr>${[timed && 'change', 'drug', 'order', 'status'].filter(Boolean).map(k => `<th scope="col">${t(k)}</th>`).join('')}</tr></thead>
+  return `<table class="tbl${timed ? ' timed' : ''}"><caption class="vh">${t('caption')}</caption><thead><tr>${[timed && 'change', 'drug', 'order', 'status'].filter(Boolean).map(k => `<th scope="col">${k === 'status' && on ? esc(day(on)) : t(k)}</th>`).join('')}</tr></thead>
 <tbody>${rows.map(line).join('')}</tbody></table>${rows.length > FEW ? `<div class="acts"><button type="button" class="btn" data-more>${t('more', { n: rows.length - FEW })}</button></div>` : ''}`;
 }
 
+/** The address of the check page with everything the question said: names, strengths, form and person or animal. */
+function checkPage(a, question, registry) {
+  const { form, release, coat, age, species, animal, child } = read(period(question, registry.built_on)[1], registry);
+  const who = species === 'animal' ? 'animal' : age >= 18 ? 'adult' : age != null || child ? 'child' : null;
+  const said = { q: a.check.ingredients.map(i => i.name + (i.strength ? ` ${i.strength.value} ${unitName(i.strength.unit)}` : '')).join(' + '), who, age: who === 'child' && age != null ? Math.floor(age) : null, form, rel: release, coat, animal: who === 'animal' ? animal : null };
+  return 'app/#/answer?' + new URLSearchParams(Object.entries(said).filter(([, x]) => x != null));
+}
+
 /** What can be asked next: the printed reason, a name that was nearly right, or the missing details. */
-function next(a, registry, held) {
+function next(a, question, registry, held) {
   const again = [], [top] = a.rows;
   const whyOf = r => page === 'hi' ? `${r.no} ${r.date.slice(0, 4)} क्यों?` : `Why ${r.no} of ${r.date.slice(0, 4)}?`;
   if (['MATCH', 'CONDITIONAL'].includes(a.check?.result) && top && ask(whyOf(top), registry, held).key === 'why') again.push(`<button type="button" class="btn" data-ask="${esc(whyOf(top))}">${esc(t('why', { no: top.no }))}</button>`);
-  if (a.key === 'depends') {
-    const strip = a.check.ingredients.map(i => i.name + (i.strength ? ` ${i.strength.value} ${i.strength.unit}` : '')).join(' + ');
-    again.unshift(`<a class="btn main" href="${esc(url('app/#/answer?' + new URLSearchParams({ q: strip })))}">${t('detail')}</a>`);
+  if (a.key === 'depends' && !a.on) {                                     // Check answers for today only, so a question about a past day stays here
+    again.unshift(`<a class="btn main" href="${esc(url(checkPage(a, question, registry)))}">${t('detail')}</a>`);
   }
   const names = Object.entries(a.check?.suggestions ?? {}).flatMap(([wrong, near]) => near.slice(0, 3).map(name => `<button type="button" class="chip" data-wrong="${esc(wrong)}" data-name="${esc(name)}">${esc(cap(name))}</button>`));
   return (names.length ? `<div class="chips" role="group" aria-label="${t('mean')}">${names.join('')}</div>` : '') + (again.length ? `<div class="acts">${again.join('')}</div>` : '');
@@ -66,9 +74,9 @@ function show(a, question, registry, held, said) {
   const mark = kind === 'check' && !['twice', 'many', 'outside'].includes(key) ? statusHtml(answerKey(a.check), page) : '';
   out.innerHTML = `${from && `<p class="from">${esc(from)}</p>`}${mark}<p class="say" lang="${said}">${esc(a.text)}</p>
 ${lines.length ? `${key === 'word' ? `<h3>${t('used')}</h3>` : ''}<div>${lines.map(q => quote(q, registry, wanted)).join('')}</div>` : ''}
-${rows.length ? `${kind === 'quote' ? `<h3>${t(rows.length > 1 ? 'about_n' : 'about')}</h3>` : ''}<div>${table(main, registry)}</div>` : ''}
-${others.length ? `<h3>${t('others')}</h3><div>${table(others, registry)}</div>` : ''}
-${kind === 'check' ? next(a, registry, held) + (rows.length ? `<p class="small">${t('safety')}</p>` : '') : ''}${a.total > rows.length ? `<p><a href="${esc(url('work/orders/'))}">${t('all')}</a></p>` : ''}`;
+${rows.length ? `${kind === 'quote' ? `<h3>${t(rows.length > 1 ? 'about_n' : 'about')}</h3>` : ''}<div>${table(main, registry, a.on)}</div>` : ''}
+${others.length ? `<h3>${t('others')}</h3><div>${table(others, registry, a.on)}</div>` : ''}
+${kind === 'check' ? next(a, question, registry, held) + (rows.length ? `<p class="small">${t('safety')}</p>` : '') : ''}${a.total > rows.length ? `<p><a href="${esc(url('work/orders/'))}">${t('all')}</a></p>` : ''}`;
   out.hidden = false;
 }
 

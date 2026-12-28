@@ -94,11 +94,12 @@ def read_lists():
 
 def files_we_hold(saved):
     held = []
-    for name, folder in (("manifest.csv", OUT), ("manifest_scans.csv", SCANS)):
+    for name, folder in (("manifest.csv", OUT), ("manifest_scans.csv", SCANS), ("manifest_new.csv", OUT / "new")):
         with open(ROOT / "data" / name, encoding="utf-8") as fh:
             held += [{"title": r.get("title") or r["id"], "url": r["url"], "path": folder / r["file"], "bytes": int(r["bytes"]), "sha256": r["sha256"]}
                      for r in csv.DictReader(fh) if r["file"]]
-    held += [{"title": s["title"], "url": url, "path": ROOT / s["file"], "bytes": s["bytes"], "sha256": s["sha256"]} for url, s in saved.items()]
+    held += [{"title": s["title"], "url": url, "path": ROOT / s["file"], "bytes": s["bytes"], "sha256": s["sha256"]} for url, s in saved.items()
+             if url not in {h["url"] for h in held}]
     return held
 
 

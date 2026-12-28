@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { check, parseQuery, plainPack } from '../../app/engine.js';
+import { GROUP_NAMES, check, parseQuery, plainPack } from '../../app/engine.js';
 import { translator } from '../../app/strings.js';
 import { appLink, explain, fill } from '../../site/answer.js';
 import { BOX, HI, N, READY } from '../../site/words.js';
@@ -91,7 +91,7 @@ test('"Being built" goes when the feature list says built', t => {
   if (!existsSync(at('docs/FEATURES.md'))) return t.skip('the private feature list is not here');
   const built = [...read('docs/FEATURES.md').matchAll(/^\|\s*(\d+)\s*\|.*\|\s*(built\b[^|]*)\|\s*$/gm)].map(m => Number(m[1]));
   assert.deepEqual(READY, built, `set READY in site/words.js to [${built.join(', ')}]`);
-  for (const f of all(html['index.html'], /class="soon" data-f="([\d ]+)"/g).flatMap(s => s.split(' '))) assert.ok(f >= 1 && f <= 27, f);
+  for (const f of all(html['index.html'], /class="soon" data-f="([\d ]+)"/g).flatMap(s => s.split(' '))) assert.ok(f >= 1 && f <= 29, f);
 });
 
 test('the check box: words for each kind of answer', () => {
@@ -106,6 +106,18 @@ test('the check box: words for each kind of answer', () => {
   assert.equal(ask('S.O. 4471(E)').entry.no, 'S.O. 4471(E)');
   assert.match(ask('S.O. 1(E)').say, /not among/);
   assert.equal(ask('nimesulide 50 mg child 5 years').link.includes('who=child'), true);
+});
+
+test('the check box: an old order number, a strength no order names, one form, animals, groups and tests', () => {
+  for (const lang of ['en', 'hi']) {
+    const t = translator(lang), ask = q => { const typed = parseQuery(plainPack(q), registry.aliases); return { ...explain(check(plainPack(q), registry), typed, registry, t, d => d, GROUP_NAMES), link: appLink(q, typed) }; };
+    const has = (x, ...rx) => { for (const r of rx) assert.match([x.say, x.note, ...x.asks ?? []].join(' '), r); assert.doesNotMatch([x.say, x.note].join(' '), /undefined|\{|null/); };
+    has(ask('S.O. 815(E)'), /815\(E\)/, /2016-12-01/, /2017-12-15/, /4711\(E\)/);
+    has(ask('glimepiride 4 mg + pioglitazone 15 mg + metformin 500 mg'), /4711/, /4471\(E\), S\.O\.\s4472\(E\)/, lang === 'en' ? /not a statement about your product/ : /कोई राय नहीं/);
+    has(ask('nimesulide 100 mg + paracetamol 325 mg film coated tablet for adult'), /2394\(E\) \(/);
+    has(ask('chloramphenicol for animals'), lang === 'en' ? /Does this animal give food/ : /दूध, अंडे या मांस/); assert.match(ask('chloramphenicol for a dog').link, /animal=other/);
+    has(ask('antihistamine + bronchodilator'), /Antihistamine, Bronchodilator/, /290\(E\)/); has(ask('ursodeoxycholic acid tablet'), /180\(E\)/, lang === 'en' ? /stops import only: .*porcine/ : /सिर्फ़ आयात .*porcine/); has(ask('TB test kit'), /432\(E\)/); has(ask('G.S.R. 433(E)'), lang === 'en' ? /stops the import/ : /आयात/);
+  }
 });
 
 test('a sentence with a number is used only when the number is there', () => {

@@ -109,6 +109,14 @@ def test_a_number_that_was_used_twice_is_not_one_order(registry):
     assert "is not among the orders" in call(registry, "get_order", order="nimesulide")[1]
 
 
+def test_a_number_that_lives_on_in_a_later_order(registry):
+    text = call(registry, "get_order", order="S.O. 815(E)")[1]
+    assert "S.O. 4711(E)" in text and "2016-12-01" in text and "Quashed by the Delhi High Court" in text
+    plain = call(registry, "check_medicine", text="nimesulide 100 mg + paracetamol 325 mg", form="plain tablet", age=40)[1]
+    assert "names it only as dispersible tablet" in plain and "not a statement about your product" in plain
+    assert "prohibited" in call(registry, "check_medicine", text="chloramphenicol", species="animal", animal="food")[1]
+
+
 def test_a_past_day_and_open_questions(registry):
     three = "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg"
     then, now = (call(registry, "check_medicine", text=three, **more)[1] for more in ({"on": "2018-12-31"}, {}))

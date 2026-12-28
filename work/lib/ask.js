@@ -1,9 +1,12 @@
 // Answers a question from the orders, by rules. Mirrors rokpatra/search.py, where the result is described; both must pass data/ask_cases.json.
 // No language model: a medicine goes to check(), a list comes from the registry, and everything else is the exact words of an order or no answer.
-import { ACTIVE, canonical, check, clean, distance, entryStatus, knownNames, parseQuery } from '../../app/engine.js';
+import { ACTIVE, GROUP_NAMES, canonical, check, clean, distance, entryStatus, forChildren, formsSaid, knownNames, limitsOf, orderThen, parseQuery, unitName, withoutDosePack } from '../../app/engine.js';
+import { PRINTED } from '../../app/strings.js';
 import { standing } from '../orders/logic.js';
 import { findNames } from '../../app/spoken.js';
+import { did } from '../../app/steps.js';
 
+export { did };
 const LIMIT = 100, LONGEST = 300, STRONG = 0.6, QUOTES = 3;
 const B = '(?<![\\w\\u0900-\\u097F])', E = '(?![\\w\\u0900-\\u097F])';
 const w = words => new RegExp(`${B}(?:${words})${E}`, 'i');
@@ -13,7 +16,9 @@ const starts = (text, list) => list.some(x => text.startsWith(x));
 
 /* ---------- words of a question (the same lists as in rokpatra/search.py) ---------- */
 // Hindi written with English letters, and Hindi words the engine does not know, turned into words it does know.
-const PLAIN = [[w('pashu\\w*|jaa?nwar\\w*|maveshi\\w*|ga+y|gai|bhains\\w*|bakri\\w*|murgi\\w*|पशुओ|जानवरों|मवेशी|मवेशियों|मुर्गियों|भैंसों|गायों|cattles|livestocks'), 'animal'],
+const PLAIN = [[w('maveshi\\w*|ga+y|gai|bhains\\w*|bakri\\w*|murgi\\w*|मवेशी|मवेशियों|मुर्गियों|भैंसों|गायों|cattles|livestocks'), 'cattle'],
+  [w('kutt[aeo]\\w*|billi\\w*|कुत्तों|बिल्लियों'), 'dog'],
+  [w('pashu\\w*|jaa?nwar\\w*|पशुओ|जानवरों'), 'animal'],
   [w('ba+c+h+[aeo]n?|shishu\\w*|बच्चो'), 'child'],
   [w('goli|goliya+n?|tikiya|गोलियों'), 'tablet'],
   [w('sui|injekshan'), 'injection'],
@@ -101,9 +106,10 @@ diya di kiya wapas hata hati dukan medical store goli shart क्या है 
 लेकर शर्त साल वर्ष महीने दिन राजपत्र नाम जो कोई कुछ सकती बारे व एवं`.split(/\s+/));
 const SALTS = new Set(`hydrochloride hcl dihydrochloride sodium potassium maleate phosphate sulphate sulfate citrate tartrate succinate fumarate mesylate besylate trihydrate dihydrate
 monohydrate anhydrous magnesium ip bp usp ep eq equivalent base micronised micronized`.split(/\s+/));
-const UNITS = { mg: 'mg', mgs: 'mg', mcg: 'mcg', ug: 'mcg', g: 'g', gm: 'g', gms: 'g', gram: 'g', grams: 'g', ml: 'ml', iu: 'iu', '%': '%', milligram: 'mg', milligrams: 'mg', microgram: 'mcg', micrograms: 'mcg', 'मिग्रा': 'mg', 'एमजी': 'mg', 'मिलीग्राम': 'mg', 'मिलि': 'mg' };
+const UNITS = { mg: 'mg', mgs: 'mg', mcg: 'mcg', ug: 'mcg', g: 'g', gm: 'g', gms: 'g', gram: 'g', grams: 'g', ml: 'ml', iu: 'iu', '%': '%', '%ww': '%w/w', '%wv': '%w/v', units: 'units', spunits: 'sp units', milligram: 'mg', milligrams: 'mg', microgram: 'mcg', micrograms: 'mcg', 'मिग्रा': 'mg', 'एमजी': 'mg', 'मिलीग्राम': 'mg', 'मिलि': 'mg' };
 export const ORDINARY = new Set(['advertisement', 'advertising', 'allergy', 'antibiotic', 'antibiotics', 'barcode', 'bp', 'bukhar', 'code', 'cold', 'cough', 'dard', 'diabetes', 'export', 'exports', 'fever', 'fine', 'headache', 'hospital', 'hospitals', 'import', 'imported', 'imports', 'jail', 'khansi', 'label', 'labeling', 'labelling', 'labels', 'packaging', 'packing', 'pain', 'painkiller', 'penalties', 'penalty', 'punishment', 'qr', 'sardi', 'steroid', 'steroids', 'sugar', 'vaccine', 'vaccines', 'warning', 'warnings', 'अस्पताल', 'आयात', 'खांसी', 'चेतावनी', 'जुर्माना', 'टीका', 'टीके', 'दर्द', 'निर्यात', 'बुखार', 'लेबल', 'विज्ञापन', 'शुगर', 'सजा', 'सर्दी']);      // never the name of a medicine
 const RELEASE = new Set(['cr', 'er', 'pr', 'sr', 'xr']);
+const EATEN = new Set([...RELEASE, 'tablet', 'tablets']);                  // words that some printed names end in ("fluconazole tablet"), and that also say what the product is
 const JOINS = new Set(['&', '+', ',', '/', ';', 'and', 'aur', 'plus', 'with', 'एवं', 'और', 'तथा']);
 const MARKS = new Set('+,;/&()[]:|=');
 const COUNTED = new Set(['capsules', 'day', 'days', 'din', 'goli', 'goliya', 'goliyan', 'mahine', 'month', 'months', 'old', 'saal', 'sal', 'strips', 'tablets', 'times', 'year', 'years', 'yr', 'yrs', 'गोलियां', 'गोली', 'दिन', 'महीने', 'वर्ष', 'साल']);
@@ -129,7 +135,7 @@ const kept = new WeakMap();
 /** What we need to know about the names of a registry: worked out once. */
 function facts(registry) {
   if (!kept.has(registry)) {
-    const units = new Map(), known = knownNames(registry);
+    const units = new Map(), known = new Set([...knownNames(registry)].filter(n => !GROUP_NAMES.has(n) && n !== 'alcohol'));       // for a group the orders are searched
     for (const e of registry.entries) for (const { name, strength } of e.ingredients) {
       if (!units.has(name)) units.set(name, new Set());
       for (const s of [strength].flat()) if (s) units.get(name).add(s.unit);
@@ -163,8 +169,10 @@ export function read(line, registry) {
   const tokens = split(text.replace(/मि\.?\s?ग्रा\.?|m\.g\.?/gi, ' mg ').replace(/\bs\s*\(\s*\+\s*\)/gi, 's ')
     .replace(/\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:\/|per)\s*(?!5\s*ml)(?:\d+(?:\.\d+)?\s*)?ml\b|(?:\/|\bper)\s*5\s*ml\b/gi, ' ')      // a strength per ml cannot be compared
     .replace(ABOVE, (all, a, b) => ` ${UP.test(all) ? '>' : '<'}${a ?? b} mg `)
-    .replace(/(?<!\d)\.|\.(?!\d)|[?!।"“”'*#{}\\_~^@$]|[<>](?!\d)/g, ' ').replace(/([+,;/&()[\]:|=])/g, ' $1 ')
-    .replace(/(\d)\s*(mg|mcg|gm|g|ml|iu|%)(?![a-z])/gi, '$1 $2 ').replace(/(?<=[a-z]{4})-?(?=\d)/gi, ' '));
+    .replace(/(?<!\d)\.|\.(?!\d)|[?!।"“”'*#{}\\_~^@$]|[<>](?!\d)/g, ' ').replace(/(\d)\s*%\s*(?:w\s*\/\s*([wv])|\(\s*w\s*\/\s*([wv])\s*\))(?![a-z])/gi, (_, d, x, y) => `${d} %w${(x ?? y).toLowerCase()} `)      // 2% w/w, 2% (w/w)
+    .replace(/([+,;/&()[\]:|=])/g, ' $1 ')
+    .replace(/(\d)\s*(mg|mcg|gm|g|ml|iu|%)(?![a-z])/gi, '$1 $2 ')
+    .replace(/(\d)\s*(sp\s+)?units?(?![a-z])/gi, (_, d, sp) => `${d} ${sp ? 'sp' : ''}units `).replace(/(?<=[a-z]{4})-?(?=\d)/gi, ' '));
   const low = tokens.map(x => x.toLowerCase()), hasMg = name => units.get(name)?.has('mg');
   const names = [], rest = [], spare = [];
   for (let i = 0; i < tokens.length;) {
@@ -192,7 +200,7 @@ export function read(line, registry) {
       }
     }
     if (!names.some(x => x.name === name)) names.push({ name, typed: phrase, strength });
-    if (RELEASE.has(last)) rest.push(last);
+    if (EATEN.has(last)) rest.push(last);
   }
   const words = rest.map(x => typeof x === 'string' ? x : tokens[x]), bare = words.filter(x => NUMBER.test(x));
   if (names.length && !names.some(x => x.strength)) {
@@ -217,7 +225,7 @@ export function read(line, registry) {
     unknown = [...unknown.filter(x => !split(heard.toLowerCase()).includes(x)), heard];
     joined.push(heard);
   }
-  return { names, unknown, joined, offers, form: q.form, release: q.release, age: q.age, species: q.species, child: q.child };
+  return { names, unknown, joined, offers, form: q.form, release: q.release, coat: q.coat, age: q.age, species: q.species, animal: q.animal, child: q.child };
 }
 
 /** Up to three names we know that are close to this word. */
@@ -244,8 +252,8 @@ export function lookUp(product, extra, registry, on = null) {
     n.strength = `${(Number(m[2]) + (m[1] === '>' ? 0.001 : -0.001)).toFixed(3)} ${m[3]}`;
     limits.set(canonical(n.name, registry.aliases), { op: m[1], value: Number(m[2]), unit: m[3] });
   }
-  const { form, release, age, species } = product;
-  const a = check({ ingredients, form, release, age, species }, registry, on);
+  const { form, release, coat, age, species, animal } = product;
+  const a = check({ ingredients, form, release, coat, age, species, animal }, registry, on);
   for (const i of a.ingredients) i.strength = limits.get(i.name) ?? i.strength;
   for (const [word, offered] of product.offers) if (Object.hasOwn(a.suggestions, word)) a.suggestions[word] = offered;
   return a;
@@ -259,7 +267,9 @@ const MON = `(?:${[...MONTHS.keys()].sort((a, b) => b.length - a.length).join('|
 const DATE = new RegExp(`(?<!\\d)(\\d{4})-(\\d\\d)-(\\d\\d)(?!\\d)|(?<!\\d)(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4})(?!\\d)|(?<!\\d)(\\d{1,2})\\s*`
   + `(?:st|nd|rd|th)?\\s+(?:of\\s+)?(${MON})\\s*,?\\s*(\\d{4})(?!\\d)|${B}(${MON})\\s+`
   + `(\\d{1,2})(?:st|nd|rd|th)?\\s*,?\\s+(\\d{4})(?!\\d)|${B}(${MON})\\s*,?\\s*(\\d{4})(?!\\d)`
-  + `|(?<![\\d.])((?:1[89]|20)\\d\\d)(?![\\d.]|\\s*(?:mg|mcg|iu|ml))`, 'gi');
+  + `|(?<![\\d.])((?:1[89]|20)\\d\\d)(?![\\d.]|\\s*(?:mgs?|mcg|ug|µg|g|gms?|ml|iu|i\\.u|%|sp|units?|million)(?![a-z]))`, 'gi');
+// A day that belongs to the pack ("Mfg. 05/2025", "Exp 04/2028") says nothing about the day that is asked for.
+const PACK_DAY = /(?<![\w\u0900-\u097F])(?:mfg|mfd|mkd|pkd|manufactur(?:ed|ing)|packed|exp(?:iry|ires|iring)?|best before|use before|batch|lot|b\.?\s?no)(?![\w\u0900-\u097F])[^\w\u0900-\u097F]*(?:(?:date|dt|on|by|no)(?![\w\u0900-\u097F])[^\w\u0900-\u097F]*)?(?:\d{1,2}[./-])?$/i;
 const AGO = /(?<![\w\u0900-\u097F])(?:last|past|previous|pich?h?l[aei]|पिछले|पिछली|पिछला|बीते)\s+(?:(\d{1,3}|one|two|three|six|ek|do|teen|एक|दो|तीन|छह|छः)\s+)?(days?|weeks?|months?|years?|din|hafte|mahi?ne|sa+l|दिनों|दिन|हफ्ते|हफ्तों|सप्ताह|महीनों|महीने|सालों|साल|वर्ष)(?![\w\u0900-\u097F])/i;
 const THIS = /(?<![\w\u0900-\u097F])(?:this|is|इस)\s+(year|month|sa+l|mahi?ne|साल|वर्ष|महीने)(?![\w\u0900-\u097F])/i;
 const FROM_BEFORE = /(?:since|from|after|post|between)[^\w\u0900-\u097F]*(?:the\s+)?$/i;
@@ -285,23 +295,25 @@ function back(day, n, unit) {
 }
 
 /** [{ from, to, open }, the text without the dates], or [null, text]. `open`: it said since or after. */
-function period(text, base) {
+export function period(text, base) {
   const cut = m => `${text.slice(0, m.index)} ${text.slice(m.index + m[0].length)}`;
   let m = AGO.exec(text);
   if (m) return [{ from: back(base, COUNT.get((m[1] ?? '').toLowerCase()) || Number(m[1] || 1), m[2]), to: null, open: true }, cut(m)];
   m = THIS.exec(text);
   if (m) return [{ from: 'ysसव'.includes(m[1].toLowerCase()[0]) ? `${base.slice(0, 4)}-01-01` : `${base.slice(0, 8)}01`, to: null, open: true }, cut(m)];
-  const found = [];
+  const found = [], spans = [];
   for (m of text.matchAll(DATE)) {
     const g = m.slice(1), month = x => MONTHS.get(x.toLowerCase());
     let a, b;
     if (g[12]) { a = `${g[13]}-${pad(month(g[12]))}-01`; b = monthEnd(Number(g[13]), month(g[12])); } else if (g[14]) { a = `${g[14]}-01-01`; b = `${g[14]}-12-31`; }
     else a = b = g[0] ? real(g[0], g[1], g[2]) : g[3] ? real(g[5], g[4], g[3]) : g[6] ? real(g[8], month(g[7]), g[6]) : real(g[11], month(g[9]), g[10]);
-    if (a && Number(a.slice(0, 4)) > 0) found.push([m.index, m.index + m[0].length, a, b]);
+    if (!a || Number(a.slice(0, 4)) <= 0) continue;
+    spans.push([m.index, m.index + m[0].length]);
+    if (!PACK_DAY.test(text.slice(0, m.index))) found.push([...spans.at(-1), a, b]);
   }
-  if (!found.length) return [null, text];
+  const rest = spans.length ? [0, ...spans.map(s => s[1])].map((from, i) => `${text.slice(from, spans[i]?.[0] ?? text.length)} `).join('') : text;
+  if (!found.length) return [null, rest];
   const [[start, end, a, b]] = found, before = text.slice(0, start), after = text.slice(end);
-  const rest = [0, ...found.map(f => f[1])].map((from, i) => `${text.slice(from, found[i]?.[0] ?? text.length)} `).join('');
   if (found.length > 1) return [{ from: a, to: found[1][3], open: false }, rest];
   const lead = FROM_BEFORE.exec(before), since = FROM_AFTER.exec(after), trail = TO_BEFORE.exec(before), until = TO_AFTER.exec(after);
   if (lead || (since && !until)) {
@@ -315,6 +327,9 @@ function period(text, base) {
   return [{ from: a, to: b, open: false }, rest];
 }
 
+/** The past day a question about one medicine is for: the day it names, or the last day of its month or year. null: where it stands today. */
+export const askedDay = (when, registry) => when?.to && when.to < registry.covers_until ? when.to : null;
+
 /* ---------- what we say ---------- */
 const SHORT = { en: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),
   hi: 'जनवरी फ़रवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर अक्टूबर नवंबर दिसंबर'.split(' ') };
@@ -327,28 +342,46 @@ export const STATUS = {
   unknown: ['not settled', 'तय नहीं'],
 };
 const CHECK = {
-  order: ['{no} of {date}: {text}. Where it stands: {status}, since {since}.', '{date} का {no}: {text}। आज की स्थिति: {status}, {since} से।'],
+  order: ['{no} of {date}: {text}. Where it stands: {status}, since {since}.', '{date} का {no}: {text}। स्थिति: {status}, {since} से।'],
+  numbered: ['{no} of {date}: {did}.{then} Where it stands: {text}: {status}, since {since}.', '{date} का {no}: {did}।{then} स्थिति: {text}: {status}, {since} से।'],
+  then: [' After that: {steps}.', ' इसके बाद: {steps}।'],
+  not_yet: ['{no} of {date} had not been made on that day.', 'उस दिन तक {date} का {no} नहीं आया था।'],
+  not_started: ['{no} of {date} had not started on that day.', 'उस दिन तक {date} का {no} लागू नहीं हुआ था।'],
   prohibited: ['{drug} matches {no} of {date}: prohibited.', '{drug} {date} के {no} से मेल खाती है: प्रतिबंधित।'],
   suspended: ['{drug} matches {no} of {date}: suspended.', '{drug} {date} के {no} से मेल खाती है: निलंबित।'],
-  restricted: ['{no} of {date} puts a condition on {drug}. {condition}', '{date} का {no} {drug} पर एक शर्त लगाता है। {condition}'],
+  restricted: ['{no} of {date} puts a condition on {drug}.{misses} {condition}', '{date} का {no} {drug} पर एक शर्त लगाता है।{misses} {condition}'],
   allowed_again: ['{no} of {date} was an order against {drug}. It was withdrawn or set aside on {since}. This does not clear the medicine.',
     '{date} का {no} {drug} के ख़िलाफ़ आदेश था। वह {since} को वापस लिया गया या रद्द हुआ। इससे दवा को हरी झंडी नहीं मिलती।'],
   stayed: ['{no} of {date} stopped {drug}, and a court has put that order on hold.',
     '{date} के {no} ने {drug} पर रोक लगाई थी, पर अदालत ने उस आदेश को फ़िलहाल स्थगित किया है।'],
-  unknown: ['{no} of {date} is an order against {drug}. Where it stands today is not settled.',
-    '{date} का {no} {drug} के ख़िलाफ़ आदेश है। आज उसकी स्थिति तय नहीं है।'],
+  unknown: ['{no} of {date} is an order against {drug}. Where it stands is not settled.',
+    '{date} का {no} {drug} के ख़िलाफ़ आदेश है। उसकी स्थिति तय नहीं है।'],
   import: ['This order is about import only.', 'यह आदेश सिर्फ़ आयात के बारे में है।'],
   depends: ['There are orders that may cover {drug}. That depends on {ask}.',
     '{drug} पर लागू हो सकने वाले आदेश मिले। यह इन बातों पर निर्भर है: {ask}।'],
-  outside: ['Orders name {drug}, but their conditions do not fit what you wrote. This does not clear the medicine.',
-    '{drug} पर आदेश हैं, पर उनकी शर्तें आपकी लिखी बात से मेल नहीं खातीं। इससे दवा को हरी झंडी नहीं मिलती।'],
+  outside: ['Orders name {drug}, but for {other}. What you wrote is not named there, which is not a statement about the medicine. This does not clear it.',
+    '{drug} पर आदेश हैं, पर उनमें {other} की बात है। आपने जो लिखा उसका नाम वहाँ नहीं है, और यह दवा के बारे में कोई राय नहीं है। इससे दवा को हरी झंडी नहीं मिलती।'],
   similar: ['No order matches exactly {drug}. An order in force covers a product that is almost the same. Show both to a pharmacist.',
     'ठीक {drug} पर कोई आदेश नहीं मिला। पर लगभग ऐसी ही एक दवा पर आदेश लागू है। दोनों फ़ार्मासिस्ट को दिखाएँ।'],
   person: ['{no} of {date} covers a whole class of medicines. A pharmacist or drug inspector has to decide if {drug} belongs to it.',
     '{date} का {no} दवाओं के पूरे वर्ग पर है। {drug} उसमें आती है या नहीं, यह फ़ार्मासिस्ट या औषधि निरीक्षक ही तय करेंगे।'],
+  import_only: ['{no} of {date} stops import only: {text}. A pharmacist or drug inspector has to decide if {drug} is covered.',
+    '{date} का {no} सिर्फ़ आयात पर रोक लगाता है: {text}। {drug} उसमें आती है या नहीं, यह फ़ार्मासिस्ट या औषधि निरीक्षक ही तय करेंगे।'],
+  use: ['{no} of {date} covers {drug} for some uses only, or leaves some uses out. A pharmacist or drug inspector has to decide if it covers yours.',
+    '{date} का {no} {drug} के कुछ ही इस्तेमाल पर है, या कुछ इस्तेमाल छोड़ देता है। आपकी दवा उसमें आती है या नहीं, यह फ़ार्मासिस्ट या औषधि निरीक्षक ही तय करेंगे।'],
+  one_form: ['{no} of {date} covers {drug} in one kind of form only: {form}. A pharmacist or drug inspector has to decide if yours is of that kind.',
+    '{date} का {no} {drug} के एक ही रूप पर है: {form}। आपकी दवा उस रूप की है या नहीं, यह फ़ार्मासिस्ट या औषधि निरीक्षक ही तय करेंगे।'],
+  one_test: ['{no} of {date} covers one kind of this test only: {text}. A pharmacist or drug inspector has to decide if yours is of that kind.',
+    '{date} का {no} इस टेस्ट की एक ही क़िस्म पर है: {text}। आपका टेस्ट उस क़िस्म का है या नहीं, यह फ़ार्मासिस्ट या औषधि निरीक्षक ही तय करेंगे।'],
+  group: ['{names}: the name of a group, not of a medicine. {no} of {date} covers whole groups: {text}. Type every name printed on the pack.',
+    '{names}: यह वर्ग का नाम है, दवा का नहीं। {date} का {no} पूरे वर्गों पर है: {text}। पैक पर छपे सभी नाम लिखें।'],
+  only_group: ['{names}: the name of a group, not of a medicine. Type every name printed on the pack.', '{names}: यह वर्ग का नाम है, दवा का नहीं। पैक पर छपे सभी नाम लिखें।'],
   not_found: ['{drug}: not found in the {orders} orders we have read, up to {until}. This does not clear the medicine.',
     '{drug}: {until} तक हमारे पढ़े {orders} आदेशों में नहीं मिला। इससे दवा को हरी झंडी नहीं मिलती।'],
-  part: [' It is part of {n} stopped combinations: add every ingredient on the pack.',
+  not_then: ['{drug}: no order in force on that day found in the {orders} orders we have read. This does not clear the medicine.',
+    '{drug}: उस दिन लागू कोई आदेश हमारे पढ़े {orders} आदेशों में नहीं मिला। इससे दवा को हरी झंडी नहीं मिलती।'],
+  came_later: [' An order that came later may cover it: {no} of {date}.', ' बाद में आया एक आदेश इस पर लागू हो सकता है: {date} का {no}।'],
+  part: [' Stopped combinations that include it: {n}. Add every ingredient on the pack.',
     ' यह {n} प्रतिबंधित संयोजनों का हिस्सा है: पैक के सभी घटक लिखें।'],
   unread: ['We do not know the name {drug}. Compare the spelling with the pack, and type the ingredients, not the brand name.',
     '{drug} नाम हमारी सूची में नहीं है। वर्तनी पैक से मिलाएँ, और ब्रांड का नाम नहीं, घटकों के नाम लिखें।'],
@@ -363,7 +396,28 @@ const ASK = {
   age: ['the age of the patient', 'मरीज़ की उम्र'],
   species: ['whether it is for a person or an animal', 'दवा इंसान के लिए है या पशु के लिए'],
 };
+const ASK_KIND = {
+  form: ['the form (the order names: {form})', 'रूप (आदेश में लिखा है: {form})'],
+  species: ['the animal: one that gives food, such as milk, eggs or meat, or another one', 'पशु कौन सा है: खाद्य उत्पादक (दूध, अंडे या मांस देने वाला) या कोई और'],
+};
+const OTHER = {
+  strength: ['another strength', 'दूसरी मात्रा'], form: ['another form', 'दूसरे रूप'], age: ['another age', 'दूसरी उम्र'],
+  species: ['another kind of patient', 'दूसरे मरीज़ (इंसान या पशु)'],
+};
+/** Before a condition that has no Hindi of ours: a legal text stays as printed. */
+const CONDITION_AS_PRINTED = 'आदेश में शर्त, जैसी छपी है (अंग्रेज़ी): ';
+const MISSES = {
+  strength: [' The conditions name only certain strengths, and the one you wrote is not among them.', ' शर्तों में कुछ ही मात्राओं का नाम है, और आपकी लिखी मात्रा उनमें नहीं है।'],
+  form: [' The conditions name another form.', ' शर्तों में दूसरे रूप का नाम है।'],
+  age: [' The conditions name adults only.', ' शर्तों में सिर्फ़ वयस्कों का नाम है।'],
+};
+const FORM_HI = {
+  tablet: 'गोली', 'dispersible tablet': 'पानी में घुलने वाली गोली (dispersible)', capsule: 'कैप्सूल', syrup: 'सिरप', suspension: 'सस्पेंशन', 'oral liquid': 'पीने की दवा', oral: 'मुँह से ली जाने वाली दवा', tonic: 'टॉनिक',
+  injection: 'इंजेक्शन', ointment: 'मरहम', 'eye ointment': 'आँख का मरहम', 'ear drops': 'कान की ड्रॉप्स', 'topical spray': 'त्वचा का स्प्रे', soap: 'साबुन', kit: 'किट', 'sustained release': 'SR (sustained release)',
+  'immediate release': 'साधारण गोली (immediate release)', 'one drug as an enteric coated tablet': 'एक दवा enteric coated गोली में', 'one drug as enteric coated granules': 'एक दवा enteric coated दानों में',
+};
 const SAY = {
+  on_day: ['On {day}: ', '{day} को: '],
   empty: ['Type a question.', 'सवाल लिखें।'],
   long: ['Ask one short question, up to 300 letters.', 'एक छोटा सवाल पूछें, 300 अक्षरों तक।'],
   advice: ['Please ask a doctor or pharmacist about dose, side effects or what to take instead; this page only reads the orders.',
@@ -421,8 +475,8 @@ const WORDS = [
     'S.O. (Statutory Order) और G.S.R. (General Statutory Rules) राजपत्र के आदेशों की संख्या की दो शृंखलाएँ हैं। (E) यानी असाधारण अंक।', null, true],
   [w('(?:the )?gazette(?: of india)?|राजपत्र|rajpatra'), 'gazette', 'Gazette of India: the paper in which the central government prints its orders.',
     'भारत का राजपत्र: वह प्रकाशन जिसमें केंद्र सरकार अपने आदेश छापती है।', null, true],
-  [w('not settled|तय नहीं'), 'not settled', 'Not settled: the orders and court records we have read do not say clearly where the order stands today.',
-    'तय नहीं (not settled): हमारे पढ़े आदेश और अदालती रिकॉर्ड साफ़ नहीं बताते कि आदेश आज किस स्थिति में है।', null, true],
+  [w('not settled|तय नहीं'), 'not settled', 'Not settled: the orders and the reports of court decisions we have read do not say clearly where the order stands today.',
+    'तय नहीं (not settled): हमारे पढ़े आदेश और अदालती फ़ैसलों के ब्योरे साफ़ नहीं बताते कि आदेश आज किस स्थिति में है।', null, true],
 ];
 
 export function day(date, lang = 'en') {
@@ -434,7 +488,7 @@ export const cap = name => name.slice(0, 1).toUpperCase() + name.slice(1);
 export function drug(ingredients, lang = 'en') {
   const limit = { '>': ['above #', '# से ज़्यादा'], '<': ['below #', '# से कम'], '=': ['#', '#'] };
   return ingredients.map(({ name, strength }) => {
-    const amounts = [strength].flat().filter(Boolean).map(s => limit[s.op][lang === 'hi' ? 1 : 0].replace('#', () => `${s.value} ${s.unit}`)).join('/');
+    const amounts = [strength].flat().filter(Boolean).map(s => limit[s.op][lang === 'hi' ? 1 : 0].replace('#', () => `${s.value} ${unitName(s.unit)}`)).join('/');
     return cap(name) + (amounts ? ` ${amounts}` : '');
   }).join(' + ');
 }
@@ -449,36 +503,76 @@ export function head(id, lang = 'en') {
   const [no, rest] = id.split('|');
   return [no, day(rest.split('#')[0], lang)];
 }
+/** The number that was asked for and is not in the registry: "S.O. 850(E) of 2018". */
+export const askedNumber = (message, lang = 'en') => { const [no] = message.split(' is not among'); return lang === 'hi' ? no.replace(/^(.+) of (\d{4})$/, '$2 का $1') : no; };
 /** The days on which orders with this number came out, oldest first. */
-export const orderDays = matches => [...new Set(matches.map(m => m.id.split('|')[1].split('#')[0]))].sort();
+export const orderDays = matches => [...new Set(matches.map(m => m.via?.date ?? m.id.split('|')[1].split('#')[0]))].sort();
+/** The form an order names, in words. */
+export const formWords = (want, lang = 'en') => formsSaid(want).split(', ').map(p => lang === 'hi' ? FORM_HI[p] ?? p : p).join(', ');
+const LIMIT_HI = [[/^for food producing animals$/, 'खाद्य उत्पादक पशुओं के लिए'], [/^for animals$/, 'पशुओं के लिए'], [/^for children below (\d+) years$/, '$1 साल से छोटे बच्चों के लिए'], [/^import only$/, 'सिर्फ़ आयात']];
+/** What an order leaves out of its drug name, to stand right after that name: ", for food producing animals". "" when nothing is left out. */
+export function limitWords(m, lang = 'en') {
+  let parts = (limitsOf(m) ?? '').split(', ');
+  if (lang === 'hi') parts = parts.map(p => { const known = LIMIT_HI.find(([rx]) => rx.test(p)); return known ? p.replace(known[0], known[1]) : FORM_HI[p] ?? p; });
+  return parts.filter(Boolean).map(p => `, ${p}`).join('');
+}
 export const importOnly = entry => entry.chain.filter(s => s.what.startsWith('Prohibited')).every(s => s.what.includes('import only'));
 
 /** [key, sentence] for an answer of check() for the day `on`. */
 function sayCheck(a, registry, lang, on) {
   const until = day(a.covers_until, lang), orders = a.orders_read, { matches } = a, name = drug(a.ingredients, lang), hi = lang === 'hi' ? 1 : 0;
+  const groups = a.ingredients.filter(i => GROUP_NAMES.has(i.name));
+  if (groups.length) {                                                    // "antihistamine" is the name of a group
+    const names = groups.map(i => cap(i.name)).join(', ');
+    if (!matches.length) return ['unread', fill(CHECK.only_group, lang, { names })];
+    const [no, made] = orderThen(registry.entries.find(e => e.id === matches[0].id), on);
+    return ['person', fill(CHECK.group, lang, { names, no, date: day(made, lang), text: matches[0].text.replace(/\.+$/, '') })];
+  }
   if (a.result === 'NEED_MORE' && a.ask.includes('name')) {
     if (!a.unknown_names.length) return ['nothing', fill(SAY.nothing, lang, { until })];
     const offered = [...new Set(Object.values(a.suggestions).flat().map(cap))];
     return ['unread', fill(CHECK.unread, lang, { drug: a.unknown_names.join(', ') }) + (offered.length ? fill(CHECK.offer, lang, { names: offered.join(hi ? ' या ' : ' or ') }) : '')];
   }
   if (!a.ingredients.length) {                                            // an order number
-    if (!matches.length) return ['no_number', fill(CHECK.no_number, lang, { no: a.message.replace(/ is not among.*/, ''), orders, until })];
-    const [no, date] = head(matches[0].id, lang), used = orderDays(matches);
+    if (!matches.length) return ['no_number', fill(CHECK.no_number, lang, { no: askedNumber(a.message, lang), orders, until })];
+    const [{ via, later }] = matches, [no, date] = via ? [via.no, day(via.date, lang)] : head(matches[0].id, lang), used = orderDays(matches);
     if (used.length > 1) return ['twice', fill(CHECK.twice, lang, { no, n: used.length, days: and(used.map(d => day(d, lang)), lang) })];
+    if (a.message.includes(' had not been made yet on ')) return ['not_yet', fill(CHECK.not_yet, lang, { no, date })];
     if (matches.length > 1) return ['many', fill(CHECK.many, lang, { no, date, n: matches.length })];
-    const { text, status, since } = matches[0];
-    return ['order', fill(CHECK.order, lang, { no, date, text: text.replace(/\.+$/, ''), status: STATUS[status ?? 'unknown'][hi], since: day(since ?? a.covers_until, lang) })];
+    const { status, since } = matches[0], text = matches[0].text.replace(/\.+$/, '') + limitWords(matches[0], lang);
+    if (status === null) {                                                // made, and its first day was still to come
+      const [own, made] = head(matches[0].id, lang);
+      return ['not_yet', fill(CHECK.not_started, lang, { no: own, date: made })];
+    }
+    if (via) {
+      const steps = later.map(s => [s.date, did(s.what, lang)]).filter(([, words]) => words).map(([d, words]) => `${day(d, lang)}: ${words}`);
+      const first = (did(via.what, lang) ?? via.what).replaceAll(` by ${no}`, '').replaceAll(`${no} से `, '');              // the number is already said
+      return ['order', fill(CHECK.numbered, lang, { no, date, did: first, then: steps.length ? fill(CHECK.then, lang, { steps: steps.join('; ') }) : '', text, status: STATUS[status][hi], since: day(since, lang) })];
+    }
+    return ['order', fill(CHECK.order, lang, { no, date, text, status: STATUS[status][hi], since: day(since, lang) })];
   }
-  if (a.result === 'NOT_FOUND') return ['not_found', fill(CHECK.not_found, lang, { drug: name, orders, until }) + (a.mentions ? fill(CHECK.part, lang, { n: a.mentions }) : '')];
-  if (a.result === 'SIMILAR') return ['similar', fill(CHECK.similar, lang, { drug: name })];
+  const after = a.came_later ? fill(CHECK.came_later, lang, { no: a.came_later.no, date: day(a.came_later.date, lang) }) : '';
+  if (a.result === 'NOT_FOUND') return ['not_found', fill(after ? CHECK.not_then : CHECK.not_found, lang, { drug: name, orders, until }) + (a.mentions ? fill(CHECK.part, lang, { n: a.mentions }) : '') + after];
+  if (a.result === 'SIMILAR') return ['similar', fill(CHECK.similar, lang, { drug: name }) + after];
   const [top] = matches, entry = registry.entries.find(e => e.id === top.id), order = standing(entry, on), { no } = order, date = day(order.date, lang);
-  if (top.applies === 'class') return ['person', fill(CHECK.person, lang, { no, date, drug: name })];
+  if (top.applies === 'class') {
+    const said = fill(CHECK[{ use: 'use', form: 'one_form', kind: 'one_test' }[top.decide] ?? (top.import_only ? 'import_only' : 'person')], lang, { no, date, drug: name, text: top.text.replace(/\.+$/, ''), form: formWords(top.form ?? '', lang) });
+    return ['person', top.import_only && top.decide !== 'group' ? `${said} ${fill(CHECK.import, lang)}` : said];
+  }
   if (a.result === 'CONDITIONAL') {
-    if (!a.ask.length) return ['outside', fill(CHECK.outside, lang, { drug: name })];
-    return ['depends', fill(CHECK.depends, lang, { drug: name, ask: and(a.ask.map(k => ASK[k][hi]), lang) })];
+    if (!a.ask.length) {
+      const live = matches.filter(m => ACTIVE.includes(m.status)), others = live.length ? live : matches;
+      return ['outside', fill(CHECK.outside, lang, { drug: name, other: and(Object.keys(OTHER).filter(k => others.some(m => m.why_not.includes(k))).map(k => OTHER[k][hi]), lang) })];
+    }
+    const which = a.questions.join(' ').includes('Is it an animal that gives food'), asked = a.ask.map(k => {
+      const form = k === 'form' && matches.find(m => m.applies === 'depends' && m.ask.includes(k))?.form;
+      return form || (k === 'species' && which) ? fill(ASK_KIND[k], lang, { form: formWords(form || '', lang) }) : ASK[k][hi];
+    });
+    return ['depends', fill(CHECK.depends, lang, { drug: name, ask: and(asked, lang) })];
   }
   const key = top.status ?? 'unknown';
-  const text = fill(CHECK[key], lang, { drug: name, no, date, since: day(top.since ?? a.covers_until, lang), condition: top.condition_text ?? '' });
+  const legal = top.condition_text ?? '', condition = legal && hi ? PRINTED.hi[legal] ?? CONDITION_AS_PRINTED + legal : legal;
+  const text = fill(CHECK[key], lang, { drug: name, no, date, since: day(top.since ?? a.covers_until, lang), condition, misses: top.misses.map(k => MISSES[k][hi]).join('') });
   const only = key === 'prohibited' && importOnly(entry);
   return [key, only ? `${text} ${fill(CHECK.import, lang)}` : text];
 }
@@ -564,18 +658,18 @@ const REASON = /risk|therapeutic|justif|irrational|misuse|rational|harm|not to b
 export function ask(question, registry, passages, on = null, lang = null) {
   const text = tidy(question);
   lang ??= language(text);
+  let names = [], then = null;                                            // then: the past day that the question itself names
   const until = day(registry.covers_until, lang), { covers_until } = registry;
   const answer = (kind, key, words, { rows = [], quotes = [], total = rows.length, looked = null } = {}) =>
-    ({ kind, text: words, rows: rows.slice(0, LIMIT), quotes, covers_until, total, key, check: looked });
+    ({ kind, text: words, rows: rows.slice(0, LIMIT), quotes, covers_until, total, key, check: looked, on: then });
   const say = (key, values = {}) => fill(SAY[key], lang, { until, ...values });
   const plain = key => answer('none', key, say(key));
 
   if (!/[\p{L}\p{N}]/u.test(text)) return plain('empty');
   if ([...text].length > LONGEST) return plain('long');
-  if (ADVICE.test(text)) return plain('advice');
+  if (ADVICE.test(withoutDosePack(text))) return plain('advice');                     // "multi dose vial" is no question about a dose
   if (PRICE.test(text)) return plain('nothing');
 
-  let names = [];
   const quoted = (found, key = 'quote') => {                              // an answer made of passages: [[passage number, place]]
     const quotes = found.map(([n, place]) => quoteOf(passages, n, place)), [q] = quotes, held = holding(registry, q.no, q.date);
     const named = held.filter(e => e.ingredients.some(i => names.includes(i.name)));
@@ -597,7 +691,8 @@ export function ask(question, registry, passages, on = null, lang = null) {
     const [key, words] = sayCheck(a, registry, lang, on);
     if (['no_number', 'nothing'].includes(key)) return answer('none', key, words);
     const byId = new Map(registry.entries.map(e => [e.id, e])), shown = a.matches.length ? a.matches : a.similar, fits = shown.filter(m => m.applies !== 'no');
-    return answer('check', key, words, { rows: (fits.length ? fits : shown).map(m => rowOf(byId.get(m.id), on)), looked: a });
+    const when = then && key !== 'unread' ? SAY.on_day[lang === 'hi' ? 1 : 0].replace('{day}', day(then, lang)) : '';
+    return answer('check', key, when + words, { rows: (fits.length ? fits : shown).map(m => rowOf(byId.get(m.id), on)), looked: a });
   };
 
   const { number, year } = parseQuery(text, {}), wantsWhy = WHY.test(text);
@@ -613,7 +708,7 @@ export function ask(question, registry, passages, on = null, lang = null) {
     return lookedUp(a);
   }
 
-  const [when, bare] = period(text, on ?? registry.built_on), means = MEANS.test(text), short = IS_WHAT.exec(text);
+  const [when, bare] = period(text, on ?? registry.built_on), means = MEANS.test(text), short = IS_WHAT.exec(text), past = askedDay(when, registry);
   if (means || short) {
     const inner = means ? text : short[1] ?? short[2];
     for (const [rx, , en, hi, inOrders, mayAsk] of WORDS) {
@@ -632,17 +727,20 @@ export function ask(question, registry, passages, on = null, lang = null) {
   if (BODY.test(text) && !(banned && (names.length || lists))) return plain('advice');
 
   if (wantsWhy && (names.length || suspicious.length)) {
-    const a = lookUp(product, suspicious, registry, on), top = a.matches[0] ?? a.similar[0];
-    if (!passages || !top) return lookedUp(a);
+    const a = lookUp(product, suspicious, registry, past ?? on), top = a.matches[0] ?? a.similar[0];
+    if (!passages || !top) {
+      on = past ?? on; then = past;
+      return lookedUp(a);
+    }
     const entry = registry.entries.find(e => e.id === top.id);
-    const { no, date } = (LIFTED.test(text) && entry.chain.findLast(s => s.what.startsWith('Withdrawn'))) || entry;
+    const { no, date } = (LIFTED.test(text) && entry.chain.findLast(s => s.what.startsWith('Withdrawn'))) || standing(entry, past ?? on);
     if (!ofOrder(passages, no, date).length) return answer('none', 'no_text', say('no_text', { no, date: day(date, lang) }), { rows: lookedUp(a).rows });
     return reason(no, date);
   }
 
   /* lists and changes */
   const species = product.species === 'animal' ? 'animal' : new RegExp(`${B}(?:humans?|people|इंसान|insan)${E}`, 'i').test(text) ? product.species : null;
-  const child = product.child || (product.age !== null && product.age < 18) || /age limit|उम्र|umar|umr/i.test(text);
+  const child = product.child || (product.age !== null && product.age < 18) ? 'named' : /age limit|उम्र|umar|umr/i.test(text) ? 'limit' : null;
   const [court, stayed, upheld, lifted, suspended, restricted, changed] = [COURT, STAYED, UPHELD, LIFTED, SUSPENDED, RESTRICTED, CHANGED].map(rx => rx.test(text));
   const state = court || stayed || upheld || lifted || suspended || restricted, exact = product.names.some(x => x.strength) || product.form;
   const wants = names.length ? (LISTS_NAME.test(text) && !exact) || court || lifted || when : changed || when || (lists && (species || child || state || banned || ORDERS.test(text)));
@@ -652,7 +750,8 @@ export function ask(question, registry, passages, on = null, lang = null) {
     if (!names.length) return plain('no_rows');
   }
 
-  /* the words of the orders, then one medicine */
+  /* the words of the orders, then one medicine. A day in the question is never dropped: the answer is for that day and says so */
+  on = past ?? on; then = past;
   const topic = [...new Set(terms(unknown.join(' ') + (/warning|चेतावनी/i.test(text) ? ' warning' : '') + (species === 'animal' && unknown.length ? ' animal' : '')))];
   const known = passages ? topic.filter(x => indexOf(passages).where.has(x)) : [];
   if (names.length && !suspicious.length) {
@@ -662,7 +761,7 @@ export function ask(question, registry, passages, on = null, lang = null) {
     }
     return lookedUp(lookUp(product, [], registry, on));
   }
-  const pack = names.length || suspicious.length || banned || MAY.test(text) || split(text).length <= 3;
+  const pack = names.length || suspicious.length || banned || MAY.test(text) || split(bare).length <= 3;
   if (passages && topic.length && (known.length === topic.length || !pack) && !suspicious.length) {
     const found = find(topic, passages);
     if (found.length) return quoted(places(passages, found));
@@ -690,13 +789,13 @@ const CHANGE = {
 };
 const ISSUED = ['Prohibited', 'Restricted', 'Suspended', 'Withdrawn', 'Changed by'];      // what an order does; the rest is done by a court or is a note
 
-/** { kind, words, rows } or null when nothing fits. */
+/** { kind, words, rows } or null when nothing fits. `child`: 'named' for orders that speak of children, 'limit' when only the age limit was asked for. */
 function listing(registry, { names, species, age, child, when, changed, on, lang, text, court, stayed, upheld, lifted, suspended, restricted }) {
   const hi = lang === 'hi', active = r => ACTIVE.includes(r.status);
   let found = registry.entries.filter(e => entryStatus(e, on)[0] && names.every(n => e.ingredients.some(i => i.name === n)));
   const both = found.filter(e => e.species === 'both' && ACTIVE.includes(entryStatus(e, on)[0])).length;
   if (species) found = found.filter(e => (e.species === 'animal') === (species === 'animal'));
-  if (child) found = found.filter(e => e.age_below !== null && (age === null || age < e.age_below));
+  if (child) found = found.filter(e => forChildren(e, age) && (child === 'named' || e.age_below !== null));
   const bench = court && (BENCHES.find(([, rx]) => rx.test(text))?.[0] ?? 'Court');
   let want = [['Stayed', stayed], ['Ban restored', upheld], ['Withdrawn', lifted && !court], ['Suspended', suspended]].filter(x => x[1]).map(x => x[0]);
   if (court && !want.length) want = ['Quashed', ...(/quash|set\w* aside|struck|रद्द|radd/i.test(text) ? [] : ['Stayed', 'Ban restored', 'Not settled'])];
@@ -724,10 +823,10 @@ function listing(registry, { names, species, age, child, when, changed, on, lang
   let words;
   if (hi) {
     const noun = kind === 'changes' || !single ? 'बदलाव' : one ? 'प्रविष्टि' : 'प्रविष्टियाँ';
-    words = `${[span, label && `${label} वाली`, today && 'आज', who[1], child && 'उम्र की सीमा वाली', what?.[1]].filter(Boolean).join(' ')}${today ? ` ${rows.length} ${noun} लागू ${one ? 'है' : 'हैं'}` : `: ${rows.length} ${noun}`}।`;
+    words = `${[span, label && `${label} वाली`, today && 'आज', who[1], { named: 'बच्चों के बारे में', limit: 'उम्र की सीमा वाली' }[child], what?.[1]].filter(Boolean).join(' ')}${today ? ` ${rows.length} ${noun} लागू ${one ? 'है' : 'हैं'}` : `: ${rows.length} ${noun}`}।`;
   } else {
     const noun = kind === 'changes' || !single ? (one ? 'change' : 'changes') : one ? 'entry' : 'entries';
-    words = `${[`${rows.length} ${noun}`, today && 'in force today', label && `that name${one ? 's' : ''} ${label}${what ? ',' : ''}`, who[0], child && 'with an age limit', what?.[0], span].filter(Boolean).join(' ')}.`;
+    words = `${[`${rows.length} ${noun}`, today && 'in force today', label && `that name${one ? 's' : ''} ${label}${what ? ',' : ''}`, who[0], { named: 'about children', limit: 'with an age limit' }[child], what?.[0], span].filter(Boolean).join(' ')}.`;
   }
   const again = new Set(rows.filter(active).map(r => r.id)).size;
   if (want.includes('Quashed') && again) words += fill(SAY.court, lang, { n: again });

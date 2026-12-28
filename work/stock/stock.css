@@ -102,7 +102,7 @@
 .dose{max-width:420px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75rem;margin-bottom:.5rem}
 .dose span{display:flex;gap:.375rem}.dose input{width:6.5rem}.dose select{width:auto}
 .type-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem}
-.hint:not(:empty){margin-top:.5rem}
+.hint:not(:empty){margin-top:.5rem} .hint .chips+p{margin-top:.5rem}
 .same{display:flex;align-items:center;gap:.5rem;min-height:44px;margin-top:.25rem;font-size:var(--t-s)}
 .same input{width:20px;height:20px;accent-color:var(--carbon-2)}
 .more{border-top:1px solid var(--line);padding:.875rem}

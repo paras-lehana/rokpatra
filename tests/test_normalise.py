@@ -1,4 +1,7 @@
+import random
+import re
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -137,3 +140,32 @@ def test_format_checks():
 
 def test_ingredient_counts():
     assert N.ingredient_counts(names("A1x", "B1x", "C1x"), names("A1x", "B1x")) == (2, 3, 2)
+
+
+# ---- find_dates: quick on any text, and the same answers as the slow way ----------------------------------------------------------
+_W = r"[A-Za-z]+|[\u0900-\u097F]+"
+_SLOW = (("dMy", re.compile(rf"(?<!\d)(\d{{1,2}})\s*(?:st|nd|rd|th)?\W*(?:(?:the|of|day of)\W+)?({_W})\W*(\d{{4}})(?!\d)", re.I)),
+         ("Mdy", re.compile(rf"({_W})\W*(\d{{1,2}})\s*(?:st|nd|rd|th)?\W+(\d{{4}})(?!\d)", re.I)))
+_PIECES = ["1", "2", "19", "05", "2019", "2020", " ", " ", " ", "-", "/", ".", ",", "_", "jan", "MAY", "sept", "x", "st", "th", "of", "the", "day of", "\u0130", "\u0131",
+           "जनवरी", "फ़रवरी", "ज", "ा", "ं", "\u093c", "।", "५", "२०१९", "১", "\u200b", "दिनांक"]
+
+
+def test_find_dates_reads_the_same_days_as_the_plain_patterns(monkeypatch):
+    """The plain patterns try every piece of a word. The quick ones must give the same days in the same order on any text."""
+    rng, texts = random.Random(28), []
+    for n in range(12000):
+        pieces = _PIECES if n % 2 else ["5", "2019", " ", "ा", "\u093c", "जनवरी", "st", "of", "jan", "-"]
+        texts.append("".join(rng.choice(pieces) for _ in range(rng.randint(2, 12))))
+    quick = [N.find_dates(t) for t in texts]
+    monkeypatch.setattr(N, "_DATE_FORMS", N._DATE_FORMS[:2] + _SLOW)
+    assert [(t, q) for t, q in zip(texts, quick) if q != N.find_dates(t)] == []
+    assert sum(map(bool, quick)) > 200                                  # the texts do hold days
+
+
+@pytest.mark.parametrize("text", ["a" * 60000, "जन" * 30000, "5" + "ा" * 60000, "5" + " ा" * 30000, "\u093c" * 60000, "\u093c " * 30000, "a" * 30000 + "-" * 30000, "5 " + "of " * 20000, "5" * 60000],
+                         ids=["one word", "one Hindi word", "vowel signs", "vowel signs apart", "nuktas", "nuktas apart", "word and signs", "of of of", "digits"])
+def test_find_dates_takes_time_in_step_with_the_length(text):
+    """One word of 6,000 letters once took 26 seconds. This is ten times as long."""
+    start = time.perf_counter()
+    assert N.find_dates(text) == []
+    assert time.perf_counter() - start < 3

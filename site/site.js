@@ -92,7 +92,7 @@ if (form) {
       const [engine, strings, status, words, registry, assets] = await load();
       const t = strings.translator(l), typed = engine.parseQuery(engine.plainPack(text), registry.aliases);
       if (!typed.number && !typed.ingredients.length) { out.innerHTML = empty; fail(t('needOne')); q.focus(); return; }
-      const r = engine.check(engine.plainPack(text), registry), x = words.explain(r, typed, registry, t, day), key = status.answerKey(r), e = x.entry;
+      const r = engine.check(engine.plainPack(text), registry), x = words.explain(r, typed, registry, t, day, engine.GROUP_NAMES), key = status.answerKey(r), e = x.entry;
       const cells = typed.number ? [text] : typed.ingredients.map(words.shown), size = assets.proofs[e?.proof?.img];
       const near = Object.values(x.near ?? {}).flat();
       out.innerHTML = `<div class="strip"><ul class="cells" lang="en">${cells.map(c => `<li><b>${esc(c)}</b></li>`).join('')}</ul></div>

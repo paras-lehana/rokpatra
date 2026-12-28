@@ -4,6 +4,8 @@ An event: {event_id, date, effective, notification_no, action, subjects:[{key, .
 `key` is the order under which the ban is known today: "S.O. 4471(E)|2018-09-07", with "#2" for the second item of a list order.
 The 2016 order for the same combination carries the 2018 key too, so one chain tells the whole story.
 A number alone is never a key, because numbers start again every year.
+A subject can carry its own `effect` (a status) and `what` (the chain line), for an order that does different things to its items:
+a correction that swaps one drug name for another ends the ban on the first wording and starts it on the second.
 """
 
 # What each event does to the status. None means: it is part of the story but changes nothing by itself.
@@ -30,17 +32,36 @@ def _touches(event, subject_key):
     return any(s.get("key") in (subject_key, order) for s in event.get("subjects", []))
 
 
+def _day(event):
+    return event.get("effective") or event["date"]
+
+
+def effect_on(event, subject_key):
+    """What an event does to one entry: the item's own effect when it has one, otherwise that of the action."""
+    own = next((s["effect"] for s in event.get("subjects", []) if s.get("key") == subject_key and s.get("effect")), None)
+    return own or EFFECT[event["action"]]
+
+
+def held_back(event, chain):
+    """True for an order printed before a court stayed it, when the day it was to take force comes while the stay still runs.
+    That day changes nothing: the stay holds. `chain` is sorted by day."""
+    if not EFFECT[event["action"]]:
+        return False
+    before = [e for e in chain if _day(e) < _day(event) and EFFECT[e["action"]]]
+    return bool(before) and before[-1]["action"] == "stay" and event["date"] < _day(before[-1])
+
+
 def status_on(subject_key, date, events):
     """-> {status, since, chain, open_questions}. Status is None when nothing had happened yet on that day."""
     mine = [e for e in events if _touches(e, subject_key)]
-    mine.sort(key=lambda e: (e.get("effective") or e["date"], e["date"]))
-    chain = [e for e in mine if (e.get("effective") or e["date"]) <= date]
+    mine.sort(key=lambda e: (_day(e), e["date"]))
+    chain = [e for e in mine if _day(e) <= date]
     status, since, questions, settled, legal = None, None, [], None, set()
     for e in chain:
-        new = EFFECT[e["action"]]
+        new = None if held_back(e, chain) else effect_on(e, subject_key)
         if new:
             if new != status:
-                since = e.get("effective") or e["date"]
+                since = _day(e)
             status, settled = new, len(questions)
         if e.get("open_question"):
             questions.append(e["open_question"])

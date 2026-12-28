@@ -2,7 +2,7 @@ import { esc, lang, loadRegistry, toast, translate, url } from '../../ui/shell.j
 import { STATUS, statusHtml } from '../../ui/status.js';
 import { buildIndex, canonical, closest, key } from '../../app/engine.js';
 import * as watch from '../lib/watchlist.js';
-import { KINDS, PACK_MAX, READERS, STATUSES, buildRows, openById, readUrl, standing, toUrl, view, yearSpan } from './logic.js';
+import { KINDS, PACK_MAX, READERS, STATUSES, buildRows, openById, ownStep, readUrl, standing, toUrl, view, yearSpan } from './logic.js';
 import { WORDS, ours } from './words.js';
 import { chainHtml, conditionHtml, ctx, day, factsHtml, mark, names, nb, pictureHtml, pictureOf, questionsHtml, quoteHtml, scopeOf, sourceHtml } from './parts.js';
 import { printPack } from './pack.js';
@@ -143,7 +143,7 @@ function orderHtml(e) {
   const today = standing(e, ctx.today), basis = now.basis && ours(now.basis.what, lang());
   const notes = [
     now.no !== e.no ? t('then', { no: nb(now.no), date: day(now.date), own: nb(e.no) }) : '',
-    !now.status ? (on < e.date ? t('notYetT', { no: nb(e.no), date: day(e.date) }) : t('notForceT', { no: nb(e.no), date: day(e.date), from: day(e.chain[0].date) })) : '',
+    !now.status ? (on < e.date ? t('notYetT', { no: nb(e.no), date: day(e.date) }) : t('notForceT', { no: nb(e.no), date: day(e.date), from: day((ownStep(e) ?? e.chain[0]).date) })) : '',
     ['allowed_again', 'stayed', 'unknown'].includes(now.status) ? t('noClear') : '',
     on > reg.covers_until ? t('fresh', { date: day(reg.covers_until) }) : '',
   ].filter(Boolean);
@@ -183,7 +183,7 @@ function watchHtml() {
   const changed = mine.length && looked ? watch.changedSince(reg, looked) : [], fresh = watch.changes(reg, from), before = fresh.length ? [] : watch.changes(reg, '').slice(0, 5);
   return `<h2 tabindex="-1">${esc(t('watch'))}</h2>
     <form id="wadd" autocomplete="off"><label class="vh" for="wname">${esc(t('watchName'))}</label><input class="in" id="wname" list="wnames" maxlength="80" autocapitalize="off" spellcheck="false" placeholder="${esc(t('watchPh'))}"><button class="btn">${esc(t('add'))}</button></form>
-    <datalist id="wnames">${[...index.known].sort().map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>
+    <datalist id="wnames">${[...index.listed].sort().map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>
     <div id="wsay" role="status">${odd ? oddHtml() : ''}</div>
     ${mine.length ? `<ul class="plain mine">${each}</ul>` : `<p class="small">${esc(t('watchEmpty'))}</p>`}
     ${mine.length && looked ? `<section><h3>${esc(t('changed'))}</h3>${changed.length ? `<p class="small">${esc(t('upToDay', { date: day(looked) }))}</p>${changeRows(changed.slice(0, 60), true)}<button type="button" class="btn" data-seen>${esc(t('seen'))}</button>` : `<p>${esc(t('nothing', { date: day(looked) }))}</p>`}</section>` : ''}
@@ -196,7 +196,7 @@ function oddHtml() {
 function follow(name, force) {
   const n = canonical(name, reg.aliases);
   if (!n) return false;
-  if (!force && !index.known.has(n)) { odd = key(name); return false; }
+  if (!force && !index.listed.has(n)) { odd = key(name); return false; }
   odd = '';
   if (watch.list().includes(n)) { toast(t('have', { name: cap(n) })); return true; }
   if (!watch.add(n)) { toast(t('noStore')); return false; }

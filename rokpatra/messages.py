@@ -10,11 +10,12 @@ data/message_cases.json.
 """
 import math
 import re
-from itertools import product
+from itertools import chain, product
 
-from .lookup import check, parse_query
-from .search import (_N, _RX, _and, _fill, _w, ADVICE, BANNED, BODY, ORDINARY, cap, day, doubtful, drug, head, import_only, language, look_up, order_days, order_then, read,
-                     tidy)
+from .drugs import unit_name
+from .lookup import GROUP_NAMES, _DOSE_PACK, _same_strength, check, parse_query
+from .search import (_N, _RX, _and, _fill, _w, ADVICE, BANNED, BODY, ORDINARY, asked_day, asked_number, cap, day, did, doubtful, drug, form_words, head, import_only, language, limit_words,
+                     look_up, order_days, order_then, period, read, tidy)
 
 LONGEST = 480                               # letters in one incoming message: about three SMS
 PARTS = 2
@@ -27,30 +28,52 @@ HINDI, ENGLISH = _w("hindi|हिंदी|हिन्दी"), _w("english|ang
 EXAMPLE = "NIMESULIDE 200 MG TABLET"
 # What is missing: in English, in Hindi, and what stands for it in the message to send again.
 ASK = {"strength": ("strength", "मात्रा", ".. MG"), "form": ("tablet or syrup", "रूप", "TABLET"), "kind": ("the exact form", "रूप", "SR TABLET"),
-       "age": ("age", "उम्र", "40 YEARS"), "species": ("person or animal", "इंसान/पशु", "PERSON")}
+       "age": ("age", "उम्र", "40 YEARS"), "species": ("person or animal", "इंसान/पशु", "PERSON"), "animal": ("the animal", "पशु कौन सा", "CATTLE")}
+# The kinds of a form to choose from: for the message to send again, and the question in Hindi, where the message to send again seldom fits.
+KINDS = {"dispersible tablet": ("DISPERSIBLE OR PLAIN TABLET", "dispersible या नहीं"), "ear drops": ("EAR OR EYE DROPS", "कान की या आँख की"), "eye ointment": ("EYE OR SKIN OINTMENT", "आँख का या त्वचा का"),
+         "topical spray": ("SKIN OR NASAL SPRAY", "त्वचा का या नाक का"), "with enteric coated tablet": ("ENTERIC COATED TABLET", "enteric या नहीं"),
+         "with enteric coated granules": ("ENTERIC COATED TABLET", "enteric या नहीं"), "kit": ("KIT", "किट या नहीं"), "tablet": ("TABLET", "गोली या नहीं"), "capsule": ("CAPSULE", "कैप्सूल या नहीं"),
+         "suspension": ("SUSPENSION", "सस्पेंशन या नहीं"), "injection": ("INJECTION", "इंजेक्शन या नहीं"), None: ("SR TABLET", "SR या नहीं")}
 STATUS = {"prohibited": ("PROHIBITED", "प्रतिबंधित"), "suspended": ("SUSPENDED", "निलंबित"), "restricted": ("RESTRICTED", "शर्त लागू"),
           "allowed_again": ("ORDER LIFTED", "रोक हटी"), "stayed": ("ORDER ON HOLD", "आदेश स्थगित"), "unknown": ("NOT SETTLED", "तय नहीं")}
 TAILS = [(" Show your doctor or pharmacist. Orders read up to {until}.", " डॉक्टर या फ़ार्मासिस्ट को दिखाएँ। {until} तक के आदेश।"),
          (" Show your doctor or pharmacist. Read up to {until}.", " डॉक्टर/फ़ार्मासिस्ट को दिखाएँ। आदेश {until} तक।")]
+LAST_TAIL = [(" Show your doctor. Read up to {until}.", " डॉक्टर को दिखाएँ। आदेश {until} तक।")]              # only when nothing fits with the others
 SAY = {
+    "on_day": ("On {day}, ", "{day} को "),
     "stopped": ("{drug}: {status} by {no} of {date}.{text}", "{drug}: {status}, {no}, {date}।{text}"),
     "allowed_again": ("{drug}: ORDER LIFTED. {no} of {date} was withdrawn or set aside on {since}. This does not clear the medicine.{text}", "{drug}: रोक हटी, {since}। {no}, {date}।{text} पर हरी झंडी नहीं।"),
     "stayed": ("{drug}: ORDER ON HOLD. {no} of {date} stopped it, and a court has put that order on hold.{text}", "{drug}: {no}, {date} की रोक अदालत ने स्थगित की है।{text}"),
-    "unknown": ("{drug}: NOT SETTLED. {no} of {date} is an order against it. Where it stands today is not clear.{text}", "{drug}: {no}, {date} का आदेश, स्थिति तय नहीं।{text}"),
+    "unknown": ("{drug}: NOT SETTLED. {no} of {date} is an order against it. Where it stands is not clear.{text}", "{drug}: {no}, {date} का आदेश, स्थिति तय नहीं।{text}"),
     "import": (" Import only.", " सिर्फ़ आयात।"),
     "conditions": (" Read the conditions in the order.", " शर्तें भी हैं।"),
-    "below": (" Not for children below {age}, says the order.", " आदेश: {age} साल से छोटे बच्चों को नहीं।"),
+    "misses": {"strength": (" The strength you sent is not in its conditions.", " यह मात्रा शर्त से बाहर।"), "form": (" The form you sent is not in its conditions.", " यह रूप शर्त से बाहर।"),
+               "age": (" Its conditions name adults only.", " शर्त: सिर्फ़ वयस्क।")},
+    "below": (" Not for children below {age}, says the order.", " {age} साल से छोटे को नहीं।"),
     "depends": ("{drug}: {no} of {date} may cover it.{text}", "{drug}: {no}, {date} लागू हो सकता है।{text}"),
+    "depends_short": ("{drug}: {no} of {date} may cover it.{text}", "{drug}: {no}, {date} शायद लागू।{text}"),
     "again": (" Send again with {ask}: {example}.", " ऐसे भेजें: {example}।"),
     "also": (" Send also {ask}.", " लिखें: {ask}।"),
-    "outside": ("{drug}: orders name it, such as {no} of {date}, but not for what you sent. This does not clear the medicine.", "{drug}: {no}, {date} इस पर लागू नहीं, पर हरी झंडी भी नहीं।"),
+    "outside": ("{drug}: orders name it, such as {no} of {date}, but not for what you sent. This does not clear the medicine.", "{drug}: {no}, {date} में आपकी बात नहीं है। यह हरी झंडी नहीं।"),
     "similar": ("{drug}: no exact match. Almost the same product is {status} by {no} of {date}: {text}.", "{drug}: यही नहीं, पर लगभग ऐसी दवा {status}: {no}, {date}।"),
-    "person": ("{drug}: {no} of {date} covers a whole class of medicines. A pharmacist has to decide if this one belongs to it.", "{drug}: {no}, {date} दवाओं के पूरे वर्ग पर है।"),
+    "import_only": ("{drug}: {no} of {date} stops import only: {text}. A pharmacist has to decide if yours is covered.", "{drug}: {no}, {date} सिर्फ़ आयात पर रोक लगाता है।"),
+    "person": ("{drug}: {no} of {date} covers a whole class of medicines. A pharmacist has to decide if this one belongs to it.{text}", "{drug}: {no}, {date} दवाओं के पूरे वर्ग पर है।{text}"),
+    "use": ("{drug}: {no} of {date} covers some uses only. A pharmacist has to decide if it covers yours.", "{drug}: {no}, {date} कुछ ही इस्तेमाल पर है।"),
+    "one_form": ("{drug}: {no} of {date} covers one kind of form only: {form}. A pharmacist has to decide if yours is of that kind.", "{drug}: {no}, {date} एक ही रूप पर है: {form}।"),
+    "one_test": ("{drug}: {no} of {date} covers one kind of this test only. A pharmacist has to decide if yours is of that kind.", "{drug}: {no}, {date} एक ही क़िस्म के टेस्ट पर है।"),
+    "group": ("{drug}: the name of a group, not of a medicine.{text} Send every name printed on the pack, like: {example}.", "{drug}: वर्ग का नाम है, दवा का नहीं।{text} पैक पर छपे सभी नाम भेजें।"),
+    "whole": (" Orders cover whole groups, such as {no} of {date}.", " वर्गों पर भी आदेश हैं, जैसे {no}, {date}।"),
+    "not_then": ("{drug}: no order in force on that day found. {no} of {date} came later and may cover it.{text}", "{drug}: उस दिन लागू आदेश नहीं मिला। बाद में {no}, {date}।{text}"),
+    "on_day_not_then": ("{drug}: no order in force found. {no} of {date} came later and may cover it.{text}", "{drug}: लागू आदेश नहीं मिला। बाद में {no}, {date}।{text}"),       # the day itself was already said
     "not_found": ("{drug}: not found in the orders we have read. This does not clear the medicine.{text}", "{drug}: हमारे पढ़े आदेशों में नहीं मिला। यह हरी झंडी नहीं है।{text}"),
     "part": (" Stopped combinations contain it: send every ingredient on the pack.", " सभी घटक भेजें।"),
     "offer": ("We do not know the name {drug}. Did you mean {offer}? Send the right name with the strength.", "{drug} नाम नहीं मिला। क्या यह {offer} है? सही नाम और मात्रा भेजें।"),
     "unread": ("We do not know the name {drug}. Send the ingredients printed on the pack, not the brand name, like: {example}.", "{drug} नाम नहीं मिला। ब्रांड नहीं, घटक लिखें, जैसे: {example}।"),
     "order": ("{no} of {date}: {text}. {status} since {since}.", "{no}, {date}: {text}। {status}, {since} से।"),
+    "order_same": ("{no}, {status} since {date}: {text}.", "{no}, {date} से {status}: {text}।"),                      # the same day said once, for a long name
+    "new": ("New order {no}", "अब {no}"),
+    "not_yet": ("{no} of {date} had not been made on that day.", "उस दिन तक {no}, {date} नहीं आया था।"),
+    "not_started": ("{no} of {date} had not started on that day.", "उस दिन तक {no}, {date} लागू नहीं हुआ था।"),
     "many": ("{no} of {date} covers {n} entries. Send the name of the medicine.", "{no}, {date} में {n} प्रविष्टियाँ हैं। दवा का नाम भेजें।"),
     "twice": ("{no} was used on {days}. Send the year too, like: {example}.", "{no}: {days}। साल भी लिखें, जैसे: {example}।"),
     "no_number": ("{no} is not among the orders we have read.", "{no} हमारे पढ़े आदेशों में नहीं है।"),
@@ -90,7 +113,7 @@ def _wordings(ingredients, lang):
     """The medicine, longest wording first."""
     names = [cap(i["name"]) for i in ingredients]
     more = f" + {len(names) - 1} {'और' if lang == 'hi' else 'more'}"
-    return [_plain(n) for n in [drug(ingredients, lang), " + ".join(names)] + ([names[0] + more, _cut(names[0], 12) + more] if len(names) > 1 else [_cut(names[0], 24)])]
+    return [_plain(n) for n in [drug(ingredients, lang), " + ".join(names)] + ([names[0] + more, _cut(names[0], 12) + more, _cut(names[0], 9) + more] if len(names) > 1 else [_cut(names[0], 24), _cut(names[0], 16)])]
 
 
 def _echo(names):
@@ -99,26 +122,33 @@ def _echo(names):
     return ", ".join([w for w in words if w][:3])
 
 
-def _again(ingredients, want, form):
-    """The message to send next time, with a gap or a sample for what is missing."""
-    names = " + ".join(drug([i]).upper() + (f" {ASK['strength'][2]}" if "strength" in want and not i["strength"] else "") for i in ingredients)
-    return " ".join([_plain(names)] + ([form.upper()] if form and "kind" not in want else []) + [ASK[k][2] for k in want if k != "strength"])
+def _again(ingredients, want, form, kind, then, printed):
+    """The message to send next time, with a gap or a sample for what is missing. A day that was asked for stays in it.
+    printed: {name: strength in the order}. An amount in a unit that cannot be compared with the order's is asked for again, in the order's unit."""
+    def one(i):
+        rule = printed.get(i["name"])
+        if "strength" not in want or i["strength"] and (not rule or _same_strength(rule, i["strength"]) is not None):
+            return drug([i]).upper()
+        return f"{cap(i['name'])} .. {unit_name(rule['unit']) if rule else 'mg'}".upper()
+    names = " + ".join(map(one, ingredients))
+    return " ".join([_plain(names)] + ([form.upper()] if form and "kind" not in want else []) + [kind if k == "kind" else ASK[k][2] for k in want if k != "strength"] + ([day(then).upper()] if then else []))
 
 
 def reply(text, registry, lang=None, on=None):
     line = tidy(text)
     lang = "hi" if HINDI.search(line) else "en" if ENGLISH.search(line) else lang or language(line)
     line = ENGLISH.sub(" ", HINDI.sub(" ", line)).strip()
-    hi = lang == "hi"
+    hi, lead = lang == "hi", ""
 
     def date(iso):
         y, m, d = iso.split("-")
         return f"{int(d)}.{int(m)}.{y}" if hi else day(iso)
 
     def send(key, result, tail=True, drugs=("",), texts=("",), example=EXAMPLE, **values):
-        """The fullest wording that fits in two parts."""
-        for words, name, end in product(texts, drugs, TAILS if tail else [("", "")]):
-            out = _plain(_fill(SAY[key], lang, example=example, text=words, drug=name, **values)) + _fill(end, lang, until=date(registry["covers_until"]))
+        """The fullest wording that fits in two parts. Several keys: the next one only when no text fits under the one before it."""
+        keys = [key] if isinstance(key, str) else key
+        for key, words, name, end in chain.from_iterable(product(keys, texts, drugs, ends) for ends in ((TAILS, LAST_TAIL) if tail else ([("", "")],))):
+            out = lead + _plain(_fill(SAY[key], lang, example=example, text=words, drug=name, **values)) + _fill(end, lang, until=date(registry["covers_until"]))
             if measure(out)[1] <= PARTS:
                 break
         return {"text": out, "parts": measure(out)[1], "result": result, "lang": lang}
@@ -128,19 +158,29 @@ def reply(text, registry, lang=None, on=None):
     if HELP.search(line):
         return send("help", "HELP", tail=False)
     number = parse_query(line, {})["number"]
-    found = read(line, registry)
-    if ADVICE.search(line) or BODY.search(line) and not (BANNED.search(line) and found["names"]):
+    when, bare = (None, line) if number else period(line, on or registry["built_on"])
+    then = asked_day(when, registry)                                            # "1 May 2016" in the message: the answer is for that day and says so
+    on = then or on
+    found = read(bare, registry)
+    if ADVICE.search(_DOSE_PACK.sub(" ", line)) or BODY.search(line) and not (BANNED.search(line) and found["names"]):
         return send("advice", "ADVICE", tail=False)
     if number:
         a = check(line, registry, on)
     elif found["names"]:
-        a = look_up(found, doubtful(found, line, registry), registry, on)
+        a = look_up(found, doubtful(found, bare, registry), registry, on)
     elif 0 < len(unknown := [w for w in found["unknown"] if w not in ORDINARY]) <= 4:
         a = look_up(found, unknown, registry, on)
     else:
         return send("help", "HELP", tail=False)
     result, matches = a["result"], a["matches"]
 
+    groups = [i["name"] for i in a["ingredients"] if i["name"] in GROUP_NAMES]
+    if groups:                                                                  # "antihistamine" is the name of a group
+        words = [""]
+        if matches:
+            no, made = order_then(next(e for e in registry["entries"] if e["id"] == matches[0]["id"]), on)
+            words.insert(0, _fill(SAY["whole"], lang, no=no, date=date(made)))
+        return send("group", result, tail=False, drugs=[", ".join(map(cap, groups)), cap(groups[0])], texts=words)
     if "name" in a["ask"]:
         names = _echo(a["unknown_names"])
         offered = list(dict.fromkeys(cap(n) for near in a["suggestions"].values() for n in near))[:2]
@@ -152,35 +192,56 @@ def reply(text, registry, lang=None, on=None):
 
     if number:
         if not matches:
-            return send("no_number", result, no=a["message"].split(" is not among")[0])
-        no, _ = head(matches[0]["id"])
-        days = order_days(matches)
+            return send("no_number", result, no=asked_number(a["message"], lang))
+        m = matches[0]
+        no, days = m["via"]["no"] if m["via"] else head(m["id"])[0], order_days(matches)
         if len(days) > 1:
             return send("twice", result, tail=False, no=no, days=_and([date(d) for d in days], lang), example=f"{no.split('(')[0]} {days[-1][:4]}")
+        if " had not been made yet on " in a["message"]:
+            return send("not_yet", result, no=no, date=date(days[0]))
         if len(matches) > 1:
             return send("many", result, no=no, date=date(days[0]), n=len(matches))
-        m = matches[0]
-        return send("order", result, texts=[_cut(m["text"].rstrip("."), n) for n in (200, 120, 60, 24)], no=no, date=date(days[0]), status=STATUS[m["status"] or "unknown"][hi],
-                    since=date(m["since"] or days[0]))
+        if m["status"] is None:                                                 # made, and its first day was still to come
+            return send("not_started", result, no=head(m["id"])[0], date=date(m["id"].split("|")[1].split("#")[0]))
+        texts = [_cut(m["text"].rstrip("."), n) + limit_words(m, lang) for n in (200, 120, 60, 24)]          # what the name leaves out is never cut
+        alone = limit_words(m, lang)[2:]                                         # when even the shortest name does not fit: "for children below 4 years"
+        if m["via"]:                                                            # what happened since: all of it, or the last step, or only where it stands
+            steps = [(s["what"], f"{date(s['date'])}: {words}") for s in m["later"] if not s["what"].startswith("Not settled") and (words := did(s["what"], lang))]
+            new, since_then = m["id"].split("|")
+            more = ["; ".join(words for _, words in steps), "; ".join(words for what, words in steps if not what.startswith("Noted")), *[words for _, words in steps[-1:]], *([_fill(SAY["new"], lang, no=new)] if m["via"]["date"] < since_then <= (on or since_then) else [])]
+            texts = [f"{text}{'।' if hi else '.'} {words}" for text, words in product(texts[2:], filter(None, more))] + texts[2:]
+        keys, facts = ["order"] + ["order_same"] * (m["since"] == days[0]), dict(no=no, date=date(days[0]), status=STATUS[m["status"]][hi], since=date(m["since"]))
+        full = send(keys, result, texts=texts, **facts)
+        return full if full["parts"] <= PARTS or not alone else send(keys, result, texts=[alone], **facts)
 
     drugs = _wordings(a["ingredients"], lang)
+    if then:
+        lead = SAY["on_day"][hi].replace("{day}", date(then))
     if result == "NOT_FOUND":
-        return send("not_found", result, drugs=drugs, texts=[_fill(SAY["part"], lang), ""] if a["mentions"] else [""])
+        later = a["came_later"]
+        return send(("on_day_not_then" if then else "not_then") if later else "not_found", result, drugs=drugs, no=later and later["no"], date=later and date(later["date"]), texts=[_fill(SAY["part"], lang), ""] if a["mentions"] else [""])
     top = (matches if result != "SIMILAR" else a["similar"])[0]
     entry = next(e for e in registry["entries"] if e["id"] == top["id"])
     no, made = order_then(entry, on)
     where = {"no": no, "date": date(made)}
     if result == "SIMILAR":
         return send("similar", result, drugs=drugs, texts=[_cut(top["text"].rstrip("."), n) for n in (120, 60, 30)], status=STATUS[top["status"]][hi], **where)
+    if top["applies"] == "class" and top["decide"] == "group" and top["import_only"]:
+        return send("import_only", result, drugs=drugs, texts=[_cut(top["text"].rstrip("."), n) for n in (120, 60, 30)], **where)
     if top["applies"] == "class":
-        return send("person", result, drugs=drugs, **where)
+        return send({"use": "use", "form": "one_form", "kind": "one_test"}.get(top["decide"], "person"), result, drugs=drugs, texts=[_fill(SAY["import"], lang) if top["import_only"] else ""], form=form_words(top["form"] or "", lang), **where)
     if result == "CONDITIONAL":
         if not a["ask"]:
             return send("outside", result, drugs=drugs, **where)
-        want = ["kind" if k == "form" and found["form"] else k for k in a["ask"] if k != "species" or "age" not in a["ask"]]     # an age says that it is for a person
-        asks = lambda some: ", ".join(ASK[k][1] for k in some) if hi else _and([ASK[k][0] for k in some], lang)
-        texts = [_fill(SAY["again"], lang, ask=asks(want), example=_again(a["ingredients"], want, found["form"]))] + [_fill(SAY["also"], lang, ask=asks(some)) for some in (want, want[:2])]
-        return send("depends", result, drugs=drugs, texts=texts, **where)      # what does not fit is asked after the next message
+        which = "gives food" in " ".join(a["questions"])
+        named = next((m["form"] for m in matches if "form" in m["ask"] and m["form"]), None)
+        want = ["kind" if k == "form" and (found["form"] or named == "kit") else "animal" if k == "species" and which else k for k in a["ask"] if k != "species" or "age" not in a["ask"]]     # an age says that it is for a person
+        sample, exact = KINDS.get(named, KINDS[None])
+        asks = lambda some: ", ".join(exact if k == "kind" else ASK[k][1] for k in some) if hi else _and([ASK[k][0] for k in some], lang)
+        first = next((m["id"] for m in matches if "strength" in m["ask"]), None)
+        printed = {i["name"]: i["strength"][0] if isinstance(i["strength"], list) else i["strength"] for e in registry["entries"] if e["id"] == first for i in e["ingredients"]}
+        texts = [_fill(SAY["again"], lang, ask=asks(want), example=_again(a["ingredients"], want, found["form"], sample, then, printed))] + [_fill(SAY["also"], lang, ask=asks(some)) for some in (want, want[:2], want[:1])]
+        return send(("depends", "depends_short"), result, drugs=drugs, texts=texts, **where)      # what does not fit is asked after the next message
     key = top["status"] or "unknown"
     if key == "prohibited" and import_only(entry):
         texts = [_fill(SAY["import"], lang)]
@@ -190,6 +251,9 @@ def reply(text, registry, lang=None, on=None):
             texts.insert(0, _fill(SAY["below"], lang, age=top["age_below"]))
         if not hi:
             texts.insert(0, " " + top["condition_text"])
+        if top["misses"]:                                                       # said before the conditions themselves, so that it is never cut
+            missed = "".join(SAY["misses"][k][hi] for k in top["misses"]).replace(" शर्त से बाहर। यह रूप", " और रूप")      # both: said in one sentence
+            texts = [missed + t for t in texts] + [missed]
         if key in ("allowed_again", "unknown"):
             texts.append("")
     else:

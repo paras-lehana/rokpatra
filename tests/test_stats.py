@@ -20,7 +20,7 @@ from scripts import freeze  # noqa: E402
 FIX = ROOT / "tests" / "fixtures" / "eval"
 
 
-# ---- numbers with known answers (docs/research_notes/.../evaluation_design.md, and by hand)
+# ---- numbers with known answers, from textbooks and by hand
 
 def test_wilson():
     pc = lambda k, n: tuple(round(100 * x, 1) for x in stats.wilson(k, n))

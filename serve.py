@@ -32,9 +32,9 @@ MAX_READ_BODY = MAX_PICTURES * 4 // 3 + 10_000                      # base64 mak
 MAX_SOUND_BODY = MAX_SECONDS * SAMPLE_RATE * 2 + 10_000
 MAX_ANSWER_BODY = 32_000
 MAX_QUESTION = 500
-QUESTION = ("text", "strength", "form", "release", "age", "species", "on")
+QUESTION = ("text", "strength", "form", "release", "coat", "age", "species", "animal", "on")
 # lookup.py takes a form it does not know for "another form than the order names". Such a word is refused here, because that answer would be wrong.
-ONE_OF = {"form": [name for name, _ in _FORMS], "release": ["immediate", "modified"], "species": ["human", "animal"]}
+ONE_OF = {"form": [name for name, _ in _FORMS], "release": ["immediate", "modified"], "coat": ["enteric", "none"], "species": ["human", "animal"], "animal": ["food", "other"]}
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png",
          ".webp": "image/webp", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".mp3": "audio/mpeg"}
@@ -49,9 +49,15 @@ class Refused(Exception):
 
 
 # ---------------------------------------------------------------- checking what comes in
+_HOST = re.compile(r"(?:[a-z0-9._-]+|\[[0-9a-f:.]+\])(?::\d{1,5})?", re.I | re.ASCII)          # a name or an address, and a port
+
+
 def own_host(host, own_name):
     """A web page elsewhere can point its own name at this computer, but its name then stands in the Host header.
-    So localhost, plain addresses and the name given with --host are ours, and every other name is refused."""
+    So localhost, plain addresses and the name given with --host are ours, and every other name is refused.
+    A header with a sign that no host name has, such as the @ in "evil.example@127.0.0.1", is refused before anything reads a name out of it."""
+    if not _HOST.fullmatch(host):
+        return False
     try:
         name = urlsplit("//" + host).hostname or ""
         return name in ("localhost", own_name) or bool(ipaddress.ip_address(name))

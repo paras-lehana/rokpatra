@@ -75,6 +75,24 @@ def test_a_later_clear_order_answers_an_old_question():
     assert status_on(K, "2021-01-01", e) | {"chain": 0} == {"status": "prohibited", "since": "2020-01-01", "chain": 0, "open_questions": []}
 
 
+def test_a_correction_can_end_one_wording_and_start_another():
+    """S.O. 4973(E): for chloramphenicol read clotrimazole. One event, and each item has its own effect."""
+    e = [ev("prohibit", "2018-09-07", K + "#1") | {"subjects": [{"key": K + "#1", "effect": "unknown"}, {"key": K + "#2"}]},
+         ev("correct", "2018-09-25") | {"subjects": [{"key": K + "#1", "effect": "prohibited"}, {"key": K + "#2", "effect": "unknown"}]}]
+    assert [status_on(K + "#1", d, e)["status"] for d in ("2018-09-06", "2018-09-07", "2018-09-24", "2018-09-25")] == [None, "unknown", "unknown", "prohibited"]
+    assert [status_on(K + "#2", d, e)["status"] for d in ("2018-09-06", "2018-09-07", "2018-09-24", "2018-09-25")] == [None, "prohibited", "prohibited", "unknown"]
+    assert status_on(K + "#1", "2020-01-01", e)["since"] == "2018-09-25"
+    assert status_on(K, "2020-01-01", [ev("prohibit", "2018-01-01"), ev("correct", "2018-02-01")])["status"] == "prohibited"      # without its own effect a correction changes nothing
+
+
+def test_the_first_day_of_an_order_does_not_end_a_stay_that_came_before_it():
+    e = [ev("restrict", "2018-04-27", effective="2018-09-01"), ev("amend", "2018-06-29"), ev("stay", "2018-08-31"), ev("quash", "2018-12-14")]
+    assert [status_on(K, d, e)["status"] for d in ("2018-07-15", "2018-08-30", "2018-08-31", "2018-09-01", "2018-12-13", "2018-12-14")] == [None, None, "stayed", "stayed", "stayed", "allowed_again"]
+    assert status_on(K, "2018-10-01", e)["since"] == "2018-08-31"
+    fresh = [ev("prohibit", "2018-01-01"), ev("stay", "2018-02-01"), ev("prohibit", "2018-03-01", event_id="new order")]                       # an order printed after the stay counts
+    assert status_on(K, "2018-03-01", fresh)["status"] == "prohibited"
+
+
 # ---- the real registry
 @pytest.mark.parametrize("key, day, status", [
     ("S.O. 4616(E)|2018-09-07", "2018-10-01", "prohibited"), ("S.O. 4616(E)|2018-09-07", "2019-02-05", "allowed_again"),
@@ -86,6 +104,13 @@ def test_a_later_clear_order_answers_an_old_question():
     ("G.S.R. 82(E)|2011-02-10#1", "2026-12-04", "prohibited"), ("G.S.R. 82(E)|2011-02-10#3", "2026-12-04", "stayed"),
     ("S.O. 6091(E)|2025-12-29", "2025-12-28", None), ("S.O. 6091(E)|2025-12-29", "2025-12-29", "prohibited"),
     ("S.O. 3284(E)|2024-08-12", "2026-12-04", "prohibited"),
+    ("G.S.R. 411(E)|2018-04-27", "2018-07-01", None), ("G.S.R. 411(E)|2018-04-27", "2018-08-30", None), ("G.S.R. 411(E)|2018-04-27", "2018-08-31", "stayed"),
+    ("G.S.R. 411(E)|2018-04-27", "2018-09-01", "stayed"), ("G.S.R. 411(E)|2018-04-27", "2018-12-13", "stayed"), ("G.S.R. 411(E)|2018-04-27", "2018-12-14", "allowed_again"),
+    ("S.O. 4489(E)|2018-09-07#1", "2016-03-10", "prohibited"), ("S.O. 4489(E)|2018-09-07#1", "2018-09-06", "allowed_again"), ("S.O. 4489(E)|2018-09-07#1", "2018-09-24", "unknown"),
+    ("S.O. 4489(E)|2018-09-07#1", "2018-09-25", "prohibited"), ("S.O. 4489(E)|2018-09-07#2", "2018-09-06", None), ("S.O. 4489(E)|2018-09-07#2", "2018-09-24", "prohibited"),
+    ("S.O. 4489(E)|2018-09-07#2", "2018-09-25", "unknown"), ("S.O. 4667(E)|2018-09-07", "2026-12-04", "prohibited"), ("S.O. 4707(E)|2018-09-07", "2026-12-04", "restricted"),
+    ("G.S.R. 432(E)|2012-06-07#91", "2012-06-07", "prohibited"), ("G.S.R. 433(E)|2012-06-07", "2012-06-07", "prohibited"), ("G.S.R. 884(E)|2009-12-11", "2009-12-10", None),
+    ("S.O. 1352(E)|2018-03-23", "2018-03-23", "prohibited"), ("G.S.R. 1074(E)|2018-10-30", "2018-10-29", None), ("G.S.R. 558(E)|2015-07-17", "2026-12-04", "restricted"),
     ("G.S.R. 411(E)|2018-04-27", "2026-12-04", "unknown"), ("G.S.R. 498(E)|2014-07-11", "2026-12-04", "unknown"),
     ("S.O. 4379(E)|2018-09-07", "2026-12-04", "unknown"), ("S.O. 4429(E)|2018-09-07", "2026-12-04", "unknown"), ("S.O. 4479(E)|2018-09-07", "2026-12-04", "unknown"),
 ])
@@ -109,6 +134,49 @@ def test_lookup_reads_the_same_status_on_every_day_something_changed():
                 assert entry_status(e, d) == (r["status"], r["since"]), (key, d)
 
 
+def test_the_corrections_of_25_september_2018():
+    """S.O. 4972(E), 4973(E) and 4974(E): each stands in the chain of the order it corrects, and the corrected words are the ones we search."""
+    words = {k: [s["what"] for s in ENTRY[k]["chain"] if s["date"] == "2018-09-25"] for k in ("S.O. 4707(E)|2018-09-07", "S.O. 4667(E)|2018-09-07", "S.O. 4489(E)|2018-09-07#1", "S.O. 4489(E)|2018-09-07#2")}
+    assert [len(v) for v in words.values()] == [1, 1, 1, 1] and all(n in v[0] for n, v in zip(("4972", "4974", "4973", "4973"), words.values()))
+    assert "dimethicone" in [i["name"] for i in ENTRY["S.O. 4667(E)|2018-09-07"]["ingredients"]] and "Dimethicone" in ENTRY["S.O. 4667(E)|2018-09-07"]["text"]
+    one, two = ENTRY["S.O. 4489(E)|2018-09-07#1"], ENTRY["S.O. 4489(E)|2018-09-07#2"]
+    assert [i["name"] for i in one["ingredients"]][0] == "clotrimazole" and [i["name"] for i in two["ingredients"]][0] == "chloramphenicol"
+    assert one["chain"][0]["no"] == "S.O. 826(E)" and all(s["no"] != "S.O. 826(E)" for s in two["chain"])
+
+
+def test_import_orders_say_import():
+    """Section 10A stops import only. The word has to be in the line and in the condition, and the order of section 26A stands apart."""
+    for k in ("G.S.R. 48(E)|1984-01-31", "G.S.R. 303(E)|1991-06-07", "G.S.R. 498(E)|1998-08-14#8", "G.S.R. 498(E)|1998-08-14#9", "G.S.R. 390(E)|2018-04-24", "G.S.R. 433(E)|2012-06-07",
+              "G.S.R. 884(E)|2009-12-11", "G.S.R. 1074(E)|2018-10-30"):
+        assert ENTRY[k]["chain"][0]["what"].endswith(": import only") and ENTRY[k]["condition_text"] == "Import only, under section 10A." and ENTRY[k]["match"] == "class", k
+    for k in ("G.S.R. 432(E)|2012-06-07#91", "G.S.R. 885(E)|2009-12-11", "S.O. 1352(E)|2018-03-23"):
+        assert "import only" not in ENTRY[k]["chain"][0]["what"] and ENTRY[k]["match"] == "contains", k
+
+
+def test_import_orders_read_once_say_so():
+    """The older additions to the import table were read by one AI reader from the page. The entry has to say that a second reading is open."""
+    for k in ("G.S.R. 48(E)|1984-01-31", "G.S.R. 303(E)|1991-06-07", "G.S.R. 498(E)|1998-08-14#8", "G.S.R. 498(E)|1998-08-14#9"):
+        assert ENTRY[k]["chain"][0]["status"] == "review" and any("read once and waits for a second reading" in q for q in ENTRY[k]["open_questions"]), k
+
+
+def test_the_notes_on_page_33_of_the_2021_list():
+    """CDSCO, list with the status of 22 November 2021: note 4 names four orders, note 5 gives the day of each judgment. Every event from that page has its address, page and file."""
+    of = {e["event_id"]: e for e in EVENTS}
+    four = {k for i in ("sc-2019-02-14", "sc-2019-02-14-two") for k in (s["key"] for s in of[i]["subjects"])}
+    assert four == {f"S.O. {n}(E)|2018-09-07" for n in (4411, 4532, 4687, 4689)} and all(ENTRY[k]["status_since"] == "2019-02-14" for k in four)
+    days = {"S.O. 4379(E)": "2019-03-13", "S.O. 4429(E)": "2019-02-18", "S.O. 4471(E)": "2019-02-13", "S.O. 4472(E)": "2019-02-13", "S.O. 4479(E)": "2019-02-22"}
+    for no, day in days.items():
+        assert [s["date"] for s in ENTRY[f"{no}|2018-09-07"]["chain"] if s["what"] == "Quashed by the Delhi High Court"] == [day], no
+    from_list = [e for e in EVENTS if "status as on 22 November 2021" in e["source"]["title"]]
+    assert len(from_list) == 7 and all(e["source"]["page"] == 33 and e["source"]["file"] and e["source"]["sha256"] for e in from_list)
+
+
+def test_no_line_leans_on_our_notes():
+    """A reader cannot open our research notes, so no source title, note or open question may point to them."""
+    for e in EVENTS:
+        assert "research notes" not in " ".join(filter(None, (e["source"]["title"], e["note"], e["open_question"]))), e["event_id"]
+
+
 def test_event_lines_follow_the_contract():
     ids = Counter(e["event_id"] for e in EVENTS)
     assert [i for i, n in ids.items() if n > 1] == []
@@ -126,7 +194,7 @@ def test_registry_shape():
     fields = {"id", "no", "date", "action", "text", "ingredients", "match", "form", "species", "age_below", "condition_text", "status", "status_since", "chain",
               "open_questions", "proof"}
     for e in REG["entries"]:
-        assert set(e) == fields, e["id"]
+        assert fields <= set(e) <= fields | {"animals", "condition_fields", "by_use"}, e["id"]
         assert e["id"].split("#")[0] == f"{e['no']}|{e['date']}"
         assert e["action"] in ("prohibit", "suspend", "restrict") and e["match"] in ("exact", "contains", "contains_with_other", "class")
         assert e["status"] in ("prohibited", "suspended", "restricted", "allowed_again", "stayed", "unknown") and e["species"] in ("human", "animal", "both")

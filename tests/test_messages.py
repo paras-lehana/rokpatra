@@ -58,6 +58,17 @@ def test_every_order_fits_two_parts(lang):
 def test_a_past_day_names_the_order_of_that_day():
     three = "glimepiride 2 pioglitazone 15 metformin 850"
     assert "S.O. 807(E) of 10 Mar 2016" in reply(three, REAL, on="2016-05-01")["text"] and "S.O. 4472(E) of 7 Sep 2018" in reply(three, REAL)["text"]
+    assert "S.O. 807(E) of 10 Mar 2016" in reply(three + " on 1 May 2016", REAL, on="2020-01-31")["text"]     # the day in the words counts
+
+
+@pytest.mark.parametrize("day,said", [("1 May 2016", ("On 1 May 2016, ", "1.5.2016 को ")), ("31 January 2020", ("On 31 Jan 2020, ", "31.1.2020 को "))])
+def test_a_day_in_the_message_is_said_and_fits_two_parts(day, said):
+    for e in REAL["entries"]:
+        text = " + ".join(i["name"] for i in e["ingredients"]) + " tablet for adult " + day
+        for lang, lead in zip(("en", "hi"), said):
+            r = reply(text, REAL, lang)
+            assert r["parts"] <= 2, r["text"]
+            assert r["result"] in ("NEED_MORE", "TOO_LONG", "HELP") or r["text"].startswith(lead), r["text"]
 
 
 def test_hostile_text():

@@ -87,13 +87,133 @@
    "id": "pack-text",
    "text": "Each uncoated tablet contains:\nNimesulide IP 100 mg\nParacetamol IP 325 mg\nExcipients q.s.",
    "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 2394(E)",
+     "DISPERSIBLE OR PLAIN TABLET"
+    ]
+   },
+   "why": "The words copied from a pack, over several lines. The order prints dispersible tablets only and an uncoated tablet can be one, so the reply asks."
+  },
+  {
+   "id": "pack-text-dispersible",
+   "text": "Each uncoated dispersible tablet contains:\nNimesulide IP 100 mg\nParacetamol IP 325 mg\nExcipients q.s.",
+   "expect": {
     "result": "MATCH",
     "has": [
      "PROHIBITED",
      "S.O. 2394(E)"
     ]
    },
-   "why": "The words copied from a pack, over several lines."
+   "why": "The same pack with the form that the order prints."
+  },
+  {
+   "id": "enzyme-units",
+   "text": "Guaifenesin + Bromhexine + Chlorpheniramine + Phenylephrine + Paracetamol + Serratiopeptidase 10000 SP Units enteric coated tablet",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED",
+     "S.O. 4654(E)",
+     "10000 SP units"
+    ]
+   },
+   "why": "An amount in units, and the coating that the order prints."
+  },
+  {
+   "id": "enzyme-units-again",
+   "text": "Guaifenesin + Bromhexine + Chlorpheniramine + Phenylephrine + Paracetamol + Serratiopeptidase 10000 SP Units",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "SERRATIOPEPTIDASE 10000 SP UNITS TABLET 40 YEARS"
+    ],
+    "lacks": [
+     "SPUNITS"
+    ]
+   },
+   "why": "The unit in the reply can be sent back as it stands."
+  },
+  {
+   "id": "kit",
+   "text": "clomiphene + estradiol tablet",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 3339(E)",
+     "KIT"
+    ],
+    "lacks": [
+     "SR TABLET"
+    ]
+   },
+   "why": "The order names a kit, so the example to send again must not say SR tablet."
+  },
+  {
+   "id": "which-animal",
+   "text": "chloramphenicol animal",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 1158(E)",
+     "CATTLE"
+    ]
+   },
+   "why": "The order is about animals that give food."
+  },
+  {
+   "id": "cow",
+   "text": "chloramphenicol for cow",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED",
+     "S.O. 1158(E)"
+    ]
+   },
+   "why": "A cow gives food."
+  },
+  {
+   "id": "dog",
+   "text": "chloramphenicol for dog",
+   "expect": {
+    "result": "CONDITIONAL",
+    "lacks": [
+     "PROHIBITED"
+    ],
+    "has": [
+     "does not clear"
+    ]
+   },
+   "why": "A dog is not in the order, which clears nothing."
+  },
+  {
+   "id": "group-word",
+   "text": "vitamin + antacid",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "name of a group"
+    ],
+    "lacks": [
+     "do not know"
+    ]
+   },
+   "why": "Words for groups are no medicine names."
+  },
+  {
+   "id": "number-of-2016",
+   "text": "S.O. 815(E)",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "10 Mar 2016",
+     "Delhi High Court",
+     "S.O. 4711(E)",
+     "RESTRICTED"
+    ]
+   },
+   "why": "An order of 2016 lives on in the story of the order that replaced it."
   },
   {
    "id": "no-strength",
@@ -358,6 +478,34 @@
    "why": "The number with its year."
   },
   {
+   "id": "number-hindi-long-name",
+   "text": "S.O. 4482(E) hindi",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "S.O. 4482(E)",
+     "7.9.2018 से प्रतिबंधित",
+     "Metformin",
+     "SR"
+    ]
+   },
+   "why": "A long name and a form did not fit in two parts and the reply left the medicine out. The day is said once instead."
+  },
+  {
+   "id": "number-hindi-any-other-drug",
+   "text": "G.S.R. 1057(E) 1988 hindi",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "G.S.R. 1057(E)",
+     "प्रतिबंधित",
+     "इंजेक्शन",
+     "डॉक्टर"
+    ]
+   },
+   "why": "This reply needed three parts."
+  },
+  {
    "id": "number-many",
    "text": "S.O. 4338(E)",
    "expect": {
@@ -607,6 +755,171 @@
     "parts": 1
    },
    "why": "A very long message gets one short line."
+  },
+  {
+   "id": "day-in-the-message",
+   "text": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg on 1 May 2016",
+   "expect": {
+    "result": "MATCH",
+    "starts": "On 1 May 2016, ",
+    "has": [
+     "PROHIBITED by S.O. 807(E) of 10 Mar 2016"
+    ]
+   },
+   "why": "A day in the message is the day that is answered."
+  },
+  {
+   "id": "day-in-the-message-hindi",
+   "text": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg on 1 May 2016",
+   "lang": "hi",
+   "expect": {
+    "result": "MATCH",
+    "starts": "1.5.2016 को ",
+    "has": [
+     "प्रतिबंधित, S.O. 807(E), 10.3.2016",
+     "डॉक्टर"
+    ]
+   },
+   "why": "The same in Hindi, within two parts."
+  },
+  {
+   "id": "day-in-the-message-before-any-order",
+   "text": "colistin for cow on 18 July 2019",
+   "expect": {
+    "result": "NOT_FOUND",
+    "starts": "On 18 Jul 2019, ",
+    "has": [
+     "S.O. 2607(E) of 19 Jul 2019"
+    ],
+    "lacks": [
+     "PROHIBITED"
+    ]
+   },
+   "why": "The day before the first order."
+  },
+  {
+   "id": "year-is-not-a-strength",
+   "text": "pioglitazone 2013",
+   "expect": {
+    "result": "MATCH",
+    "starts": "On 31 Dec 2013, Pioglitazone: ",
+    "lacks": [
+     "2013 mg"
+    ]
+   },
+   "why": "2013 is a year, not milligrams."
+  },
+  {
+   "id": "pack-dates-are-not-the-day",
+   "text": "nimesulide 200 mg tablet for adult mfg 05/2016 exp 04/2018",
+   "expect": {
+    "result": "MATCH",
+    "starts": "Nimesulide 200 mg: PROHIBITED by S.O. 6091(E)"
+   },
+   "why": "The dates on a pack are not the day that is asked about."
+  },
+  {
+   "id": "units-are-not-a-year",
+   "text": "vitamin d3 2000 iu",
+   "expect": {
+    "result": "NOT_FOUND",
+    "starts": "Vitamin d3 2000 iu: "
+   },
+   "why": "2000 is an amount here."
+  },
+  {
+   "id": "dispersible-or-not-hindi",
+   "text": "nimesulide 100 mg + paracetamol 325 mg tablet",
+   "lang": "hi",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "dispersible या नहीं",
+     "S.O. 2394(E)"
+    ],
+    "lacks": [
+     "लिखें: रूप"
+    ]
+   },
+   "why": "The form was sent already, so the question must say what is missing."
+  },
+  {
+   "id": "under-four-hindi",
+   "text": "chlorpheniramine + phenylephrine syrup for child 3 years",
+   "lang": "hi",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "4 साल से छोटे को नहीं",
+     "S.O. 4595(E)"
+    ]
+   },
+   "why": "The English reply gives the age limit, so the Hindi one does too."
+  },
+  {
+   "id": "outside-hindi",
+   "text": "nimesulide 200 mg tablet for adult on 1 May 2016",
+   "lang": "hi",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "आपकी बात नहीं है",
+     "हरी झंडी नहीं"
+    ],
+    "lacks": [
+     "लागू नहीं"
+    ]
+   },
+   "why": "The Hindi reply says no more than the English one."
+  },
+  {
+   "id": "kit-or-not",
+   "text": "azithromycin + secnidazole + fluconazole tablet",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "with the exact form: AZITHROMYCIN + SECNIDAZOLE + FLUCONAZOLE KIT"
+    ],
+    "lacks": [
+     "tablet or syrup"
+    ]
+   },
+   "why": "The form was sent, so the reply asks for the kit the order names, not for tablet or syrup again."
+  },
+  {
+   "id": "strength-in-the-unit-of-the-order",
+   "text": "serratiopeptidase 10 mg + diclofenac 50 mg + doxycycline 100 mg kit for adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "SERRATIOPEPTIDASE .. UNITS + DICLOFENAC 50 MG"
+    ]
+   },
+   "why": "Milligrams cannot be compared with the units of the order, so the sample shows the unit that is needed."
+  },
+  {
+   "id": "percent-is-enough",
+   "text": "hydroquinone 2% + octinoxate 5% + oxybenzone 30% cream",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED by S.O. 3317(E)"
+    ]
+   },
+   "why": "A bare per cent is compared with the order's."
+  },
+  {
+   "id": "two-things-outside-the-condition-hindi",
+   "text": "glimepiride 1 mg + pioglitazone 15 mg + metformin 850 mg injection for adult 31 January 2020",
+   "lang": "hi",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "यह मात्रा और रूप शर्त से बाहर।",
+     "S.O. 4711(E)"
+    ]
+   },
+   "why": "The longest Hindi reply of this kind stays within two parts."
   }
  ]
 }

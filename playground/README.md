@@ -29,7 +29,7 @@ never count as agreement. "Passes every check" means the two readings agree. It 
 - In the version of the site we read, an Extract block costs 5 credits by default, so one run costs about 10. Check and Review are free.
 
 **Using an answer in the evaluation.** Chat takes at most two pages. Send them with the text of `PROMPT_A` or `PROMPT_B` in Chat, and save the raw reply as one line of
-`cache/<run>.jsonl` (`docs/plan.md` section 5) with `"source": "playground"` and `"tokens": null`. Chat has its own, higher credit cost.
+`cache/<run>.jsonl`, in the shape of the lines already there, with `"source": "playground"` and `"tokens": null`. Chat has its own, higher credit cost.
 
 **What was checked.** The file was run through the site's own import and rule code, saved on 28 December 2026, outside the site:
 it imports with no problems, all 14 rules are kept, made-up readings that agree pass, and each difference we tried (19 cases) is marked.

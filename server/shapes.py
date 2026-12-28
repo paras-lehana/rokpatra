@@ -54,8 +54,10 @@ class Medicine(Strict):
     strength: str | None = Field(None, max_length=60, description="Strength, when the text has one ingredient and does not give it.")
     form: Form | None = Field(None, description="Form of the medicine.")
     release: Literal["immediate", "modified"] | None = Field(None, description="modified for SR, ER, XR or CR tablets.")
+    coat: Literal["enteric", "none"] | None = Field(None, description="Does the pack say that a part of the product is enteric coated?")
     age: Annotated[float | None, BeforeValidator(_number)] = Field(None, ge=0, le=130, allow_inf_nan=False, description="Age of the patient in years.")
     species: Literal["human", "animal"] | None = Field(None, description="Who takes it.")
+    animal: Literal["food", "other"] | None = Field(None, description="For an animal: food for one that gives food, such as milk, eggs or meat (cattle, goats, poultry, fish), other for one that does not (a dog, a cat).")
 
 
 class CheckQuestion(Medicine):
@@ -152,20 +154,34 @@ class Basis(BaseModel):
     waiting: bool = Field(description="true when this line was read once and waits for a check.")
 
 
+class Step(BaseModel):
+    """One line of what happened to an order."""
+    no: str | None = Field(description="Number of the order or of the court case.")
+    date: str
+    what: str
+
+
 class Match(BaseModel):
     id: str = Field(description="Number and date of the order. Numbers repeat, so both belong together.")
     text: str = Field(description="The drug as the order prints it.")
     action: str
-    applies: Literal["yes", "no", "depends", "class"] = Field(description="class: the order names a group of drugs, and a pharmacist has to decide.")
+    applies: Literal["yes", "no", "depends", "class"] = Field(description="class: a pharmacist has to decide whether the order covers this product, see decide.")
     ask: list[Question]
+    why_not: list[Question] = Field(description="For no: what the order names differently. That is no statement about the product.")
+    decide: Literal["group", "use", "form", "kind"] | None = Field(description="What a pharmacist has to decide: does the product belong to a group of drugs, is it for the use, form or kind of test that the order names?")
+    misses: list[Question] = Field(description="For a restriction: what lies outside the conditions that the order prints.")
     status: Status | None
     since: str | None
     strengths: list[Strength | list[Strength] | None]
     form: str | None
     age_below: int | None = Field(description="The order is about patients younger than this.")
     species: str
+    animals: Literal["food"] | None = Field(description="food: the order names food producing animals only.")
     condition_text: str | None
+    import_only: bool = Field(description="true when the order stops the import and nothing else.")
     open_questions: list[str] = Field(description="What is not settled about this order.")
+    via: Step | None = Field(description="For a question about an order number: the step that carries this number, when the order it belongs to has another one.")
+    later: list[Step] = Field(description="What happened after that step, oldest first.")
     source: Basis | None
 
 
@@ -184,6 +200,11 @@ class Similar(BaseModel):
     source: Basis | None
 
 
+class CameLater(BaseModel):
+    no: str
+    date: str
+
+
 class CheckAnswer(BaseModel):
     result: Literal["MATCH", "CONDITIONAL", "SIMILAR", "NOT_FOUND", "NEED_MORE"] = Field(description="NOT_FOUND does not clear a medicine.")
     status: Status | None = Field(description="Status of the first match on the day asked for.")
@@ -197,6 +218,7 @@ class CheckAnswer(BaseModel):
     suggestions: dict[str, list[str]] = Field(description="Close names for each name we do not know. A person has to choose.")
     ingredients: list[Ingredient] = Field(description="What we understood.")
     mentions: int = Field(description="Stopped combinations that contain this name.")
+    came_later: CameLater | None = Field(description="For a past day on which nothing was found: the first order made after that day that may cover the product.")
     covers_until: str
     orders_read: int
 
@@ -215,6 +237,7 @@ class BulkRow(BaseModel):
     on: str | None
     answer: Answer = Field(description="One word for the answer. unread: a name we do not know. bad_date: not checked.")
     message: str
+    not_spelled: bool = Field(False, description="True when a list has too many unknown names and we did not look for close spellings for this line.")
     since: str | None = None
     ask: list[Question] = []
     order: LineOrder | None = None
@@ -239,6 +262,7 @@ class OrderRow(BaseModel):
     limits: str | None = Field(description="Who or what form the order is about, when the drug name does not say so.")
     status: Status
     since: str
+    via: Step | None = Field(description="For a search by order number: the step that carries this number, when it is not the number of the order itself.")
 
 
 class OrderList(BaseModel):
@@ -349,6 +373,7 @@ class AskAnswer(BaseModel):
     rows: list[AskRow]
     quotes: list[Quote]
     covers_until: str
+    on: str | None = Field(None, description="The past day that the question itself names. The answer and the status in each row are for that day. null: they are for today, or for the day sent as on.")
 
 
 class MessageOut(BaseModel):

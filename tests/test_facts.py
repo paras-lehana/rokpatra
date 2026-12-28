@@ -55,6 +55,13 @@ def test_a_court_decision_after_the_list_is_a_difference():
     assert [(d["official"], d["event"]["date"]) for d in got] == [("quashed", "2026-01-09")] and not unexplained and not missing
 
 
+def test_a_watch_row_without_a_date_in_its_title_counts_by_the_day_cdsco_lists_it():
+    held = [{"notification_no": "G.S.R. 9(E)", "date": "2018-10-30", "read_by": "text-layer", "status": "accepted", "source": {"file": "x.pdf"}}]
+    row = {"title": "October GSR 9E", "url": "https://x", "orders": "G.S.R. 9(E)", "draft": False}
+    found = lambda day: [w["orders"] for w in bf.waiting_list(held, {}, [], None, {"not_in_our_data": [row | {"listed_on": day}]})]        # noqa: E731
+    assert found("2018-10-30") == [] and found("2019-10-30") == ["G.S.R. 9(E)"]
+
+
 def test_a_line_that_still_waits_proves_nothing():
     events = [event(*OLD, "prohibit", "S.O. 1(E)|2018-09-07"), event("LPA 9/2019", "2026-01-09", "restore", "S.O. 1(E)|2018-09-07", by="court-record", status="review")]
     got, unexplained, _ = made(events, [entry(*OLD, "A + B", "prohibited", "a", "b")], [listed(1, "A + B", *OLD, note="5")])
@@ -217,3 +224,7 @@ def test_an_order_is_found_in_any_spelling():
         const E = ['S.O. 44(E)|1', 'S.O. 44(E)|1#2', 'G.S.R. 44(E)|1', 'S.O. 4471(E)|2'].map(id => ({ id, no: id.split('|')[0] }));
         console.log(JSON.stringify(['so 44', 'S.O.44 (E)', 'gsr 44e', '44', 'S.O. 44(E)|1#2', '447', '', null, '<b>', '44(E)|1', 'x'.repeat(9999)].map(t => findOrders(E, t).length)))"""))
     assert got == [2, 2, 1, 3, 1, 0, 0, 0, 0, 0, 0]
+    chain = json.loads(node("""import { readFileSync } from 'node:fs'; import { findOrders } from './work/registry/export.js';
+        const E = JSON.parse(readFileSync('app/registry.json', 'utf8')).entries;
+        console.log(JSON.stringify(['S.O. 815(E)', 'S.O. 4711(E)', '10098'].map(t => findOrders(E, t).map(e => e.no))))"""))
+    assert chain == [["S.O. 4711(E)"], ["S.O. 4711(E)"], []], "a number of 2016 finds the order that took its place, a court case number does not"

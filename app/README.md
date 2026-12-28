@@ -15,6 +15,7 @@ node tests/app/browser.cjs [part]     real-browser checks; see the first lines o
 | `engine.js` | The lookup. Mirrors `rokpatra/lookup.py` and `rokpatra/drugs.py` |
 | `app.js` | Screens and buttons |
 | `strings.js`, `strings-drafts.js` | Every word on the screen. English and Hindi; ten machine drafts, loaded when picked |
+| `steps.js` | One step of an order's history in words, English and Hindi; the site and `work/` use it too |
 | `amounts.js` | ".5 mg" becomes "0.5 mg" before the lookup reads it; for everything typed, spoken or pasted |
 | `samples.js` | The sample packs (drawings) and notices (page cuts) |
 | `voicebox.js`, `voice.js`, `heard.js`, `spoken.js` | Speech in: the box, the recogniser, the heard sentence as questions, names by sound (mirrors `rokpatra/spoken.py`) |

@@ -88,12 +88,16 @@ def check_medicine(registry, text, on=None, **more):
 
 def get_order(registry, order, on=None):
     whole = {e["id"]: e for e in registry["entries"]}
-    found = [whole[order]] if order in whole else [whole[r["id"]] for r in find_orders(registry, q=order)] if any(c.isdigit() for c in order) else []
+    rows = [] if order in whole or not any(c.isdigit() for c in order) else find_orders(registry, q=order)
+    found = [whole[order]] if order in whole else [whole[r["id"]] for r in rows]
     if not found:
         return f"{order} is not among the orders we have read.\n\n{end(registry)}"
     out = []
-    if len({e["date"] for e in found}) > 1:
+    if len({(r["via"] or r)["date"] for r in rows}) > 1:
         out.append(f"{order} fits orders of different days. Numbers repeat, so name the date too.")
+    elif rows and rows[0]["via"]:
+        via = rows[0]["via"]
+        out.append(f"{via['no']} of {via['date']} is a step in what happened to the order{'s' * (len(rows) > 1)} below: {via['what']}.")
     for e in found[:ROWS]:
         steps = [f"  {s['date']}  {s['what']}" + (f", page {s['page']}" if s["page"] else "") + f". {s['source_title']}, {s['source_url']}" + (" Waits for a check." if s["status"] == "review" else "") for s in e["chain"]]
         out.append("\n".join([cite(e, on), "  What happened:", *steps, *(["  Condition: " + e["condition_text"]] if e["condition_text"] else []), *(["  Not settled: " + " ".join(e["open_questions"])] if e["open_questions"] else [])]))
@@ -132,7 +136,9 @@ TOOLS = {
     "check_medicine": (check_medicine, "Check a medicine against India's drug orders", "Is there an order in India that prohibits, suspends or restricts this medicine? Give every ingredient with its strength as printed on the pack, not the brand name.", {
         "text": words("Ingredients with strengths, joined with +, for example: glimepiride 2 mg + metformin 850 mg.", MAX_TEXT), "strength": words("Strength, when the text has one ingredient and does not give it.", 60),
         "form": one_of("Form of the medicine.", *(n for n, _ in _FORMS)), "release": one_of("modified for SR, ER, XR or CR tablets.", "immediate", "modified"),
-        "age": {"type": "number", "minimum": 0, "maximum": 130, "description": "Age of the patient in years."}, "species": WHO, "on": DAY}, ["text"]),
+        "coat": one_of("Does the pack say that a part of the product is enteric coated?", "enteric", "none"),
+        "age": {"type": "number", "minimum": 0, "maximum": 130, "description": "Age of the patient in years."}, "species": WHO,
+        "animal": one_of("For an animal: food for one that gives food, such as milk, eggs or meat (cattle, goats, poultry, fish), other for one that does not (a dog, a cat).", "food", "other"), "on": DAY}, ["text"]),
     "get_order": (get_order, "Read one order and what happened to it", "One gazette order with its whole chain: later orders, court decisions, pages and links.", {
         "order": words("Number and date, such as S.O. 4595(E)|2026-08-18, or a number alone."), "on": DAY}, ["order"]),
     "orders_changed_since": (orders_changed_since, "What changed since a day", "Orders and court decisions of a day or later, newest first.", {

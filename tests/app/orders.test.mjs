@@ -17,6 +17,7 @@ const { WORDS, dayLong, ours } = await import('../../work/orders/words.js');
 const watch = await import('../../work/lib/watchlist.js');
 const parts = await import('../../work/orders/parts.js');
 const { packHtml } = await import('../../work/orders/pack.js');
+const { S } = await import('../../app/strings.js');
 
 const TODAY = '2026-12-28', FIRST = '1980-01-01', BLANK = L.readUrl('', '', FIRST, TODAY);
 const rows = L.buildRows(registry), see = (patch = {}) => L.view(rows, { ...BLANK, ...patch }, TODAY, registry.aliases);
@@ -43,6 +44,7 @@ test('an address that names no order gives the orders with that number, or nothi
   const near = L.openById(registry, 'S.O. 4595(E)|2019-01-01');
   assert.equal(near.e, null); assert.equal(near.near.length, 2);
   assert.equal(L.openById(registry, 'so 4595').near.length, 2, 'typed by hand');
+  assert.deepEqual(L.openById(registry, 'S.O. 815(E)|2016-03-10').near.map(e => e.id), ['S.O. 4711(E)|2018-09-07'], 'an order of 2016 that lives on in the chain of a later one');
   for (const bad of ['', 'S.O. 99999(E)|2018-01-01', '<img src=x onerror=alert(1)>', '%E0%A4%A', '__proto__', 'x'.repeat(5000)]) assert.deepEqual(L.openById(registry, bad), { e: null, near: [] });
 });
 
@@ -126,6 +128,11 @@ test('every line of ours in the data has a Hindi form', () => {
   assert.deepEqual([...missing], []);
 });
 
+test('a Hindi line names the same orders and case numbers as the English one, as printed', () => {
+  const numbers = s => (s.match(/(?:S\.O\.|G\.S\.R\.) \d+\(E\)|\b\d+\/\d{4}\b/g) ?? []).sort();
+  for (const e of registry.entries) for (const [text, kind] of [...e.chain.map(s => [s.what, 'step']), ...e.open_questions.map(q => [q, 'question'])]) assert.deepEqual(numbers(ours(text, 'hi', kind).text), numbers(text), text);
+});
+
 test('watch list', () => {
   store.clear();
   assert.deepEqual(watch.list(), []); assert.equal(watch.lastLook(), null);
@@ -168,6 +175,13 @@ for (const lang of ['en', 'hi']) test(`inspection pack: ${lang}`, async () => {
   assert.ok(sheets[2].includes(WORDS[lang].notYet), 'an order of 2026 was not made yet in 2020');
   assert.equal(html.split(L.ACT['26A'].text).length, 2, 'the law is printed once');
   assert.doesNotMatch(html, /undefined|null|NaN|\[object/);
+});
+
+for (const lang of ['en', 'hi']) test(`an import ban says so beside the ban on making and selling of the same day: ${lang}`, () => {
+  setUp(lang);
+  assert.equal(parts.scopeOf(get('G.S.R. 433(E)|2012-06-07')), WORDS[lang].uImport);
+  assert.equal(parts.scopeOf(get('G.S.R. 432(E)|2012-06-07#91')), '');
+  assert.match(S[lang].o_import, lang === 'en' ? /stops the import of/ : /आयात/);
 });
 
 test('nothing in the data can become markup', async () => {

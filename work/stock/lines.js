@@ -1,6 +1,6 @@
 // From a table to answers, without a screen: which column holds what, what one line says, and which group its answer goes to.
 // The answer itself always comes from app/engine.js. Used by the worker, by the page and by the tests.
-import { check, parseQuery, parseStrength, canonical, knownNames, plainPack, eventStatus } from '../../app/engine.js';
+import { check, parseQuery, parseStrength, canonical, knownNames, plainPack, eventStatus, TEST_KINDS } from '../../app/engine.js';
 import { answerKey } from '../../ui/status.js';
 import { standing } from '../orders/logic.js';
 import { excelDay } from '../lib/table_file.js';
@@ -111,10 +111,11 @@ const INSIDE = /\(([^()]*?)\s*(\d[\d.,]*\s*(?:mg|mcg|g|ml|iu|%))\s*\)/gi;
 /** Without list numbers and pack sizes ("10 x 10", "15's"), which are not strengths. "(as X 500 mg)" gives its strength to the name before it. */
 const tidy = text => plainPack(String(text ?? '').replace(PACKS, ' ').replace(INSIDE, '($1) $2'));
 const SHORT_FORM = { tab: 'tablet', tabs: 'tablet', cap: 'capsule', caps: 'capsule', inj: 'injection', syp: 'syrup', syr: 'syrup', susp: 'suspension', oint: 'ointment', crm: 'cream', liq: 'oral liquid', liquid: 'oral liquid', drop: 'drops', 'e/d': 'drops', sol: 'oral liquid', soln: 'oral liquid' };
+/** What a short cell says about the form or the animal. */
 function readForm(text, { registry, forms }) {
   if (!forms.has(text)) {
     const q = parseQuery(text.slice(0, 80), registry.aliases);
-    forms.set(text, { form: q.form ?? SHORT_FORM[text.toLowerCase().replace(/\.$/, '').trim()] ?? null, release: q.release });
+    forms.set(text, { form: q.form ?? SHORT_FORM[text.toLowerCase().replace(/\.$/, '').trim()] ?? null, release: q.release, coat: q.coat, animal: q.animal });
   }
   return forms.get(text);
 }
@@ -184,12 +185,15 @@ export function readLine(row, { map, width, kind }, opts, ctx, fix = {}) {
   let parts = q.ingredients.map(i => ({ name: i.typed, canon: i.name, strength: i.raw }));
   if (!fix.text) parts = giveStrengths(parts, col('strength'), opts.unit);
   if (fix.strength) parts = parts.map(p => ({ ...p, strength: fix.strength[p.canon] ?? p.strength }));
-  const own = readForm(col('form'), ctx), named = readForm(product, ctx);
+  const own = readForm(col('form'), ctx), named = readForm(product, ctx), who = readForm(col('species'), ctx);
+  // "Tablet" in the column and "dispersible tablet" in the text: the text says more
+  const form = own.form && [q.form, named.form].find(f => f && f !== own.form && parseQuery({ text: f, form: own.form }, registry.aliases).form === f);
   const age = fix.age ?? readAge(col('age')) ?? q.age;
   line.parts = parts;
   line.query = {
     ingredients: parts.map(p => ({ name: p.name, strength: p.strength })),
-    form: fix.form ?? own.form ?? q.form ?? named.form ?? null, release: fix.release ?? own.release ?? q.release ?? named.release ?? null,
+    form: fix.form ?? form ?? own.form ?? q.form ?? named.form ?? null, release: fix.release ?? own.release ?? q.release ?? named.release ?? null,
+    coat: fix.coat ?? own.coat ?? q.coat ?? named.coat ?? null, animal: fix.animal ?? who.animal ?? q.animal ?? null,
     species: fix.species ?? readSpecies(col('species')) ?? q.species ?? (/\bvet(?:erinary)?\b/i.test(product) ? 'animal' : age != null ? 'human' : opts.species || null), age,
   };
   return line;
@@ -213,7 +217,7 @@ export function narrow(registry) {
   return names => {
     const k = [...new Set(names)].sort().join('\u0001');
     if (!memo.has(k)) {
-      const entries = [...new Set([...always, ...names.flatMap(n => byName.get(n) ?? [])])].sort((a, b) => a - b).map(i => registry.entries[i]);
+      const entries = [...new Set([...always, ...names.flatMap(n => [n, TEST_KINDS[n]]).flatMap(n => byName.get(n) ?? [])])].sort((a, b) => a - b).map(i => registry.entries[i]);
       memo.set(k, { registry: { ...registry, entries, aliases: Object.fromEntries(names.map(n => [n, n])) }, days: [...new Set(entries.flatMap(e => [e.status_since, ...e.chain.map(c => c.date)]))].sort() });
     }
     return memo.get(k);
@@ -223,7 +227,7 @@ export function narrow(registry) {
 /** answers(line) -> { a, now }: the answer for the bill date (or today) and, for a line with a bill date, the answer for today. */
 export function answerer(registry, today) {
   const known = knownNames(registry), memo = new Map(), byId = new Map(registry.entries.map(e => [e.id, e])), part = narrow(registry);
-  const ages = [...new Set(registry.entries.map(e => e.age_below).filter(x => x != null))].sort((a, b) => a - b);
+  const ages = [...new Set(registry.entries.flatMap(e => [e.age_below, e.condition_fields?.age_from]).filter(x => x != null))].sort((a, b) => a - b);
   const unread = { key: 'unread', group: 'unread' };
   const one = (query, on) => {
     const ingredients = query.ingredients.map(i => ({ name: canonical(i.name, registry.aliases), strength: i.strength }));
@@ -242,18 +246,21 @@ export function answerer(registry, today) {
 /** The part of the engine's answer that a line needs. `order` is the one in place on that day: an old bill stood under an earlier order than today's. */
 function short(r, q, byId, on) {
   const key = r.result === 'CONDITIONAL' && !r.ask.length ? 'outside' : answerKey(r), open = r.matches.filter(m => m.applies === 'depends');
-  const needs = new Set(open.filter(m => m.ask.includes('strength')).flatMap(m => byId.get(m.id).ingredients.filter(i => i.strength).map(i => i.name)));
+  const units = Object.fromEntries(open.filter(m => m.ask.includes('strength')).flatMap(m => byId.get(m.id).ingredients.filter(i => i.strength).map(i => [i.name, [i.strength].flat()[0].unit]))), needs = new Set(Object.keys(units));
   const id = r.matches[0]?.id ?? r.similar[0]?.id ?? null, entry = byId.get(id), at = entry && standing(entry, on);
   const step = at && at.no !== entry.no ? entry.chain.find(s => s.no === at.no && s.date === at.date) : null;
   return {
     key, group: GROUP_OF[key], id, order: entry ? { no: at.no, date: at.date, page: step ? step.page : entry.proof?.page, url: step ? step.source_url : entry.proof?.url } : null, since: r.since, ask: r.ask, mentions: r.mentions,
     others: r.matches.slice(1, 7).map(m => m.id), more: Math.max(0, r.matches.length - 7), near: r.similar.slice(0, 3).map(s => ({ id: s.id, difference: s.difference })),
     ages: [...new Set(open.filter(m => m.ask.includes('age')).map(m => m.age_below))].sort((a, b) => a - b),
-    lacks: r.ingredients.filter(i => needs.has(i.name) && (i.strength == null || Array.isArray(i.strength))).map(i => i.name), needs: [...needs],
+    lacks: r.ingredients.filter(i => needs.has(i.name) && (i.strength == null || Array.isArray(i.strength))).map(i => i.name), needs: [...needs], units,
+    forms: open.filter(m => m.ask.includes('form')).map(m => m.form), misses: r.matches[0]?.misses ?? [], decide: r.matches[0]?.decide ?? null,
   };
 }
 /** Stopped today or on the bill date: both need a person to act, so neither may hide in another group. */
 export const groupOf = ({ a, now }) => isStop(a) || isStop(now) ? 'stop' : a.group;
+/** The lines to take off the shelf now. A line stopped on its bill date only is in the group as well, but nobody has to act on it today. */
+export const stopsNow = answers => answers.filter(x => isStop(x.now)).length;
 export const differs = ({ a, now }) => a !== now && a.key !== now.key;
 
 /** What the chain says happened on the day a status began: "Ban restored by ...". */

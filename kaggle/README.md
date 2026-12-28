@@ -7,7 +7,7 @@ Two things live here: a notebook that reads **your own** pages, and the scripts 
 **No graphics card:** `read_your_own_page.ipynb`, made for a free Kaggle session.
 1. In Kaggle: *Create > Import notebook*, choose this file, then set the accelerator to **GPU T4 x2** and the internet to **on**.
 2. Accept the terms on [the model page](https://huggingface.co/bharatgenai/Patram1.5-7B), then add your own Hugging Face read token under *Add-ons > Secrets* as `HF_TOKEN`. The notebook never prints it.
-3. *Add Input > Upload* your PDFs or pictures, set `REPO` in the first code cell, press *Run All*. A 2011 gazette page comes first, then your files. Reports and JSON are in the Output tab.
+3. *Add Input > Upload* your PDFs or pictures, press *Run All*. A 2011 gazette page comes first, then your files. Reports and JSON are in the Output tab.
 
 **With an NVIDIA card:** install torch and torchvision for your card, then
 
@@ -111,7 +111,7 @@ revision in each cache line is the one the files were fetched from; the runner d
 - 16-bit over two cards first, then NF4 on one card for the last job. The vision tower, the adapter and `lm_head` stay unquantised, and the runner checks that.
 - Each precision starts with one known development page. If the picture is not read, the run stops with an error.
 - Greedy decoding set by hand, because the settings shipped with the model draw at random.
-- One line per call is written at once, in the shape of `docs/plan.md` section 5, with the log-probability of every token.
+- One line per call is written at once, with the page, the reading, the prompt version and the log-probability of every token.
 - It stops by itself before the time budget ends (500 minutes, `--budget-min`), after five failures in a row, or when an image differs from its hash.
 - After a memory error the page is shown smaller (fewer crops) and that is written to `calls.jsonl`.
 

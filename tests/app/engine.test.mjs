@@ -77,12 +77,12 @@ const casesFile = new URL('data/lookup_cases.json', root), realFile = new URL('r
 test('data/lookup_cases.json on the real registry', { skip: !(existsSync(casesFile) && existsSync(realFile)) && 'files not built yet' }, async t => {
   const real = JSON.parse(readFileSync(realFile, 'utf8')), raw = JSON.parse(readFileSync(casesFile, 'utf8'));
   const same = (a, b, why) => assert.deepEqual(a, b, why), known = new Set(['result', 'status', 'ask', 'first', 'none_apply', 'ids_include', 'ids_exclude', 'ids_status', 'ask_include', 'similar_first',
-    'similar_include', 'similar_exclude', 'difference', 'difference_kind', 'message_has', 'message_lacks', 'mentions_over', 'suggest', 'open_question']);
+    'similar_include', 'similar_exclude', 'difference', 'difference_kind', 'message_has', 'message_lacks', 'mentions_over', 'suggest', 'open_question', 'applies', 'why_not', 'import_only', 'decide', 'misses', 'via', 'later', 'came_later']);
   assert.ok(raw.cases.length > 0);
   for (const c of raw.cases) await t.test(c.id, () => {
     const r = check(c.query, real, c.on_date ?? null), x = c.expect, ids = r.matches.map(m => m.id), near = r.similar.map(m => m.id), list = v => Array.isArray(v) ? v : [v];
     for (const k of Object.keys(x)) assert.ok(known.has(k), `a new kind of check, add it here: ${k}`);
-    for (const k of ['result', 'status', 'ask']) if (k in x) same(r[k], x[k], `${k}: ${c.why}`);
+    for (const k of ['result', 'status', 'ask', 'came_later']) if (k in x) same(r[k], x[k], `${k}: ${c.why}`);
     if ('first' in x) same(ids[0], x.first, c.why);
     if (x.none_apply) assert.ok(r.matches.every(m => m.applies === 'no'), c.why);
     for (const id of list(x.ids_include ?? [])) assert.ok(ids.includes(id), id);
@@ -96,6 +96,10 @@ test('data/lookup_cases.json on the real registry', { skip: !(existsSync(casesFi
     if ('difference_kind' in x) same(r.similar[0].difference.kind, x.difference_kind);
     for (const m of list(x.message_has ?? [])) assert.ok(r.message.includes(m), r.message);
     for (const m of list(x.message_lacks ?? [])) assert.ok(!r.message.includes(m), r.message);
+    for (const k of ['applies', 'why_not', 'import_only']) for (const [id, v] of Object.entries(x[k] ?? {})) same(r.matches.find(m => m.id === id)?.[k], v, `${k} of ${id}`);
+    for (const k of ['decide', 'misses']) if (k in x) same(r.matches[0][k], x[k], `${k}: ${c.why}`);
+    if ('via' in x) same([r.matches[0].via.no, r.matches[0].via.date], x.via);
+    if ('later' in x) same(r.matches[0].later.map(s => s.date), x.later);
     if ('mentions_over' in x) assert.ok(r.mentions > x.mentions_over, String(r.mentions));
     for (const n of list(x.suggest ?? [])) assert.ok(Object.values(r.suggestions).flat().includes(n), n);
     if (x.open_question) assert.ok(r.matches[0].open_questions.length > 0);

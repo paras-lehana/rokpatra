@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from rokpatra.lookup import entry_status  # noqa: E402
-from rokpatra.search import LIMIT, LONGEST, ask, language, passage_text  # noqa: E402
+from rokpatra.search import CONDITION_HI, LIMIT, LONGEST, ask, language, passage_text  # noqa: E402
 
 CASES = json.loads((ROOT / "data/ask_cases.json").read_text(encoding="utf-8"))["cases"]
 REAL = json.loads((ROOT / "app/registry.json").read_text(encoding="utf-8"))
@@ -61,11 +61,19 @@ def test_an_answer_holds_only_registry_facts_and_exact_quotes(case):
     assert a["text"] and not NEVER.search(a["text"]), a["text"]
     for r in a["rows"]:
         e = ENTRIES[r["id"]]
-        assert r["text"] == e["text"] and (r["status"], r["since"]) == entry_status(e, on)
+        assert r["text"] == e["text"] and (r["status"], r["since"]) == entry_status(e, a["on"] or on)     # the day named in the question, else the day that was set
         assert "what" not in r or any((r["when"], r["what"]) == (s["date"], s["what"]) for s in e["chain"])
     for q in a["quotes"]:
         at = [n for n, o in enumerate(PAGES["orders"]) if o[:2] == [q["no"], q["date"]]]
         assert any(place[0] in at and place[1] == q["page"] and passage_text(p, place) == q["text"] for p in PAGES["passages"] for place in p["at"])
+
+
+def test_conditions_have_the_same_hindi_as_the_app():
+    """Every condition of an order that restricts is in Hindi, or is a legal text that a Hindi answer marks as printed."""
+    app = (ROOT / "app/strings.js").read_text(encoding="utf-8")
+    assert all(f"'{english}': '{hindi}'," in app for english, hindi in CONDITION_HI.items())
+    for text in {e["condition_text"] for e in REAL["entries"] if e["status"] == "restricted" and e["condition_text"]}:
+        assert text in CONDITION_HI or text.startswith(("(i)", "namely")), text
 
 
 def test_a_status_on_an_earlier_day():

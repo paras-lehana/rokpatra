@@ -8,10 +8,17 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from rokpatra.lookup import GROUP_ORDERS, GROUPS, check, distance, parse_query  # noqa: E402
+from rokpatra.drugs import canonical  # noqa: E402
+from rokpatra.lookup import _FORMS, GROUP_ORDERS, GROUPS, check, distance, numbered_in, order_then, parse_query  # noqa: E402
 
 CASES = json.loads((ROOT / "data/lookup_cases.json").read_text(encoding="utf-8"))["cases"]
+READ_FORMS = {n for n, _ in _FORMS} | {"immediate release", "sustained release", "with enteric coated tablet", "with enteric coated granules"}
 REAL = json.loads((ROOT / "registry/registry.json").read_text(encoding="utf-8"))
+
+
+def listed(want, k):
+    v = want.get(k, [])
+    return v if isinstance(v, list) else [v]
 
 
 def wrong(r, want):
@@ -21,7 +28,7 @@ def wrong(r, want):
     def need(ok, what):
         if not ok:
             out.append(what)
-    for k in ("result", "status", "ask"):
+    for k in ("result", "status", "ask", "came_later"):
         need(k not in want or r[k] == want[k], f"{k}: {r[k]!r}, expected {want.get(k)!r}")
     need("first" not in want or ids[:1] == [want["first"]], f"first match: {ids[:1]}")
     need(not want.get("none_apply") or all(m["applies"] == "no" for m in r["matches"]), "a match applies")
@@ -36,8 +43,15 @@ def wrong(r, want):
     diffs = [s["difference"] for s in r["similar"]][:1 if "similar_first" in want else None]
     need("difference" not in want or want["difference"] in diffs, f"difference: {diffs}")
     need("difference_kind" not in want or want["difference_kind"] in [d["kind"] for d in diffs], f"difference: {diffs}")
-    need(want.get("message_has", "") in r["message"], f"message: {r['message']}")
-    need("message_lacks" not in want or want["message_lacks"] not in r["message"], f"message: {r['message']}")
+    need(all(m in r["message"] for m in listed(want, "message_has")), f"message: {r['message']}")
+    need(not any(m in r["message"] for m in listed(want, "message_lacks")), f"message: {r['message']}")
+    for k in ("applies", "why_not", "import_only"):
+        for i, v in want.get(k, {}).items():
+            need([m[k] for m in r["matches"] if m["id"] == i] == [v], f"{k} of {i}")
+    for k in ("decide", "misses"):
+        need(k not in want or bool(r["matches"]) and r["matches"][0][k] == want[k], f"{k} of the first match")
+    need("via" not in want or [r["matches"][0]["via"][k] for k in ("no", "date")] == want["via"], "the step with this number")
+    need("later" not in want or [c["date"] for c in r["matches"][0]["later"]] == want["later"], "the steps after it")
     need(r["mentions"] > want.get("mentions_over", -1), f"mentions: {r['mentions']}")
     need("suggest" not in want or any(want["suggest"] in s for s in r["suggestions"].values()), f"suggestions: {r['suggestions']}")
     need(not want.get("open_question") or bool(r["matches"] and r["matches"][0]["open_questions"]), "no open question")
@@ -80,10 +94,63 @@ def test_no_misprinted_name_hides_an_order():
     assert close - set(CLOSE.replace("\n", "").split("|")) == set()
 
 
-def test_group_orders_exist_and_their_members_are_known_names():
-    ids, known = {e["id"] for e in REAL["entries"] if e["match"] == "class"}, set(REAL["aliases"].values()) | {i["name"] for e in REAL["entries"] for i in e["ingredients"]}
-    assert set(GROUP_ORDERS) <= ids
-    assert {n for g in GROUPS.values() for n in g} <= known
+def test_group_orders_exist_and_their_members_are_written_as_we_write_them():
+    """A member that the spelling list turns into another name would never be found."""
+    assert set(GROUP_ORDERS) <= {e["id"] for e in REAL["entries"] if e["match"] == "class"}
+    assert {a for pairs in GROUP_ORDERS.values() for pair in pairs for a in pair} - {"*", None} <= set(GROUPS)
+    assert [n for g in GROUPS.values() for n in g if canonical(n, REAL["aliases"]) != n] == []
+
+
+def test_no_class_order_is_out_of_reach():
+    """Every order that names a class is found by a drug name, by the word for the group or by the name of a test."""
+    lost = [e["id"] for e in REAL["entries"] if e["match"] == "class" and not e["ingredients"] and e["id"] not in GROUP_ORDERS]
+    assert lost == []
+
+
+def test_every_form_in_the_registry_is_one_that_the_lookup_reads():
+    """A form that no rule knows would read as "no" for every pack, and hide the order."""
+    parts = {p.strip() for e in REAL["entries"] for f in (e["form"], (e.get("condition_fields") or {}).get("form")) if f for p in f.lower().split(",")}
+    parts |= {f for e in REAL["entries"] for f in (e.get("by_use") or {}).get("forms") or []}
+    assert parts <= READ_FORMS
+
+
+def test_every_order_that_names_a_form_fits_that_form_and_asks_when_none_is_given():
+    wrong_ones = []
+    for e in REAL["entries"]:
+        if not e["form"] or e["match"] == "class" or e["form"] == "tonic":
+            continue
+        one = lambda s: s[0] if isinstance(s, list) else s
+        q = {"ingredients": [{"name": i["name"], "strength": one(i["strength"])} for i in e["ingredients"]] + [{"name": "xylitol"}] * (e["match"] == "contains_with_other")}
+        plain = next((m for m in check(q, REAL)["matches"] if m["id"] == e["id"]), None)
+        if plain and plain["applies"] == "yes" or not plain and e["match"] != "contains_with_other":
+            wrong_ones.append((e["id"], e["form"]))
+    assert wrong_ones == []
+
+
+def test_every_order_number_in_a_chain_is_found():
+    """An order of 2016 lives on in the chain of the order that replaced it. Its number has to lead there."""
+    numbers = {(c["no"], c["date"]) for e in REAL["entries"] for c in e["chain"] if re.match(r"(?:S\.O|G\.S\.R)\. \d+\(E\)", c["no"] or "")}
+    of_2016 = {int(re.search(r"\d+", no)[0]) for no, day in numbers if day == "2016-03-10"}
+    assert set(range(705, 1049)) <= of_2016
+    lost = []
+    for no, day in sorted(numbers):
+        series, n = no.split(" ")
+        number = series.replace(".", ""), int(n.split("(")[0])
+        holders = [e for e in REAL["entries"] if any(c["no"] == no and c["date"] == day for c in e["chain"])]
+        if any(numbered_in(e, number, day[:4]) is None for e in holders):
+            lost.append((no, day))
+    assert lost == []
+
+
+def test_a_number_of_2016_tells_what_happened_to_it():
+    for n in range(705, 1049):
+        r = check(f"S.O. {n}(E) of 2016", REAL)
+        assert r["result"] == "MATCH", n
+        for m in r["matches"]:
+            steps = [m["via"], *m["later"]] if m["via"] else next(e["chain"] for e in REAL["entries"] if e["id"] == m["id"])
+            said = " ".join(s["what"] for s in steps)
+            assert "Quashed by the Delhi High Court with the other orders of 10 March 2016" in said, n
+            assert "Supreme Court" in said or not m["via"], n
 
 
 def test_no_answer_clears_a_medicine():
@@ -137,3 +204,19 @@ def test_animal_order_that_does_not_fit_lets_the_close_product_show():
 def test_words_around_the_name_are_read():
     q = parse_query("is nimesulide 100mg syrup banned for my 5 year old daughter?", REAL["aliases"])
     assert (q["age"], q["species"], q["form"], [i["name"] for i in q["ingredients"]]) == (5, "human", "syrup", ["nimesulide"])
+
+
+def test_a_past_day_never_names_an_order_that_came_later():
+    """Every combination that stood under an older order, asked on days when only the older one was there."""
+    first = {}                                                              # number -> the first day we know an order with it
+    for e in REAL["entries"]:
+        for no, day in ((e["no"], e["date"]), *((s["no"], s["date"]) for s in e["chain"] if s["no"])):
+            first[no] = min(day, first.get(no, day))
+    old = [e for e in REAL["entries"] if order_then(e, "2016-05-01")[0] != e["no"]]
+    assert len(old) > 300
+    for n, e in enumerate(old):
+        tail = ("", " for a dog", " cream", " injection for an adult")[n % 4]
+        text = " + ".join(i["name"] for i in e["ingredients"]) + tail
+        for day in ("2016-05-01", "2017-05-01"):
+            said = check(text, REAL, day)["message"].split("An order that came later")[0]
+            assert [no for no in re.findall(r"[GS]\.[SO]\.(?:R\.)? \d+\(E\)", said) if first[no] > day] == [], (text, day, said)

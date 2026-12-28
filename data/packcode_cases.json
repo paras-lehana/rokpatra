@@ -759,6 +759,57 @@
     "kind": "unknown"
    },
    "why": "Nothing in it."
+  },
+  {
+   "id": "enteric-coated",
+   "text": "Generic Name: Diclofenac Sodium 50 mg + Serratiopeptidase 15000 SP Units Enteric Coated Tablets\nBatch No: EC-1",
+   "expect": {
+    "kind": "names",
+    "names": [
+     {
+      "name": "Diclofenac Sodium",
+      "strength": "50 mg"
+     },
+     {
+      "name": "Serratiopeptidase",
+      "strength": "15000 SP Units"
+     }
+    ],
+    "batch": "EC-1",
+    "form": "plain tablet",
+    "coat": "enteric"
+   },
+   "why": "Two orders name an enteric coated drug, so the coating is kept, and the unit too."
+  },
+  {
+   "id": "dispersible",
+   "text": "Generic Name: Nimesulide 100 mg + Paracetamol 325 mg Dispersible Tablets\nBatch No: DT-1",
+   "expect": {
+    "kind": "names",
+    "names": [
+     {
+      "name": "Nimesulide",
+      "strength": "100 mg"
+     },
+     {
+      "name": "Paracetamol",
+      "strength": "325 mg"
+     }
+    ],
+    "batch": "DT-1",
+    "form": "dispersible tablet"
+   },
+   "why": "The order prints dispersible tablets, so \"tablet\" alone would lose the answer."
+  },
+  {
+   "id": "group-word-is-no-name",
+   "text": "SAMPLE vitamin mix, batch V-1",
+   "names_list": true,
+   "expect": {
+    "kind": "unknown",
+    "batch": "V-1"
+   },
+   "why": "A word for a group in running text is not proposed as a medicine."
   }
  ]
 }

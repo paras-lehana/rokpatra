@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { LANGS, S, loadLang, translator } from '../../app/strings.js';
+import { LANGS, PRINTED, S, loadLang, translator } from '../../app/strings.js';
+import { FORMS } from '../../app/engine.js';
 import { DRAFTS } from '../../app/strings-drafts.js';
 
 const read = f => readFileSync(new URL('../../app/' + f, import.meta.url), 'utf8');
@@ -37,8 +38,30 @@ test('ten machine drafts: marked as drafts, only known keys, same blanks', async
   assert.equal(translator('ta')('safety'), DRAFTS.ta.safety);
   assert.equal(translator('ta')('h1a'), S.en.h1a, 'a missing line falls back to English');
 });
+test('a line that a draft does not have is known as English, also inside another line', async () => {
+  await loadLang('ta');
+  const ta = translator('ta'), hi = translator('hi'), en = [ta('s_group', { drug: 'Vitamin' }), ta('now', { word: ta('s_form', { no: 'S.O. 1(E)', drug: 'X', form: 'kit' }) }), ta.scope({ species: 'animal', animals: 'food' })];
+  for (const line of en) assert.ok(ta.english.has(line), line);
+  assert.ok(!ta.english.has(ta('safety')) && !ta.english.has(ta('now', { word: ta('w_lifted') })));
+  hi('s_group', { drug: 'Vitamin' }); assert.equal(hi.english.size, 0);
+});
+test('every form a person can choose or type has a Hindi word', () => {
+  for (const [form] of FORMS) assert.match(PRINTED.hi[form] ?? '', /[\u0900-\u097F]/, form);
+});
 test('the safety line is the fixed one', () => {
   assert.equal(S.en.safety, 'Do not stop or change a medicine on your own. Show this to your doctor or pharmacist.');
+});
+test('one Hindi word for what still waits, and a court line says whose report it is', () => {
+  const root = new URL('../../', import.meta.url), files = ['rokpatra/search.py', 'rokpatra/messages.py', 'server/docs/words.js', 'ui/status.js', 'site/words.js', 'site/index.html'];
+  for (const dir of ['app', 'work/ask', 'work/lib', 'work/orders', 'work/poster', 'work/registry', 'work/stock', 'desk']) for (const f of readdirSync(new URL(dir + '/', root))) if (/\.(js|html)$/.test(f)) files.push(`${dir}/${f}`);
+  assert.ok(files.length > 50, `only ${files.length} files`);
+  for (const f of files) {
+    const text = readFileSync(new URL(f, root), 'utf8');
+    if (f !== 'app/strings-drafts.js') assert.doesNotMatch(text, /इंतज़ार|इंतजार|इन्तज़ार|प्रतीक्षा/, `${f}: what waits is बाक़ी`);      // Marathi has its own words
+    assert.doesNotMatch(text, /court records?\b|अदालत(ी| के) रिकॉर्ड/i, `${f}: we read what others wrote about a court decision, not the court's own record`);
+  }
+  assert.match(S.en.rbCourt, /as this source reports it/); assert.match(S.hi.rbCourt, /जैसा इस स्रोत में लिखा है/);
+  assert.match(S.en.hsCourt, /as the source reports it/); assert.match(S.hi.hsCourt, /जैसा स्रोत में लिखा है/);
 });
 test('no word on the page clears a medicine', () => {
   for (const [k, v] of Object.entries(S.en)) assert.doesNotMatch(v, /\b(safe|approved|allowed|zero silent errors|human verified|no list exists)\b/i, k);

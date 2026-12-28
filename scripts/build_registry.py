@@ -1,7 +1,9 @@
 """Build registry/events.jsonl and registry/registry.json from the gazette files, the CDSCO lists, the scans and data/court_events.json.
 
     python scripts/build_registry.py            build and print the counts and every gap
+    python scripts/build_registry.py --check    the same, and write nothing
     python scripts/build_registry.py --proof    also cut the proof images into app/proof/
+Nothing is written while one of its own checks fails. Both files are then replaced together.
 
 Reading rules: `text-layer` is code reading the PDF's own text; `cdsco-list` is a row of a CDSCO list; `patram-pending` was read once
 by eye from a scan and waits for the model's reading, so it stays in status "review"; `court-record` comes from data/court_events.json.
@@ -12,6 +14,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import re
 import sys
 from collections import Counter, defaultdict
@@ -25,7 +28,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from rokpatra.drugs import canonical, clean, key, load_aliases, parse_combo, parse_strength  # noqa: E402
-from rokpatra.events import EFFECT, make_key, status_on  # noqa: E402
+from rokpatra.events import EFFECT, held_back, make_key, status_on  # noqa: E402
 from rokpatra.rules import extract_fields, split_orders  # noqa: E402
 
 GAZ, SCANS, PROOF = ROOT / "data/gazettes", ROOT / "data/gazettes_scans", ROOT / "app/proof"
@@ -36,10 +39,11 @@ problems, report = [], []
 
 # ---- files ------------------------------------------------------------------------------------------------------------------
 def manifests():
+    """manifest_new.csv: orders that scripts/watch_gazette.py found and that are in the registry now. A name that is in two folders is taken from the first."""
     out = {}
-    for name, folder in (("manifest.csv", GAZ), ("manifest_scans.csv", SCANS)):
+    for name, folder in (("manifest.csv", GAZ), ("manifest_scans.csv", SCANS), ("manifest_new.csv", GAZ / "new"), ("manifest_text_copies.csv", ROOT / "data/gazettes_text_copies")):
         for r in csv.DictReader((ROOT / "data" / name).open(encoding="utf-8")):
-            if r.get("file"):
+            if r.get("file") and r["file"] not in out:
                 out[r["file"]] = {"url": r["url"], "sha256": r["sha256"], "title": r.get("title") or r.get("id"), "path": folder / r["file"]}
     return out
 
@@ -112,6 +116,9 @@ ALSO_PRINTED = {
     ("S.O. 3426(E)", "2024-08-02"): ("Glucosamine Sulphate + Sodium chloride + Manganese + Boron + Zinc + Copper", "The operative sentence of S.O. 3426(E) prints no plus sign between "
                                      "glucosamine sulphate and sodium chloride. The opening of the order does."),
 }
+# Orders of 7 September 2018 whose drug name was corrected on 25 September 2018 (see `corrections`).
+RESPELLED = {("S.O. 4667(E)", "2018-09-07"): ("Dimethieone", "Dimethicone")}        # one drug, misspelled: the entry carries the corrected word
+SWAPPED = {("S.O. 4489(E)", "2018-09-07"): ("Chloramphenicol", "Clotrimazole")}     # two different drugs: two entries, see `swapped`
 SR, KIT = "sustained release", "kit"
 SHAPE = {                                     # what the drug names alone do not say
     "S.O. 4412(E)": dict(form=KIT, ings=["serratiopeptidase", "diclofenac", "doxycycline"]),
@@ -144,24 +151,52 @@ def operative_page(file, order):
     return next((n for n in reversed(order["pages"]) if re.search(r"hereby", pg[n - 1], re.I)), order["pages"][-1])
 
 
+def swapped(k, text, old, new):
+    """S.O. 4489(E) was printed with chloramphenicol. S.O. 4973(E) of 25 September 2018 says: in line 5 of the English version read clotrimazole.
+
+    What a card says for each day, decided on 28 December 2026 after reading both gazettes and the order of 2016 (S.O. 826(E), clotrimazole):
+      7 to 24 September 2018   clotrimazole: not settled. The new order replaces S.O. 826(E), but the drug it prints is another one.
+                               chloramphenicol: prohibited, because that is what the order said, in English and in Hindi, on those days.
+      from 25 September 2018   clotrimazole: prohibited by S.O. 4489(E) as corrected.
+                               chloramphenicol: not settled, never a ban in force. The correction names line 5 of the English text, which is the opening.
+                               The sentence that makes the order, the Hindi text and CDSCO's list of 22 November 2021 were not corrected.
+    The correction is not carried back to 7 September: the registry answers for a day with what was printed by that day."""
+    first = subject(k + "#1", text.replace(old, new), scope="for human use") | {
+        "effect": "unknown", "what": f"Not settled: S.O. 4489(E) replaces S.O. 826(E), but prints {old.lower()} where S.O. 826(E) has {new.lower()}",
+        "question": f"S.O. 4489(E) was printed with {old.lower()}. S.O. 4973(E) of 25 September 2018 corrects it to {new.lower()}, the drug in the order of 2016 that it replaces. "
+                    "For 7 to 24 September 2018 we show this combination as not settled. "
+                    f"The correction names the opening line only. The sentence that makes the order and the Hindi text still print {old.lower()}."}
+    second = subject(k + "#2", text, scope="for human use") | {
+        "what": "Prohibited by S.O. 4489(E), as first printed",
+        "question": f"S.O. 4973(E) corrects line 5 of the English text only. The sentence that makes the order, the Hindi text and CDSCO's list of 22 November 2021 still print {old.lower()}. "
+                    f"So we cannot say whether the order covers {old.lower()} today."}
+    return [first, second]
+
+
 def batch(year):
     part, first, last, title = BATCHES[year]
     file = find(part)
     seen = Counter()
     for o in split_orders(pages_of(file)):
         if o["no"] == "S.O. 4607(E)" and o["pages"][0] >= 528:
-            problems.append("S.O. 4707(E): the English half of the gazette misprints it as S.O. 4607(E) (page 528, seen by eye); the Hindi half says 4707.")
+            report.append("S.O. 4707(E): the English half of the gazette misprints it as S.O. 4607(E) (page 528, seen by eye); the Hindi half says 4707, and S.O. 4972(E) corrects it.")
             o["no"] = "S.O. 4707(E)"
         r = extract_fields(o["text"])
         seen[int(re.search(r"\d+", o["no"])[0])] += 1
         text = TEXT_FIX.get((o["no"], o["date"]), r["drugs"][0]["text"])
         text = re.sub(r"\s*\+\s*", " + ", text)
+        old, new = RESPELLED.get((o["no"], o["date"])) or SWAPPED.get((o["no"], o["date"])) or ("", "")
+        if old not in text:
+            problems.append(f"{o['no']} of {o['date']}: {old!r}, which was corrected later, is not in {text!r}")
+        text = text.replace(old, new) if (o["no"], o["date"]) in RESPELLED else text
         shape = SHAPE.get(o["no"], {}) if year in ("2018", "2024") and (year == "2018") == (o["no"] != "S.O. 3339(E)") else {}
         form = shape.get("form") or (re.sub(r"for human use;?\s*", "", r["scope"] or "") if r["action"] == "prohibit" else "") or None
         k = make_key(o["no"], o["date"])
         add(r["action"], o["no"], o["date"],
             [subject(k, text, shape.get("ings"), form=form, scope="for human use", cond=conditions(o["text"]) if r["action"] == "restrict" else None)],
             source(file, operative_page(file, o), title), "text-layer", acts_on=[a for a in r["acts_on"]])
+        if (o["no"], o["date"]) in SWAPPED:
+            events[-1]["subjects"] = swapped(k, text, old, new)
         said = opening(o["text"])
         more = ALSO_PRINTED.get((o["no"], o["date"]))
         if more:
@@ -217,7 +252,7 @@ ANABOLIC = ["nandrolone", "stanozolol", "oxymetholone", "methandienone"]
 QUINOLINES = ["clioquinol", "diiodohydroxyquinoline"]
 LIQUID = "syrup, suspension, oral liquid"
 NAMES = "The order names only the group. The drug names used to find it were added by us."
-NO_NAME = "This order covers groups of drugs, so it cannot be found by the names on a pack."
+NO_NAME = NAMES         # the names are in GROUPS, rokpatra/lookup.py
 
 
 def c(*ings, **kw):
@@ -247,16 +282,16 @@ ROWS = {
     65: group("pancreatin", "pancrelipase"), 66: c("nitrofurantoin", "trimethoprim", match="exact"), 67: group("phenobarbitone"),
     68: [c("phenobarbitone", "hyoscine"), c("phenobarbitone", "hyoscyamine")], 69: [c("phenobarbitone", "ergotamine"), c("phenobarbitone", "belladonna")], 70: group("haloperidol"),
     71: group("nalidixic acid"), 72: c("loperamide", "furazolidone", match="exact"), 73: [c("cyproheptadine", "lysine"), c("cyproheptadine", "peptone")], 74: c("astemizole"), 75: c("terfenadine"),
-    76: c("phenformin"), 77: c("rofecoxib"), 78: c("valdecoxib"), 91: group(),
+    76: c("phenformin"), 77: c("rofecoxib"), 78: c("valdecoxib"),
 }
 # These rows are entered from the gazette page itself (scans, below), or need a chain of their own.
-OWN = {79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 92, 93, 94, 95}
+OWN = {79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95}
 PRINTED = {"F ixed": "Fixed", "Parenteal": "Parenteal", "1000mg": " 1000 mg", "andProgesterone": "and Progesterone", "EthinylEstradiol": "Ethinyl Estradiol",
            "Vitamin B1Vitamin B6": "Vitamin B1 Vitamin B6", "DiphenoxylateLorloperamide": "Diphenoxylate Lorloperamide", "metabolitesHyoscyamine": "metabolites Hyoscyamine"}
 
 
 def old_rows(file, rows):
-    """Rows 1 to 78 and 91. The item number inside the order is not in the list, so the list's own row number is the item."""
+    """Rows 1 to 78. The item number inside the order is not in the list, so the list's own row number is the item."""
     for r in rows[:95]:
         if r["sr"] in OWN:
             continue
@@ -293,8 +328,9 @@ def names(text):
     return tuple(sorted(i["name"] for i in ingredients(text)))
 
 
-# All differing names were compared by eye. These three rows are not a matter of spelling: the list names other drugs than the order of 2018.
-OTHER_DRUGS = {"S.O. 826(E)", "S.O. 881(E)", "S.O. 1009(E)"}
+# All differing names were compared by eye. These two rows are not a matter of spelling: the list names other drugs than the order of 2018.
+# A third, S.O. 826(E), was a misprint in S.O. 4489(E), which S.O. 4973(E) corrects (see `swapped`).
+OTHER_DRUGS = {"S.O. 881(E)", "S.O. 1009(E)"}
 
 
 def link_2016(file, rows, list_2023):
@@ -365,10 +401,13 @@ def list_14():
 
 
 # ---- 3. orders that stand alone ----------------------------------------------------------------------------------------------------------
-def one(part, action, no, day, items, page, acts_on=None, **kw):
-    """An order with a text layer. Every quoted text must be printed on the page, letter for letter."""
+def one(part, action, no, day, items, page, acts_on=None, quote=None, **kw):
+    """An order with a text layer. Every quoted text must be printed on the page, letter for letter. `quote`: the words that change another order."""
     file = find(part)
-    printed = re.sub(r"[\W_]+", "", " ".join(pages_of(file))).lower()
+    letters = lambda t: re.sub(r"[\W_]+", "", t).lower()        # noqa: E731
+    printed = letters(" ".join(pages_of(file)))
+    if quote and letters(quote) not in letters(pages_of(file)[page - 1]):
+        problems.append(f"{no}: the words {quote!r} are not printed like this on page {page} of {file}")
     subs = []
     for n, it in enumerate(items, 1):
         it = dict(it)
@@ -376,9 +415,10 @@ def one(part, action, no, day, items, page, acts_on=None, **kw):
         if "text" not in it:
             subs.append(it)
             continue
-        if re.sub(r"[\W_]+", "", it["text"]).lower() not in printed:
+        if letters(it["text"]) not in printed:
             problems.append(f"{no}: the text {it['text']!r} is not printed like this in {file}")
-        subs.append(subject(make_key(no, day, item), **it))
+        question = it.pop("question", None)
+        subs.append(subject(make_key(no, day, item), **it) | ({"question": question} if question else {}))
     add(action, no, day, subs, source(file, page), kw.pop("read_by", "text-layer"), acts_on=[{"notification_no": a, "date": b} for a, b in acts_on or []], **kw)
     return subs
 
@@ -395,13 +435,40 @@ ANIMAL_DRUGS = {"1": [("ii", "Ceftobiprole"), ("iii", "Ceftaroline"), ("xi", "Fi
                                "Oseltamivir", "Peramivir", "Ribavirin", "Rimantadine", "Tizoxanide", "Triazavirin", "Umifenovir", "Zanamivir"]))}
 
 
+TB_KIT, MALARIA_KIT = "serodiagnostic test for tuberculosis", "malaria antibody rapid test"        # our short names, see data/aliases.json
+
+
+def corrections():
+    """Three corrections in one gazette of 25 September 2018, in English only. Each names a line of the English version of an order of 7 September 2018."""
+    def fix(n, target, page, old, new, subjects, word="word"):
+        quote = f"vide number {target} dated the 7th September, 2018 (English version), in line number {n} for the {word} ‘{old}’ read ‘{new}’"
+        return dict(items=subjects, page=page, acts_on=[(target, "2018-09-07")], quote=quote)
+    day, file = "2018-09-25", "S_O_4972"
+    one(file, "correct", "S.O. 4972(E)", day, **fix(3, "S.O. 4707(E)", 1, "4607", "4707", [{"key": "S.O. 4707(E)|2018-09-07"}], "figures"),
+        what="Corrected by S.O. 4972(E): the English half printed the number 4607, read 4707")
+    k = "S.O. 4489(E)|2018-09-07"
+    one(file, "correct", "S.O. 4973(E)", day, **fix(5, "S.O. 4489(E)", 1, "Chloramphenicol", "Clotrimazole", [
+        {"key": k + "#1", "effect": "prohibited", "what": "Prohibited by S.O. 4489(E) as corrected by S.O. 4973(E): for chloramphenicol read clotrimazole"},
+        {"key": k + "#2", "effect": "unknown", "what": "Not settled: S.O. 4973(E) says that S.O. 4489(E) should read clotrimazole, not chloramphenicol"}]),
+        note="Line 5 is the opening of the order. The sentence that makes the order (page 180 of that gazette) and the Hindi text print chloramphenicol too and are not named in the correction.")
+    one(file, "correct", "S.O. 4974(E)", day, **fix(6, "S.O. 4667(E)", 2, "Dimethieone", "Dimethicone", [{"key": "S.O. 4667(E)|2018-09-07"}]),
+        what="Corrected by S.O. 4974(E): for dimethieone read dimethicone", note="Line 6 is the opening of the order. The sentence that makes it has the same misprint. Dimethieone is not the name of another drug.")
+
+
 def single_orders():
     X = "contains"
     oxy = one("GSR_411", "restrict", "G.S.R. 411(E)", "2018-04-27", [dict(
         text="The manufacture of Oxytocin formulations for domestic use shall be by public sector undertakings or companies only", ings=["oxytocin"], match=X, species="both",
-        cond="The order also says that oxytocin in any form or name shall not be sold through retail chemists. Import is prohibited separately by G.S.R. 390(E).")], 2,
-        effective="2018-07-01", acts_on=[("G.S.R. 29(E)", "2014-01-17")])
-    one("2018-Aug-21_", "amend", "G.S.R. 794(E)", "2018-08-21", [{"key": oxy[0]["key"]}], 2, [("G.S.R. 411(E)", "2018-04-27")], what="Changed by G.S.R. 794(E): the clause on whom the makers may supply is replaced")
+        cond="The order says that only public sector companies may make it for sale in India, and that the label must carry a barcode. Import is prohibited separately by G.S.R. 390(E).")], 2,
+        effective="2018-09-01", acts_on=[("G.S.R. 29(E)", "2014-01-17")], note="Printed with 1 July 2018 as its first day. G.S.R. 602(E) of 29 June 2018 made that 1 September 2018. "
+        "The Delhi High Court stayed it on 31 August 2018, so that day changed nothing. The clause against sale by retail chemists was taken out by G.S.R. 794(E) before it took force.")
+    # The words of this line must not name G.S.R. 411(E): the orders room takes the first line that names an order for that order's own.
+    one("GSR_602", "amend", "G.S.R. 602(E)", "2018-06-29", [{"key": oxy[0]["key"]}], 2, [("G.S.R. 411(E)", "2018-04-27")], what="Changed by G.S.R. 602(E): the order starts on 1 September 2018, not on 1 July 2018",
+        quote="for the words and figures “the first day of July, 2018” the following words and figures “the first day of September, 2018” shall be substituted")
+    one("2018-Aug-21_", "amend", "G.S.R. 794(E)", "2018-08-21", [{"key": oxy[0]["key"]}], 2, [("G.S.R. 411(E)", "2018-04-27")],
+        what="Changed by G.S.R. 794(E): the clauses on whom the makers may supply and on retail chemists are replaced")
+    one("2018-Aug-21_", "notice", "G.S.R. 795(E)", "2018-08-21", [{"key": oxy[0]["key"]}], 3, what="Noted: G.S.R. 795(E) moves oxytocin from Schedule H to Schedule H1 from 1 September 2018",
+        quote="In Schedule H the entry at serial number 382 relating to Oxytocin shall be omitted")
     imp = "Import only, under section 10A."
     ox_imp = one("GSR_390", "prohibit", "G.S.R. 390(E)", "2018-04-24", [dict(text="Oxytocin and its formulation in any name or manner", ings=["oxytocin"], match="class", species="both", cond=imp)], 2,
                  [("G.S.R. 577(E)", "1983-07-23")], what="Prohibited by G.S.R. 390(E): import only")
@@ -411,6 +478,33 @@ def single_orders():
         dict(text="Chenodeoxycholic acid extracted and prepared from porcine sources", ings=["chenodeoxycholic acid"], match="class", species="both", cond=imp, item=14),
         dict(text="Ursodeoxycholic acid extracted and prepared from porcine sources", ings=["ursodeoxycholic acid"], match="class", species="both", cond=imp, item=15)], 2,
         [("G.S.R. 577(E)", "1983-07-23")], what="Prohibited by G.S.R. 180(E): import only")
+    # The gazette of 7 June 2012 is a scan with machine text under the picture ("Section lOA"), so both orders were read by eye and wait for a second reading.
+    # The same tests can be named in two orders: section 26A stops making and selling them in India, section 10A stops import.
+    # The second also comes up for a test that is typed without its kind, because a pack or a person may not say "antibody". It never gives a verdict.
+    eye = dict(read_by="patram-pending", status="review")
+    one("GSR_433", "prohibit", "G.S.R. 432(E)", "2012-06-07", [dict(text="Serodiagnostic test kits for diagnosis of tuberculosis", ings=[TB_KIT], match=X, species="both", item=91,
+        cond="The order names serodiagnostic kits only. Import is prohibited separately by G.S.R. 433(E).")], 1, eid=make_key("G.S.R. 432(E)", "2012-06-07", 91),
+        note="Row 91 of CDSCO's list of 2018 is this order and gives the item number. Read on the page in English and in Hindi: making for sale, distribution and use are prohibited.", **eye)
+    one("GSR_433", "prohibit", "G.S.R. 433(E)", "2012-06-07", [dict(text="Serodiagnostic test kits for diagnosis of tuberculosis", ings=[TB_KIT, "tuberculosis test"], match="class", species="both", cond=imp)
+        | {"question": "This entry also comes up when only a test for tuberculosis is typed. The order names serodiagnostic kits only. Making and selling those is prohibited by G.S.R. 432(E)."}], 2, [("G.S.R. 577(E)", "1983-07-23")],
+        what="Prohibited by G.S.R. 433(E): import only", note="Adds number 11 to the table of G.S.R. 577(E) of 23 July 1983. The footnote, in English and in Hindi, gives G.S.R. 884(E) of 11 December 2009 as the "
+        "principal notification. That is a slip in the gazette: G.S.R. 884(E) is itself a change to G.S.R. 577(E).", **eye)
+    # Three older additions to the same table. Numbers 1 to 5 stand in G.S.R. 577(E) itself, which is not in our folder.
+    table = [("G.S.R. 577(E)", "1983-07-23")]
+    one("G_S_R_48_E", "prohibit", "G.S.R. 48(E)", "1984-01-31", [dict(text="Methaqualone", ings=["methaqualone"], match="class", species="both", cond=imp)], 2, table,
+        what="Prohibited by G.S.R. 48(E): import only", note="Adds number 6 to the table of G.S.R. 577(E) of 23 July 1983. Read in English and in Hindi. Making and selling are prohibited by G.S.R. 49(E) of the same day.", **eye)
+    one("G_S_R_303_E", "prohibit", "G.S.R. 303(E)", "1991-06-07", [dict(text="Chloral Hydrate as a drug", ings=["chloral hydrate"], match="class", species="both", cond=imp)], 3, table,
+        what="Prohibited by G.S.R. 303(E): import only", note="Adds number 7 to the table of G.S.R. 577(E) of 23 July 1983. The order runs over pages 2 and 3. Read in English and in Hindi. Making and selling are prohibited by G.S.R. 304(E) of the same day.", **eye)
+    one("G_S_R_498_E_dt_14_08_1998", "prohibit", "G.S.R. 498(E)", "1998-08-14", [
+        dict(text="Mepacrine Hydrocholride (Quinacrine and its salts) in any dosage form for use for female sterilization or contraception", ings=["mepacrine"], match="class", species="both", cond=imp, item=8),
+        dict(text="Fenfluramine and Dexfenfluramine", ings=["fenfluramine", "dexfenfluramine"], match="class", species="both", cond=imp, item=9)], 2, table,
+        what="Prohibited by G.S.R. 498(E): import only", note="Adds numbers 8 and 9 to the table of G.S.R. 577(E) of 23 July 1983. The page is in English only and prints hydrocholride. Making and selling are prohibited by G.S.R. 499(E) of the same day.", **eye)
+    one("G_S_R_1074", "prohibit", "S.O. 1352(E)", "2018-03-23", [dict(text="Antibody Detecting Rapid Diagnostic Tests for routine diagnosis of malaria", ings=[MALARIA_KIT], match=X, species="both",
+        cond="The order names tests that look for antibodies. Tests that look for antigens are another kind and are not named. Import is prohibited separately by G.S.R. 1074(E).")], 2)
+    one("G_S_R_1074", "prohibit", "G.S.R. 1074(E)", "2018-10-30", [dict(text="Antibody Detecting Rapid Diagnostic Tests for routine diagnosis of Malaria", ings=[MALARIA_KIT, "malaria test"], match="class",
+        species="both", cond=imp) | {"question": "This entry also comes up when only a test for malaria is typed. The order does not name tests that look for antigens. It names tests that look for "
+        "antibodies, and making and selling those is prohibited by S.O. 1352(E)."}], 5,
+        [("G.S.R. 577(E)", "1983-07-23")], what="Prohibited by G.S.R. 1074(E): import only", note="Adds number 13 to the table of G.S.R. 577(E) of 23 July 1983.")
     one("GSR_219", "restrict", "G.S.R. 219(E)", "2020-03-26", [dict(
         text="any preparation containing the drug Hydroxychloroquine", ings=["hydroxychloroquine"], match=X, species="both",
         cond="Retail sale only on the conditions for Schedule H1 drugs: a prescription, and a record kept by the shop.")], 2)
@@ -447,14 +541,10 @@ def single_orders():
                     eid=make_key("S.O. 4338(E)", "2025-09-23", part))
     one("S_O_2298", "draft", "S.O. 2298(E)", "2025-05-22", [{"key": s["key"]} for s in subs], 4, what="Draft: S.O. 2298(E) asks for objections")
     one("S_O_4996", "draft", "S.O. 4996(E)", "2026-09-03", [dict(text="Carboxypenicillins", ings=[], match="class", species="animal"), dict(text="Phosphonic acid derivatives", ings=[], match="class", species="animal")], 2)
-    # Read for the research notes on 28 December 2026. The file is not among our downloads, so these stay in review.
-    url = "https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadGazette_NotificationsFiles/2025.03.12_S.O.%201158.pdf"
-    q = "This order was read for our research notes. Its file is not in our folder, so the wording here is ours."
-    add("prohibit", "S.O. 1158(E)", "2025-03-12",
-        [subject(make_key("S.O. 1158(E)", "2025-03-12", 1), "Chloramphenicol and its formulations, in food producing animals", ["chloramphenicol"], X, species="animal", cond="For food producing animals.")]
-        + [subject(make_key("S.O. 1158(E)", "2025-03-12", f"2-{d}"), "Nitrofurans and their formulations, in food producing animals", [d], X, species="animal", cond="For food producing animals.", ours=d != "nitrofuran")
-           for d in ("nitrofuran", "furazolidone", "nitrofurantoin", "nitrofurazone", "furaltadone")],
-        {"title": "S.O. 1158(E), chloramphenicol and nitrofurans in food rearing animal systems", "url": url, "file": None, "page": 2, "sha256": None}, "text-layer", "review", question=q)
+    rearing = dict(match=X, species="animal", cond="For use in any food producing animal rearing system. The order stops import, making, sale and distribution.")
+    one("S_O_1158", "prohibit", "S.O. 1158(E)", "2025-03-12", [dict(text="Chloramphenicol and its formulations", ings=["chloramphenicol"], item=1, **rearing)]
+        + [dict(text="Nitrofurans and its formulations", ings=[d], item=f"2-{d}", ours=d != "nitrofuran", **rearing) for d in ("nitrofuran", "furazolidone", "nitrofurantoin", "nitrofurazone", "furaltadone")], 2,
+        note="Read on the page in Hindi (page 1) and English (page 2). The Hindi half prints section 26 where the English half prints section 26A.")
 
 
 # ---- 4. scans, read once by eye ---------------------------------------------------------------------------------------------------------
@@ -471,6 +561,14 @@ def scans():
 
     scan("GSR-499E-2008", "prohibit", "G.S.R. 499(E)", "2008-07-04", [h("Diclofenac and its formulations for animal use", "diclofenac", species="animal")], 1)
     scan("GSR-885E-2009", "prohibit", "G.S.R. 885(E)", "2009-12-11", [h("Rimonabant and its formulations for human use", "rimonabant")], 2, note="CDSCO's list of 2018 prints this order as G.S.R. 884(E).")
+    # The link on CDSCO's gazette page for G.S.R. 884(E) opens G.S.R. 702(E) of 24 October 2013. The copy on its Drugs Rules page is the right gazette: a picture, read in both languages.
+    f = find("G_S_R_884")
+    rimonabant = subject(make_key("G.S.R. 884(E)", "2009-12-11"), "Rimonabant", ["rimonabant"], "class", species="both", cond="Import only, under section 10A.") | {
+        "question": "The English half of G.S.R. 884(E) gives its purpose as stopping import. The Hindi half says making, sale and distribution there. Both halves act under section 10A and add the drug to the import list. "
+                    "Making and selling are prohibited by G.S.R. 885(E) of the same day."}
+    add("prohibit", "G.S.R. 884(E)", "2009-12-11", [rimonabant],
+        source(f, 1, "Gazette of India, G.S.R. 884(E), 11 December 2009"), **pend, acts_on=[{"notification_no": "G.S.R. 577(E)", "date": "1983-07-23"}], what="Prohibited by G.S.R. 884(E): import only",
+        note="Adds number 10 to the table of G.S.R. 577(E) of 23 July 1983. The ban on making and selling is G.S.R. 885(E) of the same day.")
     scan("GSR-910E-2010", "prohibit", "G.S.R. 910(E)", "2010-11-12", [h("Rosiglitazone and its formulations for human use", "rosiglitazone")], 1)
     scan("GSR-82E-2011", "prohibit", "G.S.R. 82(E)", "2011-02-10", [
         h("Nimesulide formulations for human use in children below 12 years of age", "nimesulide", age=12), h("Cisapride and its formulations for human use", "cisapride"),
@@ -490,6 +588,10 @@ def scans():
          what="Withdrawn by G.S.R. 520(E), with conditions for the pack insert")
     scan("GSR-378E-2013", "suspend", "G.S.R. 378(E)", "2013-06-18", [h("Analgin and all formulations containing Analgin for human use", "analgin", cond="Only with the conditions in G.S.R. 86(E) of 13 February 2014.")], 2)
     scan("GSR-377E-2013", "suspend", "G.S.R. 377(E)", "2013-06-18", [{"key": "G.S.R. 498(E)|2014-07-11"}], 2)
+    f = find("GSR_558")          # a picture. Rule 105 of the Drugs and Cosmetics Rules, so sections 12 and 33, not 26A
+    one_dose = subject(make_key("G.S.R. 558(E)", "2015-07-17"), "Diclofenac injection for human use shall be in single unit dose pack only", ["diclofenac"], form="injection", cond="An injection for people may be sold only in packs that hold a single dose. For animals the drug is prohibited by G.S.R. 499(E).")
+    add("restrict", "G.S.R. 558(E)", "2015-07-17", [one_dose | {"question": "This order changes rule 105 of the Drugs and Cosmetics Rules. We read the order, not the text of the rule as it stands today."}],
+        source(f, 2, "Gazette of India, G.S.R. 558(E), 17 July 2015"), **pend, note="A new proviso to rule 105, sub-rule (2), in force from the day it was printed. Read in English and in Hindi.")
     f = "GSR-498E-2014.pdf"
     add("prohibit", "G.S.R. 498(E)", "2014-07-11", [subject(make_key("G.S.R. 498(E)", "2014-07-11"), "Fixed dose combination of Flupenthixol and Melitracen for human use", ["flupenthixol", "melitracen"])],
         source(f, 2, "Gazette of India, G.S.R. 498(E), 11 July 2014"), "text-layer", acts_on=[{"notification_no": "G.S.R. 377(E)", "date": "2013-06-18"}])
@@ -499,9 +601,9 @@ def scans():
     add("suspend", "G.S.R. 332(E)", "2013-05-23", [subject("G.S.R. 332(E)|2013-05-23", "Dextropropoxyphene and formulations containing Dextropropoxyphene for human use", ["dextropropoxyphene"], X,
                                                            cond="For cancer pain only, not more than 300 mg a day (G.S.R. 367(E) of 13 April 2017).")], source(lst, 7, LIST_TITLE), "cdsco-list")
     add("revoke", "G.S.R. 367(E)", "2017-04-13", [{"key": "G.S.R. 332(E)|2013-05-23"}], source(lst, 27, LIST_TITLE), "cdsco-list", what="Withdrawn by G.S.R. 367(E), for cancer pain only and not more than 300 mg a day")
-    url = "https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/drug_rules/DR_G.S.R.%20145%28E%29%20dt_17.02.2017_Revoke%20of%20suspension%20on%20Letrozole.pdf"
-    add("revoke", "G.S.R. 145(E)", "2017-02-17", [{"key": "G.S.R. 752(E)|2011-10-12"}], {"title": "G.S.R. 145(E), withdrawal of the suspension of letrozole", "url": url, "file": None, "page": None, "sha256": None},
-        "text-layer", "review", question="G.S.R. 145(E) was read for our research notes. Its file is not in our folder.")
+    add("revoke", "G.S.R. 145(E)", "2017-02-17", [{"key": "G.S.R. 752(E)|2011-10-12"}], source(find("G_S_R_145_E"), 2, "Gazette of India, G.S.R. 145(E), 17 February 2017"), "text-layer",
+        acts_on=[{"notification_no": "G.S.R. 752(E)", "date": "2011-10-12"}], note="Read on the page in Hindi (pages 1 and 2) and English (page 2): the notification of 2011 is rescinded with immediate effect. "
+        "CDSCO's list with the status of 22 November 2021 still prints the order of 2011 in row 89 (page 7) and does not name this one.")
 
 
 # ---- 5. courts ------------------------------------------------------------------------------------------------------------------------------
@@ -520,13 +622,37 @@ def courts(fifteen):
         if x["event_id"] == "sc-2017-12-15":        # the other fifteen have their own line for the same day
             target = [k for k in target if k not in group_of["the 15 orders of 2016 for drugs said to be made before 21 September 1988"]]
         url = lst if x["source_url"] == "list-2018" else FILES[find(x["source_url"][8:])]["url"] if x["source_url"].startswith("gazette:") else x["source_url"]
-        add(x["action"], x["case_no"], x["date"], [{"key": k} for k in target], {"title": x["source_title"], "url": url, "file": None, "page": x["page"], "sha256": None}, "court-record",
+        held = next((f for f in FILES.values() if f["url"] == url), None)           # the page that speaks of the court case, when its file is in our folder
+        from_page = {"title": x["source_title"], "url": url, "file": held["path"].relative_to(ROOT).as_posix() if held else None, "page": x["page"], "sha256": held["sha256"] if held else None}
+        add(x["action"], x["case_no"], x["date"], [{"key": k} for k in target], from_page, "court-record",
             "accepted" if x["source_kind"] == "primary" else "review", what=x["what"], note=x["seen"], question=x.get("open_question"), eid=x["event_id"])
     return own
 
 
 # ---- 6. entries for the phone -----------------------------------------------------------------------------------------------------------------
 SAY = {"prohibit": "Prohibited by", "suspend": "Suspended by", "restrict": "Restricted by", "revoke": "Withdrawn by", "amend": "Changed by"}
+
+
+# ---- fields that a second reading of the pages added --------------------------------------------------------------------------------------
+def field_fixes():
+    """data/field_fixes.json: a form, strength, age, animal or use that is printed in an order and that the readers above did not carry.
+
+    Each row names the entry, the field, the value found so far, the right value, and the words on the page. A row that no longer fits stops the build."""
+    letters = lambda t: re.sub(r"[\W_]+", "", t).lower()        # noqa: E731
+    subjects = {s["key"]: s for e in events for s in e["subjects"] if "text" in s}
+    rows = json.loads((ROOT / "data/field_fixes.json").read_text(encoding="utf-8"))["rows"]
+    for r in rows:
+        s, (field, _, drug) = subjects.get(r["key"]), r["field"].partition(":")
+        if not s:
+            problems.append(f"field_fixes.json: no entry {r['key']}")
+            continue
+        part = next((i for i in s["ingredients"] if i["name"] == drug), {}) if drug else s
+        if part.get(field) != r["was"]:
+            problems.append(f"field_fixes.json: {r['key']} {r['field']} is {part.get(field)!r}, the table expects {r['was']!r}")
+        if not any(letters(r["printed"]) in letters(t) for t in (s["text"], s["condition_text"] or "", pages_of(find(r["file"]))[r["page"] - 1] if r["file"] else r["printed"])):
+            problems.append(f"field_fixes.json: {r['key']}: the words {r['printed']!r} are not on page {r['page']}")
+        part[field] = r["now"]
+    report.append(f"fields added from the page by data/field_fixes.json: {len(rows)}")
 
 
 def entries(today):
@@ -548,16 +674,22 @@ def entries(today):
             continue
         # a line carries the day it took force, which is what the phone compares with
         late = lambda x: f", printed on {x['date']}" if x["effective"] != x["date"] else ""
-        chain = [{"date": x["effective"], "what": (x["what"] or f"{SAY[x['action']]} {x['notification_no']}") + late(x), "no": x["notification_no"], "source_title": x["source"]["title"], "source_url": x["source"]["url"],
+        what = lambda x: (f"Noted: {x['notification_no']} was to start on this day, but the court has stayed it" if held_back(x, now["chain"])      # noqa: E731
+                          else (next((s["what"] for s in x["subjects"] if s["key"] == k and s.get("what")), None) or x["what"] or f"{SAY[x['action']]} {x['notification_no']}") + late(x))      # noqa: B023
+        chain = [{"date": x["effective"], "what": what(x), "no": x["notification_no"], "source_title": x["source"]["title"], "source_url": x["source"]["url"],
                   "page": x["source"]["page"], "read_by": x["read_by"], "status": x["status"]} for x in now["chain"]]
         extra = ["The order names only the group. That this drug belongs to it is our reading."] if s["names_added"] and s["match"] != "class" else []
         extra += [s["question"]] if s.get("question") else []
         no, rest = k.split("|")
         out.append({"id": k, "no": no, "date": rest.split("#")[0], "action": e["action"], "text": s["text"], "ingredients": s["ingredients"], "match": s["match"], "form": s["form"], "species": s["species"],
                     "age_below": s["age_below"], "condition_text": s["condition_text"], "status": now["status"], "status_since": now["since"], "chain": chain,
-                    "open_questions": now["open_questions"] + extra, "proof": {"img": None, "url": e["source"]["url"], "page": e["source"]["page"]}})
+                    "open_questions": now["open_questions"] + extra, "proof": {"img": None, "url": e["source"]["url"], "page": e["source"]["page"]}}
+                   | {f: s[f] for f in ("animals", "condition_fields", "by_use") if s.get(f)})
     num = lambda x: (x["date"], int(re.search(r"\d+", x["no"])[0]), x["id"])        # noqa: E731
     return sorted(out, key=num, reverse=True)
+
+
+ALONE = {"G.S.R. 558(E)|2015-07-17"}          # an order about a drug by itself, not about combinations with it
 
 
 def check_entries(ents):
@@ -569,7 +701,7 @@ def check_entries(ents):
                 problems.append(f"{e['id']}: {i['name']!r} is not in its final form")
         if not e["ingredients"] and e["match"] != "class":
             problems.append(f"{e['id']}: no ingredients")
-        if e["match"] == "exact" and len(e["ingredients"]) < 2:
+        if e["match"] == "exact" and len(e["ingredients"]) < 2 and e["id"] not in ALONE:
             problems.append(f"{e['id']}: a combination with one ingredient: {e['text']}")
         for st in e["chain"]:
             if not st["source_url"]:
@@ -678,6 +810,8 @@ def orders_read():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--proof", action="store_true", help="also cut the proof images into app/proof/")
+    ap.add_argument("--check", action="store_true", help="build and check only, write nothing")
+    ap.add_argument("--out", type=Path, default=ROOT / "registry", help="write the two files into another folder")
     args = ap.parse_args()
     for y in BATCHES:
         batch(y)
@@ -685,10 +819,12 @@ def main():
     report.append(f"2018 list: rows 1 to 444, read {len(rows)}, missing {sorted(set(range(1, 445)) - {r['sr'] for r in rows}) or 'none'}")
     fourteen = list_14()
     old_rows(lst, rows)
+    corrections()
     single_orders()
     scans()
     fifteen, differ = link_2016(lst, rows, fourteen)
     courts(fifteen)
+    field_fixes()
     for f in {e["source"]["file"] for e in events if e["source"]["file"]}:
         got = hashlib.sha256((ROOT / f).read_bytes()).hexdigest()
         if got != FILES[Path(f).name]["sha256"]:
@@ -704,12 +840,14 @@ def main():
         if img.exists():
             e["proof"]["img"] = f"proof/{img.name}"
     reg = {"built_on": today, "covers_until": COVERS_UNTIL, "sources_count": len(orders_read()), "entries": ents, "aliases": ALIASES}
-    (ROOT / "registry").mkdir(exist_ok=True)
     keep = ("event_id", "date", "effective", "notification_no", "action", "subjects", "acts_on", "source", "read_by", "status", "note", "open_question")
-    with (ROOT / "registry/events.jsonl").open("w", encoding="utf-8", newline="\n") as f:
-        for e in events:
-            f.write(json.dumps({k: e[k] for k in keep}, ensure_ascii=False) + "\n")
-    (ROOT / "registry/registry.json").write_text(json.dumps(reg, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
+    if not problems and not args.check:
+        args.out.mkdir(parents=True, exist_ok=True)
+        made = {"events.jsonl": "".join(json.dumps({k: e[k] for k in keep}, ensure_ascii=False) + "\n" for e in events), "registry.json": json.dumps(reg, ensure_ascii=False, separators=(",", ":"))}
+        for name, text in made.items():
+            (args.out / (name + ".tmp")).write_text(text, encoding="utf-8", newline="\n")
+        for name in made:                       # both are complete before either is replaced
+            os.replace(args.out / (name + ".tmp"), args.out / name)
     print("\n".join(report))
     print(f"events {len(events)} {dict(Counter(e['read_by'] for e in events))}; review {sum(e['status'] == 'review' for e in events)}")
     print(f"entries {len(ents)} {dict(Counter(e['status'] for e in ents))} {dict(Counter(e['match'] for e in ents))}; proof images {sum(bool(e['proof']['img']) for e in ents)}")
@@ -717,6 +855,9 @@ def main():
           f"{len({(e['notification_no'], e['date']) for e in events if e['read_by'] == 'cdsco-list'} - orders_read())}")
     print("PROBLEMS" if problems else "no problems")
     print("\n".join("- " + p for p in problems))
+    print("nothing written" if problems or args.check else f"written to {args.out}")
+    if problems:
+        raise SystemExit(1)
     return differ
 
 

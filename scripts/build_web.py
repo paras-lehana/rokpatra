@@ -37,6 +37,9 @@ def contents(base, address):
         if (base / "registry" / name).exists():
             out[f"api/v1/{name}"] = base / "registry" / name
     out["api/v1/registry.csv"] = state.csv()
+    # The pages ask here whether a server is behind them. Without these two files the answer was right and each visit left a red 404 line in the console.
+    no = json.dumps({"server": False, **{k: v for k, v in state.health().items() if k != "ok"}, "reader": "none", "asr": "none"}).encode("utf-8")
+    out["api/v1/health"] = out["api/queue"] = no
     out["api/v1/openapi.json"] = json.dumps(description(state), ensure_ascii=False).encode("utf-8")
     out["feeds/orders.xml"], out["feeds/orders.json"] = feeds.atom(state.registry(), address), feeds.json_feed(state.registry(), address)
     if address:

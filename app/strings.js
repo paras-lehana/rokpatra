@@ -1,5 +1,8 @@
 // Every word on the screen, in one file. English and Hindi are complete. The rest are machine drafts and say so on the page;
 // a missing line falls back to English. Order text itself is never translated: it is shown as printed.
+import { did } from './steps.js';
+export { unitName } from './engine.js';
+
 export const LANGS = {
   en: { name: 'English' }, hi: { name: 'हिन्दी' },
   bn: { name: 'বাংলা', draft: true }, ta: { name: 'தமிழ்', draft: true }, te: { name: 'తెలుగు', draft: true }, mr: { name: 'मराठी', draft: true },
@@ -34,11 +37,21 @@ en: {
   s_outside: 'Orders name this medicine, but their conditions do not fit what you entered. Compare them with the pack. This does not clear the medicine.',
   s_similar: 'No order matches this exact set. An order in force covers a product that is almost the same. Show both to a pharmacist.',
   s_person: '{no} covers a whole class of medicines, not one name. A pharmacist or drug inspector has to decide if this pack belongs to it.',
+  s_importOnly: '{no} of {date} stops import only: {text}. A pharmacist or drug inspector has to decide if this pack is covered.',
+  s_import: '{drug} matches an order that stops its import: {no} of {date}. The order says nothing about making or selling it in India.',
+  s_use: '{no} covers {drug} for some uses only, or leaves some uses out. A pharmacist or drug inspector has to decide if it covers this pack.',
+  s_form: '{no} covers {drug} in one kind of form only: {form}. A pharmacist or drug inspector has to decide if this pack is of that kind.',
+  s_kind: '{no} covers one kind of this test only. A pharmacist or drug inspector has to decide if this pack is of that kind.',
+  s_group: '{drug}: the name of a group, not of a medicine. Type every name printed on the pack.', n_group: '{no} of {date} covers whole groups of medicines.',
+  s_then: '{no} of {date}: {did}.', s_after: 'After that: {steps}.',
+  m_strength: 'The conditions name only certain strengths, and the one you entered is not among them.', m_form: 'The conditions name another form than the one you entered.', m_age: 'The conditions name adults only.',
+  n_strength: 'Orders that name it in other strengths only: {list}.', n_form: 'Orders that name it in another form only: {list}.', n_age: 'Orders that name it for another age only: {list}.', n_species: 'Orders that name it for another kind of patient only: {list}.',
+  named: 'What the orders name', notNamed: 'What you entered is not named there, which is not a statement about your product.',
   s_twice: '{no} was used in more than one year. Pick the order you mean.',
   s_more: '{drug} is not in our orders or our name list, so we cannot answer yet.',
   s_notfound: 'No order found against this in the {n} orders we have read, up to {date}. This does not clear the medicine.',
   s_nonumber: 'This number is not among the {n} orders we have read, up to {date}.',
-  o_prohibited: '{drug} is prohibited by {no} of {date}.', o_suspended: '{drug} is suspended by {no} of {date}.', o_restricted: '{no} of {date} puts a condition on {drug}.',
+  o_prohibited: '{drug} is prohibited by {no} of {date}.', o_import: '{no} of {date} stops the import of {drug}.', uImport: 'Import only', o_suspended: '{drug} is suspended by {no} of {date}.', o_restricted: '{no} of {date} puts a condition on {drug}.',
   o_lifted: '{no} of {date} was an order against {drug}. It was withdrawn or set aside on {since}. This does not clear the medicine.', o_stayed: 'A court has put {no} of {date} on hold. It is about {drug}.', o_unknown: '{no} of {date} is an order against {drug}. Where it stands today is not settled.',
   d_swapped: 'Yours has {yours}; the order has {order}.', d_added: 'Yours also has {yours}.', d_missing: 'The order also has {order}.',
   mentions: 'Stopped combinations that include this name: {n}. Enter every ingredient on the pack.',
@@ -46,18 +59,21 @@ en: {
   readAloud: 'Read aloud', stopRead: 'Stop reading', noVoice: 'This phone has no {lang} voice installed.',
   change: 'Change', again: 'Check another strip', oneMore: 'Look at the pack and answer', answer: 'Answer', checkName: 'Check the name', checkNameT: 'Compare the spelling with the pack. Type the ingredients, not the brand name.',
   qSpecies: 'Is it for a person or an animal?', qAge: 'Who takes it?', qStrength: 'How much {drug} is printed on the pack?', qForm: 'What form is it?',
+  qFood: 'Does this animal give food, such as milk, eggs or meat?', foodYes: 'Yes: cattle, buffalo, goat, pig, poultry or fish', foodNo: 'No, another animal',
+  qThisForm: 'The order names this form: {form}. What does the pack say?', formYes: 'The pack says: {form}', formNo: 'It does not say that', formElse: 'If you cannot tell, show the pack and this order to a pharmacist.',
+  fDispersible: 'Dispersible tablet', fNotDispersible: 'Tablet, not dispersible', fOintment: 'Ointment', fOnlyCream: 'Cream', fSpray: 'Spray', coatYes: 'Enteric coated', coatNo: 'Not enteric coated', animalOther: 'Animal that does not give food',
   fTablet: 'Tablet', fTabletSR: 'SR or ER tablet', fCapsule: 'Capsule', fLiquid: 'Syrup or liquid', fInjection: 'Injection', fCream: 'Cream or ointment', fDrops: 'Drops', fKit: 'Kit',
-  cond: 'What the order covers', cStrength: 'Strength', cForm: 'Form', cUse: 'For', cAge: 'Age', cSet: 'Ingredients', cCond: 'Condition', uHuman: 'People', uAnimal: 'Animals', uBoth: 'People and animals', ageUnder: 'Below {n} years', above: 'above {n}', below: 'below {n}',
+  cond: 'What the order covers', cStrength: 'Strength', cForm: 'Form', cUse: 'For', cAge: 'Age', cSet: 'Ingredients', cCond: 'Condition', uHuman: 'People', uAnimal: 'Animals', uBoth: 'People and animals', uFood: 'Animals that give food', ageUnder: 'Below {n} years', above: 'above {n}', below: 'below {n}',
   setExact: 'Exactly this set, nothing more or less', setContains: 'Any product that contains it', setWithOther: 'Only when mixed with another medicine', asPrinted: 'As printed in the order',
-  changed: 'What changed', rbText: 'Read by code from the text inside the PDF.', rbPatram: 'Read from the page image by Patram 1.5.', qOnce: '{no} of {date} was read once and waits for a second reading.', rbPending: 'Read once from the scan. Patram 1.5 has not read it yet.', rbList: 'Taken from the regulator\'s own list.', rbCourt: 'Taken from a court record.', inReview: 'Waiting for a second check',
+  changed: 'What changed', rbText: 'Read by code from the text inside the PDF.', rbPatram: 'Read from the page image by Patram 1.5.', qOnce: '{no} of {date} was read once and waits for a second reading.', rbPending: 'Read once from the scan. Patram 1.5 has not read it yet.', rbList: 'Taken from the regulator\'s own list.', rbCourt: 'What a court did, as this source reports it.', inReview: 'Waiting for a second check',
   proof: 'The gazette page', zoom: 'Open the page picture larger', proofAlt: 'Picture of {no} of {date}', noProof: 'We have no picture of this page yet. Open the order itself.', page: 'page {n}', openPdf: 'Open the official file', openQ: 'Not settled yet',
   otherOrders: 'Other orders on this medicine ({n})', dataUpTo: 'Our data runs up to {date}. A newer order may exist.',
   chSub: 'Orders and court decisions, newest first, up to {date}.', chFilter: 'Show orders for', fAll: 'All', fHuman: 'People', fAnimal: 'Animals', nItems: 'Show {n} medicines', older: 'Show older', chNone: 'No orders here yet.',
   fresh: 'Data up to {date}, {n} entries.', offReady: 'Saved on this phone, works without a network.', loading: 'Loading the orders.', noData: 'The orders could not be loaded. Connect once and open this page again.', newData: 'Newer data is ready.', reload: 'Load it',
   footPrivate: 'What you type stays on this phone. No account, no tracking.', footWho: 'An independent project. Not a government website.', howOnly: '',
-  howLede: 'Every line comes from a printed order, a regulator\'s list or a court record. Code compares, decides and keeps the dates. Nothing here is a model\'s opinion about a medicine.',
+  howLede: 'Every line comes from a printed order, a regulator\'s list or a report of a court decision. Code compares, decides and keeps the dates. Nothing here is a model\'s opinion about a medicine.',
   h1Title: 'How a page becomes an answer', h1a: 'Newer gazettes carry clean text inside the PDF, and code reads that text. Older ones are only pictures of paper. Patram 1.5 reads the picture and fills in eight fields: number, dates, section, action, medicines, scope and the earlier orders it changes.', h1b: 'It reads the same picture a second time in a different way: it copies the order word for word, and code picks out the same eight fields.', h1c: 'Code compares the two readings, field by field.',
-  hsTitle: 'Where the lines on this phone come from', hsText: 'Orders read by code from the PDF text', hsList: 'Orders taken from the regulator\'s lists', hsCourt: 'Lines from court records', hsPatram: 'Scanned orders read by Patram 1.5', hsPending: 'Scanned orders read once, waiting for Patram 1.5', h1d: 'Each order joins a dated chain with later withdrawals and court decisions. The status you see is worked out from that chain.',
+  hsTitle: 'Where the lines on this phone come from', hsText: 'Orders read by code from the PDF text', hsList: 'Orders taken from the regulator\'s lists', hsCourt: 'What courts did, as the source reports it', hsPatram: 'Scanned orders read by Patram 1.5', hsPending: 'Scanned orders read once, waiting for Patram 1.5', h1d: 'Each order joins a dated chain with later withdrawals and court decisions. The status you see is worked out from that chain.',
   h2Title: 'What happens to each value', oAccept: 'Accept', oAcceptT: 'On a scan, both readings agree and the value has the right form. Clean text inside a PDF is read once, by code.', oReview: 'Review', oReviewT: 'The readings differ, the model was unsure, or there is only one reading so far. The value waits for a person and is marked on the page.', oAbstain: 'Abstain', oAbstainT: 'The page cannot be read there. We leave it blank and do not guess.',
   h3Title: 'Why read the picture at all', h3a: 'Many old gazettes are scans. Some carry hidden text that a computer once guessed, and it can be wrong. This is the 2009 order on one medicine.', h3Page: 'What the page shows', h3Text: 'What the PDF\'s hidden text says', h3Alt: 'Printed line from the gazette: 60. Rimonabant.', h3b: 'The page says Rimonabant. The hidden text says Rirnonabant, so a search for the medicine misses the order. Recent gazettes have clean text, and there plain code reads them just as well.',
   h4Title: 'What this cannot do', l1: 'It does not know every order. A medicine that is not found here is not cleared by us.', l2: 'It does not know brand names. Type what is printed under the brand.', l3: 'It does not check quality, expiry or fake packs, or whether a combination was ever licensed.', l4: 'It cannot read a new photo on the phone. The reading is done beforehand on a computer.', l5: 'No pharmacist or lawyer has checked the whole data set.', l6: 'It never gives advice on treatment. For that, ask a doctor, a pharmacist or a vet.',
@@ -117,11 +133,21 @@ hi: {
   s_outside: 'इस दवा पर आदेश हैं, पर उनकी शर्तें आपकी दी जानकारी से मेल नहीं खातीं। उन्हें पैक से मिलाएँ। इससे दवा को हरी झंडी नहीं मिलती।',
   s_similar: 'ठीक इसी मेल पर कोई आदेश नहीं मिला। पर लगभग ऐसी ही एक दवा पर आदेश लागू है। दोनों फ़ार्मासिस्ट को दिखाएँ।',
   s_person: '{no} किसी एक नाम पर नहीं, दवाओं के पूरे वर्ग पर है। यह पैक उसमें आता है या नहीं, यह फ़ार्मासिस्ट या औषधि निरीक्षक ही तय करेंगे।',
+  s_importOnly: '{date} का {no} सिर्फ़ आयात पर रोक लगाता है: {text}। यह पैक उसमें आता है या नहीं, यह फ़ार्मासिस्ट या औषधि निरीक्षक ही तय करेंगे।',
+  s_import: '{drug} उस आदेश से मेल खाती है जो इसके आयात पर रोक लगाता है: {date} का {no}। भारत में बनाने या बेचने के बारे में यह आदेश कुछ नहीं कहता।',
+  s_use: '{no} {drug} के कुछ ही इस्तेमाल पर है, या कुछ इस्तेमाल छोड़ देता है। यह पैक उसमें आता है या नहीं, यह फ़ार्मासिस्ट या औषधि निरीक्षक ही तय करेंगे।',
+  s_form: '{no} {drug} के एक ही रूप पर है: {form}। यह पैक उस रूप का है या नहीं, यह फ़ार्मासिस्ट या औषधि निरीक्षक ही तय करेंगे।',
+  s_kind: '{no} इस टेस्ट की एक ही क़िस्म पर है। यह पैक उस क़िस्म का है या नहीं, यह फ़ार्मासिस्ट या औषधि निरीक्षक ही तय करेंगे।',
+  s_group: '{drug}: यह वर्ग का नाम है, दवा का नहीं। पैक पर छपे सभी नाम लिखें।', n_group: '{date} का {no} दवाओं के पूरे वर्गों पर है।',
+  s_then: '{date} का {no}: {did}।', s_after: 'इसके बाद: {steps}।',
+  m_strength: 'शर्तों में कुछ ही मात्राओं का नाम है, और आपकी लिखी मात्रा उनमें नहीं है।', m_form: 'शर्तों में किसी दूसरे रूप का नाम है, आपके बताए रूप का नहीं।', m_age: 'शर्तों में सिर्फ़ वयस्कों का नाम है।',
+  n_strength: 'इन आदेशों में इसकी दूसरी मात्राओं का ही नाम है: {list}।', n_form: 'इन आदेशों में इसके दूसरे रूप का ही नाम है: {list}।', n_age: 'इन आदेशों में इसका नाम दूसरी उम्र के लिए ही है: {list}।', n_species: 'इन आदेशों में इसका नाम दूसरी तरह के मरीज़ (इंसान या पशु) के लिए ही है: {list}।',
+  named: 'आदेशों में क्या लिखा है', notNamed: 'आपने जो लिखा उसका नाम वहाँ नहीं है। यह आपकी दवा के बारे में कोई राय नहीं है।',
   s_twice: '{no} संख्या एक से ज़्यादा सालों में इस्तेमाल हुई है। सही आदेश चुनें।',
   s_more: '{drug} हमारे आदेशों या नाम सूची में नहीं है, इसलिए अभी जवाब नहीं दे सकते।',
   s_notfound: '{date} तक हमारे पढ़े {n} आदेशों में इसके ख़िलाफ़ कोई आदेश नहीं मिला। इससे दवा को हरी झंडी नहीं मिलती।',
   s_nonumber: '{date} तक हमारे पढ़े {n} आदेशों में यह संख्या नहीं है।',
-  o_prohibited: '{date} के {no} से {drug} प्रतिबंधित है।', o_suspended: '{date} के {no} से {drug} निलंबित है।', o_restricted: '{date} का {no} {drug} पर एक शर्त लगाता है।',
+  o_prohibited: '{date} के {no} से {drug} प्रतिबंधित है।', o_import: '{date} के {no} से {drug} का आयात प्रतिबंधित है।', uImport: 'सिर्फ़ आयात पर', o_suspended: '{date} के {no} से {drug} निलंबित है।', o_restricted: '{date} का {no} {drug} पर एक शर्त लगाता है।',
   o_lifted: '{date} का {no} {drug} के ख़िलाफ़ आदेश था। वह {since} को वापस लिया गया या रद्द हुआ। इससे दवा को हरी झंडी नहीं मिलती।', o_stayed: 'अदालत ने {date} के {no} को स्थगित किया है। यह {drug} के बारे में है।', o_unknown: '{date} का {no} {drug} के ख़िलाफ़ आदेश है। आज उसकी स्थिति तय नहीं है।',
   d_swapped: 'आपकी दवा में {yours} है; आदेश में {order} है।', d_added: 'आपकी दवा में {yours} भी है।', d_missing: 'आदेश में {order} भी है।',
   mentions: 'जिन रोके गए मेलों में यह नाम है, उनकी गिनती: {n}। पैक का हर घटक लिखें।',
@@ -129,19 +155,22 @@ hi: {
   readAloud: 'बोलकर सुनाएँ', stopRead: 'सुनाना रोकें', noVoice: 'इस फ़ोन में {lang} की आवाज़ नहीं है।',
   change: 'बदलें', again: 'दूसरा पत्ता जाँचें', oneMore: 'पैक देखकर जवाब दें', answer: 'जवाब दें', checkName: 'नाम जाँचें', checkNameT: 'वर्तनी पैक से मिलाएँ। ब्रांड का नाम नहीं, घटकों के नाम लिखें।',
   qSpecies: 'दवा इंसान के लिए है या पशु के लिए?', qAge: 'दवा कौन लेगा?', qStrength: 'पैक पर {drug} की कितनी मात्रा छपी है?', qForm: 'दवा किस रूप में है?',
+  qFood: 'क्या इस पशु से दूध, अंडे या मांस जैसी खाने की चीज़ें मिलती हैं?', foodYes: 'हाँ: गाय, भैंस, बकरी, सुअर, मुर्गी या मछली', foodNo: 'नहीं, कोई और पशु',
+  qThisForm: 'आदेश में इस रूप का नाम है: {form}। पैक पर क्या लिखा है?', formYes: 'पैक पर लिखा है: {form}', formNo: 'ऐसा नहीं लिखा है', formElse: 'समझ न आए तो पैक और यह आदेश फ़ार्मासिस्ट को दिखाएँ।',
+  fDispersible: 'पानी में घुलने वाली गोली (dispersible)', fNotDispersible: 'गोली, dispersible नहीं', fOintment: 'मलहम', fOnlyCream: 'क्रीम', fSpray: 'स्प्रे', coatYes: 'Enteric coated', coatNo: 'Enteric coated नहीं', animalOther: 'पशु, जिससे खाने की चीज़ें नहीं मिलतीं',
   fTablet: 'गोली', fTabletSR: 'SR या ER गोली', fCapsule: 'कैप्सूल', fLiquid: 'सिरप या घोल', fInjection: 'इंजेक्शन', fCream: 'क्रीम या मरहम', fDrops: 'ड्रॉप', fKit: 'किट',
-  cond: 'आदेश किस पर लागू है', cStrength: 'मात्रा', cForm: 'रूप', cUse: 'किसके लिए', cAge: 'उम्र', cSet: 'घटक', cCond: 'शर्त', uHuman: 'इंसान', uAnimal: 'पशु', uBoth: 'इंसान और पशु', ageUnder: '{n} साल से कम', above: '{n} से ज़्यादा', below: '{n} से कम',
+  cond: 'आदेश किस पर लागू है', cStrength: 'मात्रा', cForm: 'रूप', cUse: 'किसके लिए', cAge: 'उम्र', cSet: 'घटक', cCond: 'शर्त', uHuman: 'इंसान', uAnimal: 'पशु', uBoth: 'इंसान और पशु', uFood: 'दूध, अंडे या मांस देने वाले पशु', ageUnder: '{n} साल से कम', above: '{n} से ज़्यादा', below: '{n} से कम',
   setExact: 'ठीक यही मेल, न कम न ज़्यादा', setContains: 'हर दवा जिसमें यह हो', setWithOther: 'केवल जब दूसरी दवा के साथ मिली हो', asPrinted: 'आदेश में जैसा छपा है (अंग्रेज़ी)',
-  changed: 'क्या-क्या बदला', rbText: 'PDF के अंदर के पाठ से कोड ने पढ़ा।', rbPatram: 'पन्ने के चित्र से Patram 1.5 ने पढ़ा।', qOnce: '{date} का {no} एक बार पढ़ा गया है। दूसरी बार पढ़ना बाक़ी है।', rbPending: 'स्कैन से एक बार पढ़ा गया। Patram 1.5 ने इसे अभी नहीं पढ़ा है।', rbList: 'नियामक की अपनी सूची से लिया।', rbCourt: 'अदालत के रिकॉर्ड से लिया।', inReview: 'दूसरी जाँच बाक़ी',
+  changed: 'क्या-क्या बदला', rbText: 'PDF के अंदर के पाठ से कोड ने पढ़ा।', rbPatram: 'पन्ने के चित्र से Patram 1.5 ने पढ़ा।', qOnce: '{date} का {no} एक बार पढ़ा गया है। दूसरी बार पढ़ना बाक़ी है।', rbPending: 'स्कैन से एक बार पढ़ा गया। Patram 1.5 ने इसे अभी नहीं पढ़ा है।', rbList: 'नियामक की अपनी सूची से लिया।', rbCourt: 'अदालत ने क्या किया, जैसा इस स्रोत में लिखा है।', inReview: 'दूसरी जाँच बाक़ी',
   proof: 'राजपत्र का पन्ना', zoom: 'पन्ने का चित्र बड़ा करें', proofAlt: '{date} के {no} का चित्र', noProof: 'इस पन्ने का चित्र अभी हमारे पास नहीं है। मूल आदेश खोलें।', page: 'पन्ना {n}', openPdf: 'आधिकारिक फ़ाइल खोलें', openQ: 'अभी तय नहीं',
   otherOrders: 'इस दवा पर दूसरे आदेश ({n})', dataUpTo: 'हमारा डेटा {date} तक का है। इसके बाद नया आदेश आया हो सकता है।',
   chSub: '{date} तक के आदेश और अदालती फ़ैसले, नए पहले।', chFilter: 'किसके आदेश दिखाएँ', fAll: 'सभी', fHuman: 'इंसान', fAnimal: 'पशु', nItems: '{n} दवाएँ दिखाएँ', older: 'पुराने दिखाएँ', chNone: 'यहाँ अभी कोई आदेश नहीं है।',
   fresh: 'डेटा {date} तक, {n} प्रविष्टियाँ।', offReady: 'इस फ़ोन में सहेजा गया, बिना नेटवर्क के चलता है।', loading: 'आदेश लोड हो रहे हैं।', noData: 'आदेश लोड नहीं हो सके। एक बार नेटवर्क से जुड़कर यह पेज फिर खोलें।', newData: 'नया डेटा तैयार है।', reload: 'लोड करें',
   footPrivate: 'आप जो लिखते हैं, वह इसी फ़ोन में रहता है। न खाता, न निगरानी।', footWho: 'यह एक स्वतंत्र प्रोजेक्ट है, सरकारी वेबसाइट नहीं।', howOnly: '',
-  howLede: 'हर जानकारी छपे हुए आदेश, नियामक की सूची या अदालत के रिकॉर्ड से आती है। मिलान, फ़ैसला और तारीख़ों का हिसाब कोड करता है। यहाँ किसी दवा पर मॉडल की राय नहीं है।',
+  howLede: 'हर जानकारी छपे हुए आदेश, नियामक की सूची या अदालत के फ़ैसले के किसी ब्योरे से आती है। मिलान, फ़ैसला और तारीख़ों का हिसाब कोड करता है। यहाँ किसी दवा पर मॉडल की राय नहीं है।',
   h1Title: 'पन्ने से जवाब तक', h1a: 'नए राजपत्रों की PDF में साफ़ पाठ होता है, उसे कोड पढ़ता है। पुराने राजपत्र सिर्फ़ काग़ज़ की तस्वीर हैं। Patram 1.5 वह तस्वीर पढ़कर आठ बातें भरता है: संख्या, तारीख़ें, धारा, कार्रवाई, दवाएँ, दायरा और वे पुराने आदेश जिन्हें यह बदलता है।', h1b: 'वही तस्वीर दूसरी बार अलग ढंग से पढ़ा जाता है: आदेश शब्द-दर-शब्द उतारा जाता है और कोड उसमें से वही आठ बातें निकालता है।', h1c: 'कोड दोनों पाठों की हर बात का मिलान करता है।',
-  hsTitle: 'इस फ़ोन की जानकारी कहाँ से आई', hsText: 'PDF के पाठ से कोड ने पढ़े आदेश', hsList: 'नियामक की सूचियों से लिए आदेश', hsCourt: 'अदालत के रिकॉर्ड से ली जानकारी', hsPatram: 'Patram 1.5 ने पढ़े स्कैन आदेश', hsPending: 'एक बार पढ़े स्कैन आदेश, Patram 1.5 का पढ़ना बाक़ी', h1d: 'हर आदेश तारीख़ों की एक कड़ी में जुड़ता है, बाद की वापसी और अदालती फ़ैसलों के साथ। आपको दिखने वाली स्थिति उसी कड़ी से निकलती है।',
-  h2Title: 'हर जानकारी का क्या होता है', oAccept: 'स्वीकार', oAcceptT: 'स्कैन में दोनों पाठ एक जैसे हैं और जानकारी सही रूप में है। PDF का साफ़ पाठ कोड एक ही बार पढ़ता है।', oReview: 'दोबारा जाँच', oReviewT: 'पाठ अलग हैं, मॉडल को भरोसा कम था, या अभी एक ही बार पढ़ा गया है। जानकारी किसी व्यक्ति की जाँच का इंतज़ार करती है और पेज पर निशान दिखता है।', oAbstain: 'खाली छोड़ना', oAbstainT: 'पन्ना वहाँ पढ़ा नहीं जा सकता। हम जगह खाली छोड़ते हैं, अंदाज़ा नहीं लगाते।',
+  hsTitle: 'इस फ़ोन की जानकारी कहाँ से आई', hsText: 'PDF के पाठ से कोड ने पढ़े आदेश', hsList: 'नियामक की सूचियों से लिए आदेश', hsCourt: 'अदालतों ने क्या किया, जैसा स्रोत में लिखा है', hsPatram: 'Patram 1.5 ने पढ़े स्कैन आदेश', hsPending: 'एक बार पढ़े स्कैन आदेश, Patram 1.5 का पढ़ना बाक़ी', h1d: 'हर आदेश तारीख़ों की एक कड़ी में जुड़ता है, बाद की वापसी और अदालती फ़ैसलों के साथ। आपको दिखने वाली स्थिति उसी कड़ी से निकलती है।',
+  h2Title: 'हर जानकारी का क्या होता है', oAccept: 'स्वीकार', oAcceptT: 'स्कैन में दोनों पाठ एक जैसे हैं और जानकारी सही रूप में है। PDF का साफ़ पाठ कोड एक ही बार पढ़ता है।', oReview: 'दोबारा जाँच', oReviewT: 'पाठ अलग हैं, मॉडल को भरोसा कम था, या अभी एक ही बार पढ़ा गया है। किसी व्यक्ति की जाँच बाक़ी रहती है और पेज पर निशान दिखता है।', oAbstain: 'खाली छोड़ना', oAbstainT: 'पन्ना वहाँ पढ़ा नहीं जा सकता। हम जगह खाली छोड़ते हैं, अंदाज़ा नहीं लगाते।',
   h3Title: 'चित्र क्यों पढ़ना पड़ता है', h3a: 'कई पुराने राजपत्र स्कैन हैं। कुछ में छिपा हुआ पाठ है जो कभी कंप्यूटर ने अंदाज़े से बनाया था, और वह ग़लत हो सकता है। यह 2009 का एक दवा पर आदेश है।', h3Page: 'पन्ने पर क्या छपा है', h3Text: 'PDF का छिपा पाठ क्या कहता है', h3Alt: 'राजपत्र की छपी पंक्ति: 60. Rimonabant.', h3b: 'पन्ने पर Rimonabant छपा है। छिपे पाठ में Rirnonabant है, इसलिए दवा खोजने पर आदेश नहीं मिलता। हाल के राजपत्रों का पाठ साफ़ है और उन्हें साधारण कोड भी उतना ही ठीक पढ़ता है।',
   h4Title: 'यह क्या नहीं कर सकता', l1: 'इसे हर आदेश का पता नहीं। जो दवा यहाँ न मिले, उसे हम हरी झंडी नहीं देते।', l2: 'यह ब्रांड के नाम नहीं जानता। ब्रांड के नीचे छपे घटक लिखें।', l3: 'यह गुणवत्ता, एक्सपायरी या नक़ली पैक नहीं जाँचता, न यह कि किसी मेल को कभी लाइसेंस मिला था या नहीं।', l4: 'यह फ़ोन पर नई फ़ोटो नहीं पढ़ सकता। पढ़ने का काम पहले से कंप्यूटर पर होता है।', l5: 'पूरे डेटा की जाँच किसी फ़ार्मासिस्ट या वकील ने नहीं की है।', l6: 'यह इलाज की सलाह कभी नहीं देता। उसके लिए डॉक्टर, फ़ार्मासिस्ट या पशु चिकित्सक से पूछें।',
   h5Title: 'इस फ़ोन में रखा डेटा', dUpTo: 'आदेश कब तक के', dBuilt: 'कब बना', dOrders: 'प्रविष्टियाँ', dReview: 'जिनमें एक जाँच बाक़ी', dSources: 'पढ़े गए आदेश', dVersion: 'संस्करण', dProofs: 'सहेजे गए राजपत्र पन्ने', saveProofs: 'सभी राजपत्र पन्ने सहेजें ({mb} MB)', nOfM: '{m} में से {n}',
@@ -162,7 +191,7 @@ hi: {
   wChanged: 'पिछली बार देखने के बाद क्या बदला', wUpTo: 'आपने {date} तक के आदेश देख लिए हैं।', wNothing: '{date} के बाद की तारीख़ वाला कोई आदेश या फ़ैसला आपके नामों को नहीं बदलता।', wSeen: 'देख लिया', wRest: '{n} और दिखाएँ', wHits: 'जिन आदेशों में नाम है: {n}', wLast: 'आख़िरी बदलाव {date}', wDrop: '{name} को सूची से हटाएँ', wHave: '{name} पहले से सूची में है।', wNoStore: 'यह ब्राउज़र पेज को सूची रखने नहीं देता।', wAdd: 'निगरानी सूची में जोड़ें', wOn: 'आपकी निगरानी सूची में है',
   rdOpen: 'राजपत्र का पन्ना पढ़ें', rdTitle: 'राजपत्र का पन्ना पढ़ें', rdCache: 'यह सर्वर Patram 1.5 के पहले से सहेजे गए पाठ दिखाता है। पन्ना तभी पहचाना जाता है जब आप ठीक वही चित्र फ़ाइल दें जो पढ़ी गई थी। नई फ़ोटो का जवाब नहीं मिलेगा।', rdPatram: 'इस सर्वर पर Patram 1.5 पन्ने को दो बार, दो तरीक़ों से पढ़ता है और कोड दोनों को मिलाता है। इसमें कुछ मिनट लग सकते हैं।',
   rdSent: 'चित्र {host} को भेजा जाता है। यहाँ पढ़ी गई बात से आपके फ़ोन के आदेश नहीं बदलते।', rdPick: 'पन्नों के चित्र चुनें', rdPhoto: 'फ़ोटो लें', rdLimits: 'PNG या JPEG, एक आदेश के ज़्यादा से ज़्यादा 6 पन्ने, कुल 12 MB।', rdKnown: 'इस सर्वर के पढ़े हुए पन्ने', rdTooMany: 'यह 6 पन्नों या 12 MB से ज़्यादा है।', rdType: 'सिर्फ़ PNG और JPEG चित्र पढ़े जा सकते हैं।',
-  rdQueued: 'इंतज़ार: अभी दूसरा पन्ना पढ़ा जा रहा है।', rdRunning: 'पन्ना पढ़ा जा रहा है।', rdUnknown: 'इस पन्ने का जवाब नहीं है', rdUnknownT: 'ठीक इसी पन्ने का कोई सहेजा हुआ पाठ हमारे पास नहीं है, इसलिए हम इसके बारे में कुछ नहीं कहते। नए पन्ने के लिए ग्राफ़िक्स कार्ड पर Patram 1.5 चाहिए।', rdError: 'पन्ना पढ़ा नहीं जा सका', rdErrorT: 'हम इसके बारे में कुछ नहीं कहते।', rdGone: 'सर्वर से जवाब नहीं आया। फिर कोशिश करें।', rdNone: 'यहाँ पन्ना पढ़ने की सुविधा नहीं है। यह तभी चलती है जब यह ऐप किसी RokPatra सर्वर से खोला जाए।',
+  rdQueued: 'पढ़ना बाक़ी है: अभी दूसरा पन्ना पढ़ा जा रहा है।', rdRunning: 'पन्ना पढ़ा जा रहा है।', rdUnknown: 'इस पन्ने का जवाब नहीं है', rdUnknownT: 'ठीक इसी पन्ने का कोई सहेजा हुआ पाठ हमारे पास नहीं है, इसलिए हम इसके बारे में कुछ नहीं कहते। नए पन्ने के लिए ग्राफ़िक्स कार्ड पर Patram 1.5 चाहिए।', rdError: 'पन्ना पढ़ा नहीं जा सका', rdErrorT: 'हम इसके बारे में कुछ नहीं कहते।', rdGone: 'सर्वर से जवाब नहीं आया। फिर कोशिश करें।', rdNone: 'यहाँ पन्ना पढ़ने की सुविधा नहीं है। यह तभी चलती है जब यह ऐप किसी RokPatra सर्वर से खोला जाए।',
   rdSaved: 'Patram 1.5 का पहले से सहेजा हुआ पाठ।', rdNow: 'इस सर्वर पर Patram 1.5 ने {n} सेकंड में पढ़ा।', rdFixture: 'यह परीक्षण के लिए बनाया गया डेटा है, इस पन्ने का पाठ नहीं।', rdPage: 'पन्ना {n}, कुल {m}', rdLarger: 'बड़ा करें', rdSmaller: 'छोटा करें',
   rdAccept: 'स्वीकार', rdReview: 'किसी व्यक्ति को भेजा', rdAbstain: 'जवाब नहीं दिया', rdNoneHere: 'कोई जानकारी नहीं।', rdA: 'पहला पाठ', rdB: 'दूसरा पाठ', rdNotStated: 'पन्ने पर यह नहीं दिया है।', rdNothing: 'कुछ नहीं पढ़ा गया', rdLeft: 'इसे हम खुला छोड़ते हैं। पन्ना देखें।', rdMissing: 'सर्वर ने इसके लिए कुछ नहीं दिया।',
   f_notification_no: 'संख्या', f_order_date: 'आदेश की तारीख़', f_publication_date: 'छपने की तारीख़', f_legal_section: 'क़ानून की धारा', f_action: 'आदेश क्या करता है', f_drugs: 'दवाएँ', f_scope: 'किस तक सीमित', f_acts_on: 'किन पुराने आदेशों को बदलता है',
@@ -178,33 +207,86 @@ hi: {
 
 /** Hindi for the short conditions and forms in the registry, found by their exact English text. The English is always shown with a condition.
  *  Long legal conditions are left in English on purpose: they have to be read as printed. */
-export const PRINTED = { hi: {
+export const PRINTED = { en: { 'with enteric coated tablet': 'one drug as an enteric coated tablet', 'with enteric coated granules': 'one drug as enteric coated granules', 'plain tablet': 'tablet, not dispersible' }, hi: {
   'The label must carry the warning "fixed dose combination shall not be used in children below four years of age".': 'लेबल पर यह चेतावनी होनी चाहिए: "यह मिश्रित दवा चार साल से कम उम्र के बच्चों को नहीं देनी है"।',
-  'For food producing animals.': 'उन पशुओं के लिए, जिनसे खाने की चीज़ें मिलती हैं।',
+  'For use in any food producing animal rearing system. The order stops import, making, sale and distribution.': 'खाने की चीज़ें देने वाले पशुओं के पालन में इस्तेमाल के लिए। आदेश आयात, बनाना, बेचना और बाँटना, सब रोकता है।',
   'For food producing animals, poultry, aqua farming and animal feed supplements.': 'दूध, अंडे या मांस देने वाले पशुओं, मुर्गी पालन, मछली पालन और पशु आहार के लिए।',
   'Retail sale only on the conditions for Schedule H1 drugs: a prescription, and a record kept by the shop.': 'दुकान से बिक्री सिर्फ़ शेड्यूल H1 की शर्तों पर: डॉक्टर की पर्ची ज़रूरी है और दुकान को रिकॉर्ड रखना है।',
   'Import only, under section 10A.': 'यह आदेश सिर्फ़ आयात पर है (धारा 10A)।',
   'The label must say "Not to be used as appetite stimulant".': 'लेबल पर लिखा होना चाहिए: "भूख बढ़ाने के लिए इस्तेमाल न करें"।',
   'the manufacture, sale or distribution of the said drug shall be for suspension only': 'यह दवा सिर्फ़ सस्पेंशन के रूप में बनाई, बेची या बाँटी जा सकती है।',
-  'The order also says that oxytocin in any form or name shall not be sold through retail chemists. Import is prohibited separately by G.S.R. 390(E).': 'आदेश यह भी कहता है कि ऑक्सीटोसिन किसी भी रूप या नाम से दवा दुकानों पर नहीं बिकेगी। इसके आयात पर G.S.R. 390(E) से अलग रोक है।',
+  'The order says that only public sector companies may make it for sale in India, and that the label must carry a barcode. Import is prohibited separately by G.S.R. 390(E).': 'आदेश कहता है कि भारत में बेचने के लिए इसे सिर्फ़ सरकारी कंपनियाँ बनाएँगी और लेबल पर बारकोड होगा। इसके आयात पर G.S.R. 390(E) से अलग रोक है।',
+  'The order names serodiagnostic kits only. Import is prohibited separately by G.S.R. 433(E).': 'आदेश में सिर्फ़ सीरोडायग्नोस्टिक किट का नाम है। इनके आयात पर G.S.R. 433(E) से अलग रोक है।',
+  'The order names tests that look for antibodies. Tests that look for antigens are another kind and are not named. Import is prohibited separately by G.S.R. 1074(E).': 'आदेश में एंटीबॉडी ढूँढने वाले टेस्ट का नाम है। एंटीजन ढूँढने वाले टेस्ट दूसरी तरह के हैं और उनका नाम इसमें नहीं है। आयात पर G.S.R. 1074(E) से अलग रोक है।',
+  'An injection for people may be sold only in packs that hold a single dose. For animals the drug is prohibited by G.S.R. 499(E).': 'इंसानों का इंजेक्शन सिर्फ़ ऐसे पैक में बिक सकता है, जिसमें एक ही ख़ुराक हो। पशुओं के लिए इस दवा पर G.S.R. 499(E) से प्रतिबंध है।',
   'The pack insert must say that the drug is not the first line of therapy for diabetes, and carry the box warning on bladder cancer and heart failure.': 'पैक के अंदर के पर्चे में लिखा होना चाहिए कि यह डायबिटीज़ की पहली दवा नहीं है, और मूत्राशय के कैंसर व हार्ट फ़ेल होने की चेतावनी होनी चाहिए।',
   'For cancer pain only, not more than 300 mg a day (G.S.R. 367(E) of 13 April 2017).': 'सिर्फ़ कैंसर के दर्द के लिए, दिन में 300 mg से ज़्यादा नहीं (13 अप्रैल 2017 का G.S.R. 367(E))।',
-  'Only for induction of ovulation in anovulatory infertility.': 'यह आदेश सिर्फ़ एक इस्तेमाल पर है: बाँझपन में अंडा बनाने के लिए दवा देना।',
+  'The 2011 order was about one use only: induction of ovulation in anovulatory infertility.': '2011 का आदेश सिर्फ़ एक इस्तेमाल पर था: बाँझपन में अंडा बनाने के लिए दवा देना।',
+  'Only with the conditions in G.S.R. 86(E) of 13 February 2014.': 'सिर्फ़ 13 फ़रवरी 2014 के G.S.R. 86(E) की शर्तों के साथ।',
   'Except topical application for wound healing and injection for pelvic inflammatory disease (G.S.R. 418(E) of 30 May 2011).': 'दो इस्तेमाल इस रोक से बाहर हैं: घाव भरने के लिए त्वचा पर लगाना, और पेल्विक सूजन की बीमारी में इंजेक्शन (30 मई 2011 का G.S.R. 418(E))।',
   'oral, immediate release': 'मुँह से ली जाने वाली, सामान्य (SR या ER नहीं)', 'sustained release': 'धीरे घुलने वाली (SR)', 'oral, injection': 'मुँह से या इंजेक्शन', 'capsule, tablet': 'कैप्सूल, गोली',
   'syrup, suspension, oral liquid': 'सिरप, सस्पेंशन या पीने की दवा', 'oral liquid': 'पीने की दवा', tablet: 'गोली', capsule: 'कैप्सूल', injection: 'इंजेक्शन', syrup: 'सिरप', suspension: 'सस्पेंशन', kit: 'किट',
   'ear drops': 'कान की बूँदें', 'eye ointment': 'आँख का मलहम', 'ointment, eye ointment': 'मलहम, आँख का मलहम', 'topical spray': 'त्वचा का स्प्रे', soap: 'साबुन',
+  'dispersible tablet': 'पानी में घुलने वाली गोली, dispersible', 'with enteric coated tablet': 'एक दवा enteric coated गोली में', 'with enteric coated granules': 'एक दवा enteric coated दानों में', tonic: 'टॉनिक', 'plain tablet': 'गोली, dispersible नहीं',
+  'eye drops': 'आँख की बूँदें', 'nasal drops': 'नाक की बूँदें', 'skin ointment': 'त्वचा का मलहम', 'nasal spray': 'नाक का स्प्रे', ointment: 'मलहम',
+  drops: 'ड्रॉप', cream: 'क्रीम', lotion: 'लोशन', spray: 'स्प्रे', inhaler: 'इनहेलर', gel: 'जेल', oral: 'मुँह से ली जाने वाली',
 } };
 /** The machine drafts are half the words in the app, so they are fetched only when someone picks one of those languages. */
 export async function loadLang(lang) {
   if (LANGS[lang]?.draft && !S[lang]) Object.assign(S, (await import('./strings-drafts.js')).DRAFTS);
 }
-/** t(key, {blanks}). t.own(key) is false when a draft has no line for it and the English one is shown; the page marks those with lang="en". */
+const FORM_CHOICES = [['fTablet', { form: 'tablet', release: 'immediate' }], ['fTabletSR', { form: 'tablet', release: 'modified' }], ['fCapsule', { form: 'capsule' }], ['fLiquid', { form: 'syrup' }],
+  ['fInjection', { form: 'injection' }], ['fCream', { form: 'cream' }], ['fDrops', { form: 'drops' }], ['fKit', { form: 'kit' }]];
+/** t(key, {blanks}). t.own(key) is false when a draft has no line for it and the English one is shown. t.english keeps those lines as they came out:
+ *  the page marks them with lang="en". */
 export function translator(lang) {
   const own = S[lang] || {}, base = S.en;
   const mine = key => own[key] ?? (key.startsWith('o_') ? own['s_' + key.slice(2)] : undefined);
-  const t = (key, vars = {}) => (mine(key) ?? base[key] ?? base['s_' + key.slice(2)] ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+  const english = new Set(), keep = (out, foreign) => { if (foreign && LANGS[lang]?.draft) english.add(out); return out; };
+  const joined = (parts, by) => keep(parts.filter(Boolean).join(by), parts.some(p => english.has(p)));
+  const t = (key, vars = {}) => keep((mine(key) ?? base[key] ?? base['s_' + key.slice(2)] ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? ''), mine(key) === undefined || Object.values(vars).some(v => english.has(v)));
+  t.english = english;
   t.own = key => mine(key) !== undefined;
   t.gaps = Object.keys(base).some(k => mine(k) === undefined);
+  const oneLine = no => String(no).replace(/ /g, '\u00a0'), form = t.form = f => PRINTED[lang]?.[f] ?? PRINTED.en[f] ?? f ?? '';
+  /** Who and what form an order is about, for behind the name. Without it the line would say too much: nimesulide is stopped for children, not for all. */
+  t.scope = e => joined([e.species === 'animal' ? t(e.animals === 'food' ? 'uFood' : 'uAnimal') : '', e.age_below ? t('ageUnder', { n: e.age_below }) : '', form(e.form)], ', ');
+  /** An order that lives on only in the story of a later one. m: a match of check() with "via". Says what the order did and what came after it. */
+  t.older = (m, day) => {
+    const { no, date, what } = m.via, said = did(what, lang) ?? what;
+    const first = said.replace(` by ${no}`, '').replace(`${no} से `, '').replace(`${no} was `, '').replace(`${no} `, '');       // the number is already said
+    const steps = m.later.map(s => [s.date, did(s.what, lang)]).filter(([, words]) => words).map(([d, words]) => `${day(d)}: ${words}`);
+    return joined([t('s_then', { no: oneLine(no), date: day(date), did: first }), steps.length ? t('s_after', { steps: steps.join('; ') }) : ''], ' ');
+  };
+  /** What the orders name differently from what was typed: [what lies outside the printed conditions, the orders that name something else].
+   *  An outright stop needs no such lines, and while a question is open there is nothing to say yet. */
+  t.notes = r => {
+    const [top] = r.matches, quiet = r.result === 'MATCH' ? ['prohibited', 'suspended'].includes(top.status) : r.result !== 'CONDITIONAL' || r.ask.length;
+    if (quiet) return ['', []];
+    const live = r.matches.filter(m => m.applies === 'no' && ['prohibited', 'suspended', 'restricted'].includes(m.status));
+    const lines = ['strength', 'form', 'age', 'species'].map(k => {
+      const list = [...new Set(live.filter(m => m.why_not.includes(k)).map(m => oneLine(m.id.split('|')[0]) + (k === 'form' && m.form ? ` (${form(m.form)})` : '')))];
+      return list.length ? t('n_' + k, { list: list.join(', ') }) : '';
+    }).filter(Boolean);
+    return [joined((top.misses ?? []).map(k => t('m_' + k)), ' '), lines.length ? [...lines, t('notNamed')] : []];
+  };
+  /** The next question about the form: [question, [[label, what it sets]], true when someone may not be able to tell]. named: the form each open order names.
+   *  Once the plain form is known, the question is about the kind that the order prints. */
+  t.formAsk = (named, { form: have, release, coat }) => {
+    const names = [...new Set(named.filter(Boolean).flatMap(f => f.split(',').map(p => p.trim())))], has = rx => names.find(n => rx.test(n));
+    const word = f => form(f).replace(/^./, c => c.toUpperCase()), kinds = (...list) => [t('qForm'), list.map(f => [word(f), { form: f }]), false];
+    const yes = (name, set, not) => [t('qThisForm', { form: form(name) }), [[t('formYes', { form: form(name) }), set], ...not ? [[t('formNo'), not]] : []], !not];
+    if (!have && !release) {
+      const list = FORM_CHOICES.flatMap(([k, set]) => k === 'fCream' && has(/ointment/) ? [['fOintment', { form: 'ointment' }], ['fOnlyCream', { form: 'cream' }]] : [[k, set]]);
+      return [t('qForm'), [...list.map(([k, set]) => [t(k), set]), ...has(/spray/) ? [[t('fSpray'), { form: 'spray' }]] : [], ...has(/^soap$/) ? [[word('soap'), { form: 'soap' }]] : []], false];
+    }
+    if (have === 'tablet' && has(/^dispersible tablet$/)) return [t('qForm'), [[t('fDispersible'), { form: 'dispersible tablet' }], [t('fNotDispersible'), { form: 'plain tablet' }]], false];
+    if (have === 'drops' && has(/drops$/)) return kinds('ear drops', 'eye drops', 'nasal drops');
+    if (have === 'ointment' && has(/ointment$/)) return kinds('eye ointment', 'skin ointment');
+    if (have === 'spray' && has(/spray$/)) return kinds('topical spray', 'nasal spray');
+    if (!release && has(/^sustained release$/)) return yes('sustained release', { release: 'modified' }, { release: 'immediate' });
+    const coated = !coat && has(/^with enteric coated/), other = names.find(n => !/release$|^with enteric coated/.test(n) && n !== have);
+    return coated ? yes(coated, { coat: 'enteric' }, { coat: 'none' }) : other ? yes(other, { form: other }) : [t('qForm'), FORM_CHOICES.map(([k, set]) => [t(k), set]), false];
+  };
   return t;
 }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { QR_BYTES, qrMatrix, qrSvg } from '../../ui/qr.js';
+import { ask } from '../../work/lib/ask.js';
 import { countOrders, pick, publicAddress, todo, without } from '../../work/poster/pick.js';
 import { FROM_APP, PAPER, SCREEN } from '../../work/poster/strings.js';
 
@@ -62,6 +63,16 @@ test('newest first, by the day the present status began', () => {
 test('animals and children are kept apart from the rest', () => {
   assert.ok(pick(registry, 'animals').length && pick(registry, 'animals').every(i => i.species === 'animal'));
   assert.ok(pick(registry, 'children').length && pick(registry, 'children').every(i => i.child && i.species !== 'animal'));
+});
+test('the question page and the poster name the same orders for children', () => {
+  const passages = JSON.parse(readFileSync(new URL('../../work/ask/passages.json', import.meta.url), 'utf8')), set = list => [...new Set(list.map(x => `${x.no}|${x.date}`))].sort();
+  for (const q of ['which orders are for children', 'बच्चों के लिए कौन से आदेश हैं']) assert.deepEqual(set(ask(q, registry, passages, null, null).rows), set(pick(registry, 'children')), q);
+  assert.ok(set(pick(registry, 'children')).includes('G.S.R. 731(E)|1994-09-30'), 'the order says "for pediatric use" and gives no age');
+});
+test('the poster gives one number, and it is the number of orders on the sheet', () => {
+  assert.equal(PAPER.en.shows, 'This sheet shows the {n} newest orders.'); assert.equal(PAPER.hi.shows, 'इस पन्ने पर {n} सबसे नए आदेश हैं।');
+  const page = readFileSync(new URL('../../work/poster/poster.js', import.meta.url), 'utf8');
+  assert.match(page, /'shows', \{ n: countOrders\(shown\) \}/, 'no second number beside it: the number of entries is not a number of orders');
 });
 test('one order with many medicines on the same terms is one item, on other terms it is two', () => {
   const one = pick(small(entry({ text: 'Alpha' }), entry({ text: 'Beta' }), entry({ text: 'Beta' }), entry({ text: 'Gamma', condition_text: 'Import only.' })), 'latest');

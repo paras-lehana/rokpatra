@@ -217,7 +217,7 @@ def waiting_list(events, entries, unexplained, official, watch):
                        ("gazette", w.get("gazette_not_read_by_us", []))):
         for r in rows:
             orders = r.get("missing_orders") or r.get("orders")
-            m = mentioned(orders)
+            m = {(no, day or r.get("listed_on")) for no, day in mentioned(orders)}         # a title without a date: the day CDSCO lists it under
             if kind != "replaced" and m and m <= (read if kind == "gazette" else held | corrected) or kind == "missing" and r in w.get("new", []):
                 continue
             out.append({"kind": kind, "id": None, "orders": orders, "title": r["title"].strip(), "url": r["url"], "draft": bool(r.get("draft"))})

@@ -5,6 +5,7 @@ import gzip
 import http.client
 import io
 import json
+import random
 import re
 import subprocess
 import sys
@@ -100,7 +101,7 @@ def events(real):
 
 
 def cases():
-    return [(c["query"], c.get("on")) for c in json.loads((ROOT / "data" / "lookup_cases.json").read_text(encoding="utf-8"))["cases"]]
+    return [(c["query"], c.get("on_date")) for c in json.loads((ROOT / "data" / "lookup_cases.json").read_text(encoding="utf-8"))["cases"]]
 
 
 def node(code):
@@ -141,6 +142,29 @@ def test_a_day_in_the_past(real, on, status):
     assert got["result"] == "MATCH" and order["status"] == status and all(m["source"]["date"] <= on for m in got["matches"])
 
 
+def test_an_order_of_2016_tells_what_became_of_it(real):
+    """S.O. 815(E) of 10 March 2016 was set aside; the product stands under S.O. 4711(E) since 2018."""
+    got = real.ask("/api/v1/check?" + urlencode({"text": "S.O. 815(E)"}))[1]
+    [match] = got["matches"]
+    assert match["id"] == "S.O. 4711(E)|2018-09-07" and match["via"]["no"] == "S.O. 815(E)" and match["via"]["date"] == "2016-03-10"
+    assert [step["date"] for step in match["later"]][:2] == ["2016-12-01", "2017-12-15"] and "Quashed by the Delhi High Court" in got["message"]
+    found = real.ask("/api/v1/orders?" + urlencode({"q": "S.O. 815(E)"}))[1]["orders"]
+    assert [o["id"] for o in found] == [match["id"]] and found[0]["via"]["no"] == "S.O. 815(E)"
+
+
+@pytest.mark.parametrize("more, result", [({}, "CONDITIONAL"), ({"animal": "food"}, "MATCH"), ({"animal": "other"}, "CONDITIONAL")])
+def test_an_order_for_animals_that_give_food(real, more, result):
+    got = real.ask("/api/v1/check?" + urlencode({"text": "chloramphenicol", "species": "animal", **more}))[1]
+    assert got["result"] == result and got["matches"][0]["animals"] == "food" and (got["ask"] == ["species"]) == (not more)
+
+
+def test_a_tablet_is_not_yet_a_dispersible_tablet(real):
+    ask = lambda form: real.ask("/api/v1/check?" + urlencode({"text": "nimesulide 100 mg + paracetamol 325 mg", "form": form, "age": 40}))[1]          # noqa: E731
+    assert ask("dispersible tablet")["status"] == "prohibited" and ask("tablet")["ask"] == ["form"] and "dispersible tablet" in ask("tablet")["questions"][0]
+    plain = ask("plain tablet")
+    assert plain["result"] == "CONDITIONAL" and not plain["ask"] and "S.O. 2394(E) names it only as dispersible tablet" in plain["message"]
+
+
 def test_no_field_of_an_answer_is_lost_or_wrong(real, registry):
     """Every shape must accept what the registry really holds, and must not drop a key."""
     for e in registry["entries"]:
@@ -165,7 +189,41 @@ def test_the_quick_lookup_gives_the_same_answers(registry):
         assert quick.check(query, on) == lookup.check(query, registry, on), query
 
 
+def test_quick_close_names_are_the_same_close_names(registry):
+    quick, known, rng = bulk.Lookup(registry), lookup._known(registry), random.Random(5)
+    pool = sorted(quick.offered)
+    for _ in range(400):
+        name = rng.choice(pool)
+        for _ in range(rng.randint(0, 3)):                  # up to three slips of the finger
+            at = rng.randrange(len(name) + 1)
+            name = name[:at] + rng.choice(("", rng.choice("aeiou nm5"))) + name[at + rng.randint(0, 1):]
+        assert quick.suggest(name) == lookup._suggest(name, registry, known), name
+
+
 # ---------------------------------------------------------------- lists
+def test_a_long_list_of_unknown_names_stops_looking_for_close_ones_and_says_so(registry, monkeypatch):
+    quick, asked = bulk.Lookup(registry), []
+    monkeypatch.setattr(bulk, "MAX_SPELLED", 3)
+    monkeypatch.setattr(quick, "suggest", lambda name, real=quick.suggest: asked.append(name) or real(name))
+    lines = [{"text": t} for t in ("Zzzzol", "Qqqqam", "nimesulidd", "Wwwwin + aspirin", "Zzzzol", "paracetamol", "Zzzzol + Kkkkol")]
+    rows, counts = bulk.check_lines(lines, quick)
+    assert asked == ["zzzzol", "qqqqam", "nimesulidd"], "each name once, and no more than the limit"
+    assert [r["not_spelled"] for r in rows] == [False, False, False, True, False, False, True]
+    assert "did you mean nimesulide" in rows[2]["message"]
+    for r in rows:
+        assert ("more than 3 names we do not know, so we did not look for close spellings here" in r["message"]) == r["not_spelled"], r
+    assert [r["answer"] for r in rows] == ["unread"] * 5 + ["not_found", "unread"], "the answer itself does not change"
+
+
+def test_a_list_of_nonsense_takes_seconds(registry):
+    """300 lines of 40 unknown names each took 50 seconds when every name was compared with every name we know."""
+    rng = random.Random(3)
+    lines = [{"text": " + ".join("".join(rng.choice("abcdefghiklmnoprstuvz") for _ in range(9)) for _ in range(40))} for _ in range(300)]
+    start = time.perf_counter()
+    rows, _ = bulk.check_lines(lines, bulk.Lookup(registry))
+    assert time.perf_counter() - start < 15 and rows[-1]["not_spelled"] and not rows[0]["not_spelled"]
+
+
 def test_a_list_has_one_answer_for_each_line_and_each_has_its_day(real, registry):
     then = bulk.answer_key(lookup.check({"text": THREE}, registry, "2019-06-01"))
     status, got = real.ask("/api/v1/bulk", {"on": "2019-06-01", "lines": [
@@ -394,6 +452,8 @@ def test_requests_from_another_site_are_refused(site):
         assert site.ask("/api/v1/listen?lang=hi", sound(), {"Content-Type": "audio/wav", **headers})[0] == 403
     for path in ("/api/v1/queue", "/app/", "/api/v1/check?text=x"):
         assert site.ask(path, headers={"Host": "evil.example"})[0] == 403
+    for host in ("evil.example@127.0.0.1", "127.0.0.1/evil.example", "local%68ost"):          # own_host() in serve.py, the same for both servers
+        assert site.ask("/api/v1/queue", headers={"Host": host})[0] == 403, host
     assert site.ask(WAITS, body, {"Content-Type": "text/plain"})[0] == 415
     assert not (site.state.base / "data" / "reviews.jsonl").exists()
     assert site.ask(WAITS, body, {"Origin": "http://" + own, "Sec-Fetch-Site": "same-origin"})[0] == 200
@@ -461,7 +521,7 @@ def test_a_slow_sender_does_not_wait_for_ever(tmp_path):
                                    "text=" + "x" * 501, "text=x&species=cow", "text=x&on=2999-01-01", "text=x&text=y"], ids=lambda q: q[:24])
 def test_a_question_we_cannot_use_is_refused_in_words(real, query):
     status, got = real.ask("/api/v1/check?" + query)
-    assert status == 400 and set(got) == {"error"} and got["error"].endswith(".") and len(got["error"]) < 250
+    assert status == 400 and set(got) == {"error"} and got["error"].endswith(".") and len(got["error"]) < 300
 
 
 def test_an_error_inside_shows_nothing_of_the_inside(site, monkeypatch):
@@ -611,6 +671,15 @@ def test_the_copy_holds_the_same_files_at_the_same_addresses(copy, real):
     assert "https://example.org/x/feeds/orders.xml" in text("feeds/orders.xml")
     assert not [n for n in names if n.endswith((".html", ".txt", ".xml")) and build_web.PLACE in text(n)] and "https://example.org/x/work/ask/" in text("sitemap.xml")
     assert set(re.findall(r'(?:href|src)="(/[^"]*)"', text("404.html"))) >= {"/x/", "/x/site.css", "/x/app/"} and '="/app' not in text("404.html")
+
+
+def test_the_copy_says_itself_that_no_server_is_there(copy, real):
+    """The app and the desk ask these two addresses. A missing file gave the right answer and a red line in the console of every visitor."""
+    folder, _ = copy
+    health, live = json.loads((folder / "api/v1/health").read_text(encoding="utf-8")), real.ask("/api/v1/health")[1]
+    assert health["server"] is False and "ok" not in health and (health["reader"], health["asr"]) == ("none", "none")      # app/server.js takes only ok: true for a server
+    assert (health["entries"], health["covers_until"]) == (live["entries"], live["covers_until"])
+    assert json.loads((folder / "api/queue").read_text(encoding="utf-8")) == health
 
 
 def test_the_copy_replaces_only_a_copy(copy, tmp_path):

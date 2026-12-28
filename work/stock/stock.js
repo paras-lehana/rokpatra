@@ -1,9 +1,9 @@
 import { lang, translate, esc, day, toast, loadRegistry } from '../../ui/shell.js';
 import { STATUS, statusHtml, statusWord } from '../../ui/status.js';
-import { buildIndex, closest, eventStatus } from '../../app/engine.js';
-import { PRINTED } from '../../app/strings.js';
+import { GROUP_NAMES, buildIndex, closest, eventStatus } from '../../app/engine.js';
+import { PRINTED, translator, unitName } from '../../app/strings.js';
 import { LIMITS } from '../lib/table_file.js';
-import { ROLES, GROUPS, answerer, bodyRows, csv, differs, groupOf, isStop, readLine } from './lines.js';
+import { ROLES, GROUPS, answerer, bodyRows, csv, differs, groupOf, isStop, readLine, stopsNow } from './lines.js';
 import { returnNote, stopSheet } from './print.js';
 import { SAMPLE } from './sample.js';
 import { ours } from '../orders/words.js';
@@ -14,6 +14,7 @@ const L = lang(), t = translate(WORDS), te = (k, v) => esc(t(k, v)), num = x => 
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s, glue = s => String(s ?? '').replace(/ /g, '\u00a0');
 const now = new Date(), today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(x => String(x).padStart(2, '0')).join('-');
 const own = text => PRINTED[L]?.[text];
+const app = translator(L);                                                   // questions and notes that the phone app has as well
 const store = { get(k) { try { return JSON.parse(this.box(k).getItem(k)); } catch { return null; } }, set(k, v) { try { this.box(k).setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
   drop(k) { try { this.box(k).removeItem(k); } catch { /* storage may be blocked */ } }, box: k => k === KEEP ? localStorage : sessionStorage };
 const KEEP = 'rp-stock', TURN = 'rp-stock-turn';                              // kept on request; carried over a change of language and then removed
@@ -73,13 +74,13 @@ function check(from = 0) {
   if (!from) { list.rows = bodyRows(table.rows, guess); list.layout = layout; list.lines = []; list.answers = []; }
   $('#columns').textContent = '';
   const { rows, lines, answers } = list, pool = [];
-  let stops = answers.filter(a => groupOf(a) === 'stop').length;
+  let stops = stopsNow(answers);
   const tell = () => { $('#busy-t').textContent = t('checking', { n: num(lines.length), m: num(rows.length) }); $('#busy-n').textContent = t('soFar', { n: num(stops) }); $('#bar').max = rows.length || 1; $('#bar').value = lines.length; };
   tell(); busySoon();
   send({ type: 'check', rows, layout, opts, today, from }, data => {
     if (data.type === 'done') return finish();
     pool.push(...data.fresh);
-    for (const [line, a, b] of data.lines) { lines.push(line); answers.push({ a: pool[a], now: pool[b] }); if (groupOf(answers.at(-1)) === 'stop') stops++; }
+    for (const [line, a, b] of data.lines) { lines.push(line); answers.push({ a: pool[a], now: pool[b] }); stops += stopsNow(answers.slice(-1)); }
     tell();
   });
 }
@@ -111,7 +112,7 @@ const FORM_WORD = { tablet: 'fTablet', capsule: 'fCapsule', syrup: 'fLiquid', su
 /** Item, form, animal and patient, because an order may stop a medicine for one of these only. */
 function about(line) {
   const q = line.query ?? {}, f = list.fix[line.n] ?? {}, sr = q.release === 'modified' && q.form === 'tablet';
-  const form = f.formText ?? (line.formRaw || (FORM_WORD[q.form] ? t(sr ? 'fTabletSR' : FORM_WORD[q.form]) : q.form)), age = f.ageText ?? line.ageRaw;
+  const form = f.formText ?? (line.formRaw || (FORM_WORD[q.form] ? t(sr ? 'fTabletSR' : FORM_WORD[q.form]) : q.form && app.form(q.form))), age = f.ageText ?? line.ageRaw;
   return [line.product !== namesOf(line) && line.product, form, q.species === 'animal' && t('forAnimal'), age && t('patient', { n: age })].filter(Boolean).join(', ');
 }
 /** The answer that needs action first: a stop today is never behind an older, milder answer. */
@@ -120,11 +121,18 @@ const word = key => key === 'outside' ? t('w_outside') : statusWord(key, L);
 const mark = key => key === 'outside' ? `<span class="st">${STATUS.not_found.icon}<span>${te('w_outside')}</span></span>` : statusHtml(key, L);
 const orderName = e => `<span lang="en">${esc(glue(e.no))}</span>, ${esc(glue(day(e.date)))}`;
 
+/** "Vitamin + antacid": names of groups, which stand for many medicines. The names on the pack are needed. */
+const groupsOf = line => line.parts.filter(p => GROUP_NAMES.has(p.canon)).map(p => cap(p.name));
 function say(line, a) {
+  const e = byId.get(a.id), groups = groupsOf(line);
+  if (groups.length) return [app('s_group', { drug: groups.join(', ') }), a.key === 'person' ? app('n_group', { no: glue(e.no), date: day(e.date) }) : ''].filter(Boolean).join(' ');
   if (a.key === 'unread') return t('u_' + line.note, { names: line.unknown.map(x => `"${x.slice(0, 80)}"`).join(', ') });
-  const e = byId.get(a.id), names = e?.match === 'class' ? e.text : e?.ingredients.map(i => cap(i.name)).join(' + ');
+  const names = e?.match === 'class' ? e.text : e?.ingredients.map(i => cap(i.name)).join(' + ');
   const text = t('y_' + a.key, { no: glue(a.order?.no), date: day(a.order?.date ?? reg.covers_until), since: day(a.since), names, n: num(reg.sources_count) });
-  return a.key === 'not_found' && a.mentions ? `${text} ${t('mentions', { n: num(a.mentions) })}` : text;
+  if (a.key === 'person' && a.decide && a.decide !== 'group') return app({ use: 's_use', form: 's_form', kind: 's_kind' }[a.decide], { no: glue(a.order.no), drug: names, form: app.form(e.form) });
+  if (a.key === 'person' && /^Import only/.test(e.condition_text ?? '')) return app('s_importOnly', { no: glue(a.order.no), date: day(a.order.date), text: e.text.replace(/\.$/, '') });
+  const more = { not_found: a.mentions && t('mentions', { n: num(a.mentions) }), restricted: a.misses.map(k => app('m_' + k)).join(' '), outside: app('notNamed') }[a.key];
+  return more ? `${text} ${more}` : text;
 }
 const nearText = d => t('dif_' + d.kind, { yours: cap(d.yours), order: cap(d.order) });
 
@@ -148,29 +156,33 @@ function rowHtml(i) {
 function fixHtml(line) {
   const f = list.fix[line.n];
   if (!f) return '';
-  const what = [f.text, ...Object.entries(f.strength ?? {}).map(([k, v]) => `${cap(k)} ${v}`), f.formText, f.species && t(f.species === 'animal' ? 'animal' : 'person'), f.ageText].filter(Boolean).join(', ');
+  const what = [f.text, ...Object.entries(f.strength ?? {}).map(([k, v]) => `${cap(k)} ${v}`), f.formText, f.species && t(f.species === 'animal' ? 'animal' : 'person'), f.animalText, f.ageText].filter(Boolean).join(', ');
   return `<p class="line-w">${te('yours', { what })} <button type="button" class="link" data-undo>${te('undo')}</button></p>`;
 }
 
 /* the question in the row: what the pack says first, who takes it last */
-const FORMS = [['fTablet', { form: 'tablet', release: 'immediate' }], ['fTabletSR', { form: 'tablet', release: 'modified' }], ['fCapsule', { form: 'capsule' }], ['fLiquid', { form: 'syrup' }], ['fInjection', { form: 'injection' }], ['fCream', { form: 'cream' }], ['fDrops', { form: 'drops' }], ['fKit', { form: 'kit' }]];
-const UNITS = ['mg', 'mcg', 'g', 'ml', '%', 'iu'];
+const UNITS = ['mg', 'mcg', 'g', 'ml', '%', 'iu', 'units'];
 const picks = options => `<div class="chips">${options.map(([label, set]) => `<button type="button" class="chip" data-set="${esc(JSON.stringify(set))}">${esc(label)}</button>`).join('')}</div>`;
 function askHtml(i) {
   const line = list.lines[i], { a, now } = list.answers[i], q = [a, now].find(x => x.key === 'depends');
-  if (a.key === 'unread') return `<div class="ask">${typeHtml(i, '')}</div>`;
+  if (a.key === 'unread' || groupsOf(line).length) return `<div class="ask">${typeHtml(i, '')}</div>`;
   if (!q) return '';
   const ask = ['species', 'strength', 'form', 'age'].find(k => q.ask.includes(k));
   let title = t({ species: 'qSpecies', strength: 'qStrength', form: 'qForm', age: 'qAge' }[ask]), body = '';
-  if (ask === 'species') body = picks([[t('person'), { species: 'human' }], [t('animal'), { species: 'animal' }]]);
-  if (ask === 'form') body = picks(FORMS.map(([k, set]) => [t(k), { ...set, formText: t(k) }]));
+  if (ask === 'species' && line.query.species === 'animal') {                 // the order names animals that give food
+    title = app('qFood'); body = picks([['foodYes', 'food'], ['foodNo', 'other']].map(([k, animal]) => [app(k), { animal, animalText: app(k) }]));
+  } else if (ask === 'species') body = picks([[t('person'), { species: 'human' }], [t('animal'), { species: 'animal' }]]);
+  if (ask === 'form') {
+    const [text, choices, unsure] = app.formAsk(q.forms, line.query), said = list.fix[line.n]?.formText;
+    title = text; body = picks(choices.map(([label, set]) => [label, { ...set, formText: set.form ? label : [said, label].filter(Boolean).join(', ') }])) + (unsure ? `<p>${esc(app('formElse'))}</p>` : '');
+  }
   if (ask === 'age') {
     const edges = [0, ...q.ages], label = (x, j) => j === 0 ? t('below', { n: edges[1] }) : j === edges.length - 1 ? t('from_age', { n: x }) : t('between', { a: x, b: edges[j + 1] - 1 });
     body = picks(edges.map((x, j) => [label(x, j), { age: x, ageText: label(x, j) }]));
   }
   if (ask === 'strength') {
     const names = q.lacks.length ? q.lacks : q.needs;
-    body = `<form data-strength novalidate>${names.map((n, j) => `<div class="dose"><label for="d${i}-${j}">${esc(cap(n))}</label><span><input class="in" id="d${i}-${j}" name="${esc(n)}" type="number" inputmode="decimal" min="0" step="any" autocomplete="off"><select class="in" name="unit" aria-label="${te('unitOf', { name: cap(n) })}">${UNITS.map(u => `<option>${u}</option>`).join('')}</select></span></div>`).join('')}<button class="btn">${te('check')}</button><p class="err" role="alert" hidden></p></form>`;
+    body = `<form data-strength novalidate>${names.map((n, j) => `<div class="dose"><label for="d${i}-${j}">${esc(cap(n))}</label><span><input class="in" id="d${i}-${j}" name="${esc(n)}" type="number" inputmode="decimal" min="0" step="any" autocomplete="off"><select class="in" name="unit" aria-label="${te('unitOf', { name: cap(n) })}">${[...new Set([q.units[n] ?? 'mg', ...UNITS])].map(u => `<option>${esc(unitName(u))}</option>`).join('')}</select></span></div>`).join('')}<button class="btn">${te('check')}</button><p class="err" role="alert" hidden></p></form>`;
   }
   return `<div class="ask"><p class="ask-q">${esc(title)}</p>${body}${sameHtml(i)}</div>`;
 }
@@ -178,13 +190,14 @@ const sameHtml = i => { const n = list.twins.get(twinKey(list.lines[i]))?.length
 function typeHtml(i, value) {
   const line = list.lines[i], known = line.unknown.filter(x => x !== line.product && x.length < 60);
   return `<form class="type" data-type novalidate><label for="t${i}">${te('ingredients')}</label><div class="type-in"><input class="in" id="t${i}" name="text" value="${esc(value || (known.length ? line.shown : ''))}" lang="en" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">${te('check')}</button></div>
-    <div class="hint">${known.length ? hintHtml(known) : ''}</div><p class="err" role="alert" hidden></p>${line.query ? '' : sameHtml(i)}</form>`;
+    <div class="hint">${known.length ? hintHtml(known) : ''}</div><p class="err" role="alert" hidden></p>${line.query && !groupsOf(line).length ? '' : sameHtml(i)}</form>`;
 }
-const near = new Map();
+const near = new Map(), LOOKED_UP = 3;           // names of one line that get close ones, so that a cell full of nonsense costs nothing
 function hintHtml(names) {
   idx ??= buildIndex(reg);
-  const out = names.slice(0, 3).flatMap(n => { if (!near.has(n)) near.set(n, closest(n, idx)); return near.get(n).map(to => [n, to]); });
-  return out.length ? `<div class="chips">${out.map(([from, to]) => `<button type="button" class="chip" data-swap="${esc(JSON.stringify([from, to]))}">${te('use', { name: cap(to) })}</button>`).join('')}</div>` : '';
+  const cut = names.length > LOOKED_UP ? `<p>${te('nearCut', { n: num(LOOKED_UP), m: num(names.length) })}</p>` : '';
+  const out = names.slice(0, LOOKED_UP).flatMap(n => { if (!near.has(n)) near.set(n, closest(n, idx)); return near.get(n).map(to => [n, to]); });
+  return out.length ? `<div class="chips">${out.map(([from, to]) => `<button type="button" class="chip" data-swap="${esc(JSON.stringify([from, to]))}">${te('use', { name: cap(to) })}</button>`).join('')}</div>${cut}` : cut;
 }
 
 /* the opened line */
@@ -193,7 +206,7 @@ function moreHtml(i) {
   const others = a.others ?? [];
   return `<div class="more">${both ? `<h3>${te('on', { date: day(line.date) })}</h3>` : ''}${answerHtml(line, a)}${both ? `<h3>${te('today')}</h3>${answerHtml(line, now)}` : ''}
     ${others.length ? `<details class="others"><summary>${te('others', { n: num(others.length + a.more) })}</summary><ul>${others.map(id => { const e = byId.get(id); return `<li><a href="${orderUrl(id)}" target="_blank" rel="noopener">${orderName(e)}<span class="vh"> ${te('tab')}</span></a> <span lang="en">${esc(e.text)}</span></li>`; }).join('')}</ul></details>` : ''}
-    ${line.query ? typeHtml(i, namesOf(line)) : ''}</div>`;
+    ${line.query && !groupsOf(line).length ? typeHtml(i, namesOf(line)) : ''}</div>`;
 }
 /** The chain is quoted in English; other languages get our word for the step above it. */
 const stepWord = what => L === 'en' ? '' : `<p><b>${esc(/^Ban restored/.test(what) ? t('restored') : eventStatus(what) ? word(eventStatus(what)) : t('noted'))}</b></p>`;
@@ -213,14 +226,14 @@ const counts = () => { const c = Object.fromEntries(GROUPS.map(g => [g, 0])); c.
 const plural = (k, n) => n === 1 ? t(k + '1') : t(k + 'N', { n: num(n) });
 const stoppedToday = () => list.lines.map((line, i) => ({ line, now: list.answers[i].now, names: namesOf(line), about: about(line) })).filter(x => isStop(x.now));
 function drawTop(landed = false) {
-  const { lines, answers, rows, table, guess } = list, c = counts(), n = c.stop, bills = lines.some(l => l.date), covers = day(reg.covers_until);
+  const { lines, answers, rows, table, guess } = list, c = counts(), n = stopsNow(answers), bills = lines.some(l => l.date), covers = day(reg.covers_until);
   const before = answers.filter(x => isStop(x.now) && !isStop(x.a)).length, after = answers.filter(x => isStop(x.a) && !isStop(x.now)).length;
-  const left = table.rows.length - (guess.head + 1) - rows.length, stopNow = stoppedToday().length;
+  const left = table.rows.length - (guess.head + 1) - rows.length;
   const notes = [n ? '' : t('zero', { date: covers }), t(bills ? 'checkedBills' : 'checked', { n: num(lines.length), today: day(today) }), n ? t('dataUpTo', { date: covers }) : '', before && plural('before', before), after && plural('after', after), left > 0 && plural('left', left)].filter(Boolean);
   $('#top').innerHTML = `<div class="src"><p><b>${esc(list.name)}</b></p><button type="button" class="btn" data-another>${te('another')}</button></div>
     <div class="verdict"><h1><span class="oct${n ? '' : ' none'}${landed ? ' landed' : ''} num">${num(n)}</span> <span>${te(n === 1 ? 'stop1' : n ? 'stopN' : 'stop0')}</span></h1><p>${notes.map(esc).join(' ')}</p></div>
     ${lines.length < rows.length ? `<p class="part"><b>${te('stopped', { n: num(lines.length), m: num(rows.length) })}</b> <button type="button" class="btn" data-rest>${te('goOn')}</button></p>` : ''}
-    <div class="acts">${stopNow ? `<button type="button" class="btn main" data-print="stop">${te('printStop', { n: num(stopNow) })}</button><button type="button" class="btn" data-print="return">${te('printReturn', { n: num(stopNow) })}</button>` : ''}
+    <div class="acts">${n ? `<button type="button" class="btn main" data-print="stop">${te('printStop', { n: num(n) })}</button><button type="button" class="btn" data-print="return">${te('printReturn', { n: num(n) })}</button>` : ''}
       <button type="button" class="btn" data-csv>${te('saveCsv')}</button><button type="button" class="btn" data-keep>${te(list.kept ? 'keptDrop' : 'keep')}</button></div>
     <details class="panel read" id="read"><summary>${te('mapTitle')}</summary>${columnsHtml(false)}</details>`;
   drawGroups(c);
@@ -371,9 +384,9 @@ function saveCsv() {
     const l = list.lines[i];
     if (!l) return [r.n, '', r.cells.filter(Boolean).join(' '), '', '', '', '', '', '', '', t('c_not'), '', '', '', '', '', '', '', '', '', '', reg.covers_until];
     const ans = list.answers[i], a = lead(ans), e = byId.get(a.id), f = list.fix[l.n];
-    const open = a.key === 'depends' ? a.ask.map(k => t({ species: 'qSpecies', strength: 'qStrength', form: 'qForm', age: 'qAge' }[k])).join(' ') : a.key === 'unread' ? say(l, a) : '';
+    const open = a.key === 'depends' ? a.ask.map(k => k === 'species' && l.query.species === 'animal' ? app('qFood') : t({ species: 'qSpecies', strength: 'qStrength', form: 'qForm', age: 'qAge' }[k])).join(' ') : a.key === 'unread' || groupsOf(l).length ? say(l, a) : a.key === 'restricted' ? a.misses.map(k => app('m_' + k)).join(' ') : '';
     return [l.n, l.product, namesOf(l), l.query?.form ?? '', l.batch, l.qty, l.bill, l.date ?? l.dateRaw, l.supplier, l.date ?? today, word(ans.a.key), word(ans.now.key), a.order?.no, a.order?.date, a.since, e?.text,
-      ['restricted', 'depends'].includes(a.key) ? e?.condition_text : '', a.order?.page, a.order?.url, open, f ? [f.text, ...Object.entries(f.strength ?? {}).map(x => x.join(' ')), f.formText, f.species, f.ageText].filter(Boolean).join(', ') : '', reg.covers_until];
+      ['restricted', 'depends'].includes(a.key) ? e?.condition_text : '', a.order?.page, a.order?.url, open, f ? [f.text, ...Object.entries(f.strength ?? {}).map(x => x.join(' ')), f.formText, f.species, f.animalText, f.ageText].filter(Boolean).join(', ') : '', reg.covers_until];
   });
   const url = URL.createObjectURL(new Blob([csv([head, ...rows])], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a');
   a.href = url; a.download = `${t('fileStem')}-${today}.csv`; a.click();

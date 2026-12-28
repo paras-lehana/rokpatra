@@ -1,6 +1,6 @@
 // "Changed since you last looked": the same list as in the rooms (watchlist.js), shown quietly.
 import { add, changes, lastLook, list, markLooked, remove } from './watchlist.js';
-import { canonical, suggest } from './engine.js';
+import { GROUP_NAMES, canonical, suggest } from './engine.js';
 
 const FIRST = 25;
 export const listed = (name, reg) => list().some(n => canonical(n, reg.aliases) === canonical(name, reg.aliases));
@@ -38,7 +38,7 @@ export function showWatch(ui, focus) {
     e.preventDefault();
     const name = $('#wn').value.trim(), c = canonical(name, reg.aliases);
     if (!name) return ui.setErr('#werr', t('needOne'));
-    if (!ui.idx.known.has(c)) return ui.setErr('#werr', t('oddName', { drug: ui.cap(name) }));
+    if (!ui.idx.listed.has(c)) return ui.setErr('#werr', t(GROUP_NAMES.has(c) ? 's_group' : 'oddName', { drug: ui.cap(name) }));      // only a name in the orders can ever change
     if (listed(name, reg)) return ui.setErr('#werr', t('wHave', { name: ui.cap(c) }));
     if (!watch(name, reg)) return ui.setErr('#werr', t('wNoStore'));
     again('#wn');

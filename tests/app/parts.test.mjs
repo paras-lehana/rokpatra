@@ -2,14 +2,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { knownNames } from '../../app/engine.js';
+import { GROUP_NAMES, buildIndex, knownNames } from '../../app/engine.js';
 import { understand } from '../../app/heard.js';
 import { amounts } from '../../app/amounts.js';
 import { clipOf, plan } from '../../app/speak.js';
 import { wavFile } from '../../app/record.js';
 
 const read = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
-const reg = JSON.parse(read('app/registry.json')), names = [...knownNames(reg)].sort();
+const reg = JSON.parse(read('app/registry.json')), names = [...knownNames(reg)].filter(n => !GROUP_NAMES.has(n)).sort();      // the list app.js gives to the voice box
 const heard = (text, others = []) => understand(text, others, names, reg.aliases);
 
 test('a heard sentence becomes one question for each word that sounds like a medicine', () => {
@@ -64,6 +64,13 @@ test('the app and the rooms keep one watch list', async () => {
   assert.deepEqual(app.changedSince(reg, '2025-01-01'), room.changedSince(reg, '2025-01-01'));
   assert.ok(app.changedSince(reg, '2025-01-01').length > 0);
   assert.ok(room.remove('nimesulide')); assert.deepEqual(app.list(), []);
+});
+
+test('the watch list takes names in the orders, and nothing that can never change', () => {
+  const { known, listed } = buildIndex(reg);
+  for (const g of [...GROUP_NAMES, 'neem']) assert.ok(known.has(g) && !listed.has(g), g);
+  for (const e of reg.entries) for (const i of e.ingredients) assert.ok(listed.has(i.name), i.name);
+  assert.deepEqual(heard('vitamin and nimesulide').groups.map(g => g.names[0]), ['nimesulide'], 'a word for a group is no name to choose');
 });
 
 test('the offline copy answers only for files of the app', () => {

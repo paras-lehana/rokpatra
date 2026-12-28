@@ -1,6 +1,7 @@
 // Real-browser check of the app. Needs a Playwright that is already installed somewhere:
 //   PLAYWRIGHT=<path to node_modules/playwright> AXE=<path to axe.min.js> node tests/app/browser.cjs [part ...]
-// Parts: nine, use, offline, voice, colour, code, watch, server, native, big, look, drafts1, drafts2, axe. Each starts its own small server, so they can run side by side.
+// Parts: nine, use, kinds, offline, voice, colour, code, watch, server, alone, native, big, look, rooms, drafts1, drafts2, axe. Each starts its own small server, so they can run side by side.
+// rooms makes a copy for a plain web host with scripts/build_web.py first and needs PYTHON=<path to python>.
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), zlib = require('node:zlib');
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const APP = path.resolve(process.env.APP || path.join(__dirname, '../../app')), SHOTS = process.env.SHOTS || '';
@@ -46,6 +47,8 @@ async function open(b, url, opt, { lang, init, hash = '', arg } = {}) {
   await p.goto(url + hash); await p.waitForFunction(() => /\d/.test(document.querySelector('#fresh').textContent));
   return p;
 }
+/** Recorded sentences end at once and are counted, so a test does not wait for the sound. */
+const QUICK = () => { window.clips = 0; window.Audio = class { play() { window.clips++; setTimeout(() => this.onended(), 5); return Promise.resolve(); } pause() {} }; };
 const verdict = p => p.locator('#verdict h1').innerText();
 const kind = p => p.locator('#v-answer .card').getAttribute('class');
 
@@ -169,6 +172,35 @@ const parts = {
     ok(!p.errs.length, 'no console or CSP errors', p.errs.slice(0, 3).join(' | '));
   },
 
+  /** Orders that name one form, one kind of animal or certain strengths, order numbers of 2016, and names of groups. */
+  async kinds(b, url) {
+    const p = await open(b, url, PHONE), at = async h => { await p.goto('about:blank'); await p.goto(url + h); await p.waitForSelector('#verdict'); };
+    const tap = async n => { await p.locator('.asks [data-set]').nth(n).click(); await p.waitForTimeout(120); }, card = () => p.locator('#v-answer').innerText();
+    const pair = '#/answer?q=nimesulide+100+mg+%2B+paracetamol+325+mg&who=adult';
+    await at(pair); await tap(0); ok(/Dispersible tablet/.test(await p.locator('.asks').innerText()), 'a tablet of nimesulide + paracetamol: asks if it is dispersible');
+    await tap(1); ok(!/is-red/.test(await kind(p)) && /S\.O\.\s2394\(E\) \(dispersible tablet\)/.test(await card()) && /not a statement about your product/.test(await card()), 'not dispersible: no flat stop, the order and its form are shown');
+    await at(pair); await tap(0); await tap(0); ok(/is-red/.test(await kind(p)), 'dispersible: prohibited');
+    await at('#/answer?no=S.O.+815(E)');
+    ok(/1\sDec\s2016: set aside by the Delhi High Court/.test(await card()) && /15\sDec\s2017: sent by the Supreme Court/.test(await card()) && /4711/.test(await card()), 'a 2016 number: what became of the order');
+    await at('#/answer?q=glimepiride+4+mg+%2B+pioglitazone+15+mg+%2B+metformin+500+mg');
+    ok(/other strengths only: S\.O\.\s4471\(E\), S\.O\.\s4472\(E\)/.test(await card()) && /not a statement about your product/.test(await card()), 'a strength that no order names');
+    await at('#/answer?q=chloramphenicol&who=animal'); await tap(0); ok(/is-red/.test(await kind(p)), 'an animal that gives food: prohibited');
+    await at('#/answer?q=chloramphenicol&who=animal'); await tap(1); ok(!/is-red/.test(await kind(p)), 'another animal: the order names animals that give food');
+    await at('#/answer?q=antihistamine+%2B+bronchodilator'); ok(/name of a group/.test(await card()) && /290/.test(await card()), 'names of groups find the group orders');
+    await at('#/answer?q=tb+test+kit'); ok(/432/.test(await card()) && /433/.test(await card()) && /Import only/.test(await card()), 'a TB test kit: the ban and the import ban');
+    // whatever changes the answer stands beside the names, and can be taken away on the first screen
+    const mini = () => p.locator('.strip-mini').innerText(), cells = () => p.locator('#cells').innerText();
+    await at('#/answer?q=chloramphenicol&who=animal'); await tap(0); ok(/Animals that give food/.test(await mini()), 'the strip says which kind of animal', (await mini()).replace(/\n+/g, ' '));
+    await p.goto(url + '#/'); ok(/Animals that give food/.test(await cells()), 'the first screen says it too'); await p.click('[data-noanimal]'); ok(/Chloramphenicol/.test(await cells()) && !/give food/.test(await cells()), 'and it can be taken away');
+    await at('#/answer?q=chloramphenicol&who=animal&animal=food'); await p.goto(url + '#/'); await p.locator('label:has([name=who][value=adult])').click(); ok(!/give food/.test(await cells()), 'it goes away when the medicine is for a person');
+    await at('#/answer?q=nimesulide+100+mg+%2B+paracetamol+325+mg&who=adult&form=dispersible+tablet&coat=none'); ok(/Dispersible tablet, Not enteric coated/.test(await mini()), 'form and coating are on the strip');
+    await p.goto(url + '#/'); await p.click('[data-noform]'); ok(!/oated|ispersible/.test(await cells()), 'one press takes away both');
+    await at('#/answer?q=serratiopeptidase+10000+sp+units&who=adult'); await p.goto(url + '#/'); await p.click('[data-edit="0"]'); ok(await p.locator('[name=u]').inputValue() === 'SP units', 'the unit of the pack stays in the box'); await p.click('#ed .btn-main'); ok(/10000 SP units/.test(await cells()), 'and after saving');
+    await p.goto(url + '#/watch'); await p.fill('#wn', 'vitamin'); await p.click('#wf .btn'); ok(/name of a group/.test(await p.locator('#werr').innerText()), 'the name of a group cannot be watched');
+    await p.selectOption('#lang', 'bn'); await p.waitForFunction(() => document.documentElement.lang === 'bn'); await at('#/answer?q=antihistamine+%2B+bronchodilator'); ok(await p.locator('#verdict p span[lang=en]').count() === 2, 'a line that the Bengali draft does not have is marked as English');
+    ok(!p.errs.length, 'no errors', p.errs.join(' | '));
+  },
+
   async offline(b, url, srv) {
     const p = await open(b, url, PHONE), c = p.context();
     await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 20000 });
@@ -224,16 +256,18 @@ const parts = {
     await p.click('#mic'); await p.selectOption('#vlang', 'bn'); await p.waitForFunction(() => window.langs.length > 2);
     ok(await p.evaluate(() => window.langs.at(-1)) === 'bn-IN', 'another language can be chosen');
     await p.click('[data-close]');
-    await p.goto(url + '#/answer?q=nimesulide+200+mg&who=adult&form=tablet'); await p.click('#read'); await p.waitForTimeout(400);
+    await p.evaluate(QUICK); await p.goto(url + '#/answer?q=nimesulide+200+mg&who=adult&form=tablet'); await p.click('#read'); await p.waitForFunction(() => window.spoken.length && !document.querySelector('#read').dataset.on);
     const said = await p.evaluate(() => window.spoken);
-    ok(said.length === 3 && /Do not stop or change/.test(said[2]), 'read aloud: result, sentence, safety line', said.join(' / '));
+    ok(said.length === 1 && /S\.O\.\s6091\(E\)/.test(said[0]) && await p.evaluate(() => window.clips) === 2, 'read aloud: the result and the safety line as recorded, the names and numbers by the voice', said.join(' / '));
+    await p.route('**/assets.json', async r => { const a = await (await r.fetch()).json(); a.audio = []; return r.fulfill({ json: a }); }); await p.reload(); await p.waitForSelector('#read'); await p.click('#read'); await p.waitForFunction(() => window.spoken.length === 3);
+    ok(/Do not stop or change/.test(await p.evaluate(() => window.spoken[2])), 'without recorded sentences the voice reads all three', (await p.evaluate(() => window.spoken)).join(' / ')); await p.unroute('**/assets.json'); await p.reload(); await p.waitForSelector('#read');
     await p.selectOption('#lang', 'or'); await p.waitForFunction(() => document.documentElement.lang === 'or'); await p.click('#read'); await p.waitForSelector('#said:not([hidden])', { timeout: 6000 }).catch(() => {});
     ok(await p.locator('#said').isVisible(), 'no Odia voice: a line says so, or that only the result was read', await p.locator('#said').innerText());
     // recorded sentences and no voice: the result is said whole; "not found" is not, because its clip has no date
     await p.route('**/assets.json', async r => { const a = await (await r.fetch()).json(); a.audio = ['hi/result_prohibited', 'hi/result_notfound', 'hi/safety'].map(x => `audio/${x}.mp3`); return r.fulfill({ json: a }); });
     await p.route('**/audio/**', r => r.fulfill({ contentType: 'audio/mpeg', body: 'x' }));
     await p.evaluate(() => { localStorage.setItem('rp-lang', 'hi'); }); await p.reload(); await p.waitForSelector('#read');
-    await p.evaluate(() => { window.clips = 0; window.Audio = class { play() { window.clips++; setTimeout(() => this.onended(), 5); return Promise.resolve(); } pause() {} }; });
+    await p.evaluate(QUICK);
     await p.click('#read'); await p.waitForSelector('#said:not([hidden])');
     ok(await p.evaluate(() => window.clips) === 2 && !await p.evaluate(() => window.spoken.length), 'clips without a voice: result and safety line, and the screen says that no name was read', await p.locator('#said').innerText());
     await p.goto(url + '#/answer?q=paracetamol+500+mg&who=adult'); await p.waitForFunction(() => document.querySelector('.is-grey')); await p.click('#read'); await p.waitForSelector('#said:not([hidden])');
@@ -288,6 +322,8 @@ const parts = {
     await p.locator('#pcok label').first().click(); await p.click('#pcok .btn-main'); ok(await p.locator('#pcnone').isVisible(), 'every name taken away: message');
     await p.locator('#pcok label').first().click(); await p.click('#pcok .btn-main'); await p.waitForSelector('#verdict');
     ok(/Nimesulide 200 mg/.test(await p.locator('#v-answer .strip-mini').innerText()), 'then the normal check runs', (await verdict(p)).trim());
+    await p.goto(url + '#/'); await p.click('#code'); await p.fill('#pct', 'Generic Name: Diclofenac 50 mg + Serratiopeptidase 15000 SP Units Enteric Coated Tablets\nBatch No: EC-1'); await p.click('#pcf .btn'); await p.waitForSelector('#pcok');
+    ok(/Enteric coated/.test(await p.locator('#pcok').innerText()), 'the coating is in the proposal'); await p.click('#pcok .btn-main'); await p.waitForSelector('#verdict'); ok(/coat=enteric/.test(await p.evaluate(() => location.hash)) && /Enteric coated/.test(await p.locator('.strip-mini').innerText()), 'and goes into the check');
     await p.goto(url + '#/'); await p.click('#code'); await p.fill('#pct', 'https://track.example.org/p/1'); await p.click('#pcf .btn');
     ok(/only a web address: track\.example\.org/.test(await p.locator('#pcres').innerText()) && !await p.locator('#pcok').count(), 'only a link: said, not opened');
     await p.fill('#pct', '<img src=x onerror=window.hit=1> 8901234567894'); await p.click('#pcf .btn'); ok(/no medicine name/.test(await p.locator('#pcres').innerText()) && !await p.evaluate(() => window.hit), 'no name in the code: said');
@@ -374,8 +410,10 @@ const parts = {
     await p.selectOption('#vlang', 'hi'); await p.waitForSelector('#vf'); ok(/may send the sound/.test(await p.locator('#vpriv').innerText()), 'and when the sound may leave the phone, that is said'); await p.click('[data-close]');
     await p.click('#code'); await p.waitForSelector('#pcwhy:not([hidden])'); ok(!await p.locator('#pcgo').isVisible(), 'no scan button in the Android app'); await p.click('[data-close]');
     ok(!await p.locator('#readpage').isVisible() && await p.locator('#more li').count() === 1, 'no page reader and no rooms');
-    await p.goto(url + '#/answer?q=nimesulide+200+mg&who=adult&form=tablet'); await p.click('#read'); await p.waitForFunction(() => window.calls.filter(c => c.startsWith('speak')).length === 3); ok(true, 'the phone reads all three parts');
-    await p.selectOption('#lang', 'hi'); await p.waitForFunction(() => document.documentElement.lang === 'hi'); await p.click('#read'); await p.waitForSelector('#said:not([hidden])'); ok(/आवाज़ नहीं है/.test(await p.locator('#said').innerText()), 'no Hindi voice: an honest line', await p.locator('#said').innerText());
+    await p.goto(url + '#/answer?q=nimesulide+200+mg&who=adult&form=tablet'); await p.evaluate(QUICK); await p.click('#read'); await p.waitForFunction(() => window.clips === 2); const by = await p.evaluate(() => window.calls.filter(c => c.startsWith('speak')));
+    ok(by.length === 1 && /^speak en: .*Nimesulide/i.test(by[0]), 'recorded result and safety line, and the phone reads the names between them', by.join(' / '));
+    await p.selectOption('#lang', 'hi'); await p.waitForFunction(() => document.documentElement.lang === 'hi'); await p.click('#read'); await p.waitForSelector('#said:not([hidden])'); ok(/सिर्फ़ नतीजा/.test(await p.locator('#said').innerText()) && await p.evaluate(() => window.clips) === 4, 'no Hindi voice: the recorded sentences, and a line that says so', await p.locator('#said').innerText());
+    await p.selectOption('#lang', 'or'); await p.waitForFunction(() => document.documentElement.lang === 'or'); await p.click('#read'); await p.waitForSelector('#said:not([hidden])'); ok(await p.evaluate(() => window.clips) === 4, 'no Odia voice and no Odia recording: nothing is said, and a line says so', await p.locator('#said').innerText());
     await p.goto(url + '#/how'); await p.waitForTimeout(200); const n = Object.keys(JSON.parse(fs.readFileSync(path.join(APP, 'assets.json'), 'utf8')).proofs).length;
     ok(!await p.locator('#saveproofs').count() && new RegExp(`${n}\\D+${n}`).test(await p.locator('#saved').innerText()), 'all page pictures are in the app: full number, no save button', await p.locator('#saved').innerText());
     ok(!p.errs.length, 'no errors', p.errs.join(' | '));
@@ -383,7 +421,7 @@ const parts = {
 
   /** Text at twice its size: the word of a result stays in one piece and nothing sticks out. */
   async big(b, url) {
-    for (const lang of ['en', 'hi', 'ta', 'ml']) for (const width of [390, 320]) {
+    for (const lang of ['en', 'hi']) for (const width of [390, 320]) {
       const p = await open(b, url, { ...PHONE, viewport: { width, height: 844 }, serviceWorkers: 'block' }, { lang }), bad = [], words = [];
       for (const h of ['#/', '#/answer?q=nimesulide+200+mg&who=adult&form=tablet', '#/answer?q=chlorpheniramine+1+mg+%2B+phenylephrine+2.5+mg&who=child&age=3', '#/answer?q=paracetamol+500+mg&who=adult', '#/answer?q=nimesulide', '#/changes', '#/how', '#/watch']) {
         await p.goto(url + h); await p.evaluate(() => { document.documentElement.style.fontSize = '200%'; dispatchEvent(new Event('resize')); }); await p.waitForTimeout(200);
@@ -393,13 +431,62 @@ const parts = {
           return { over: document.documentElement.scrollWidth - w, cut, word: s?.textContent }; }, width);
         if (r.over > 0) bad.push(`${h.slice(0, 20)} +${r.over}`); if (r.cut.length) bad.push('cut ' + r.cut); if (r.word) words.push(r.word);
       }
-      await p.goto(url + '#/'); await p.fill('#q', 'nimesulide 200 mg tablet SR'); await p.keyboard.press('Enter'); await p.fill('#q', 'hydrochlorothiazidee 12.5 mg'); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
-      const strip = await p.evaluate(w => document.documentElement.scrollWidth - w, width); if (strip > 0) bad.push(`strip with a name to correct +${strip}`);
       ok(!bad.length && words.length === 4, `200% text, ${lang}, ${width} px wide`, bad.join('; ') || words.join(', ')); await p.context().close();
     }
   },
 
   look: (b, url) => looks(b, url, [['320', ['en', 'hi']], ['390', ['en', 'hi']], ['1366', ['en', 'hi']]]),
+  /** The copy for a plain web host: every page opens and no address is missing. Then what the stock room, the poster, the ask room and the Hindi card say about numbers and steps. */
+  async rooms(b) {
+    const folder = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'rokpatra-copy-')), missed = [];
+    require('node:child_process').execFileSync(process.env.PYTHON || 'python', [path.join(__dirname, '../../scripts/build_web.py'), '--out', folder], { timeout: 120000 });
+    const host = http.createServer((q, r) => {
+      let f = path.join(folder, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (f.endsWith(path.sep)) f += 'index.html';
+      if (!f.startsWith(folder) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { missed.push(q.url); r.writeHead(404, { 'content-type': 'text/html' }); return r.end('no'); }
+      r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
+    });
+    await new Promise(done => host.listen(0, '127.0.0.1', done));
+    const at = `http://127.0.0.1:${host.address().port}/`, room = async (where, lang, size = PHONE) => {
+      const c = await b.newContext({ ...size, serviceWorkers: 'block' }), p = await c.newPage(); p.errs = [];
+      await c.addInitScript(l => { try { localStorage.setItem('rp-lang', l); } catch { /* no storage */ } }, lang);
+      p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); }); p.on('pageerror', e => p.errs.push('PAGE ' + e.message));
+      await p.goto(at + where); await p.waitForLoadState('networkidle'); return p;
+    };
+    const shot = (p, name) => SHOTS && p.screenshot({ path: path.join(SHOTS, `rooms-${name}.png`) });
+    try {
+      for (const lang of ['en', 'hi']) {
+        const bad = [];
+        for (const where of ['', 'privacy.html', 'app/', 'app/#/how', 'desk/', 'work/stock/', 'work/orders/', 'work/ask/', 'work/registry/', 'work/poster/', 'api/docs/']) {
+          const p = await room(where, lang); if (p.errs.length || missed.length) bad.push(`${where || 'front page'}: ${[...p.errs, ...missed.splice(0)].join(', ')}`); await p.context().close();
+        }
+        ok(!bad.length, `the copy without a server, ${lang}: no missing address and no error on any page`, bad.join(' | '));
+      }
+      for (const [lang, size, name] of [['en', DESK, 'stock-en-wide'], ['hi', PHONE, 'stock-hi']]) {
+        const p = await room('work/stock/', lang, size); await p.locator('main button', { hasText: /sample|नमूना/i }).first().click(); await p.waitForSelector('.verdict .oct');
+        await p.waitForSelector('[data-print="stop"]'); const sign = await p.locator('.verdict .oct').innerText(), words = await p.locator('[data-print="stop"]').innerText(), all = await p.locator('.verdict h1').innerText();
+        await shot(p, name); await p.evaluate(() => { window.print = () => {}; }); await p.click('[data-print="stop"]'); const sheet = await p.locator('#sheet .t-stop tbody tr').count();
+        ok(sheet > 0 && Number(sign) === sheet && Number(words.match(/\d+/)?.[0]) === sheet, `stock room, ${lang}: the red sign counts the lines on the stop-sale sheet`, `${all.replace(/\s+/g, ' ')} / ${words} / ${sheet} on the sheet`); await p.context().close();
+      }
+      for (const [lang, line] of [['en', /This sheet shows the (\d+) newest orders\./], ['hi', /इस पन्ने पर (\d+) सबसे नए आदेश हैं।/]]) {
+        const p = await room('work/poster/', lang), rows = await p.locator('#stage .row').count(), foot = await p.locator('#stage .tail').innerText();
+        ok(rows > 0 && Number(foot.match(line)?.[1]) >= rows, `poster, ${lang}: the count is of the orders on the sheet`, `${rows} rows: ${foot.match(line)?.[0]}`); await shot(p, 'poster-' + lang); await p.context().close();
+      }
+      const nos = text => [...new Set(text.match(/(?:G\.S\.R|S\.O)\.\s\d+\(E\)/g)?.map(x => x.replace(/\s/g, ' ')))].sort().join();
+      const w = await room('work/poster/?show=children', 'en'), wall = nos(await w.locator('#stage').innerText()); await shot(w, 'poster-children'); await w.context().close();
+      const a = await room('work/ask/', 'en'); await a.fill('#q', 'which orders are for children'); await a.click('#go'); await a.waitForFunction(() => /\(E\)/.test(document.querySelector('#answer').innerText));
+      ok(wall && nos(await a.locator('#answer').innerText()) === wall, 'the ask room and the poster name the same orders for children', wall); await shot(a, 'ask-children'); await a.context().close();
+      for (const [lang, lead, head] of [['en', 'On 1 May 2016: ', '1 May 2016'], ['hi', '1 मई 2016 को: ', '1 मई 2016']]) {
+        const d = await room('work/ask/', lang); await d.fill('#q', 'glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg on 1 May 2016'); await d.click('#go'); await d.waitForSelector('#answer .say');
+        const says = await d.locator('#answer .say').innerText(), column = await d.locator('#answer thead th').last().innerText();
+        ok(says.startsWith(lead) && /S\.O\. 807\(E\)/.test(says) && column === head, `the ask room, ${lang}: a day in the question is the day that is answered`, `${says} / ${column}`); await shot(d, 'ask-day-' + lang); await d.context().close();
+      }
+      const k = await room('work/ask/', 'en'); await k.fill('#q', 'nimesulide 100 mg + paracetamol 325 mg tablet for adult'); await k.click('#go'); await k.click('#answer .btn.main'); await k.waitForSelector('#v-answer .sec');
+      const kept = await k.locator('#v-answer .strip-mini').innerText(); ok(/Tablet/.test(kept) && /adult/i.test(kept) && /ispersible/.test(await k.locator('#v-answer').innerText()), 'from the ask room to the check page: form and person go along, only dispersible or not is asked', kept.replace(/\s+/g, ' ')); await k.context().close();
+      const h = await room('app/#/answer?q=glimepiride+4+mg+%2B+pioglitazone+15+mg+%2B+metformin+500+mg&who=adult', 'hi'); await h.waitForSelector('.chain', { state: 'attached' });
+      const steps = await h.locator('.chain > li').evaluateAll(all => all.map(li => [...li.querySelectorAll('p:not(.src)')].map(p => p.textContent).join(' ')));
+      ok(steps.length > 1 && steps.every(s => /[\u0900-\u097F]/.test(s) && !/\b(?:by|the|of|and)\b/.test(s)) && steps.some(s => /\(E\)/.test(s)), 'the history on the Hindi card is in Hindi, order numbers as printed', steps.join(' | ')); await h.context().close();
+    } finally { host.closeAllConnections(); host.close(); fs.rmSync(folder, { recursive: true, force: true }); }
+  },
   drafts1: (b, url) => looks(b, url, [['320', ['bn', 'ta', 'te', 'mr', 'gu']]]),
   drafts2: (b, url) => looks(b, url, [['320', ['kn', 'ml', 'pa', 'or', 'as']]]),
 

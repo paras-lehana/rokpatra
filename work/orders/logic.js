@@ -1,6 +1,6 @@
 // The orders room without the screen: how one entry stood on a day, search, filters, the year counts and the address bar.
 // Every status comes from entryStatus() in app/engine.js. Nothing here decides whether an order covers a product.
-import { ACTIVE, canonical, clean, entryStatus, eventStatus, key } from '../../app/engine.js';
+import { ACTIVE, canonical, clean, entryStatus, eventStatus, key, orderThen } from '../../app/engine.js';
 
 export const STATUSES = ['prohibited', 'suspended', 'restricted', 'allowed_again', 'stayed', 'unknown'];
 export const KINDS = ['prohibit', 'suspend', 'restrict'];
@@ -24,10 +24,8 @@ export function stepKind(step) {
 /** One entry on one day: its status, since when, the step that gave it, and the order that carried it then
  *  (before S.O. 4471(E) of 2018 the same product stood under S.O. 806(E) of 2016). status is null when nothing was in place yet. */
 export function standing(e, on) {
-  const [status, since] = entryStatus(e, on), past = e.chain.filter(s => s.date <= on);
-  const basis = past.findLast(s => eventStatus(s.what) === status) ?? null;
-  const earlier = on < e.date ? past.findLast(s => stepKind(s) === 'made' && s.no) : null;
-  return { status, since, basis, no: earlier?.no ?? e.no, date: earlier?.date ?? e.date };
+  const [status, since] = entryStatus(e, on), [no, date] = orderThen(e, on);
+  return { status, since, basis: e.chain.findLast(s => s.date <= on && eventStatus(s.what) === status) ?? null, no, date };
 }
 
 /* ---------- search ---------- */
@@ -117,12 +115,14 @@ export function toUrl(s) {
   for (const [k, v] of [['on', s.on], ['q', s.q], ['year', s.year], ['status', s.status], ['for', s.who], ['kind', s.kind], ['read', s.read], ['wait', s.wait]]) if (v) p.set(k, v);
   return `?${p}${s.id ? '#' + encodeURIComponent(s.id) : ''}`;
 }
-/** An order asked for by a link. A link that names no order we hold gets the orders with the same number, if there are any. */
+/** An order asked for by a link. A link that names no order we hold gets the orders with the same number, if there are any,
+ *  or the orders that carry it in their story: S.O. 815(E) of 2016 was set aside and lives on only in the chain of S.O. 4711(E). */
 export function openById(registry, id) {
   const e = registry.entries.find(x => x.id === id);
   if (e) return { e, near: [] };
   const want = plain(id.split('|')[0]).trim();
-  return { e: null, near: /^#\w+#$/.test(want) ? registry.entries.filter(x => plain(x.no).trim() === want) : [] };
+  const own = no => plain(no ?? '').trim() === want, near = /^#\w+#$/.test(want) ? registry.entries.filter(x => own(x.no)) : [];
+  return { e: null, near: near.length || !/^#\w+#$/.test(want) ? near : registry.entries.filter(x => x.chain.some(s => own(s.no))) };
 }
 
 /* ---------- inspection pack ---------- */

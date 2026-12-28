@@ -1,12 +1,10 @@
 // Which orders go on the sheet and what each one tells the shop to do. No page here, so it can be tested in Node.
-import { ACTIVE, canonical } from '../../app/engine.js';
+import { ACTIVE, canonical, forChildren } from '../../app/engine.js';
 
 export const SHOWS = ['latest', 'animals', 'children', 'watch'];
 export const MOST = [4, 6, 8];
-const CHILDREN = /\b(?:child(?:ren)?|infants?|pa?ediatric)\b/i;
 const LONGEST_CONDITION = 170;                                       // a longer one cannot be read on a wall, and half a condition is worse than none
 
-const forChildren = e => e.age_below != null || CHILDREN.test(`${e.text} ${e.condition_text ?? ''}`);
 const names = (e, wanted) => e.ingredients.some(i => wanted.has(i.name));
 /** The form of an order, when its own words do not already say it. */
 const extraForm = e => e.form && !e.form.split(/[\s,]+/).some(w => e.text.toLowerCase().includes(w.slice(0, 5))) ? e.form : null;

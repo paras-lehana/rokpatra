@@ -1,5 +1,5 @@
 // Pieces of an order as HTML, for the screen and for the printed pack. Everything that comes from data goes through esc().
-import { PRINTED } from '../../app/strings.js';
+import { PRINTED, unitName } from '../../app/strings.js';
 import { esc, url } from '../../ui/shell.js';
 import { statusHtml } from '../../ui/status.js';
 import { ACT, lawOf, ownStep } from './logic.js';
@@ -12,6 +12,7 @@ export const nb = s => String(s ?? '').replace(/ /g, '\u00a0');                 
 export const day = iso => nb(dayLong(iso, ctx.lang));
 export const link = u => /^https:\/\//.test(u ?? '') ? esc(u) : null;
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+const animals = e => ctx.t(e.animals === 'food' ? 'uFood' : 'uAnimal');              // some orders name only animals that give food
 const own = text => PRINTED[ctx.lang]?.[text];                                  // our Hindi for a condition or a form, where the app has it
 const NOT_YET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7.500 1h9L23 7.500v9L16.500 23h-9L1 16.500v-9zm1.200 3L4 8.700v6.600L8.700 20h6.600l4.700-4.700V8.700L15.300 4z"/></svg>';
 
@@ -20,12 +21,12 @@ export const mark = (now, e) => now.status ? statusHtml(now.status, ctx.lang)
 
 const strength = s => {
   if (Array.isArray(s)) return new Set(s.map(x => `${x.value} ${x.unit}`)).size === 1 ? strength(s[0]) : s.map(strength).join(' / ');
-  const n = `${s.value} ${s.unit}`;
+  const n = `${s.value} ${unitName(s.unit)}`;
   return s.op === '>' ? ctx.t('above', { n }) : s.op === '<' ? ctx.t('below', { n }) : n;
 };
 export function scopeOf(e) {
   const { t } = ctx;
-  return [e.species === 'animal' ? t('uAnimal') : '', e.age_below ? t('ageUnder', { n: e.age_below }) : '', own(e.form) ?? e.form].filter(Boolean).map(cap).join(', ');
+  return [e.species === 'animal' ? animals(e) : '', e.age_below ? t('ageUnder', { n: e.age_below }) : '', own(e.form) ?? e.form, /^Import only/.test(e.condition_text ?? '') ? t('uImport') : ''].filter(Boolean).map(cap).join(', ');
 }
 export const names = e => e.match === 'class' ? e.text : e.ingredients.map(i => cap(i.name)).join(' + ');
 
@@ -36,7 +37,7 @@ export function quoteHtml(e) {
     <p class="cite">${esc(nb(e.no))}, ${esc(day(e.date))}${page ? `, ${esc(t('page', { n: page }))}` : ''}</p></div>`;
 }
 export function factsHtml(e) {
-  const { t } = ctx, rows = [[t('cUse'), t(e.species === 'animal' ? 'uAnimal' : e.species === 'both' ? 'uBoth' : 'uHuman')]];
+  const { t } = ctx, rows = [[t('cUse'), e.species === 'animal' ? animals(e) : t(e.species === 'both' ? 'uBoth' : 'uHuman')]];
   if (e.age_below) rows.push([t('cAge'), t('ageUnder', { n: e.age_below })]);
   if (e.form) rows.push([t('cForm'), cap(own(e.form) ?? e.form)]);
   const given = e.ingredients.filter(i => i.strength);

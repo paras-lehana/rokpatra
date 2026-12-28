@@ -24,7 +24,7 @@ Run at 390x844 and 1366x768.
 2. Search "nimesulide" with no strength -> asks for strength, form and age; gives no verdict.
 3. Search "nimesulide", child of 8 -> prohibited, G.S.R. 82(E), 10 February 2011.
 4. Search glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg -> prohibited, chain shows 2018, quashed 2019, restored 9 January 2026, and "Supreme Court petition pending when last reported". The same three names without strengths -> asks for the strength. With metformin 500 mg -> restricted, S.O. 4711(E) of 7 September 2018 with its condition, never "allowed".
-5. Search paracetamol + caffeine + phenylephrine + chlorpheniramine -> shows S.O. 697(E) lifted S.O. 4616(E), plus the 2026 warning for children under four.
+5. Search paracetamol + caffeine + phenylephrine + chlorpheniramine, choose adult -> shows S.O. 697(E) lifted S.O. 4616(E), plus the 2026 warning for children under four.
 6. Search one ingredient different from a listed combination -> "similar, not the same", with the difference named.
 7. Search "paracetamol" -> not found wording with the date, never "safe".
 8. Turn the network off and reload -> tests 1 to 7 still work.
@@ -36,10 +36,18 @@ Run at 390x844 and 1366x768.
 14. The app on a plain host or in the Android app -> no "Read a gazette page" button, no links to rooms, nothing about Shrutam-2; `#/read` says that no page reader is here. From `python -m server` -> the button is there, says whether the server reads or only replays, and shows accepted, sent to a person and unanswered beside the page.
 15. Read aloud with no voice for the language -> a line under the button says so. Never silence, never half a message.
 16. Text at 200% at 390 px and 320 px -> the word of the result is in one piece, in English and Hindi.
-17. Type "nimesulide syrup 50 mg" -> the strip shows the name and "Syrup or liquid". Remove the name, type another -> the form is gone too. Every answer shows the form it was asked for, next to the names.
-18. With a name on the strip type only "200 mg" and press Check -> a line under the box, no answer. Type ".5 mg" after a name -> 0.5 mg, never 5 mg.
-19. A list of 32 ingredients -> all 32 are checked and shown. A list of more than 4,000 letters -> "too long", nothing is checked.
-20. "oseltamivir" (order lifted, another one in force) -> "Other orders" is open, not folded away.
+17. Nimesulide 100 mg + paracetamol 325 mg, tablet -> asks if the tablet is dispersible. Dispersible -> prohibited, S.O. 2394(E). Not dispersible -> no stop; the card shows the form that order names and says that what was entered is not named there.
+18. Glimepiride 4 mg + pioglitazone 15 mg + metformin 500 mg -> restricted, S.O. 4711(E), "the one you entered is not among them", and the 2018 orders that name other strengths only.
+19. Order number "S.O. 815(E)" -> what the 2016 order did, 1 December 2016, 15 December 2017, then S.O. 4711(E). A 2016 number is never "not found".
+20. "vitamin + antacid" -> the name of a group: asks for the names on the pack, no verdict.
+21. Chloramphenicol, for an animal -> asks if the animal gives food. Yes -> prohibited, S.O. 1158(E).
+22. "TB test kit" -> both G.S.R. 432(E) (section 26A) and G.S.R. 433(E) (import only), and a person has to decide.
+23. A copy made by `scripts/build_web.py`, on a host that knows nothing of the project -> every page opens in English and Hindi with no 404 line and no error in the console.
+24. Stock room, sample list -> the number in the red sign, on the print button and of rows on the printed stop-sale sheet is the same (8). The group "Stop sale" may hold one more: a line that was stopped on its bill day only.
+25. Poster -> "This sheet shows the {n} newest orders.", no total. "For children" and the question "which orders are for children" name the same orders.
+26. Answer card in Hindi -> every step of the history is a Hindi sentence, order and case numbers as printed.
+27. Ask room: "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg on 1 May 2016" -> starts with "On 1 May 2016:" and names S.O. 807(E); the last column is headed with that day, not "Today". The same as a text message. With "mfg 05/2016 exp 04/2018" in it instead -> today's answer: dates printed on a pack are not the day that is asked about.
+28. Ask room: "nimesulide 100 mg + paracetamol 325 mg tablet for adult", then "Give the details in Check" -> the strip already shows the form and "adult", and only dispersible or not is asked.
 
 ## Required validation
 - `python -m pytest -q` and `node --test "tests/app/*.test.mjs"` (Node 24 does not take the bare folder)
@@ -47,6 +55,29 @@ Run at 390x844 and 1366x768.
 - Browser tests above, with screenshots looked at
 
 ## Known operational notes
+- After a registry change, in this order: `scripts/build_registry.py --check`, the same without `--check`, `node app/build.mjs`, `scripts/build_passages.py`, `work/orders/make_sources.py`, `scripts/build_facts.py`. The builder writes nothing while one of its own checks fails.
+- `data/manifest_new.csv` lists the files in `data/gazettes/new/` that the registry uses. `fetch_gazettes.py` rewrites `manifest.csv`, so a file the watcher found does not belong there.
+- S.O. 4489(E) of 7 September 2018 was corrected on 25 September 2018 (chloramphenicol to clotrimazole). It has two entries, and the answer for each day is written down in `swapped()` in `scripts/build_registry.py`. A correction is never carried back to the first day of the order.
+- An order that a court stayed before its first day does not end the stay on that day (`held_back()` in `rokpatra/events.py`; oxytocin, G.S.R. 411(E)).
+- The printed text sometimes names a form, strength, age, use or animal that the fields built from it do not carry. Those rows are in `data/field_fixes.json` (`was` and `now` for each field, the printed words, the file and page); the builder stops if `was` no longer matches. Add a row only after reading the page image.
+- `rokpatra/lookup.py` and `app/engine.js` answer the same. Every changed rule needs a case in `data/lookup_cases.json`; `tests/app/parity.test.mjs` compares them. The words for one step of an order's history are in `app/steps.js`, used by the app, the site and `work/`.
+- A pack that the user calls a "kit" gets a question about the form, never "no", when the order names other forms (S.O. 4513(E)). Words about the pack ("multi dose vial", "single unit dose pack") are not drug names.
+- A question about a past day never says "today", and never "No ban found in the orders we have read" when a later order may cover the product: `came_later` in the answer names it. An order that was made but had not started yet says so (G.S.R. 411(E), July 2018).
+- An answer to an order number says what the drug name leaves out: import only, animals that give food, a kit, an age. `limits_of()` in `rokpatra/lookup.py` and `limitsOf()` in `app/engine.js` hold this rule for the app, the question page, the messages, the API and the MCP server.
+- Order numbers are also read as the Hindi half prints them (सा.का.नि. and का.आ.).
+- The days on which the Delhi High Court set aside S.O. 4429(E), 4479(E) and 4379(E) come from page 33 of CDSCO's list of 22 November 2021. The three have different days.
+- `node tests/app/browser.cjs kinds` runs browser tests 17 to 22 and `rooms` 23 to 28 (`PLAYWRIGHT` names the module folder, `PYTHON` the interpreter; `rooms` builds the copy itself).
+- For a past day the answer names the order that stood on that day: `order_then()` in `rokpatra/lookup.py`, `orderThen()` in `app/engine.js`. Search, messages, orders room and stock room use these two and no copy of their own.
+- A day in a question or a text message is found by `asked_day()` in `rokpatra/search.py` and `askedDay()` in `work/lib/ask.js`; it wins over the `on` that was set, the answer says it first and returns it as `on`. A day from the last order day on gets today's answer. A number before a unit ("2000 iu") is no year.
+- Hindi for a condition stands in `PRINTED` (`app/strings.js`) and, for conditions of orders that restrict, again in `CONDITION_HI` (`rokpatra/search.py`); `tests/test_search.py` compares the two. A legal text without Hindi stays as printed, and the answer says that it is one.
+- Only prohibited and suspended combinations count as "stopped combinations"; a restricted one may still be sold on its conditions.
+- "About children" is one rule: `for_children()` in `rokpatra/lookup.py`, `forChildren()` in `app/engine.js` (an age limit, or a word for children in the printed line).
+- The Hindi of every step and open question in a history is in `app/history.js`; `tests/app/orders.test.mjs` fails when the data holds a sentence without a Hindi form.
+- CDSCO's list of 22 November 2021, page 33, note 4 names a Supreme Court order of 14 February 2019 for four combinations. We do not hold that order and the page does not say what it ordered, so S.O. 4411(E), 4532(E), 4687(E) and 4689(E) are "not settled" from that day. Change this only with the order itself.
+- A list sent to `/api/v1/bulk` gets close spellings for its first 2,000 unknown names (`MAX_SPELLED` in `rokpatra/bulk.py`); later lines say so and carry `not_spelled`. The stock room looks up close names for 3 names of a line and says so when there are more.
+- `buildIndex()` gives `known` (every name we can say something about, words for groups too) and `listed` (names in the orders). Only `listed` names can change, so the watch lists and the pack code reader use those.
+- The registry writes units in one word (`spunits`). `unitName()` in `app/engine.js` and `unit_name()` in `rokpatra/drugs.py` print them; a printed amount must be one that the lookup reads again.
+- Section 10A orders stop import only. They are `class` entries with "import only" in the first line and "Import only, under section 10A." as the condition. A screen never says "covers a whole class of medicines" about them: `s_importOnly` in `app/strings.js` and `import_only` in the question page and the messages give the printed words instead.
 - CDSCO links return a one-line page with an iframe; `scripts/fetch_gazettes.py` follows it.
 - CDSCO's index sometimes prints the gazette issue number instead of the notification number.
 - Always render pages. Some stored images are flipped inside the PDF.

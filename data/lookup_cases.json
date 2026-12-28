@@ -1,5 +1,5 @@
 {
- "how_to_read": "Expected answers of check(query, registry, on_date) on registry/registry.json. Both rokpatra/lookup.py and app/engine.js must pass. result, status, ask: equal. first: id of the first match. none_apply: every match has applies 'no'. ids_include / ids_exclude: ids of matches. ids_status: status of a match. ask_include: part of ask. similar_first / similar_include / similar_exclude: ids in similar. difference: of the first close product, or of any when similar_first is absent. difference_kind: its kind. message_has / message_lacks: part of the message. mentions_over: more than this many stopped combinations hold the name. suggest: a suggested name. open_question: the first match has one.",
+ "how_to_read": "Expected answers of check(query, registry, on_date) on registry/registry.json. Both rokpatra/lookup.py and app/engine.js must pass. result, status, ask: equal. first: id of the first match. none_apply: every match has applies 'no'. ids_include / ids_exclude: ids of matches. ids_status: status of a match. ask_include: part of ask. similar_first / similar_include / similar_exclude: ids in similar. difference: of the first close product, or of any when similar_first is absent. difference_kind: its kind. message_has / message_lacks: part of the message. came_later: for a past day on which nothing was found, {no, date} of the first later order that may cover the product, or null. mentions_over: more than this many stopped combinations hold the name. suggest: a suggested name. open_question: the first match has one. applies / why_not / import_only: {id: value} of a match. decide, misses: of the first match. via: [number, day] of the step that carries the number asked for. later: the days of the steps after it. message_has and message_lacks may be lists.",
  "cases": [
   {
    "id": "nimesulide-200-tablet",
@@ -1006,10 +1006,827 @@
    "query": "S.O. 4489(E)",
    "expect": {
     "result": "MATCH",
-    "status": "prohibited",
+    "status": null,
+    "ids_status": {
+     "S.O. 4489(E)|2018-09-07#1": "prohibited",
+     "S.O. 4489(E)|2018-09-07#2": "unknown"
+    },
     "open_question": true
    },
-   "why": "CDSCO's list prints clotrimazole where the order prints chloramphenicol; the doubt must stay visible after the later order."
+   "why": "The order was printed with chloramphenicol and S.O. 4973(E) corrects it to clotrimazole. Two entries, and the doubt about the first wording stays visible."
+  },
+  {
+   "id": "nim-para-tablet",
+   "query": "nimesulide 100 mg + paracetamol 325 mg tablet for an adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "status": "prohibited",
+    "ask": [
+     "form"
+    ],
+    "first": "S.O. 2394(E)|2023-06-02",
+    "applies": {
+     "S.O. 2394(E)|2023-06-02": "depends"
+    },
+    "message_has": "depends on what is on the pack"
+   },
+   "why": "The list and S.O. 712(E) of 2016 name dispersible tablets only. A plain word 'tablet' does not say which kind it is, so we ask."
+  },
+  {
+   "id": "nim-para-dispersible",
+   "query": "nimesulide 100 mg + paracetamol 325 mg dispersible tablets for an adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 2394(E)|2023-06-02"
+   },
+   "why": "The form the order prints."
+  },
+  {
+   "id": "nim-para-dt",
+   "query": "nimesulide 100 mg + paracetamol 325 mg DT for an adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 2394(E)|2023-06-02"
+   },
+   "why": "DT is how packs print dispersible tablet."
+  },
+  {
+   "id": "nim-para-dispersible-hindi",
+   "query": "निमेसुलाइड 100 mg और पेरासिटामोल 325 mg घुलनशील टैबलेट वयस्क",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 2394(E)|2023-06-02"
+   },
+   "why": "The Hindi half of S.O. 712(E) prints घुलनशील टेबलेट."
+  },
+  {
+   "id": "nim-para-film-coated",
+   "query": "nimesulide 100 mg + paracetamol 325 mg film coated tablet for an adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ask": [],
+    "why_not": {
+     "S.O. 2394(E)|2023-06-02": [
+      "form"
+     ]
+    },
+    "message_has": [
+     "S.O. 2394(E) names it only as dispersible tablet",
+     "not a statement about your product"
+    ],
+    "message_lacks": "is prohibited"
+   },
+   "why": "Not a dispersible tablet, so this order does not name it. The answer says so and clears nothing."
+  },
+  {
+   "id": "nim-para-plain",
+   "query": "nimesulide 100 mg + paracetamol 325 mg plain tablet for an adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ask": [],
+    "why_not": {
+     "S.O. 2394(E)|2023-06-02": [
+      "form"
+     ]
+    },
+    "message_has": [
+     "S.O. 2394(E) names it only as dispersible tablet",
+     "not a statement about your product"
+    ],
+    "message_lacks": "is prohibited"
+   },
+   "why": "Not a dispersible tablet, so this order does not name it. The answer says so and clears nothing."
+  },
+  {
+   "id": "nim-para-not-dispersible",
+   "query": "nimesulide 100 mg + paracetamol 325 mg not dispersible tablet for an adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ask": [],
+    "why_not": {
+     "S.O. 2394(E)|2023-06-02": [
+      "form"
+     ]
+    },
+    "message_has": [
+     "S.O. 2394(E) names it only as dispersible tablet",
+     "not a statement about your product"
+    ],
+    "message_lacks": "is prohibited"
+   },
+   "why": "Not a dispersible tablet, so this order does not name it. The answer says so and clears nothing."
+  },
+  {
+   "id": "nim-para-sr",
+   "query": "nimesulide 100 mg + paracetamol 325 mg SR tablet for an adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ask": [],
+    "why_not": {
+     "S.O. 2394(E)|2023-06-02": [
+      "form"
+     ]
+    },
+    "message_has": [
+     "S.O. 2394(E) names it only as dispersible tablet",
+     "not a statement about your product"
+    ],
+    "message_lacks": "is prohibited"
+   },
+   "why": "Not a dispersible tablet, so this order does not name it. The answer says so and clears nothing."
+  },
+  {
+   "id": "words-say-more-than-the-field",
+   "query": {
+    "text": "nimesulide + paracetamol dispersible tablet",
+    "form": "tablet",
+    "age": 40
+   },
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 2394(E)|2023-06-02"
+   },
+   "why": "The field says tablet, the words say which kind of tablet."
+  },
+  {
+   "id": "nim-para-injection",
+   "query": "nimesulide + paracetamol injection for an adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4393(E)|2018-09-07",
+    "applies": {
+     "S.O. 2394(E)|2023-06-02": "no"
+    }
+   },
+   "why": "The injection has its own order."
+  },
+  {
+   "id": "nim-para-suspension",
+   "query": "nimesulide + paracetamol suspension for an adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4413(E)|2018-09-07",
+    "applies": {
+     "S.O. 2394(E)|2023-06-02": "no"
+    }
+   },
+   "why": "The suspension has its own order."
+  },
+  {
+   "id": "ear-drops-named",
+   "query": "beclomethasone + clotrimazole + chloramphenicol + gentamicin + lignocaine ear drops for adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4494(E)|2018-09-07"
+   },
+   "why": "The order prints ear drops."
+  },
+  {
+   "id": "ear-drops-asked",
+   "query": "beclomethasone + clotrimazole + chloramphenicol + gentamicin + lignocaine drops for adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "form"
+    ],
+    "applies": {
+     "S.O. 4494(E)|2018-09-07": "depends"
+    }
+   },
+   "why": "Drops for the ear or for the eye: the pack has to say."
+  },
+  {
+   "id": "ear-drops-not-eye",
+   "query": "beclomethasone + clotrimazole + chloramphenicol + gentamicin + lignocaine eye drops for adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "why_not": {
+     "S.O. 4494(E)|2018-09-07": [
+      "form"
+     ]
+    },
+    "message_has": "names it only as ear drops"
+   },
+   "why": "Eye drops are not ear drops."
+  },
+  {
+   "id": "enteric-part-asked",
+   "query": "rabeprazole + clidinium + dicyclomine + chlordiazepoxide capsule",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "form"
+    ],
+    "applies": {
+     "S.O. 3291(E)|2024-08-02": "depends"
+    },
+    "first": "S.O. 3291(E)|2024-08-02"
+   },
+   "why": "The order prints rabeprazole 'as enteric coated tablet', so we ask whether the pack says it too."
+  },
+  {
+   "id": "enteric-part-named",
+   "query": "rabeprazole (as enteric coated tablet) + clidinium + dicyclomine + chlordiazepoxide capsule",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3291(E)|2024-08-02"
+   },
+   "why": "As the order prints it."
+  },
+  {
+   "id": "liquid-only-capsule",
+   "query": "tetracycline capsule",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ids_include": [
+     "G.S.R. 578(E)|1983-07-23#19"
+    ]
+   },
+   "why": "The order names liquid preparations by mouth only. A capsule is taken by mouth and is not a liquid."
+  },
+  {
+   "id": "liquid-only-syrup",
+   "query": "tetracycline syrup",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 578(E)|1983-07-23#19"
+   },
+   "why": "A liquid by mouth."
+  },
+  {
+   "id": "tonic-only",
+   "query": "strychnine + caffeine",
+   "expect": {
+    "result": "NEED_MORE",
+    "status": "prohibited",
+    "decide": "form",
+    "first": "G.S.R. 578(E)|1983-07-23#4",
+    "message_has": "in one kind of form only"
+   },
+   "why": "The order names tonics. No order says what a tonic is, so a pharmacist decides."
+  },
+  {
+   "id": "tonic-named",
+   "query": "strychnine + caffeine tonic",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 578(E)|1983-07-23#4"
+   },
+   "why": "The pack says tonic."
+  },
+  {
+   "id": "food-animal",
+   "query": "chloramphenicol for cattle",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 1158(E)|2025-03-12#1"
+   },
+   "why": "Cattle give food (milk, meat), the animals the order names."
+  },
+  {
+   "id": "food-animal-dog",
+   "query": "chloramphenicol for a dog",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "why_not": {
+     "S.O. 1158(E)|2025-03-12#1": [
+      "species"
+     ]
+    },
+    "message_has": "only for food producing animals"
+   },
+   "why": "The order names food producing animals. A dog is not one."
+  },
+  {
+   "id": "food-animal-which",
+   "query": "chloramphenicol for animals",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "species"
+    ],
+    "applies": {
+     "S.O. 1158(E)|2025-03-12#1": "depends"
+    }
+   },
+   "why": "Which animal is not said, so we ask."
+  },
+  {
+   "id": "food-animal-poultry",
+   "query": "colistin for poultry",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 2607(E)|2019-07-19"
+   },
+   "why": "The order names poultry."
+  },
+  {
+   "id": "every-animal-dog",
+   "query": "ketoprofen for a dog",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited"
+   },
+   "why": "This order says animals, not food producing animals, so a dog is covered."
+  },
+  {
+   "id": "placenta-injection",
+   "query": "human placental extract injection",
+   "expect": {
+    "result": "NEED_MORE",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#4",
+    "decide": "use",
+    "message_has": "pelvic inflammatory disease"
+   },
+   "why": "G.S.R. 418(E) of 30 May 2011 took two uses out: injection for pelvic inflammatory disease and healing of wounds on the skin. The use is not on the pack."
+  },
+  {
+   "id": "placenta-injection-before",
+   "query": "human placental extract injection",
+   "on_date": "2011-04-01",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#4"
+   },
+   "why": "Before the change every form was covered."
+  },
+  {
+   "id": "placenta-tablet",
+   "query": "human placental extract tablet",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#4"
+   },
+   "why": "No use of a tablet was taken out."
+  },
+  {
+   "id": "placenta-no-form",
+   "query": "human placental extract",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "form"
+    ],
+    "first": "G.S.R. 82(E)|2011-02-10#4"
+   },
+   "why": "The form decides whether an exception can hold."
+  },
+  {
+   "id": "letrozole-2013",
+   "query": "letrozole",
+   "on_date": "2013-01-01",
+   "expect": {
+    "result": "NEED_MORE",
+    "status": "suspended",
+    "decide": "use",
+    "first": "G.S.R. 752(E)|2011-10-12"
+   },
+   "why": "The order stopped one use only, ovulation in infertility, not letrozole for cancer."
+  },
+  {
+   "id": "condition-strength",
+   "query": "paracetamol 325 mg + prochlorperazine 5 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "ids_include": [
+     "S.O. 4708(E)|2018-09-07",
+     "S.O. 4710(E)|2018-09-07"
+    ],
+    "misses": [
+     "strength"
+    ],
+    "message_has": "the one you entered is not among them"
+   },
+   "why": "The condition names 500 and 650 mg of paracetamol."
+  },
+  {
+   "id": "condition-adults",
+   "query": "paracetamol 500 mg + prochlorperazine 5 mg for a child of 8",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "misses": [
+     "age"
+    ],
+    "message_has": "The conditions name adults only."
+   },
+   "why": "The condition says in adults only."
+  },
+  {
+   "id": "condition-met",
+   "query": "paracetamol 650 mg + prochlorperazine 5 mg tablet for adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "misses": []
+   },
+   "why": "Strength and age as in the condition. The order stays a restriction."
+  },
+  {
+   "id": "condition-form",
+   "query": "glibenclamide 5 mg + metformin 500 mg + pioglitazone 15 mg tablet",
+   "expect": {
+    "result": "CONDITIONAL",
+    "status": "restricted",
+    "ask": [
+     "form"
+    ],
+    "first": "S.O. 4712(E)|2018-09-07"
+   },
+   "why": "The order prints metformin SR."
+  },
+  {
+   "id": "gpm-4-15-1000",
+   "query": "glimepiride 4 mg + pioglitazone 15 mg + metformin 1000 mg",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "S.O. 4711(E)|2018-09-07",
+    "misses": [
+     "strength"
+    ],
+    "why_not": {
+     "S.O. 4471(E)|2018-09-07": [
+      "strength"
+     ],
+     "S.O. 4472(E)|2018-09-07": [
+      "strength"
+     ]
+    },
+    "message_has": [
+     "name it only in other strengths",
+     "What you entered is not named there, which is not a statement about your product.",
+     "does not mean the product is cleared for use"
+    ],
+    "message_lacks": "is prohibited"
+   },
+   "why": "No order prints glimepiride 4 mg. The general order with conditions stands, and the prohibitions are named as orders about other strengths."
+  },
+  {
+   "id": "gpm-4-15-500-sr",
+   "query": "glimepiride 4 mg + pioglitazone 15 mg + metformin 500 mg SR tablet",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "S.O. 4711(E)|2018-09-07",
+    "misses": [
+     "strength"
+    ]
+   },
+   "why": "The conditions name glimepiride 1 mg and 2 mg."
+  },
+  {
+   "id": "group-bronchodilator",
+   "query": "salbutamol + chlorpheniramine syrup",
+   "expect": {
+    "result": "NEED_MORE",
+    "status": "prohibited",
+    "ids_include": [
+     "G.S.R. 395(E)|1999-05-19#40",
+     "G.S.R. 290(E)|2008-04-16#36"
+    ],
+    "decide": "group"
+   },
+   "why": "Two group orders on cough medicines that open the airways."
+  },
+  {
+   "id": "group-tonic",
+   "query": "calcium glycerophosphate syrup",
+   "expect": {
+    "result": "NEED_MORE",
+    "first": "G.S.R. 395(E)|1999-05-19#41"
+   },
+   "why": "Liquid tonics with glycerophosphates."
+  },
+  {
+   "id": "group-tonic-tablet",
+   "query": "calcium glycerophosphate tablet",
+   "expect": {
+    "result": "NOT_FOUND"
+   },
+   "why": "The group order names liquids only."
+  },
+  {
+   "id": "group-ayurvedic",
+   "query": "ashwagandha + paracetamol",
+   "expect": {
+    "result": "NEED_MORE",
+    "first": "G.S.R. 633(E)|1995-09-13#56"
+   },
+   "why": "An Ayurvedic drug in one product with a modern one."
+  },
+  {
+   "id": "group-ayurvedic-alone",
+   "query": "ashwagandha",
+   "expect": {
+    "result": "NOT_FOUND"
+   },
+   "why": "The order is about combinations."
+  },
+  {
+   "id": "group-essential-oil",
+   "query": "eucalyptus oil + alcohol",
+   "expect": {
+    "result": "NEED_MORE",
+    "first": "G.S.R. 999(E)|1990-12-26#31"
+   },
+   "why": "Essential oils with alcohol; the percentage has to be read by a person."
+  },
+  {
+   "id": "group-penicillin-sulfa",
+   "query": "ampicillin + sulfadiazine",
+   "expect": {
+    "result": "NEED_MORE",
+    "first": "G.S.R. 578(E)|1983-07-23#10"
+   },
+   "why": "Any penicillin with a sulphonamide."
+  },
+  {
+   "id": "group-tetracycline-c",
+   "query": "doxycycline + vitamin C",
+   "expect": {
+    "result": "NEED_MORE",
+    "first": "G.S.R. 578(E)|1983-07-23#12"
+   },
+   "why": "Any other tetracycline with vitamin C."
+  },
+  {
+   "id": "group-word",
+   "query": "antihistamine",
+   "expect": {
+    "result": "NEED_MORE",
+    "ids_include": [
+     "G.S.R. 395(E)|1999-05-19#40"
+    ],
+    "message_has": "is the name of a group, not of a drug"
+   },
+   "why": "The word for a group finds the group orders and asks for the names on the pack."
+  },
+  {
+   "id": "group-words",
+   "query": "bronchodilator and antihistamine",
+   "expect": {
+    "result": "NEED_MORE",
+    "ids_include": [
+     "G.S.R. 395(E)|1999-05-19#40"
+    ],
+    "message_has": "are names of groups, not of drugs"
+   },
+   "why": "Two words for groups."
+  },
+  {
+   "id": "group-word-no-order",
+   "query": "antacid + laxative",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ]
+   },
+   "why": "No order joins these two groups. We ask for the names and do not say 'not found'."
+  },
+  {
+   "id": "group-word-hindi",
+   "query": "आयुर्वेदिक दवा + paracetamol",
+   "expect": {
+    "result": "NEED_MORE",
+    "ids_include": [
+     "G.S.R. 633(E)|1995-09-13#56"
+    ]
+   },
+   "why": "The Hindi word for the group."
+  },
+  {
+   "id": "tb-serology",
+   "query": "serological test kit for tuberculosis",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 432(E)|2012-06-07#91",
+    "ids_include": [
+     "G.S.R. 432(E)|2012-06-07#91",
+     "G.S.R. 433(E)|2012-06-07"
+    ],
+    "import_only": {
+     "G.S.R. 432(E)|2012-06-07#91": false,
+     "G.S.R. 433(E)|2012-06-07": true
+    }
+   },
+   "why": "Two orders of one day: 432 stops making and selling, 433 stops the import."
+  },
+  {
+   "id": "tb-test",
+   "query": "TB test kit",
+   "expect": {
+    "result": "NEED_MORE",
+    "first": "G.S.R. 432(E)|2012-06-07#91",
+    "ids_include": [
+     "G.S.R. 432(E)|2012-06-07#91",
+     "G.S.R. 433(E)|2012-06-07"
+    ],
+    "decide": "kind",
+    "message_has": [
+     "one kind of this test only",
+     "serodiagnostic"
+    ]
+   },
+   "why": "A TB test can be of another kind, and the orders name serodiagnostic kits only."
+  },
+  {
+   "id": "tb-test-hindi",
+   "query": "टीबी टेस्ट किट",
+   "expect": {
+    "result": "NEED_MORE",
+    "ids_include": [
+     "G.S.R. 432(E)|2012-06-07#91",
+     "G.S.R. 433(E)|2012-06-07"
+    ]
+   },
+   "why": "The same in Hindi."
+  },
+  {
+   "id": "tb-kit-is-no-test",
+   "query": "isoniazid + rifampicin kit",
+   "expect": {
+    "result": "NOT_FOUND",
+    "ids_exclude": [
+     "G.S.R. 432(E)|2012-06-07#91",
+     "G.S.R. 433(E)|2012-06-07"
+    ]
+   },
+   "why": "A box of TB medicines is not a test."
+  },
+  {
+   "id": "malaria-antibody",
+   "query": "malaria antibody rapid test",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 1352(E)|2018-03-23",
+    "ids_include": [
+     "S.O. 1352(E)|2018-03-23",
+     "G.S.R. 1074(E)|2018-10-30"
+    ],
+    "import_only": {
+     "S.O. 1352(E)|2018-03-23": false,
+     "G.S.R. 1074(E)|2018-10-30": true
+    }
+   },
+   "why": "One order for making and selling, one for the import."
+  },
+  {
+   "id": "malaria-test",
+   "query": "malaria rapid test",
+   "expect": {
+    "result": "NEED_MORE",
+    "first": "S.O. 1352(E)|2018-03-23",
+    "ids_include": [
+     "S.O. 1352(E)|2018-03-23",
+     "G.S.R. 1074(E)|2018-10-30"
+    ],
+    "decide": "kind"
+   },
+   "why": "Tests that look for antigens are not named."
+  },
+  {
+   "id": "number-2016",
+   "query": "S.O. 815(E)",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "S.O. 4711(E)|2018-09-07",
+    "via": [
+     "S.O. 815(E)",
+     "2016-03-10"
+    ],
+    "later": [
+     "2016-12-01",
+     "2017-12-15",
+     "2018-09-07"
+    ],
+    "message_has": [
+     "Quashed by the Delhi High Court",
+     "Supreme Court",
+     "Restricted by S.O. 4711(E)",
+     "Where it stands today"
+    ]
+   },
+   "why": "An order of 10 March 2016 lives on in the chain of the order that replaced it."
+  },
+  {
+   "id": "number-2016-pre-1988",
+   "query": "S.O. 712 of 2016",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 2394(E)|2023-06-02",
+    "via": [
+     "S.O. 712(E)",
+     "2016-03-10"
+    ],
+    "message_has": [
+     "the Supreme Court sets aside the 2016 order",
+     "Prohibited by S.O. 2394(E)"
+    ]
+   },
+   "why": "One of the 15 orders of 2016 that the Supreme Court set aside; a new order came in 2023."
+  },
+  {
+   "id": "number-2016-in-2017",
+   "query": "S.O. 815(E)",
+   "on_date": "2017-01-15",
+   "expect": {
+    "result": "MATCH",
+    "status": "allowed_again",
+    "message_has": [
+     "Quashed by the Delhi High Court",
+     "Where it stands on 2017-01-15"
+    ],
+    "message_lacks": "4711"
+   },
+   "why": "On that day the High Court had quashed it and nothing had replaced it."
+  },
+  {
+   "id": "number-2016-too-early",
+   "query": "S.O. 815(E)",
+   "on_date": "2015-01-15",
+   "expect": {
+    "result": "MATCH",
+    "status": null,
+    "message_has": "had not been made yet on 2015-01-15"
+   },
+   "why": "Before 10 March 2016."
+  },
+  {
+   "id": "number-2016-two-entries",
+   "query": "S.O. 881(E)",
+   "expect": {
+    "result": "MATCH",
+    "ids_include": [
+     "S.O. 4543(E)|2018-09-07",
+     "S.O. 4543(E)|2018-09-07#2"
+    ],
+    "message_has": "covers 2 entries"
+   },
+   "why": "The order that replaced it is printed for two products."
+  },
+  {
+   "id": "number-2016-alone",
+   "query": "S.O. 795(E)",
+   "expect": {
+    "result": "MATCH",
+    "status": "allowed_again",
+    "first": "S.O. 795(E)|2016-03-10"
+   },
+   "why": "Quashed and not made again: it has its own entry."
+  },
+  {
+   "id": "number-withdrawing",
+   "query": "S.O. 697(E)",
+   "expect": {
+    "result": "MATCH",
+    "status": "allowed_again",
+    "via": [
+     "S.O. 697(E)",
+     "2019-02-05"
+    ],
+    "message_has": "Withdrawn by S.O. 697(E)"
+   },
+   "why": "An order that withdraws another is found by its own number."
+  },
+  {
+   "id": "number-changing",
+   "query": "G.S.R. 418(E)",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#4",
+    "message_has": "two uses are taken out of the ban"
+   },
+   "why": "An order that changes another is found by its own number."
   },
   {
    "id": "adult-and-child",
@@ -1054,6 +1871,665 @@
     "message_lacks": "safe"
    },
    "why": "A natural question. The word must not end up inside the drug name, nor be read back."
+  },
+  {
+   "id": "corrected-to-clotrimazole",
+   "query": "clotrimazole + ofloxacin + lignocaine + glycerine and propylene glycol",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4489(E)|2018-09-07#1",
+    "ids_exclude": [
+     "S.O. 4489(E)|2018-09-07#2"
+    ],
+    "open_question": true
+   },
+   "why": "S.O. 4973(E) of 25 September 2018 corrects the order: for chloramphenicol read clotrimazole."
+  },
+  {
+   "id": "corrected-between-the-two-gazettes",
+   "query": "clotrimazole + ofloxacin + lignocaine + glycerine and propylene glycol",
+   "on_date": "2018-09-15",
+   "expect": {
+    "result": "MATCH",
+    "status": "unknown",
+    "first": "S.O. 4489(E)|2018-09-07#1"
+   },
+   "why": "From 7 to 24 September 2018 the new order printed another drug than the order it replaced, so we do not decide."
+  },
+  {
+   "id": "corrected-before-2018",
+   "query": "clotrimazole + ofloxacin + lignocaine + glycerine and propylene glycol",
+   "on_date": "2016-05-01",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4489(E)|2018-09-07#1"
+   },
+   "why": "S.O. 826(E) of 10 March 2016 prints clotrimazole."
+  },
+  {
+   "id": "misprint-is-no-ban-in-force",
+   "query": "chloramphenicol + ofloxacin + lignocaine + glycerine and propylene glycol",
+   "expect": {
+    "ids_status": {
+     "S.O. 4489(E)|2018-09-07#2": "unknown"
+    },
+    "ids_exclude": [
+     "S.O. 4489(E)|2018-09-07#1"
+    ],
+    "open_question": true
+   },
+   "why": "The wording that was corrected away is not shown as a ban in force. An older order about chloramphenicol combinations for internal use still asks for the form."
+  },
+  {
+   "id": "misprint-while-it-stood",
+   "query": "chloramphenicol + ofloxacin + lignocaine + glycerine and propylene glycol",
+   "on_date": "2018-09-15",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4489(E)|2018-09-07#2"
+   },
+   "why": "On this day the gazette said chloramphenicol, in English and in Hindi."
+  },
+  {
+   "id": "dimethicone-corrected",
+   "query": "allantoin + dimethicone + urea + propylene + glycerin + liquid paraffin",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4667(E)|2018-09-07"
+   },
+   "why": "S.O. 4974(E) corrects dimethieone to dimethicone."
+  },
+  {
+   "id": "dimethieone-as-first-printed",
+   "query": "allantoin + dimethieone + urea + propylene + glycerin + liquid paraffin",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 4667(E)|2018-09-07"
+   },
+   "why": "The misprint still finds the order."
+  },
+  {
+   "id": "oxytocin-july-2018",
+   "query": "oxytocin injection",
+   "on_date": "2018-07-15",
+   "expect": {
+    "ids_exclude": [
+     "G.S.R. 411(E)|2018-04-27"
+    ],
+    "ids_include": [
+     "G.S.R. 390(E)|2018-04-24"
+    ]
+   },
+   "why": "G.S.R. 602(E) moved the first day of G.S.R. 411(E) from 1 July to 1 September 2018. Only the import order was in force."
+  },
+  {
+   "id": "oxytocin-august-2018",
+   "query": "oxytocin injection",
+   "on_date": "2018-08-30",
+   "expect": {
+    "ids_exclude": [
+     "G.S.R. 411(E)|2018-04-27"
+    ],
+    "ids_include": [
+     "G.S.R. 390(E)|2018-04-24"
+    ]
+   },
+   "why": "Still before its first day."
+  },
+  {
+   "id": "oxytocin-september-2018",
+   "query": "oxytocin injection",
+   "on_date": "2018-09-15",
+   "expect": {
+    "ids_status": {
+     "G.S.R. 411(E)|2018-04-27": "stayed",
+     "G.S.R. 390(E)|2018-04-24": "prohibited"
+    }
+   },
+   "why": "The Delhi High Court stayed the order on 31 August 2018, one day before it was to start."
+  },
+  {
+   "id": "rimonabant-two-orders",
+   "query": "rimonabant 20 mg tablet",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 885(E)|2009-12-11",
+    "ids_include": [
+     "G.S.R. 885(E)|2009-12-11",
+     "G.S.R. 884(E)|2009-12-11"
+    ],
+    "import_only": {
+     "G.S.R. 885(E)|2009-12-11": false,
+     "G.S.R. 884(E)|2009-12-11": true
+    }
+   },
+   "why": "G.S.R. 885(E) stops making and selling, G.S.R. 884(E) of the same day stops import."
+  },
+  {
+   "id": "diclofenac-injection-person",
+   "query": "diclofenac injection for an adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "G.S.R. 558(E)|2015-07-17",
+    "applies": {
+     "G.S.R. 499(E)|2008-07-04": "no"
+    },
+    "message_has": "single dose"
+   },
+   "why": "For people only in packs that hold one dose."
+  },
+  {
+   "id": "diclofenac-tablet-person",
+   "query": "diclofenac 50 mg tablet for an adult",
+   "expect": {
+    "none_apply": true,
+    "applies": {
+     "G.S.R. 558(E)|2015-07-17": "no"
+    }
+   },
+   "why": "The order of 2015 is about the injection only."
+  },
+  {
+   "id": "kit-of-two-named-forms",
+   "query": "pantoprazole + zinc carnosine kit",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "form"
+    ],
+    "first": "S.O. 4513(E)|2018-09-07",
+    "applies": {
+     "S.O. 4513(E)|2018-09-07": "depends"
+    }
+   },
+   "why": "S.O. 4513(E) names the two tablets of the pack. \"Kit\" must not hide it."
+  },
+  {
+   "id": "diclofenac-multi-dose-vial",
+   "query": "diclofenac 75 mg injection multi dose vial",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "G.S.R. 558(E)|2015-07-17",
+    "message_has": "single dose"
+   },
+   "why": "\"Multi dose vial\" is the pack, not a drug name. The order of 2015 is about exactly this."
+  },
+  {
+   "id": "oral-rehydration-salts-name",
+   "query": "oral rehydration salts",
+   "expect": {
+    "result": "NEED_MORE",
+    "ids_include": [
+     "G.S.R. 57(E)|1995-02-07#52"
+    ],
+    "applies": {
+     "G.S.R. 57(E)|1995-02-07#52": "class"
+    }
+   },
+   "why": "\"Oral\" is part of the name here, not the form. G.S.R. 57(E) covers some of them, and a pharmacist decides."
+  },
+  {
+   "id": "number-in-hindi-gsr",
+   "query": "सा.का.नि. 433(अ)",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 433(E)|2012-06-07",
+    "import_only": {
+     "G.S.R. 433(E)|2012-06-07": true
+    },
+    "message_has": "may not be imported",
+    "message_lacks": "is prohibited"
+   },
+   "why": "The Hindi half of the gazette prints the number like this."
+  },
+  {
+   "id": "number-in-hindi-so",
+   "query": "का.आ. 4711(अ) 2018",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "S.O. 4711(E)|2018-09-07"
+   },
+   "why": "The Hindi half of the gazette prints the number like this."
+  },
+  {
+   "id": "number-of-another-year",
+   "query": "S.O. 850(E) of 2018",
+   "expect": {
+    "result": "NOT_FOUND",
+    "message_has": [
+     "S.O. 850(E) of 2018 is not among",
+     "of 2016-03-10"
+    ]
+   },
+   "why": "Numbers repeat across years. The order we have is of 2016, so the year asked for is not among them."
+  },
+  {
+   "id": "gsr-411-not-made",
+   "query": "G.S.R. 411(E)",
+   "on_date": "2018-04-26",
+   "expect": {
+    "message_has": "had not been made yet on 2018-04-26",
+    "message_lacks": "None"
+   },
+   "why": "Made on 27 April 2018."
+  },
+  {
+   "id": "gsr-411-not-started",
+   "query": "G.S.R. 411(E)",
+   "on_date": "2018-07-15",
+   "expect": {
+    "message_has": "had not started yet on 2018-07-15",
+    "message_lacks": [
+     "had not been made",
+     "None"
+    ]
+   },
+   "why": "Made, and G.S.R. 602(E) had moved its first day to 1 September 2018."
+  },
+  {
+   "id": "gsr-602-moves-the-start",
+   "query": "G.S.R. 602(E)",
+   "on_date": "2018-07-15",
+   "expect": {
+    "first": "G.S.R. 411(E)|2018-04-27",
+    "via": [
+     "G.S.R. 602(E)",
+     "2018-06-29"
+    ],
+    "message_has": [
+     "1 September 2018",
+     "had not started yet on 2018-07-15"
+    ],
+    "message_lacks": "None"
+   },
+   "why": "The order that moved the first day of G.S.R. 411(E)."
+  },
+  {
+   "id": "number-before-its-day",
+   "query": "S.O. 4471(E)",
+   "on_date": "2017-01-01",
+   "expect": {
+    "message_has": [
+     "S.O. 4471(E) of 2018-09-07 had not been made yet on 2017-01-01",
+     "Before it came S.O. 806(E) of 2016-03-10",
+     "since 2016-12-01"
+    ]
+   },
+   "why": "On that day the order of 2016 before it had been set aside. This is not a lifted S.O. 4471(E)."
+  },
+  {
+   "id": "number-before-its-day-old-ban",
+   "query": "S.O. 4471(E)",
+   "on_date": "2016-06-01",
+   "expect": {
+    "status": "prohibited",
+    "message_has": [
+     "had not been made yet on 2016-06-01",
+     "Before it came S.O. 806(E) of 2016-03-10",
+     "is prohibited"
+    ]
+   },
+   "why": "On that day the order of 2016 was in force."
+  },
+  {
+   "id": "so-1158-day-before",
+   "query": "chloramphenicol for cow",
+   "on_date": "2025-03-11",
+   "expect": {
+    "result": "NOT_FOUND",
+    "came_later": {
+     "no": "S.O. 1158(E)",
+     "date": "2025-03-12"
+    },
+    "message_has": [
+     "No ban in force on 2025-03-11",
+     "S.O. 1158(E) of 2025-03-12"
+    ],
+    "message_lacks": "No ban found"
+   },
+   "why": "Nothing in force on that day, and the order came the next day. \"No ban found in the orders we have read\" would be wrong."
+  },
+  {
+   "id": "so-1158-first-day",
+   "query": "chloramphenicol for cow",
+   "on_date": "2025-03-12",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 1158(E)|2025-03-12#1",
+    "came_later": null
+   },
+   "why": "S.O. 1158(E) of 12 March 2025, read on its page."
+  },
+  {
+   "id": "so-1158-by-number",
+   "query": "S.O. 1158(E)",
+   "on_date": "2025-03-11",
+   "expect": {
+    "message_has": "had not been made yet on 2025-03-11"
+   },
+   "why": "Six entries of one order."
+  },
+  {
+   "id": "so-2607-by-number",
+   "query": "S.O. 2607(E)",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "message_has": "for food producing animals"
+   },
+   "why": "The order is about animals that give food. The answer to its number says so."
+  },
+  {
+   "id": "gsr-884-by-number",
+   "query": "G.S.R. 884(E)",
+   "expect": {
+    "result": "MATCH",
+    "import_only": {
+     "G.S.R. 884(E)|2009-12-11": true
+    },
+    "message_has": "may not be imported",
+    "message_lacks": "is prohibited"
+   },
+   "why": "Import only. \"Is prohibited\" alone would be too much."
+  },
+  {
+   "id": "clotrimazole-mix-past-day-words",
+   "query": "clotrimazole + ofloxacin + lignocaine + glycerine and propylene glycol",
+   "on_date": "2018-09-15",
+   "expect": {
+    "status": "unknown",
+    "first": "S.O. 4489(E)|2018-09-07#1",
+    "message_has": "its position on 2018-09-15 is not settled",
+    "message_lacks": "today"
+   },
+   "why": "The question is about 15 September 2018, not about today."
+  },
+  {
+   "id": "clotrimazole-mix-before-the-order",
+   "query": "clotrimazole + ofloxacin + lignocaine + glycerine and propylene glycol",
+   "on_date": "2018-09-06",
+   "expect": {
+    "status": "allowed_again"
+   },
+   "why": "S.O. 826(E) of 2016 was set aside on 1 December 2016."
+  },
+  {
+   "id": "clotrimazole-mix-correction-day",
+   "query": "clotrimazole + ofloxacin + lignocaine + glycerine and propylene glycol",
+   "on_date": "2018-09-25",
+   "expect": {
+    "status": "prohibited",
+    "first": "S.O. 4489(E)|2018-09-07#1"
+   },
+   "why": "S.O. 4973(E) of 25 September 2018 prints clotrimazole."
+  },
+  {
+   "id": "so-4429-day-before-court",
+   "query": "S.O. 4429(E)",
+   "on_date": "2019-02-17",
+   "expect": {
+    "status": "prohibited"
+   },
+   "why": "CDSCO, list of 22 November 2021, page 33: set aside on 18.02.2019."
+  },
+  {
+   "id": "so-4429-court-day",
+   "query": "S.O. 4429(E)",
+   "on_date": "2019-02-18",
+   "expect": {
+    "status": "allowed_again"
+   },
+   "why": "CDSCO, list of 22 November 2021, page 33: set aside on 18.02.2019."
+  },
+  {
+   "id": "so-4479-day-before-court",
+   "query": "S.O. 4479(E)",
+   "on_date": "2019-02-21",
+   "expect": {
+    "status": "prohibited"
+   },
+   "why": "CDSCO, list of 22 November 2021, page 33: set aside on 22.02.2019."
+  },
+  {
+   "id": "so-4479-court-day",
+   "query": "S.O. 4479(E)",
+   "on_date": "2019-02-22",
+   "expect": {
+    "status": "allowed_again"
+   },
+   "why": "CDSCO, list of 22 November 2021, page 33: set aside on 22.02.2019."
+  },
+  {
+   "id": "so-4379-day-before-court",
+   "query": "S.O. 4379(E)",
+   "on_date": "2019-03-12",
+   "expect": {
+    "status": "prohibited"
+   },
+   "why": "CDSCO, list of 22 November 2021, page 33: set aside on 13.03.2019."
+  },
+  {
+   "id": "so-4379-court-day",
+   "query": "S.O. 4379(E)",
+   "on_date": "2019-03-13",
+   "expect": {
+    "status": "allowed_again"
+   },
+   "why": "CDSCO, list of 22 November 2021, page 33: set aside on 13.03.2019."
+  },
+  {
+   "id": "malaria-antibody-pf-pv",
+   "query": "malaria pf/pv antibody test kit",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 1352(E)|2018-03-23",
+    "ids_include": [
+     "G.S.R. 1074(E)|2018-10-30"
+    ],
+    "import_only": {
+     "G.S.R. 1074(E)|2018-10-30": true
+    }
+   },
+   "why": "Pf and Pv are printed on such kits. They are not drug names."
+  },
+  {
+   "id": "single-name-of-a-class-order",
+   "query": "metoclopramide",
+   "expect": {
+    "result": "NOT_FOUND",
+    "mentions_over": 0,
+    "message_has": "enter every ingredient"
+   },
+   "why": "G.S.R. 603(E) stops combinations with it. The name alone gets the hint to enter every ingredient."
+  },
+  {
+   "id": "letrozole-day-before-withdrawal",
+   "query": "letrozole",
+   "on_date": "2017-02-16",
+   "expect": {
+    "result": "NEED_MORE",
+    "status": "suspended"
+   },
+   "why": "The suspension of 2011 was about one use only."
+  },
+  {
+   "id": "letrozole-withdrawal-day",
+   "query": "letrozole",
+   "on_date": "2017-02-17",
+   "expect": {
+    "result": "MATCH",
+    "status": "allowed_again"
+   },
+   "why": "G.S.R. 145(E) of 17 February 2017, page 2."
+  },
+  {
+   "id": "past-day-names-the-order-of-that-day",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg tablet for an adult",
+   "on_date": "2016-05-01",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "message_has": [
+     "S.O. 807(E), 2016-03-10",
+     "since 2016-03-10"
+    ],
+    "message_lacks": [
+     "4472",
+     "2018"
+    ]
+   },
+   "why": "In May 2016 this combination stood under S.O. 807(E). S.O. 4472(E) came in 2018."
+  },
+  {
+   "id": "past-day-after-the-court",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg tablet for an adult",
+   "on_date": "2017-05-01",
+   "expect": {
+    "result": "MATCH",
+    "status": "allowed_again",
+    "message_has": [
+     "S.O. 807(E), 2016-03-10",
+     "since 2016-12-01"
+    ],
+    "message_lacks": [
+     "4472",
+     "2018"
+    ]
+   },
+   "why": "The order that the court had set aside is the one of 2016, not the later one."
+  },
+  {
+   "id": "past-day-order-that-does-not-fit",
+   "query": "metformin + bromocriptine for a dog",
+   "on_date": "2016-05-01",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "message_has": "S.O. 812(E) names it only for people",
+    "message_lacks": "4477"
+   },
+   "why": "The order that does not fit is also named by its number on that day."
+  },
+  {
+   "id": "today-order-that-does-not-fit",
+   "query": "metformin + bromocriptine for a dog",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "message_has": "S.O. 4477(E) names it only for people",
+    "message_lacks": "S.O. 812(E)"
+   },
+   "why": "The same question today."
+  },
+  {
+   "id": "list-2021-note-4-open",
+   "query": "paracetamol + propyphenazone + caffeine",
+   "expect": {
+    "result": "MATCH",
+    "status": "unknown",
+    "message_has": [
+     "S.O. 4689(E)",
+     "not settled",
+     "since 2019-02-14"
+    ],
+    "message_lacks": "is prohibited"
+   },
+   "why": "CDSCO's list with the status of 22 November 2021 (page 33, note 4) says a Supreme Court order of 14 February 2019 is about it and that the matter is still being examined. We hold no later order."
+  },
+  {
+   "id": "list-2021-note-4-before",
+   "query": "paracetamol + propyphenazone + caffeine",
+   "on_date": "2019-02-13",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "message_has": "S.O. 4689(E)"
+   },
+   "why": "The day before that court order."
+  },
+  {
+   "id": "list-2021-note-4-named-again",
+   "query": "salbutamol + etofylline + bromhexine",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "message_has": "S.O. 2407(E)"
+   },
+   "why": "An order of 2 June 2023 names this one of the four again, so the open question on S.O. 4687(E) does not weaken the answer."
+  },
+  {
+   "id": "import-only-beside-the-ban",
+   "query": "methaqualone",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "message_has": "G.S.R. 49(E)",
+    "message_lacks": "G.S.R. 48(E)"
+   },
+   "why": "G.S.R. 48(E) of the same day stops import only. The answer names the order on making and selling."
+  },
+  {
+   "id": "import-order-is-not-the-one-that-came-later",
+   "query": "methaqualone",
+   "on_date": "1984-01-30",
+   "expect": {
+    "result": "NOT_FOUND",
+    "message_has": "may cover it: G.S.R. 49(E)",
+    "message_lacks": "G.S.R. 48(E)"
+   },
+   "why": "Two orders came the next day. The one on making and selling is named."
+  },
+  {
+   "id": "close-product-under-a-condition",
+   "query": "glibenclamide + metformin",
+   "expect": {
+    "result": "SIMILAR",
+    "similar_first": "S.O. 4712(E)|2018-09-07",
+    "message_has": "a very close product is under an order",
+    "message_lacks": "stopped"
+   },
+   "why": "The close product may be sold on conditions, so it is not a stopped one."
+  },
+  {
+   "id": "only-stopped-combinations-are-counted",
+   "query": "esomeprazole 40 mg tablet",
+   "expect": {
+    "result": "NOT_FOUND",
+    "message_lacks": "stopped combination"
+   },
+   "why": "The one combination that holds it is restricted, not stopped."
+  },
+  {
+   "id": "percent-is-percent-by-weight",
+   "query": "hydroquinone 2% + octinoxate 5% + oxybenzone 30% cream",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3317(E)|2024-08-02"
+   },
+   "why": "A cream that prints 2% means the 2 %w/w of the order."
+  },
+  {
+   "id": "another-percent-does-not-fit",
+   "query": "hydroquinone 2% + octinoxate 7.5% + oxybenzone 2.5% cream",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ask": []
+   },
+   "why": "The order names 5% and 30%."
   }
  ]
 }

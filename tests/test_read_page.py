@@ -657,7 +657,12 @@ def test_two_files_of_one_name_keep_a_report_each(tmp_path, page, monkeypatch, c
     assert sorted(p.name for p in (tmp_path / "out").glob("*.html")) == ["page.png-2.html", "page.png.html"]
 
 
-def test_the_code_cell_asks_for_an_address(tmp_path):
-    cell = next(c[2] for c in make_judge_notebook.CELLS if c[1] == "kaggle-code").replace("/kaggle/", tmp_path.as_posix() + "/")
-    with pytest.raises(RuntimeError, match="address of the project"):
-        exec(cell, {"REPO": "https://github.com/OWNER/rokpatra"})
+def test_the_code_cell_fetches_the_project_from_its_address(tmp_path, monkeypatch):
+    cells = {c[1]: c[2] for c in make_judge_notebook.CELLS if c[0] == "code"}
+    names, asked = {}, []
+    exec(cells["settings"], names)
+    assert names["REPO"] == "https://github.com/paras-lehana/rokpatra"
+    monkeypatch.setattr("subprocess.run", lambda command, **_: asked.append(command))
+    monkeypatch.setattr(read_page, "install_packages", lambda: None)
+    exec(cells["kaggle-code"].replace("/kaggle/", tmp_path.as_posix() + "/"), names)
+    assert asked == [["git", "clone", "--quiet", "--depth", "1", names["REPO"], tmp_path.as_posix() + "/working/rokpatra"]]

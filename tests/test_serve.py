@@ -322,6 +322,22 @@ def test_the_app_can_ask_with_an_address_of_its_own(site):
     assert ask(site, "/app/api/health") == ask(site, "/api/health")
 
 
+STRANGE_HOSTS = ("evil.example@127.0.0.1", "evil.example@localhost", "evil.example:80@127.0.0.1:8765", "@127.0.0.1", "127.0.0.1/evil.example", "127.0.0.1#evil.example", "127.0.0.1?x",
+                 "local\thost", "localhost ", " localhost", "local%68ost", "localhost,evil.example", "localhost:", "localhost:80:80", "localhost:x", "[::1", "::1]", "[::1]x", "लोकल", "")
+
+
+def test_only_a_plain_host_name_or_address_is_ours():
+    """urlsplit() finds "127.0.0.1" behind an @ and drops tabs, so the header is checked as a whole first."""
+    ours = ("localhost", "LOCALHOST", "localhost:8765", "127.0.0.1", "127.0.0.1:8765", "192.168.1.5:8765", "[::1]", "[::1]:8765", "shop-pc", "shop-pc:80")
+    assert [h for h in ours if not serve.own_host(h, "shop-pc")] == []
+    assert [h for h in STRANGE_HOSTS if serve.own_host(h, "shop-pc")] == []
+
+
+def test_a_strange_host_header_is_refused(site):
+    for host in ("evil.example@127.0.0.1", "127.0.0.1/evil.example", "local%68ost"):
+        assert ask(site, "/api/queue", headers={"Host": host})[0] == 403, host
+
+
 def test_requests_from_another_site_are_refused(site):
     where, body, own = "/api/queue/FAKE-SCAN-2/acts_on", {"choice": "a", **ME}, f"127.0.0.1:{site.server_port}"
     for headers in ({"Origin": "https://evil.example"}, {"Origin": "null"}, {"Origin": "http://127.0.0.1:1"}, {"Host": "evil.example"},

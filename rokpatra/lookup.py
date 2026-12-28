@@ -7,9 +7,17 @@ result
   CONDITIONAL  an order exists for this drug, but it depends on strength, form, age or species: see `ask` and each match's `applies`
   SIMILAR      no order for these ingredients, but one for a product that differs by exactly one ingredient
   NOT_FOUND    "No ban found in the N orders we have read, up to DATE". This is not a clearance.
-  NEED_MORE    a name we do not know, an order number that was used twice, or a class of drugs that needs a person
+  NEED_MORE    a name we do not know, an order number that was used twice, or something a pharmacist has to decide
 
-query: a string, or {text | ingredients:[{name, strength}], strength, form, release, age, species}.
+query: a string, or {text | ingredients:[{name, strength}], strength, form, release, coat, age, species, animal}.
+  coat    "enteric" or "none": does the pack say that a part of the product is enteric coated?
+  animal  "food" or "other": an animal that gives food, such as milk, eggs or meat (cattle, goats, poultry, fish), or another one (a dog, a cat)
+
+Each match says how one order fits:
+  applies     yes | no | depends (see `ask`) | class (a pharmacist has to decide, see `decide`)
+  why_not     for "no": which of strength, form, age, species the order names differently. That is no statement about the product.
+  misses      for a restriction: which of strength, form, age lies outside the conditions the order prints
+  via, later  for a question about an order number: the step of the chain that carries this number, and what happened after it
 app/engine.js mirrors this file. Both must pass data/lookup_cases.json.
 """
 import re
@@ -17,6 +25,7 @@ import re
 from .drugs import canonical, clean, key, parse_combo, parse_strength
 
 ACTIVE = ("prohibited", "suspended", "restricted")
+STOPPED = ACTIVE[:2]                # a restricted medicine may still be sold on the conditions of its order
 ASK_ORDER = ("name", "date", "strength", "form", "age", "species")
 
 # ---- words in a typed or spoken question ------------------------------------------------------------------------------
@@ -37,36 +46,71 @@ _CHILD_N = re.compile(_B + _FOR + r"(?:child|kid|boy|girl|baby|son|daughter)\s+(
 _CHILD = _w(_FOR + r"(?:child(?:ren)?|kids?|boy|girl|baby|babies|infants?|toddlers?|paediatric|pediatric|बच्चा|बच्चे|बच्ची|बच्चों|शिशु)(?:\s+(?:of|aged?))?")
 _ADULT = _w(_FOR + r"(?:adults?|grown[\s-]?up|man|woman|वयस्क|बड़ों|बड़े)")
 _HUMAN = _w(_FOR + r"(?:human(?:s|\s+beings?|\s+use)?|person|people|patient|son|daughter|mother|father|wife|husband|बेटा|बेटे|बेटी|माँ|पिता|इंसान|मनुष्य|मानव)(?:\s+use)?")
-_ANIMAL = _w(_FOR + r"(?:animals?|veterinary|vet|cattle|cows?|calf|calves|bull|buffalo(?:es)?|goats?|sheep|pigs?|poultry|chickens?|hens?|fish|dogs?|cats?|horses?|"
-             r"livestock|गाय|भैंस|पशु|पशुओं|जानवर|बकरी|मुर्गी|कुत्ता|कुत्ते|बछड़ा)(?:\s+use)?")
+_FOOD = (r"food[\s-]+(?:producing\s+)?animals?|cattle|cows?|calf|calves|bull|buffalo(?:es)?|goats?|sheep|pigs?|poultry|chickens?|hens?|fish(?!\s+oil)|shrimps?|prawns?|livestock|"
+         r"गाय|भैंस|बकरी|मुर्गी|बछड़ा|मछली")
+_PET = r"dogs?|cats?|कुत्ता|कुत्ते|बिल्ली"
+_ANIMAL = _w(_FOR + rf"(?:{_FOOD}|{_PET}|animals?|veterinary|vet|horses?|पशु|पशुओं|जानवर)(?:\s+use)?")
+_FOOD, _PET = _w(_FOOD), _w(_PET)
 _PER_5_ML = re.compile(r"(?:/|\bper)\s*5\s*ml\b", re.I)                  # one spoon: the way the orders print liquid strengths
 _PER_ML = re.compile(r"\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:/|per)\s*(?:\d+(?:\.\d+)?\s*)?ml\b", re.I)   # cannot be compared, so the strength stays open
 _FILL = _w(r"can\s+(?:i|we|you)\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\s+liye|के\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\s+india|given\s+to|aged?|of\s+age|years?\s+old")
 _MODIFIED = _w(r"(?:sustained|extended|modified|controlled|prolonged)(?:[\s-]*release)?|sr|er|xr|cr|pr")
 _IMMEDIATE = _w(r"(?:immediate|normal|plain)[\s-]*release|ir")
-_FORMS = [("eye ointment", r"eye\s+ointment"), ("drops", r"(?:eye|ear|nasal)\s+drops?|drops"), ("oral liquid", r"oral\s+(?:liquid|solution)"),
-          ("tablet", r"(?:(?:dispersible|chewable|uncoated|(?:film|enteric)[\s-]+coated)\s+)?tablets?|tabs?|गोली|गोलियां|टैबलेट"), ("capsule", r"capsules?|caps?|कैप्सूल"), ("syrup", r"syrups?|सिरप"),
+# Forms. The first that fits is taken, so a kind ("eye drops") stands before the form it belongs to ("drops").
+_T = r"(?:tablets?|tabs?|गोली|गोलियां|गोलियाँ|टैबलेट|टेबलेट)"
+_COATED = _w(r"(?P<no>(?:not|non)[\s-]*)?(?:(?:enteric|gastro)[\s-]+(?:coated|resistant)|ec)")
+_SAID = [(_w(rf"(?:not|non)[\s-]*(?:a\s+)?dispersible(?:\s+{_T})?"), " plain tablet "),
+         (_w(rf"(?:oro[\s-]?dispersible|mouth[\s-]+(?:dissolving|dispersible)|orally?[\s-]+disintegrating)(?:\s+{_T})?"), " tablet "),      # another kind than "dispersible"
+         (_w(r"(?:(?:eye|ear|nasal|nose)\s*(?:/|,|&|\+|and|or)\s*)+(?:eye|ear|nasal|nose)\s+drops?"), " drops ")]
+_FORMS = [("eye ointment", r"(?:eye|ophthalmic)\s+ointment"), ("skin ointment", r"skin\s+ointment"),
+          ("ear drops", r"ear\s+drops?|कान\s+(?:की|के|का)\s+(?:ड्रॉप्स?|ड्राप्स?|बूंदें?|बूँदें?)"),
+          ("eye drops", r"(?:eye|ophthalmic)\s+drops?|(?:आँख|आंख|आँखों|आंखों)\s+(?:की|के|का)\s+(?:ड्रॉप्स?|ड्राप्स?|बूंदें?|बूँदें?)"),
+          ("nasal drops", r"(?:nasal|nose)\s+drops?"), ("drops", r"drops"), ("oral liquid", r"oral\s+(?:liquid|solution)"), ("tonic", r"tonics?|टॉनिक"),
+          ("dispersible tablet", rf"(?:(?:uncoated|chewable|film[\s-]+coated)\s+)?(?:dispersible|घुलनशील|डिस्पर्सिबल)(?:\s+(?:uncoated|chewable|film[\s-]+coated))?(?:\s+{_T})?|{_T}\s+dispersible|dt(?:\s+{_T})?"),
+          ("plain tablet", rf"(?:(?:film|sugar|enteric)[\s-]+coated|chewable|plain|ordinary|conventional)\s+{_T}"),
+          ("tablet", rf"(?:uncoated\s+)?{_T}"), ("capsule", r"capsules?|caps?|कैप्सूल"), ("syrup", r"syrups?|सिरप"),
           ("suspension", r"suspensions?|सस्पेंशन"), ("injection", r"injections?|inj|injectable|vial|ampoule|इंजेक्शन|सुई"),
-          ("ointment", r"ointment"), ("cream", r"cream"), ("lotion", r"lotion"), ("spray", r"(?:topical\s+)?spray"), ("kit", r"(?:combi\s?)?kit"),
-          ("inhaler", r"inhalers?|rotacaps?"), ("gel", r"gel(?=\s*$)"), ("soap", r"soap(?=\s*$)"), ("oral", r"oral|by\s+mouth")]
+          ("ointment", r"ointment"), ("cream", r"cream"), ("lotion", r"lotion"), ("topical spray", r"(?:topical|skin)\s+spray"), ("nasal spray", r"(?:nasal|nose)\s+spray"),
+          ("spray", r"spray"), ("kit", r"(?:combi\s?)?kit"),
+          ("inhaler", r"inhalers?|rotacaps?"), ("gel", r"gel(?=\s*$)"), ("soap", r"soap(?=\s*$)"), ("oral", r"oral(?!\s+rehydration)|by\s+mouth")]
 _FORMS = [(n, _w(p)) for n, p in _FORMS]
-_NUMBER = re.compile(_B + r"(?P<s>g\.?\s?s\.?\s?r|s\.?\s?o)\.?\s*(?:no\.?|number)?\s*(?P<n>\d{1,5})\s*(?:\(\s*e\s*\))?(?=[\s,.;)]|$)", re.I)
+_KIND = {"eye ointment": "ointment", "skin ointment": "ointment", "ear drops": "drops", "eye drops": "drops", "nasal drops": "drops", "dispersible tablet": "tablet", "plain tablet": "tablet",
+         "topical spray": "spray", "nasal spray": "spray"}
+# Test kits have no ingredients. The two kinds that orders name, and the plain words that leave the kind open.
+TEST_KINDS = {"tuberculosis test": "serodiagnostic test for tuberculosis", "malaria test": "malaria antibody rapid test"}
+_TB, _MALARIA = _w(r"tb|t\.b\.|tuberculosis|tubercular|टीबी|टी\.?\s?बी\.?|तपेदिक|क्षय(?:\s*रोग)?"), _w(r"malarial?|मलेरिया")
+_TEST = _w(r"tests?|testing|rdts?|diagnostics?|diagnosis|sero[\s-]?diagnostics?|serological|serology|elisa|जांच|जाँच|टेस्ट")
+_SERO = _w(r"sero[\s-]?diagnostics?|serological|serology|antibod(?:y|ies)|igg|igm|एंटीबॉडी|एंटीबाडी")
+_KIT_REST = _w(r"kits?|rapid|cards?|strips?|devices?|blood|serum|based|detecting|detection|routine|commercial|antigens?|pf|pv|pan|ag|ab|on|for|of|the|or|किट|रैपिड|खून|ब्लड")
+_NUMBER = re.compile(_B + r"(?:(?P<g>g\.?\s?s\.?\s?r|सा\.?\s?का\.?\s?नि|जी\.?\s?एस\.?\s?आर)|s\.?\s?o|का\.?\s?आ|एस\.?\s?ओ)\.?\s*(?:no\.?|number|सं\.?)?\s*(?P<n>\d{1,5})\s*(?:\(\s*(?:e|अ|ई)\s*\))?(?=[\s,.;)]|$)", re.I)      # the Hindi half prints सा.का.नि. and का.आ.
 _YEAR = re.compile(r"(?<!\d)((?:19|20)\d\d)(?!\d)")
+_DOSE_PACK = _w(r"(?:single|multi(?:ple)?|unit)[\s-]*(?:unit[\s-]+)?(?:dose|use)(?:[\s-]*(?:packs?|packing|containers?|units?))?")      # words for the size of a pack, never a name
 _LABEL = re.compile(r"\b(?:(?:each\s+(?:\d+\s*(?:ml|gm?)\s+)?(?:of\s+)?)?contains?|composition)\b\s*:?|\bexcipients?\b(?:\s*q\.?\s*s\b\.?)?", re.I)   # pack words
-ORAL = ("tablet", "capsule", "syrup", "suspension", "oral liquid", "oral")
-LIQUID = ("syrup", "suspension", "oral liquid")
+ORAL = ("tablet", "capsule", "syrup", "suspension", "oral liquid", "tonic", "oral")
+LIQUID = ("syrup", "suspension", "oral liquid", "tonic")
+
+
+def _test_kit(text):
+    """(name of the test, the other words), or (None, text). "TB kit" alone can be a box of medicines, so a word for a test is needed."""
+    for disease, name in ((_TB, "tuberculosis test"), (_MALARIA, "malaria test")):
+        if disease.search(text) and (_TEST.search(text) or _SERO.search(text)):
+            name = TEST_KINDS[name] if _SERO.search(text) else name
+            for rx in (disease, _SERO, _TEST, _KIT_REST):
+                text = rx.sub(" ", text)
+            return name, text
+    return None, text
 
 
 def parse_query(query, aliases):
-    """Pull form, release, age and species out of the words, and read what is left as ingredients with strengths."""
+    """Pull form, release, coat, age and species out of the words, and read what is left as ingredients with strengths."""
     q = dict(query) if isinstance(query, dict) else {"text": query}
     text = clean(q.get("text") or "").translate(_DIGITS)
-    out = {"number": None, "year": None, "form": q.get("form") or None, "release": q.get("release") or None, "age": q.get("age"),
-           "species": q.get("species") or None, "child": False, "ingredients": []}
+    out = {"number": None, "year": None, "form": q.get("form") or None, "release": q.get("release") or None, "coat": q.get("coat") or None,
+           "age": q.get("age"), "species": q.get("species") or None, "animal": q.get("animal") or None, "child": False, "ingredients": []}
     m = _NUMBER.search(text)
     if m:
         y = _YEAR.search(text, m.end())
-        out["number"] = (re.sub(r"[^A-Z]", "", m["s"].upper()), int(m["n"]))
+        out["number"] = ("GSR" if m["g"] else "SO", int(m["n"]))
         out["year"] = y[1] if y else None
         return out
 
@@ -91,29 +135,45 @@ def parse_query(query, aliases):
         if c:
             out["age"] = int(c[1])
     # "for adults & children", "human / cattle", "SR and IR", "drops, tablets": two answers to one question leave the question open.
+    food, pet = bool(_FOOD.search(text)), bool(_PET.search(text))
     child, adult, human, animal = [bool(take(rx)) for rx in (_CHILD, _ADULT, _HUMAN, _ANIMAL)]
     out["child"], human = child, human or child or adult
     if adult and not child and out["age"] is None:
         out["age"] = 18
-    if not out["species"] and human != animal:
-        out["species"] = "animal" if animal else "human"
+    if not out["animal"] and food != pet:
+        out["animal"] = "food" if food else "other"
+    if not out["species"] and human != (animal or bool(q.get("animal"))):
+        out["species"] = "human" if human else "animal"
     modified, immediate = bool(take(_MODIFIED)), bool(take(_IMMEDIATE))
     if not out["release"] and modified != immediate:
         out["release"] = "modified" if modified else "immediate"
+    test, text = _test_kit(text)
+    text = _DOSE_PACK.sub(" ", text)
+    for rx, form in _SAID:
+        text = rx.sub(form, text)
+    coated = _COATED.search(text)
+    if coated and not out["coat"]:
+        out["coat"] = "none" if coated["no"] else "enteric"
     for name, rx in _FORMS:
         if take(rx):
-            other = any(n not in (name, "oral", "kit") and r.search(text) for n, r in _FORMS)
-            out["form"] = out["form"] or (None if other else name)
+            kind = _KIND.get(name, name)
+            others = [n for n, r in _FORMS if n not in (name, kind, "oral", "kit") and r.search(text)]
+            named = name if not others else kind if all(_KIND.get(n) == kind for n in others) else None       # "eye drops, ear drops" are drops, "drops, tablets" are open
+            out["form"] = named if out["form"] is None or (named and _KIND.get(named) == out["form"]) else out["form"]        # the words may say more than the field
+            text = rx.sub(" ", text)                              # "injection, 10 ml vial": the same form said twice
             break
+    take(_COATED)
     text = re.sub(r"[?!।]", " ", _FILL.sub(" ", _LABEL.sub(" ", text)))
     text = re.sub(r"\(\s*\)", " ", text)
     text = re.sub(r"(?:^|\s)(?:for|in|to)\s*$", " ", text)
-    parts = q.get("ingredients") or parse_combo(text)
+    parts = q.get("ingredients") or [{"name": test}] * bool(test) + parse_combo(text)
     if q.get("strength") and len(parts) == 1:
         parts = [{"name": parts[0]["name"], "strength": q["strength"]}]
     for p in parts:
         s = p.get("strength")
-        out["ingredients"].append({"name": canonical(p["name"], aliases), "typed": p["name"], "strength": parse_strength(s) if isinstance(s, str) else s})
+        name = canonical(p["name"], aliases)
+        name = _test_kit(p["name"])[0] or next((g for g, rx in _GROUP_WORDS if name not in aliases and rx.fullmatch(name)), name)
+        out["ingredients"].append({"name": name, "typed": p["name"], "strength": parse_strength(s) if isinstance(s, str) else s})
     if out["age"] is not None and out["species"] is None and not animal:
         out["species"] = "human"
     return out
@@ -148,7 +208,7 @@ def _same_strength(rule, have):
     a, b = rule["unit"].lower(), have["unit"].lower()
     if a in _TO_MG and b in _TO_MG:
         x, y = rule["value"] * _TO_MG[a], have["value"] * _TO_MG[b]
-    elif a.rstrip("s") == b.rstrip("s"):
+    elif a.rstrip("s") == b.rstrip("s") or "%" in (a, b) and a[0] == b[0]:      # "2%" on a cream is the "2 %w/w" of the order
         x, y = rule["value"], have["value"]
     else:
         return None
@@ -191,44 +251,86 @@ def _strength(pairs):
     return "yes" if "yes" in seen else "depends" if "depends" in seen else "no"
 
 
+def _one_of(named, q):
+    """Does the form on the pack belong to the forms an order names? "depends" when the pack may be of the kind the order names."""
+    have, kind, best = q["form"], _KIND.get(q["form"], q["form"]), "no"
+    if have is None or have == "kit":                      # a kit holds tablets, capsules or vials, and the word does not say which
+        return "depends"
+    for n in named:
+        if n in (have, kind) or (n == "oral" and kind in ORAL) or (n == "oral liquid" and kind in LIQUID):
+            return "yes"
+        if n == "dispersible tablet" and q["release"] == "modified":        # a sustained release tablet is not a dispersible one
+            continue
+        if _KIND.get(n) == have or (n in LIQUID and kind in LIQUID) or (have == "oral" and _KIND.get(n, n) in ORAL):
+            best = "depends"
+    return best
+
+
 def _form(want, q):
+    """`want`: the forms an order names, with commas between them. "person": whether it fits is not for us to say."""
     if not want:
         return "yes"
-    want, verdicts = want.lower(), []
-    if "immediate release" in want:             # a pack that is not of the plain kind has to say so, hence no question here
-        verdicts.append("no" if q["release"] == "modified" else "yes")
-    if "sustained release" in want:
-        verdicts.append("yes" if q["release"] == "modified" else "no" if q["release"] == "immediate" else "depends")
-    if "kit" in want:
-        verdicts.append("yes" if q["form"] == "kit" else "depends")
-    names = [n for n, _ in _FORMS if re.search(rf"\b{n}\b", want)]
-    if names:
-        if q["form"] is None:
-            verdicts.append("depends")
-        elif q["form"] in names or ("oral" in names and q["form"] in ORAL):
-            verdicts.append("yes")
-        elif (q["form"] in LIQUID and set(names) & set(LIQUID)) or (q["form"] == "oral" and set(names) & set(ORAL)):
-            verdicts.append("depends")
+    verdicts, named = [], []
+    for part in (p.strip() for p in want.lower().split(",")):
+        if part == "immediate release":         # a pack that is not of the plain kind has to say so, hence no question here
+            verdicts.append("no" if q["release"] == "modified" else "yes")
+        elif part == "sustained release":
+            verdicts.append("yes" if q["release"] == "modified" else "no" if q["release"] == "immediate" else "depends")
+        elif part == "kit":
+            verdicts.append("yes" if q["form"] == "kit" else "depends")
+        elif part.startswith("with enteric coated"):                # one drug of the combination is printed as enteric coated
+            verdicts.append({"enteric": "yes", "none": "no"}.get(q["coat"], "depends"))
+        elif part == "tonic":                   # no order says what a tonic is
+            verdicts.append("yes" if q["form"] == "tonic" else "person" if q["form"] is None or _KIND.get(q["form"], q["form"]) in ORAL else "no")
         else:
-            verdicts.append("no")
-    return "no" if "no" in verdicts else "depends" if "depends" in verdicts else "yes"
+            named.append(part)
+    if named:
+        verdicts.append(_one_of(named, q))
+    return next((v for v in ("no", "depends", "person") if v in verdicts), "yes")
 
 
-def _applies(entry, pairs, q):
-    """-> (applies, [questions still open])"""
+def _by_use(entry, q, status, on_date):
+    """An order that stops a drug for one use only, or for all but some uses. The use is not printed on a pack, so a person decides."""
+    use = entry.get("by_use")
+    if not use or status not in ACTIVE or (on_date and use.get("from") and on_date < use["from"]):
+        return "yes"
+    if not use.get("forms"):
+        return "person"
+    return {"yes": "person", "no": "yes"}.get(_one_of(use["forms"], q), "depends")
+
+
+def _applies(entry, pairs, q, status, on_date):
+    """-> (applies, [questions still open], [what the order names differently], who decides)"""
     verdict = {}
     if entry["species"] == "animal":
         verdict["species"] = "yes" if q["species"] == "animal" else "no" if q["species"] == "human" else "depends"
+        if entry.get("animals") == "food" and q["species"] == "animal":
+            verdict["species"] = {"food": "yes", "other": "no"}.get(q["animal"], "depends")
     elif entry["species"] == "human" and q["species"] == "animal":
         verdict["species"] = "no"
     if entry["age_below"] is not None and q["species"] != "animal":
         verdict["age"] = "depends" if q["age"] is None else "yes" if q["age"] < entry["age_below"] else "no"
     verdict["strength"] = _strength(pairs)
-    verdict["form"] = _form(entry["form"], q)
+    form, use = _form(entry["form"], q), _by_use(entry, q, status, on_date)
+    verdict["form"] = "no" if form == "no" else "depends" if "depends" in (form, use) else form
     if "no" in verdict.values():
-        return "no", []
+        return "no", [], [k for k in ASK_ORDER if verdict.get(k) == "no"], None
     ask = [k for k in ASK_ORDER if verdict.get(k) == "depends"]
-    return ("depends" if ask else "yes"), ask
+    if not ask and "person" in (form, use):
+        return "class", [], [], "use" if use == "person" else "form"
+    return ("depends" if ask else "yes"), ask, [], None
+
+
+def _misses(entry, pairs, q):
+    """What was entered and lies outside the conditions a restriction prints. An answer that is still open is no miss: the conditions are shown."""
+    only, out = entry.get("condition_fields") or {}, []
+    if only.get("strength") and _strength([({"strength": only["strength"].get(e["name"])}, i) for e, i in pairs]) == "no":
+        out.append("strength")
+    if only.get("form") and _form(only["form"], q) == "no":
+        out.append("form")
+    if only.get("age_from") and q["age"] is not None and q["age"] < only["age_from"]:
+        out.append("age")
+    return out
 
 
 # ---- names that are close ---------------------------------------------------------------------------------------------------
@@ -245,16 +347,20 @@ def distance(a, b, limit=2):
     return row[-1]
 
 
+def _listed(registry):
+    """Names that orders or our spelling list use. Only these are offered while typing."""
+    return {i["name"] for e in registry["entries"] for i in e["ingredients"]} | set(registry["aliases"].values())
+
+
 def _known(registry):
-    names = {i["name"] for e in registry["entries"] for i in e["ingredients"]}
-    return names | set(registry["aliases"].values())
+    return _listed(registry) | set(TEST_KINDS) | set(TEST_KINDS.values()) | set().union(*GROUPS.values())
 
 
 def _suggest(name, registry, known):
     limit = 1 if len(name) < 6 else 2
     if len(name) < 4:
         return []
-    pool = {n: n for n in known} | registry["aliases"]
+    pool = {n: n for n in known if n not in GROUP_NAMES} | registry["aliases"]
     bare = re.sub(r"(?:\s+\d+)+$", "", name)         # "nimesulide 200": the unit is missing, so the number is not read as a strength
     if bare != name and bare in pool:
         return [canonical(bare, registry["aliases"])]
@@ -307,29 +413,64 @@ GROUPS = {
     "antispasmodic": "dicyclomine|hyoscine|drotaverine|mebeverine|camylofin|propantheline|pitofenone|fenpiverinium|clidinium",
     "enzyme": "pancreatin|pancrelipase|lipase|amylase|protease|papain|fungal diastase|pepsin|lactase",
 }
-GROUPS = {k: set(v.split("|")) for k, v in GROUPS.items()}
-GROUP_ORDERS = {                                # order -> pairs of groups it joins
+_MORE_GROUPS = {
+    "bronchodilator": "salbutamol|levosalbutamol|terbutaline|formoterol|salmeterol|theophylline|etofylline|aminophylline|doxofylline|acebrophylline|choline theophyllinate|bambuterol|ephedrine|ipratropium|tiotropium",
+    "penicillin": "penicillin|penicillin v|amoxicillin|ampicillin|cloxacillin|dicloxacillin|flucloxacillin|piperacillin",
+    "sulphonamide": "sulfamethoxazole|sulfadiazine|sulfadoxine|sulfadimidine|sulfaguanidine|phthalylsulfathiazole|succinylsulfathiazole",
+    "tetracycline": "tetracycline|oxytetracycline|demeclocycline|doxycycline|minocycline|chlortetracycline",
+    "ascorbic acid": "vitamin c",
+    "stimulant": "caffeine|strychnine|nikethamide",
+    "glycerophosphate": "sodium glycerophosphate|calcium glycerophosphate|potassium glycerophosphate|manganese glycerophosphate|iron glycerophosphate",
+    "essential oil": "eucalyptus oil|peppermint oil|clove oil|cinnamon oil|cardamom oil|caraway oil|ginger oil|anise oil|dill oil|fennel oil|lemon oil|orange oil|lavender oil|tea tree oil",
+    "alcohol": "alcohol",
+    "ayurvedic drug": "ashwagandha|shatavari|brahmi|tulsi|triphala|guggul|arjuna|giloy|shilajit|neem|amla|punarnava|gokhru|safed musli|kutki|vasaka|bhringraj|haritaki|trikatu|herbal",
+}
+# The words for a group, when they are typed in place of a name. They find the orders about the group and never a product.
+_GROUP_WORDS = [(g, _w(p)) for g, p in {
+    "vitamin": r"(?:multi)?vitamins?|विटामिन", "analgesic": r"analgesics?|anti[\s-]?inflammator(?:y|ies)|nsaids?|pain\s?killers?|antipyretics?", "sedative": r"sedatives?|tranquilli[sz]ers?|hypnotics?|anxiolytics?",
+    "antihistamine": r"anti[\s-]?histamin(?:es?|ics?)", "cough suppressant": r"anti[\s-]?tussives?|cough\s+suppressants?", "antidiarrhoeal": r"anti[\s-]?diarrh?o?eals?", "electrolyte": r"electrolytes?",
+    "h2 blocker": r"h[\s-]?2\s+(?:blockers?|(?:receptor\s+)?antagonists?)", "antacid": r"antacids?", "tb drug": r"anti[\s-]?(?:tb|tubercular)(?:\s+(?:drugs?|medicines?))?|tb\s+(?:drugs?|medicines?)",
+    "worm medicine": r"anthelmintics?|de?worm(?:ing|er)s?(?:\s+medicines?)?|worm\s+medicines?", "laxative": r"laxatives?|purgatives?|cathartics?", "antispasmodic": r"anti[\s-]?spasmodics?", "enzyme": r"(?:digestive\s+)?enzymes?",
+    "bronchodilator": r"broncho[\s-]?dilators?", "sulphonamide": r"sul(?:ph|f)onamides?|sul(?:ph|f)a\s+drugs?", "stimulant": r"(?:cns\s+|central\s+nervous\s+system\s+)?stimulants?",
+    "glycerophosphate": r"glycero\s?phosphates?", "essential oil": r"essential\s+oils?", "ayurvedic drug": r"(?:ayurvedic|siddha|unani)(?:\s+(?:drugs?|medicines?))?|आयुर्वेदिक(?:\s+(?:दवा|दवाई|औषधि))?",
+}.items()]
+GROUP_NAMES = {g for g, _ in _GROUP_WORDS}
+GROUPS = {k: set(v.split("|")) | ({k} & GROUP_NAMES) for k, v in (GROUPS | _MORE_GROUPS).items()}
+GROUP_ORDERS = {                                # order -> pairs of groups it joins. "*": any other name. None: the group alone is enough
     "G.S.R. 578(E)|1983-07-23#2": [("vitamin", "analgesic"), ("vitamin", "sedative")],
     "G.S.R. 578(E)|1983-07-23#9": [("antihistamine", "antidiarrhoeal")],
+    "G.S.R. 578(E)|1983-07-23#10": [("penicillin", "sulphonamide")],
     "G.S.R. 578(E)|1983-07-23#11": [("vitamin", "analgesic")],
+    "G.S.R. 578(E)|1983-07-23#12": [("tetracycline", "ascorbic acid")],
     "G.S.R. 578(E)|1983-07-23#17": [("vitamin", "tb drug")],
     "G.S.R. 999(E)|1990-12-26#28": [("sedative", "analgesic")],
     "G.S.R. 999(E)|1990-12-26#30": [("h2 blocker", "antacid")],
+    "G.S.R. 999(E)|1990-12-26#31": [("essential oil", "alcohol")],
     "G.S.R. 69(E)|1991-02-11#34": [("antihistamine", "antihistamine")],
     "G.S.R. 69(E)|1991-02-11#35": [("worm medicine", "laxative")],
     "G.S.R. 69(E)|1991-02-11#37": [("laxative", "enzyme"), ("antispasmodic", "enzyme")],
     "G.S.R. 731(E)|1994-09-30#51": [("antidiarrhoeal", "electrolyte")],
+    "G.S.R. 633(E)|1995-09-13#56": [("ayurvedic drug", "*")],
     "G.S.R. 395(E)|1999-05-19#39": [("cough suppressant", "antihistamine")],
+    "G.S.R. 395(E)|1999-05-19#40": [("cough suppressant", "bronchodilator"), ("antihistamine", "bronchodilator")],      # cough that comes with asthma
+    "G.S.R. 395(E)|1999-05-19#41": [("glycerophosphate", None), ("stimulant", "vitamin")],
+    "G.S.R. 290(E)|2008-04-16#36": [("bronchodilator", "cough suppressant"), ("bronchodilator", "antihistamine")],
 }
+GROUP_FORMS = {"G.S.R. 395(E)|1999-05-19#41": LIQUID + ("oral",)}         # "liquid oral tonic preparations"
 
 
-def _in_class(entry, names):
+def _in_class(entry, names, form=None):
     """Could a product with these ingredient names (a set) fall under this class order?"""
-    pairs = GROUP_ORDERS.get(entry["id"])
-    if pairs:
-        if entry["id"].endswith("#17") and names == {"isoniazid", "pyridoxine"}:
-            return False                        # the order itself leaves this pair out
-        return any(x != y for a, b in pairs for x in names & GROUPS[a] for y in names & GROUPS[b])
+    if form and form not in GROUP_FORMS.get(entry["id"], (form,)):
+        return False
+    if entry["id"].endswith("#17") and names == {"isoniazid", "pyridoxine"}:
+        return False                            # the order itself leaves this pair out
+    for a, b in GROUP_ORDERS.get(entry["id"], ()):
+        mine, rest = names & GROUPS[a], names - GROUPS[a]
+        if mine and (b is None or (rest if b == "*" else any(x != y for x in mine for y in names & GROUPS[b]))):
+            return True
+        if len(names) == 1 and names <= {a, b} & GROUP_NAMES:              # only the word for the group was typed
+            return True
     # an order about combinations says nothing about a product with one ingredient
     return bool(names & {i["name"] for i in entry["ingredients"]}) and (len(names) > 1 or "combination" not in entry["text"].lower())
 
@@ -337,28 +478,139 @@ def _in_class(entry, names):
 # ---- the answer -----------------------------------------------------------------------------------------------------------------
 _SAYS = {"prohibited": "is prohibited", "suspended": "is suspended", "restricted": "is restricted: it may be sold only on the conditions in the order",
          "allowed_again": "was stopped earlier; that order was later withdrawn or set aside", "stayed": "was stopped, and a court has put that order on hold",
-         "unknown": "was stopped, and its position today is not settled"}
+         "unknown": "was stopped, and its position {day} is not settled"}
 _QUESTION = {"strength": "What strength is printed on the pack?", "form": "Which form is it: tablet, SR tablet, syrup, injection?",
              "age": "How old is the patient?", "species": "Is it for a person or for an animal?",
              "date": "Which year is the order from?", "name": "Please check the spelling, or type the ingredients printed on the pack (not the brand name)."}
 _NOT_CLEARANCE = "This does not mean the product is cleared for use."
+_NOT_NAMED = "What you entered is not named there, which is not a statement about your product."
+_MISS = {"strength": "The conditions name only certain strengths, and the one you entered is not among them.",
+         "form": "The conditions name another form than the one you entered.", "age": "The conditions name adults only."}
+_PART = {"with enteric coated tablet": "one drug as an enteric coated tablet", "with enteric coated granules": "one drug as enteric coated granules"}
+
+
+def _forms_said(want):
+    return ", ".join(_PART.get(p, p) for p in (p.strip() for p in want.split(",")))
+
+
+def limits_of(e):
+    """What an order leaves out of its drug name, in words: "for animals, injection". A name alone would say too much. None when nothing is left out.
+    Takes an entry of the registry or a match of check()."""
+    said = e["text"].lower()
+    forms = {p: all(w.rstrip("s") in said for w in re.findall(r"[a-z]{3,}", p) if w != "with") for p in (e["form"] or "").split(", ") if p}      # part -> is it in the drug name?
+    kinds = {p for p in forms if p != "kit" and " release" not in p and not p.startswith("with ")}
+    if any(forms[p] for p in kinds):            # "syrup, suspension, oral liquid" are other words for one thing: one of them is enough
+        forms |= dict.fromkeys(kinds, True)
+    parts = ["for food producing animals" if e.get("animals") == "food" and "food" not in said else "for animals" if e["species"] == "animal" and "animal" not in said else "",
+             f"for children below {e['age_below']} years" if e["age_below"] and "children" not in said else "", _forms_said(", ".join(p for p, there in forms.items() if not there)),
+             "import only" if e.get("import_only") or (e["condition_text"] or "").startswith("Import only") else ""]
+    return ", ".join(filter(None, parts)) or None
+
+
+def _says(m, on_date):
+    said = "may not be imported" if m["import_only"] and m["status"] == "prohibited" else _SAYS[m["status"]]
+    return said.replace("{day}", f"on {on_date}" if on_date else "today")
+
+
+def _scoped(m):
+    """The words of the order with what they leave out: "Colistin and its formulations, for food producing animals"."""
+    limits = [p for p in (limits_of(m) or "").split(", ") if p and p != "import only"]            # _says() names the import
+    return ", ".join([m["text"].rstrip(".") if limits else m["text"], *limits])
+
+
+def order_then(entry, on_date=None):
+    """(number, date) of the order that carried this entry on that day. Before S.O. 4471(E) of 2018 it was S.O. 806(E) of 2016.
+    Every answer about a past day takes the number and the date from here: check(), search.py and messages.py. The twin is orderThen() in app/engine.js."""
+    if on_date and on_date < entry["date"]:
+        for s in reversed(entry["chain"]):
+            if s["date"] <= on_date and s["no"] and s["what"].startswith(("Prohibited", "Suspended", "Restricted")):
+                return s["no"], s["date"]
+    return entry["no"], entry["date"]
+
+
+def _named(m, by_id, on_date):
+    """The words of the order, then its number and date: "Colistin and its formulations, for food producing animals (S.O. 2607(E), 2019-07-19)"."""
+    return "{} ({}, {})".format(_scoped(m), *order_then(by_id[m["id"]], on_date))
+
+
+def _stop(text):
+    """The conditions as printed, closed with a full stop so that our next sentence does not run into them."""
+    return text and (text if text.endswith(".") else text + ".")
+
+
+def _joined(words):
+    return " and ".join(filter(None, [", ".join(words[:-1]), words[-1]]))
+
+
+def _otherwise(matches, by_id, on_date):
+    """What the orders that do not fit name instead: "S.O. 4471(E) names it only in other strengths". Orders about the whole product only."""
+    ways = {}
+    for m in matches:
+        if m["applies"] != "no" or m["status"] not in ACTIVE:
+            continue
+        words = {"strength": "in other strengths", "form": f"as {_forms_said(m['form'])}" if m["form"] else "", "age": f"for patients below {m['age_below']} years",
+                 "species": "for food producing animals" if m["animals"] == "food" else "for animals" if m["species"] == "animal" else "for people"}
+        no, _ = order_then(by_id[m["id"]], on_date)
+        numbers = ways.setdefault(_joined([words[k] for k in m["why_not"]]), [])
+        if no not in numbers:
+            numbers.append(no)
+    said = [f"{_joined(numbers)} {'name' if len(numbers) > 1 else 'names'} it only {way}." for way, numbers in ways.items()]
+    return " ".join([*said, _NOT_NAMED]) if said else ""
+
+
+def _question(kind, q, matches):
+    """The next question. Once the plain form is known, it names the kind that the order prints."""
+    if kind == "species" and q["species"] == "animal":
+        return "Is it an animal that gives food, such as milk, eggs or meat (cattle, buffalo, goats, pigs, poultry, fish)?"
+    if kind == "form" and (q["form"] or q["release"]):
+        named = list(dict.fromkeys(_forms_said(m["form"]) for m in matches if "form" in m["ask"] and m["form"]))
+        if named:
+            return f"The order names this form: {'; '.join(named)}. Is that what the pack says?"
+    return _QUESTION[kind]
+
+
+_CHILDREN = re.compile(r"\b(?:child(?:ren)?|infants?|pa?ediatric)\b", re.I | re.ASCII)
+
+
+def for_children(entry, age=None):
+    """Does the order speak of children, by an age limit or by the word itself? The question page and the poster both ask here (forChildren() in app/engine.js).
+    `age`: only the orders about a child of that age. An order that says "for pediatric use" gives no age, so it always counts."""
+    if entry["age_below"] is not None:
+        return age is None or age < entry["age_below"]
+    return bool(_CHILDREN.search(f"{entry['text']} {entry['condition_text'] or ''}"))
+
+
+def _came_later(query, registry, on_date, by_id):
+    """For a past day on which nothing was found: the first order made after it that may cover the product today. {no, date} or None.
+    "No ban found in the orders we have read" would be wrong when one of them came a day later. Of two orders of one day, the one on making and selling
+    is named and not the one on import."""
+    if not on_date or on_date >= registry["covers_until"]:
+        return None
+    steps = [next(s for s in by_id[m["id"]]["chain"] if s["no"]) for m in check(query, registry)["matches"] if m["applies"] != "no"]
+    first = min(((s["date"], "import only" in s["what"], s["no"]) for s in steps if s["date"] > on_date), default=None)
+    return first and {"no": first[2], "date": first[0]}
 
 
 def _answer(result, message, registry, q, **more):
     base = {"result": result, "status": None, "since": None, "message": message, "ask": [], "questions": [], "matches": [], "similar": [],
             "unknown_names": [], "suggestions": {}, "ingredients": [{"name": i["name"], "strength": i["strength"]} for i in q["ingredients"]],
-            "mentions": 0, "covers_until": registry["covers_until"], "orders_read": registry["sources_count"]}
+            "mentions": 0, "came_later": None, "covers_until": registry["covers_until"], "orders_read": registry["sources_count"]}
     base.update(more)
-    base["questions"] = [_QUESTION[a] for a in base["ask"]]
+    base["questions"] = [_question(a, q, base["matches"]) for a in base["ask"]]
     return base
 
 
-def _match(entry, applies, ask, on_date):
+def _match(entry, applies, ask, on_date, why_not=(), decide=None, misses=(), via=None):
     """The conditions printed on a phone are those of the present order, so a past day with another status shows none."""
     status, since = entry_status(entry, on_date)
-    return {"id": entry["id"], "text": entry["text"], "action": entry["action"], "applies": applies, "ask": ask, "status": status, "since": since,
+    condition = entry["condition_text"] if status == entry["status"] else None
+    return {"id": entry["id"], "text": entry["text"], "action": entry["action"], "applies": applies, "ask": ask, "why_not": list(why_not),
+            "decide": "group" if applies == "class" and not decide else decide, "misses": list(misses) if status == entry["status"] else [], "status": status, "since": since,
             "strengths": [i["strength"] for i in entry["ingredients"]], "form": entry["form"], "age_below": entry["age_below"],
-            "species": entry["species"], "condition_text": entry["condition_text"] if status == entry["status"] else None, "open_questions": entry["open_questions"]}
+            "species": entry["species"], "animals": entry.get("animals"), "condition_text": condition,
+            "import_only": (entry["condition_text"] or "").startswith("Import only"), "open_questions": entry["open_questions"],
+            "via": via and {k: via[k] for k in ("no", "date", "what")},
+            "later": [{k: c[k] for k in ("no", "date", "what")} for c in entry["chain"] if via and c["date"] > via["date"] and not (on_date and c["date"] > on_date)]}
 
 
 def _tier(m):
@@ -376,28 +628,54 @@ def _tier(m):
     return 4 + 2 * asks if m["status"] in ("unknown", "stayed") else 7 + asks
 
 
+def _numbered(no, number):
+    """Does this printed number, "S.O. 815(E)", carry the series and the number that were asked for?"""
+    found = re.search(r"\d+", no or "")
+    return bool(found) and (re.sub(r"[^A-Z]", "", no.split("(")[0]), int(found[0])) == number
+
+
+def numbered_in(entry, number, year=None):
+    """None, or the step of the chain that carries this order number. {} when it is the entry's own number.
+    An order that was quashed, replaced, changed or withdrawn later lives on only in the chain of the entry it became."""
+    if _numbered(entry["no"], number) and (not year or entry["date"].startswith(year)):
+        return {}
+    return next((c for c in entry["chain"] if _numbered(c["no"], number) and (not year or c["date"].startswith(year))), None)
+
+
 def _by_number(q, registry, on_date):
     series, n = q["number"]
-    hits = [e for e in registry["entries"] if re.sub(r"[^A-Z]", "", e["no"].split("(")[0]) == series and int(re.search(r"\d+", e["no"])[0]) == n]
-    if q["year"]:
-        hits = [e for e in hits if e["date"].startswith(q["year"])]
-    matches = [_match(e, "yes", [], on_date) for e in hits]
-    days = sorted({e["date"] for e in hits})
+    hits = [(e, via) for e in registry["entries"] if (via := numbered_in(e, q["number"], q["year"])) is not None]
+    matches = [_match(e, "yes", [], on_date, via=via or None) for e, via in hits]
+    days = sorted({via["date"] if via else e["date"] for e, via in hits})
     printed = f"{'.'.join(series)}. {n}(E)"
     if not hits:
-        return _answer("NOT_FOUND", f"{printed} is not among the {registry['sources_count']} orders we have read, up to {registry['covers_until']}.", registry, q)
+        other = sorted({via["date"] if via else e["date"] for e in registry["entries"] if q["year"] and (via := numbered_in(e, q["number"])) is not None})
+        said = f"{printed}{' of ' + q['year'] if q['year'] else ''} is not among the {registry['sources_count']} orders we have read, up to {registry['covers_until']}."
+        return _answer("NOT_FOUND", said + (f" There is another order with this number, of {' and '.join(other)}." if other else ""), registry, q)
     if len(days) > 1:
         return _answer("NEED_MORE", f"{printed} was used {len(days)} times, on {' and '.join(days)}. They are different orders.", registry, q, ask=["date"], matches=matches)
+    early = f"{printed} of {days[0]} had not been made yet on {on_date}." if on_date and on_date < days[0] else ""
     if len(hits) > 1:
         states = {m["status"] for m in matches}
-        return _answer("MATCH", f"{hits[0]['no']} of {hits[0]['date']} covers {len(hits)} entries. Read the one for your product.", registry, q,
+        return _answer("MATCH", early or f"{printed} of {days[0]} covers {len(hits)} entries. Read the one for your product.", registry, q,
                        matches=matches, status=matches[0]["status"] if len(states) == 1 else None)
-    e, m = hits[0], matches[0]
-    return _answer("MATCH", f"{e['no']} of {e['date']}: {e['text']} {_SAYS.get(m['status'], 'had not been acted on yet')}.", registry, q,
-                   matches=matches, status=m["status"], since=m["since"])
+    (e, via), m = hits[0], matches[0]
+    more = dict(matches=matches, status=m["status"], since=m["since"])
+    said = _scoped(m)
+    stands = f"{said}{'' if said == m['text'] else ','} {_says(m, on_date)}" if m["status"] else f"{e['no']} of {e['date']} had not started yet on {on_date}"
+    if early:                                   # the number is of a later day; an older order may have stood for the same product
+        old, made = order_then(e, on_date)
+        return _answer("MATCH", early + (f" Before it came {old} of {made}. On {on_date}: {stands}, since {m['since']}." if m["status"] else ""), registry, q, **more)
+    if not via:
+        return _answer("MATCH", " ".join(filter(None, [f"{e['no']} of {e['date']}: {stands}." if m["status"] else f"{stands}.", _stop(m["condition_text"])])), registry, q, **more)
+    then = f" After that: {'; '.join(c['date'] + ', ' + c['what'] for c in m['later'])}." if m["later"] else ""
+    since = f", since {m['since']}" if m["status"] else ""
+    return _answer("MATCH", " ".join(filter(None, [f"{printed} of {via['date']}: {via['what']}.{then} Where it stands {'on ' + on_date if on_date else 'today'}: {stands}{since}.", _stop(m["condition_text"])])),
+                   registry, q, **more)
 
 
-def check(query, registry, on_date=None):
+def check(query, registry, on_date=None, suggest=None):
+    """suggest(name): close names for a name we do not know, when the caller has a quicker way or a limit (rokpatra/bulk.py). It must follow _suggest()."""
     q = parse_query(query, registry["aliases"])
     entries = registry["entries"]
     if q["number"]:
@@ -407,57 +685,76 @@ def check(query, registry, on_date=None):
     unknown = [i for i in ings if i["name"] not in known]
     if not ings or unknown:
         names = [i["typed"] for i in unknown]
-        near = {i["typed"]: _suggest(i["name"], registry, known) for i in unknown}
+        near = {i["typed"]: suggest(i["name"]) if suggest else _suggest(i["name"], registry, known) for i in unknown}
         text = "We do not know the name " + ", ".join(f"'{n}'" for n in names) + "." if names else "Type the ingredients printed on the pack."
         hint = "; ".join(f"'{n}': did you mean {' or '.join(s)}?" for n, s in near.items() if s)
         return _answer("NEED_MORE", " ".join(x for x in (text, hint) if x), registry, q, ask=["name"], unknown_names=names, suggestions=near)
 
     matches, classes = [], []
+    names, by_id = {i["name"] for i in ings}, {e["id"]: e for e in entries}
     for e in entries:
-        if entry_status(e, on_date)[0] is None:
+        status = entry_status(e, on_date)[0]
+        if status is None:
             continue
         if e["match"] == "class":
-            if _in_class(e, {i["name"] for i in ings}):
+            if _in_class(e, names, q["form"]):
                 classes.append(_match(e, "class", [], on_date))
             continue
         paired = _pairs(e, ings)
         if paired is None:
+            if len(names) == 1 and TEST_KINDS.get(ings[0]["name"]) in {i["name"] for i in e["ingredients"]}:       # a test, and the pack does not say of which kind
+                classes.append(_match(e, "class", [], on_date, decide="kind"))
             continue
         pairs, rest = paired
         if (e["match"] == "exact" and rest) or (e["match"] == "contains_with_other" and not rest):
             continue
-        applies, ask = _applies(e, pairs, q)
-        matches.append(_match(e, applies, ask, on_date))
+        applies, ask, why_not, decide = _applies(e, pairs, q, status, on_date)
+        matches.append(_match(e, applies, ask, on_date, why_not, decide, _misses(e, pairs, q) if applies == "yes" and status == "restricted" else ()))
 
     classes = [c for c in classes if not (c["species"] == "animal" and q["species"] == "human") and not (c["species"] == "human" and q["species"] == "animal")]
-    allm = sorted(matches + classes, key=lambda m: (_tier(m), [-int(x) for x in m["since"].split("-")], m["id"]))
+    allm = sorted(matches + classes, key=lambda m: (_tier(m), m["import_only"], [-int(x) for x in m["since"].split("-")], m["id"]))
+    groups = [i["typed"] for i in ings if i["name"] in GROUP_NAMES]
+    if groups:                                  # "antihistamine" stands for many drugs, so an order about one of them would be missed
+        named = "'" + "' and '".join(groups) + ("' is the name of a group, not of a drug." if len(groups) == 1 else "' are names of groups, not of drugs.") + " Type each name printed on the pack."
+        allm.sort(key=lambda m: m["applies"] != "class")
+        first = f"{'Orders cover whole groups' if allm[0]['applies'] == 'class' else 'An order names a part of it'}: {_named(allm[0], by_id, on_date)}. " if allm else ""
+        return _answer("NEED_MORE", first + named, registry, q, ask=[] if allm else ["name"], unknown_names=[] if allm else groups, suggestions={} if allm else {g: [] for g in groups},
+                       matches=allm, status=allm[0]["status"] if allm else None, since=allm[0]["since"] if allm else None)
     near = _similar(ings, entries, on_date)
     # A close product that is stopped is always shown next to a weaker hit. It is the answer when the only orders found are about
     # part of the product and do not fit (say, an animal order for one ingredient).
     whole = any(len(m["strengths"]) == len(ings) for m in allm)
     if allm and (allm[0]["applies"] != "no" or whole or not near):
         top = allm[0]
-        first = f"{top['text']} ({top['id'].split('|')[0]}, {top['id'].split('|')[1].split('#')[0]})"
+        first = _named(top, by_id, on_date)
         more = dict(matches=allm, status=top["status"], since=top["since"], similar=near)
         if top["applies"] == "yes":
-            tail = f" {top['condition_text']}" if top["condition_text"] else ""
-            tail += f" {_NOT_CLEARANCE}" if top["status"] not in ("prohibited", "suspended") else ""
-            return _answer("MATCH", f"{first} {_SAYS[top['status']]}, since {top['since']}.{tail}", registry, q, **more)
+            stopped = top["status"] in ("prohibited", "suspended")
+            said = [f"{first} {_says(top, on_date)}, since {top['since']}.", *(_MISS[k] for k in top["misses"]), _stop(top["condition_text"]), "" if stopped else _otherwise(allm, by_id, on_date), "" if stopped else _NOT_CLEARANCE]
+            return _answer("MATCH", " ".join(filter(None, said)), registry, q, **more)
         if top["applies"] == "class":
-            return _answer("NEED_MORE", f"An order covers a whole class of drugs: {first}. A pharmacist has to decide whether this product belongs to it.",
+            covers = {"use": "An order covers this drug for some uses only, or leaves some uses out", "form": "An order covers this product in one kind of form only", "kind": "An order covers one kind of this test only"}.get(
+                top["decide"], "An order stops import only" if top["import_only"] else "An order covers a whole class of drugs")
+            whether = "belongs to it" if top["decide"] == "group" and not top["import_only"] else "is covered"
+            return _answer("NEED_MORE", " ".join(filter(None, [f"{covers}: {first}.", _stop(top["condition_text"]) if top["decide"] in ("use", "kind") else "", f"A pharmacist has to decide whether this product {whether}."])),
                            registry, q, **more)
         if top["applies"] == "depends":
             ask = [a for a in ASK_ORDER if any(a in m["ask"] for m in allm if m["applies"] == "depends")]
-            return _answer("CONDITIONAL", f"An order exists, and whether it applies depends on what is on the pack or who takes it: {first} {_SAYS[top['status']]}.",
+            return _answer("CONDITIONAL", f"An order exists, and whether it applies depends on what is on the pack or who takes it: {first} {_says(top, on_date)}.",
                            registry, q, ask=ask, **more)
-        return _answer("CONDITIONAL", "Orders exist for this drug, but their conditions do not fit what you entered. " + _NOT_CLEARANCE, registry, q, **more)
+        return _answer("CONDITIONAL", " ".join(filter(None, ["Orders exist for this drug, but their conditions do not fit what you entered.", _otherwise(allm, by_id, on_date), _NOT_CLEARANCE])), registry, q, **more)
 
+    after = _came_later(query, registry, on_date, by_id)
     none = f"No ban found in the {registry['sources_count']} orders we have read, up to {registry['covers_until']}."
+    if after:
+        none = f"No ban in force on {on_date} found in the {registry['sources_count']} orders we have read. An order that came later may cover it: {after['no']} of {after['date']}."
     if near:
         d = near[0]["difference"]
         how = {"swapped": f"yours has {d['yours']} where the order has {d['order']}", "added": f"yours also has {d['yours']}",
                "missing": f"the order also has {d['order']}"}[d["kind"]]
-        return _answer("SIMILAR", f"{none} But a very close product is stopped: {near[0]['text']} ({how}). Ask a pharmacist.", registry, q, similar=near, matches=allm)
-    seen = sum(1 for e in entries if e["match"] == "exact" and entry_status(e, on_date)[0] in ACTIVE and {i["name"] for i in ings} <= {i["name"] for i in e["ingredients"]})
-    extra = f" The same name is part of {seen} stopped combinations, so enter every ingredient on the pack." if seen else ""
-    return _answer("NOT_FOUND", f"{none}{extra} {_NOT_CLEARANCE}", registry, q, mentions=seen)
+        return _answer("SIMILAR", f"{none} But a very close product is under an order: {near[0]['text']} ({how}). Ask a pharmacist.", registry, q, similar=near, matches=allm, came_later=after)
+    # Orders that stop this name only together with others: an exact combination, "with any other drug", or a class of combinations.
+    seen = sum(1 for e in entries if (e["match"] in ("exact", "contains_with_other") or e["match"] == "class" and "combination" in e["text"].lower())
+               and entry_status(e, on_date)[0] in STOPPED and names <= {i["name"] for i in e["ingredients"]})
+    extra = f" The same name is part of {seen} stopped combination{'s' if seen > 1 else ''}, so enter every ingredient on the pack." if seen else ""
+    return _answer("NOT_FOUND", f"{none}{extra} {_NOT_CLEARANCE}", registry, q, mentions=seen, came_later=after)

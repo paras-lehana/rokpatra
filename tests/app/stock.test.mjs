@@ -6,7 +6,7 @@ import { deflateRawSync } from 'node:zlib';
 import { check } from '../../app/engine.js';
 import { answerKey } from '../../ui/status.js';
 import { readTable, readText, excelDay, LIMITS } from '../../work/lib/table_file.js';
-import { answerer, bodyRows, csv, csvCell, dateOrder, differs, groupOf, GROUPS, guessColumns, isStop, narrow, parseDate, reader, readLine, roleOf } from '../../work/stock/lines.js';
+import { answerer, bodyRows, csv, csvCell, dateOrder, differs, groupOf, GROUPS, guessColumns, isStop, narrow, parseDate, reader, readLine, roleOf, stopsNow } from '../../work/stock/lines.js';
 import { SAMPLE } from '../../work/stock/sample.js';
 import { WORDS } from '../../work/stock/strings.js';
 import { returnNote, stopSheet } from '../../work/stock/print.js';
@@ -198,12 +198,29 @@ test('what a person types or picks wins', () => {
   assert.equal(groupOf(paste('glimepiride + pioglitazone + metformin', {}, { 1: { strength: { glimepiride: '2 mg', pioglitazone: '15 mg', metformin: '850 mg' } } })[0]), 'stop');
 });
 
+test('the kind of a form, of an animal and of a test is asked or left to a person, never assumed', () => {
+  const row = (names, form, who = 'Human') => one(`Ingredients\tStrength\tForm\tFor\tPatient age\n${names}\t${names.includes('+') ? '100 mg / 325 mg' : ''}\t${form}\t${who}\t${who === 'Human' ? 40 : ''}`);
+  const pair = 'Nimesulide + Paracetamol', plain = row(pair, 'Tablet');
+  assert.equal(plain.group, 'ask'); assert.deepEqual([plain.a.ask, plain.a.forms], [['form'], ['dispersible tablet']]);
+  assert.equal(row(pair, 'Dispersible tablet').group, 'stop'); assert.equal(row(pair, 'Film coated tablet').group, 'outside');
+  assert.equal(one(`Item\tIngredients\tStrength\tForm\tPatient age\nSample dispersible tablets\t${pair}\t100 mg / 325 mg\tTablet\t40`).group, 'stop', 'the text says more than the column');
+  assert.equal(row('Chloramphenicol', 'Injection', 'Cattle').group, 'stop'); assert.equal(row('Chloramphenicol', 'Injection', 'Dog').group, 'outside');
+  assert.deepEqual(row('Chloramphenicol', 'Injection', 'Animal').a.ask, ['species']);
+  const kit = one('TB test kit'); assert.equal(kit.group, 'person'); assert.equal(kit.a.decide, 'kind'); assert.match(kit.a.id, /432/); assert.match(kit.a.others.join(), /433/);
+  const group = one('Antihistamine + Bronchodilator'); assert.equal(group.group, 'person'); assert.match(group.a.id, /^G\.S\.R\./);
+});
+test('a strength outside the conditions of a restriction is told', () => {
+  const x = one('Ingredients\tStrength\tForm\nGlimepiride + Pioglitazone + Metformin\t4 mg / 15 mg / 500 mg\tTablet');
+  assert.equal(x.group, 'cond'); assert.deepEqual(x.a.misses, ['strength']);
+});
+
 /* ---------- the answers are the engine's answers ---------- */
 test('the shortened registry gives the same answers as the whole one', () => {
   const part = narrow(registry), pool = [...new Set(registry.entries.flatMap(e => e.ingredients.map(i => i.name)))];
   let seed = 7;
   const pick = () => pool[(seed = (seed * 48271) % 2147483647) % pool.length];
-  const sets = [...registry.entries.filter((e, i) => i % 9 === 0 && e.ingredients.length).map(e => e.ingredients.map(i => i.name)), ...Array.from({ length: 60 }, (_, i) => Array.from({ length: 1 + i % 4 }, pick))];
+  const sets = [...registry.entries.filter((e, i) => i % 9 === 0 && e.ingredients.length).map(e => e.ingredients.map(i => i.name)), ['tuberculosis test'], ['malaria test'], ['vitamin'], ['antihistamine', 'bronchodilator'],
+    ...Array.from({ length: 60 }, (_, i) => Array.from({ length: 1 + i % 4 }, pick))];
   for (const names of sets) for (const on of [TODAY, '2018-10-01', '2005-01-01']) {
     const q = { ingredients: names.map(name => ({ name, strength: '10 mg' })), species: 'human', age: null, form: null, release: null };
     const [a, b] = [registry, part([...new Set(names)]).registry].map(r => { const x = check(q, r, on); return JSON.stringify([answerKey(x), x.since, x.ask, x.mentions, x.matches, x.similar]); });
@@ -222,6 +239,14 @@ test('the sample shows every group and carries the lines it promises', () => {
   assert.ok(lines.some(x => x.line.date === '2020-06-15' && !isStop(x.a) && isStop(x.now)));
   assert.ok(lines.some(x => x.line.date === '2018-11-20' && isStop(x.a) && !isStop(x.now)));
   assert.ok(lines.every(x => /^Sample/.test(x.line.product)));
+});
+
+test('the number in the red sign counts what is stopped today, not every line in the group', () => {
+  const lines = paste(SAMPLE), group = lines.filter(x => groupOf(x) === 'stop');
+  assert.equal(stopsNow(lines), 8); assert.equal(group.length, 9, 'one line of the sample was stopped on its bill date only');
+  assert.equal(stopsNow(group), 8, 'nothing outside the group is stopped today');
+  const page = readFileSync(new URL('../../work/stock/stock.js', import.meta.url), 'utf8');
+  assert.match(page, /\bn = stopsNow\(answers\)/, 'the sign and the words beside it take one number from here');
 });
 
 /* ---------- words, CSV, printed sheets ---------- */

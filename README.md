@@ -107,7 +107,7 @@ python -m server                     # the site, the app, every room, the API an
 | Regulator | What is in force, and what waits for a person? | `work/registry/` and the review desk in `desk/` |
 | Software, AI assistants | The status with its source | API at `/api/docs/`, feeds, open data, and `rokpatra_mcp.py` |
 
-The registry holds <!-- n:entries -->768<!-- /n --> medicines and combinations, from <!-- n:orders -->622<!-- /n --> orders with their page read and from
+The registry holds <!-- n:entries -->778<!-- /n --> medicines and combinations, from <!-- n:orders -->638<!-- /n --> orders with their page read and from
 CDSCO's own lists. CDSCO's gazette page was checked up to its file of <!-- n:until -->4 December 2026<!-- /n -->. Recent PDFs carry clean text, and plain code reads it.
 <!-- witness:start --><!-- witness:end -->Each line names its order, its page, who read it, and what changed it later. Orders and court decisions are separate dated events, so any past date can be asked.
 

@@ -106,17 +106,17 @@ function namesIn(value, all, idx, out) {
   }
   if (!found.length) return;
   const whole = parseQuery(plain.replace(BOOK, ' ').replace(new RegExp(AMOUNT, 'giu'), ' '), {});
-  out.form ??= whole.form; out.release ??= whole.release;
+  out.form ??= whole.form; out.release ??= whole.release; out.coat ??= whole.coat;
 }
 /** "SAMPLE P Nimesulide" -> "Nimesulide": the text from the longest name in our orders to the end. Nothing after the name is cut, because
- *  "Insulin Glargine" is not "Insulin". Needs the app's index (buildIndex); null when no name is known. */
+ *  "Insulin Glargine" is not "Insulin". Needs the app's index (buildIndex); null when no name is known. The word for a group ("vitamin") is no name here. */
 function fromOurName(typed, idx) {
   if (!idx) return null;
   const words = typed.split(' ').slice(0, 14);
   for (let n = Math.min(6, words.length); n > 0; n--) {
     for (let i = words.length - n; i >= 0; i--) {
       const run = words.slice(i, i + n).join(' ');
-      if (run.length > 3 && idx.known.has(canonical(run, idx.registry.aliases))) return [run, ...words.slice(i + n).filter(w => !/^[\d.]+$/.test(w))].join(' ');
+      if (run.length > 3 && idx.listed.has(canonical(run, idx.registry.aliases))) return [run, ...words.slice(i + n).filter(w => !/^[\d.]+$/.test(w))].join(' ');
     }
   }
   return null;
@@ -212,7 +212,7 @@ function fromCells(text) {
  * Batch and dates are filled in whenever the code has them. `idx` (buildIndex of the registry) is optional and helps with text that has no labels.
  */
 export function parsePackCode(raw, idx = null) {
-  const out = { kind: 'unknown', names: [], brand: null, batch: null, made: null, expires: null, maker: null, host: null, form: null, release: null };
+  const out = { kind: 'unknown', names: [], brand: null, batch: null, made: null, expires: null, maker: null, host: null, form: null, release: null, coat: null };
   let text = String(raw ?? '').slice(0, LONGEST).replace(/<GS>|\{GS\}|\u241d/g, '\x1d').replace(/\r\n?/g, '\n')
     .replace(/[\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g, '')        // hidden marks that can turn text around
     .replace(/[\0-\x08\x0b\x0c\x0e-\x1c\x1e\x1f\x7f-\x9f<>]/g, ' ').replace(/\d{90,}/g, ' ').replace(/ {2,}/g, ' ').trim();

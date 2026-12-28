@@ -434,9 +434,50 @@
    "expect": {
     "kind": "list",
     "key": "list",
-    "lang_is": "hi"
+    "lang_is": "hi",
+    "rows": 5,
+    "text_has": [
+     "बच्चों के बारे में 5"
+    ]
    },
-   "why": "Orders with an age limit."
+   "why": "Orders that speak of children, by an age or by the word: G.S.R. 731(E) says 'for pediatric use' and gives no age."
+  },
+  {
+   "id": "list-children-english",
+   "question": "which orders are for children",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 5,
+    "text_has": [
+     "5 entries in force today about children"
+    ]
+   },
+   "why": "The same five entries, of four orders, as on the poster for children."
+  },
+  {
+   "id": "list-children-of-13",
+   "question": "which orders are for a child of 13 years",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 2,
+    "first": "G.S.R. 731(E)"
+   },
+   "why": "13 is above every age limit in the orders. An order without an age still names children."
+  },
+  {
+   "id": "list-age-limit",
+   "question": "उम्र की सीमा वाले आदेश",
+   "expect": {
+    "kind": "list",
+    "key": "list",
+    "rows": 3,
+    "text_has": [
+     "उम्र की सीमा वाली 3"
+    ]
+   },
+   "why": "Only the age limit was asked for, so an order without one is left out."
   },
   {
    "id": "list-lifted",
@@ -1015,6 +1056,241 @@
     "rows": 0
    },
    "why": "A year is a year, also when nothing can come from it."
+  },
+  {
+   "id": "units-and-coating",
+   "question": "Guaifenesin + Bromhexine + Chlorpheniramine + Phenylephrine + Paracetamol + Serratiopeptidase 10000 SP Units enteric coated tablet",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 4654(E)",
+    "status": "prohibited",
+    "text_has": [
+     "10000 SP units"
+    ]
+   },
+   "why": "An amount in units, and the coating that the order prints."
+  },
+  {
+   "id": "dispersible-only",
+   "question": "nimesulide 100 mg + paracetamol 325 mg tablet for adult",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "S.O. 2394(E)",
+    "text_has": [
+     "dispersible tablet"
+    ]
+   },
+   "why": "The order names dispersible tablets only."
+  },
+  {
+   "id": "dogs-give-no-food",
+   "question": "is chloramphenicol banned for dogs",
+   "expect": {
+    "kind": "check",
+    "key": "outside",
+    "text_has": [
+     "not a statement about the medicine"
+    ]
+   },
+   "why": "The order names animals that give food."
+  },
+  {
+   "id": "group-word",
+   "question": "is vitamin + antacid banned",
+   "expect": {
+    "kind": "check",
+    "key": "person",
+    "text_has": [
+     "name of a group"
+    ]
+   },
+   "why": "A word for a group is no medicine name."
+  },
+  {
+   "id": "number-of-2016-on-its-day",
+   "question": "S.O. 815(E)",
+   "on": "2016-06-01",
+   "expect": {
+    "kind": "check",
+    "key": "order",
+    "first": "S.O. 815(E)",
+    "status": "prohibited"
+   },
+   "why": "On that day the order of 2016 was still the one in force."
+  },
+  {
+   "id": "day-in-the-question",
+   "question": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg on 1 May 2016",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 807(E)",
+    "status": "prohibited",
+    "text_has": [
+     "On 1 May 2016: ",
+     "S.O. 807(E) of 10 Mar 2016"
+    ]
+   },
+   "why": "A day typed in the question is the day that is answered, and the answer names it."
+  },
+  {
+   "id": "day-in-the-question-hindi",
+   "question": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg on 1 May 2016",
+   "lang": "hi",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 807(E)",
+    "text_has": [
+     "1 मई 2016 को: "
+    ]
+   },
+   "why": "The same in Hindi."
+  },
+  {
+   "id": "day-in-the-question-after-the-court",
+   "question": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg 31/01/2020",
+   "expect": {
+    "kind": "check",
+    "key": "restricted",
+    "first": "S.O. 4711(E)",
+    "status": "restricted",
+    "text_has": [
+     "On 31 Jan 2020: "
+    ]
+   },
+   "why": "On that day only the order with the condition stood."
+  },
+  {
+   "id": "day-in-the-question-wins",
+   "question": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg on 1 May 2016",
+   "on": "2020-01-31",
+   "expect": {
+    "kind": "check",
+    "first": "S.O. 807(E)",
+    "text_has": [
+     "On 1 May 2016: "
+    ]
+   },
+   "why": "The day in the words counts, not the day that was set beside them."
+  },
+  {
+   "id": "pack-dates-are-not-the-day",
+   "question": "nimesulide 200 mg tablet for adult mfg 05/2016 exp 04/2018",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 6091(E)",
+    "status": "prohibited",
+    "text_has": [
+     "Nimesulide 200 mg matches"
+    ]
+   },
+   "why": "The dates printed on a pack are not the day that is asked about."
+  },
+  {
+   "id": "units-are-not-a-year",
+   "question": "vitamin d3 2000 iu",
+   "expect": {
+    "kind": "check",
+    "key": "not_found",
+    "text_has": [
+     "Vitamin d3 2000 iu: not found"
+    ]
+   },
+   "why": "2000 is an amount here."
+  },
+  {
+   "id": "group-word-and-a-year",
+   "question": "antihistamine + bronchodilator 2015",
+   "expect": {
+    "kind": "check",
+    "key": "person",
+    "first": "G.S.R. 290(E)",
+    "text_has": [
+     "On 31 Dec 2015: ",
+     "name of a group"
+    ]
+   },
+   "why": "A year does not turn a group word into something the orders do not answer."
+  },
+  {
+   "id": "condition-in-hindi-label",
+   "question": "chlorpheniramine + phenylephrine syrup for child 3 years",
+   "lang": "hi",
+   "expect": {
+    "kind": "check",
+    "key": "restricted",
+    "first": "S.O. 4595(E)",
+    "text_has": [
+     "लेबल पर यह चेतावनी होनी चाहिए"
+    ]
+   },
+   "why": "A condition of ours is said in Hindi in a Hindi answer."
+  },
+  {
+   "id": "condition-in-hindi-pack",
+   "question": "diclofenac 75 mg injection for adult",
+   "lang": "hi",
+   "expect": {
+    "kind": "check",
+    "key": "restricted",
+    "text_has": [
+     "एक ही ख़ुराक"
+    ]
+   },
+   "why": "The same for the pack of one dose."
+  },
+  {
+   "id": "condition-as-printed",
+   "question": "glimepiride 2 mg + pioglitazone 15 mg + metformin 500 mg tablet for adult",
+   "lang": "hi",
+   "expect": {
+    "kind": "check",
+    "key": "restricted",
+    "first": "S.O. 4711(E)",
+    "text_has": [
+     "आदेश में शर्त, जैसी छपी है (अंग्रेज़ी): (i) the manufacture"
+    ]
+   },
+   "why": "A legal text stays as printed, and the Hindi answer says that it is one."
+  },
+  {
+   "id": "percent-by-weight",
+   "question": "hydroquinone 2% w/w + octinoxate 5% w/w + oxybenzone 30% w/w cream",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3317(E)",
+    "status": "prohibited"
+   },
+   "why": "An amount in per cent by weight is read."
+  },
+  {
+   "id": "percent-as-a-pack-prints-it",
+   "question": "hydroquinone 2% + octinoxate 7.5% + oxybenzone 2.5% cream",
+   "expect": {
+    "kind": "check",
+    "key": "outside",
+    "text_has": [
+     "another strength"
+    ]
+   },
+   "why": "A bare per cent is compared with the order's, so the strength is not asked for again."
+  },
+  {
+   "id": "tablet-in-a-printed-name",
+   "question": "azithromycin + secnidazole + fluconazole tablet",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "text_has": [
+     "(the order names: kit)"
+    ]
+   },
+   "why": "One order prints 'Fluconazole tablet' as a name. The form must not be lost with it."
   }
  ]
 }
