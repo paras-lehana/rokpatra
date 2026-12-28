@@ -75,9 +75,7 @@ test('no answer says that a medicine is fine to use', () => {
 
 const casesFile = new URL('data/lookup_cases.json', root), realFile = new URL('registry/registry.json', root);
 test('data/lookup_cases.json on the real registry', { skip: !(existsSync(casesFile) && existsSync(realFile)) && 'files not built yet' }, async t => {
-  const real = JSON.parse(readFileSync(realFile, 'utf8')), ids = new Set(real.entries.map(e => e.id));
-  // Four rows of 1999 got the name of the order of 1991 that first printed them. The cases use the new name and are read with the old one on an older registry.
-  const raw = JSON.parse([39, 40, 41, 42].reduce((s, n) => ids.has(`G.S.R. 69(E)|1991-02-11#${n}`) ? s : s.replaceAll(`G.S.R. 69(E)|1991-02-11#${n}`, `G.S.R. 395(E)|1999-05-19#${n}`), readFileSync(casesFile, 'utf8')));
+  const real = JSON.parse(readFileSync(realFile, 'utf8')), raw = JSON.parse(readFileSync(casesFile, 'utf8'));
   const same = (a, b, why) => assert.deepEqual(a, b, why), known = new Set(['result', 'status', 'ask', 'first', 'none_apply', 'ids_include', 'ids_exclude', 'ids_status', 'ask_include', 'similar_first',
     'similar_include', 'similar_exclude', 'difference', 'difference_kind', 'message_has', 'message_lacks', 'mentions_over', 'suggest', 'open_question', 'applies', 'why_not', 'import_only', 'decide', 'misses', 'via', 'later', 'came_later']);
   assert.ok(raw.cases.length > 0);

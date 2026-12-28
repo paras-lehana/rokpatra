@@ -253,7 +253,7 @@ function short(r, q, byId, on) {
     key, group: GROUP_OF[key], id, order: entry ? { no: at.no, date: at.date, page: step ? step.page : entry.proof?.page, url: step ? step.source_url : entry.proof?.url } : null, since: r.since, ask: r.ask, mentions: r.mentions,
     others: r.matches.slice(1, 7).map(m => m.id), more: Math.max(0, r.matches.length - 7), near: r.similar.slice(0, 3).map(s => ({ id: s.id, difference: s.difference })),
     ages: [...new Set(open.filter(m => m.ask.includes('age')).map(m => m.age_below))].sort((a, b) => a - b),
-    lacks: r.ingredients.filter(i => needs.has(i.name) && (i.strength == null || Array.isArray(i.strength))).map(i => i.name), needs: [...needs], units,
+    lacks: r.ingredients.filter(i => needs.has(i.name) && (i.strength == null || Array.isArray(i.strength) || i.strength.op !== '=')).map(i => i.name), needs: [...needs], units,
     forms: open.filter(m => m.ask.includes('form')).map(m => m.form), misses: r.matches[0]?.misses ?? [], decide: r.matches[0]?.decide ?? null,
   };
 }

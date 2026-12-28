@@ -47,7 +47,7 @@ export function sayAnswer({ r, typed, near }, { registry, app, own, day, on }) {
   const drug = typed.ingredients.map(i => cap(i.typed) + (i.raw ? ` ${i.raw}` : '')).join(' + '), [no, date] = entry ? orderThen(entry, on) : [];
   const vars = { no: joined(no), date: day(date ?? registry.covers_until), drug, n: registry.sources_count };
   const out = (key, lines, more = {}) => ({ key, word: null, drug, entry, asks: [], example: '', ...more, lines: lines.flat(2).filter(Boolean) });
-  const after = r.came_later ? own('aLater', { no: joined(r.came_later.no), date: day(r.came_later.date) }) : '';
+  const after = r.came_later ? own(r.came_later.starts ? 'aStarts' : 'aLater', { no: joined(r.came_later.no), date: day(r.came_later.date), starts: day(r.came_later.starts ?? r.came_later.date) }) : '';
 
   const odd = Object.keys(near);
   if (odd.length) return out('unread', [own('odd', { name: odd.join('”, “') }), app('checkNameT')], { entry: null });

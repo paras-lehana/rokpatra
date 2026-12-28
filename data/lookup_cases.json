@@ -3230,6 +3230,27 @@
     "first": "G.S.R. 499(E)|2008-07-04"
    },
    "why": "Two animals are no second name."
+  },
+  {
+   "id": "benzyl-penicillin",
+   "query": "benzyl penicillin eye ointment",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 578(E)|1983-07-23#18"
+   },
+   "why": "The full chemical name of penicillin G on a pack."
+  },
+  {
+   "id": "analgin-before-1999",
+   "query": "analgin 500 mg + paracetamol 325 mg",
+   "on_date": "1996-01-01",
+   "expect": {
+    "result": "MATCH",
+    "status": "unknown",
+    "message_has": "(G.S.R. 633(E), 1995-09-13)"
+   },
+   "why": "In 1996 the order of 1995 stood, not the one of 1999 that rewrote it."
   }
  ]
 }

@@ -7,15 +7,15 @@ export const READY = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18
 export const N = {
   en: {
     fresh: 'Data up to {covers}. English and Hindi. The check works without a network once you have opened it.',
-    lines: 'In the registry today: {text} lines read by plain code from clean text in newer gazettes, {list} from official lists, {court} on court decisions, {patram} read by Patram, and {pending} old scans waiting for it. Every line says which.',
-    lines0: 'In the registry today: {text} lines read by plain code from clean text in newer gazettes, {list} from official lists and {court} on court decisions. {pending} old scans wait for Patram. Every line says which.',
+    lines: 'In the registry today: {text} lines read by plain code from clean text in newer gazettes, {ai} read from old page pictures by an AI reader, {list} from official lists, {court} on court decisions, {patram} read by Patram, and {pending} old scans waiting for it. Every line says which.',
+    lines0: 'In the registry today: {text} lines read by plain code from clean text in newer gazettes, {ai} read from old page pictures by an AI reader, {list} from official lists and {court} on court decisions. {pending} old scans wait for Patram. Every line says which.',
     l6t: 'This data runs up to {covers}. Every answer carries that date.',
     a2: 'No. It means the name was not found in the {sources} orders we have read, up to {covers}. A newer order may exist, or the mix may never have been licensed. Ask a pharmacist.',
   },
   hi: {
     fresh: '{covers} तक का डेटा। हिंदी और अंग्रेज़ी में। जाँच एक बार खोलने के बाद बिना नेटवर्क के भी चलती है।',
-    lines: 'आज रजिस्टर में: नए राजपत्रों के साफ़ पाठ से कोड की पढ़ी {text} पंक्तियाँ, सरकारी सूचियों से {list}, अदालती फ़ैसलों की {court}, Patram की पढ़ी {patram}, और {pending} पुराने स्कैन, जिन्हें Patram का पढ़ना बाक़ी है। हर पंक्ति पर लिखा है कि वह कहाँ से आई।',
-    lines0: 'आज रजिस्टर में: नए राजपत्रों के साफ़ पाठ से कोड की पढ़ी {text} पंक्तियाँ, सरकारी सूचियों से {list} और अदालती फ़ैसलों की {court}। {pending} पुराने स्कैन हैं, जिन्हें Patram का पढ़ना बाक़ी है। हर पंक्ति पर लिखा है कि वह कहाँ से आई।',
+    lines: 'आज रजिस्टर में: नए राजपत्रों के साफ़ पाठ से कोड की पढ़ी {text} पंक्तियाँ, पुराने पन्नों के चित्र से AI रीडर की पढ़ी {ai}, सरकारी सूचियों से {list}, अदालती फ़ैसलों की {court}, Patram की पढ़ी {patram}, और {pending} पुराने स्कैन, जिन्हें Patram का पढ़ना बाक़ी है। हर पंक्ति पर लिखा है कि वह कहाँ से आई।',
+    lines0: 'आज रजिस्टर में: नए राजपत्रों के साफ़ पाठ से कोड की पढ़ी {text} पंक्तियाँ, पुराने पन्नों के चित्र से AI रीडर की पढ़ी {ai}, सरकारी सूचियों से {list} और अदालती फ़ैसलों की {court}। {pending} पुराने स्कैन हैं, जिन्हें Patram का पढ़ना बाक़ी है। हर पंक्ति पर लिखा है कि वह कहाँ से आई।',
     l6t: 'यह डेटा {covers} तक का है। हर जवाब पर यह तारीख़ लिखी रहती है।',
     a2: 'नहीं। इसका मतलब है कि {covers} तक हमारे पढ़े {sources} आदेशों में यह नाम नहीं मिला। हो सकता है नया आदेश आया हो, या इस मेल को कभी लाइसेंस ही न मिला हो। फ़ार्मासिस्ट से पूछें।',
   },

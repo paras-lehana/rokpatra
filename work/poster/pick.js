@@ -17,7 +17,7 @@ export function pick(registry, show, watched = []) {
     if ((show === 'animals' && e.species !== 'animal') || (show === 'children' && !forChildren(e)) || (show === 'watch' && !names(e, wanted))) continue;
     const child = forChildren(e) && e.species !== 'animal', form = extraForm(e);
     const key = JSON.stringify([e.no, e.date, e.status, e.status_since, e.species, e.age_below, child, e.condition_text, form]);
-    if (!groups.has(key)) groups.set(key, { no: e.no, date: e.date, since: e.status_since, status: e.status, species: e.species, age: e.age_below, child, form, condition: e.condition_text || null, texts: [] });
+    if (!groups.has(key)) groups.set(key, { no: e.no, date: e.date, since: e.status_since, status: e.status, species: e.species, age: e.action === 'restrict' ? null : e.age_below, child, form, condition: e.condition_text || null, texts: [] });
     const g = groups.get(key);
     if (!g.texts.includes(e.text)) g.texts.push(e.text);
   }

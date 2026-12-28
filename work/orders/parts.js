@@ -26,7 +26,7 @@ const strength = s => {
 };
 export function scopeOf(e) {
   const { t } = ctx;
-  return [e.species === 'animal' ? animals(e) : '', e.age_below ? t('ageUnder', { n: e.age_below }) : '', own(e.form) ?? e.form, /^Import only/.test(e.condition_text ?? '') ? t('uImport') : ''].filter(Boolean).map(cap).join(', ');
+  return [e.species === 'animal' ? animals(e) : '', e.age_below && e.action !== 'restrict' ? t('ageUnder', { n: e.age_below }) : '', own(e.form) ?? e.form, /^Import only/.test(e.condition_text ?? '') ? t('uImport') : ''].filter(Boolean).map(cap).join(', ');
 }
 export const names = e => e.match === 'class' ? e.text : e.ingredients.map(i => cap(i.name)).join(' + ');
 
@@ -38,7 +38,7 @@ export function quoteHtml(e) {
 }
 export function factsHtml(e) {
   const { t } = ctx, rows = [[t('cUse'), e.species === 'animal' ? animals(e) : t(e.species === 'both' ? 'uBoth' : 'uHuman')]];
-  if (e.age_below) rows.push([t('cAge'), t('ageUnder', { n: e.age_below })]);
+  if (e.age_below && e.action !== 'restrict') rows.push([t('cAge'), t('ageUnder', { n: e.age_below })]);
   if (e.form) rows.push([t('cForm'), cap(own(e.form) ?? e.form)]);
   const given = e.ingredients.filter(i => i.strength);
   if (given.length) rows.push([t('cStrength'), given.map(i => `${cap(i.name)} ${strength(i.strength)}`).join(', ')]);

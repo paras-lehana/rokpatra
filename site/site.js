@@ -21,7 +21,7 @@ const spots = $$('[data-n]');
 if (spots.length) fetch(url('ui/facts.json')).then(r => r.ok ? r.json() : null).then(f => {
   if (!f) return;
   const n = v => Number.isFinite(v) ? v.toLocaleString('en-IN') : null, by = f.lines_by_reader ?? {};
-  const vars = { covers: f.covers_until && day(f.covers_until), entries: n(f.entries), sources: n(f.sources), text: n(by['text-layer']), list: n(by.list), court: n(by.court), patram: n(by.patram), pending: n(by['patram-pending']) };
+  const vars = { covers: f.covers_until && day(f.covers_until), entries: n(f.entries), sources: n(f.sources), text: n(by['text-layer']), ai: n(by['ai-reader']), list: n(by.list), court: n(by.court), patram: n(by.patram), pending: n(by['patram-pending']) };
   for (const e of spots) { const line = fill(N[l][e.dataset.n === 'lines' && !by.patram ? 'lines0' : e.dataset.n], vars); if (line) e.textContent = line; }
 }).catch(() => { /* the sentences read well without them */ });
 

@@ -138,6 +138,7 @@ function takeInput() {
   if (p.species === 'animal') setWho('animal');
   else if (p.child || (p.age != null && p.age < 18)) { if (p.age != null) state.age = String(Math.floor(p.age)); setWho('child'); }
   else if (p.age != null) setWho('adult');
+  else if (p.ages?.[1] != null && p.ages[1] <= 18) setWho('child');         // "below 12 years": a child, and the age is asked when an order needs it
   for (const k of Object.keys(PACK)) if (p[k]) state[k] = p[k];
   const items = p.ingredients.map(i => ({ name: i.typed, strength: i.raw }));
   if (!items.length && !Object.keys(PACK).some(k => p[k]) && !p.child && p.age == null && !p.species) return false;
@@ -320,7 +321,7 @@ function factsHtml(e) {
   if (e.form) rows.push([t('cForm'), own(e.form) || e.form, own(e.form) ? '' : 'en']);
   rows.push([t('cUse'), t(e.species === 'animal' ? (e.animals === 'food' ? 'uFood' : 'uAnimal') : e.species === 'both' ? 'uBoth' : 'uHuman')]);
   rows.at(-1).push(t.english.has(rows.at(-1)[1]) ? 'en' : '');
-  if (e.age_below) rows.push([t('cAge'), t('ageUnder', { n: e.age_below })]);
+  if (e.age_below && e.action !== 'restrict') rows.push([t('cAge'), t('ageUnder', { n: e.age_below })]);
   if (e.match === 'contains') rows.push([t('cSet'), t('setContains')]);
   if (e.match === 'contains_with_other') rows.push([t('cSet'), t('setWithOther')]);
   if (e.match === 'exact' && e.ingredients?.length > 1) rows.push([t('cSet'), t('setExact')]);
@@ -416,7 +417,7 @@ function askHtml(x, q) {
   if (!x.asks?.length) return '';
   const rows = x.matches.filter(m => m.ask.includes('strength')), MASS = ['g', 'gm', 'mg', 'mcg', 'µg'], bare = u => u.toLowerCase().replace(/s+$/, '');
   // an amount that is missing, or one that cannot be compared with the order's ("2 %" against "100 mg")
-  const open = (i, rule) => { const mine = parseStrength(i.strength), [a, b] = [mine?.unit ?? '', [rule].flat()[0].unit].map(bare); return !mine || Array.isArray(mine) || (a !== b && !(MASS.includes(a) && MASS.includes(b))); };
+  const open = (i, rule) => { const mine = parseStrength(i.strength), [a, b] = [mine?.unit ?? '', [rule].flat()[0].unit].map(bare); return !mine || Array.isArray(mine) || mine.op !== '=' || (a !== b && !(MASS.includes(a) && MASS.includes(b))); };
   const asked = i => rows.flatMap(m => byId(m.id).ingredients).filter(e => e.strength && e.name === canonical(i.name, reg.aliases)).map(e => e.strength).find(rule => open(i, rule));
   const need = q.items.filter(asked), unit = need.length ? [asked(need[0])].flat()[0].unit : 'mg';      // the unit that the order prints comes first
   const numberForm = (kind, extra, label) => `<form data-ask="${kind}" ${extra}><label>${esc(label)}<input name="v" type="number" inputmode="decimal" min="0" ${kind === 'age' ? 'max="17"' : 'step="any"'} required></label>${kind === 'age' ? '' : `<label>${esc(t('unitLabel'))}<select name="u">${[...new Set([unit, ...UNITS])].map(u => `<option>${esc(unitName(u))}</option>`).join('')}</select></label>`}<button class="btn">${esc(t('answer'))}</button></form>`;

@@ -645,11 +645,6 @@ GROUP_ORDERS = {                                # order -> pairs of groups it jo
     "G.S.R. 290(E)|2008-04-16#36": [("bronchodilator", "cough suppressant"), ("bronchodilator", "antihistamine")],
 }
 GROUP_FORMS = {"G.S.R. 69(E)|1991-02-11#41": LIQUID + ("oral",)}          # "liquid oral tonic preparations"
-# G.S.R. 395(E) of 1999 printed these rows again. A registry built before December 2026 names them by that order.
-for _n in (39, 40, 41):
-    for _orders in (GROUP_ORDERS, GROUP_FORMS):
-        if f"G.S.R. 69(E)|1991-02-11#{_n}" in _orders:
-            _orders[f"G.S.R. 395(E)|1999-05-19#{_n}"] = _orders[f"G.S.R. 69(E)|1991-02-11#{_n}"]
 
 
 def _in_class(entry, names, form=None):
@@ -724,7 +719,7 @@ def order_then(entry, on_date=None):
     starts = next((s["date"] for s in entry["chain"] if s["no"] == entry["no"] and made_on(s) == entry["date"]), entry["date"])
     if on_date and on_date < starts:
         for s in reversed(entry["chain"]):
-            if s["date"] <= on_date and s["no"] and s["what"].startswith(("Prohibited", "Suspended", "Restricted")):
+            if s["date"] <= on_date and str(s["no"]).startswith(("S.O.", "G.S.R.")) and s["what"].startswith(("Prohibited", "Suspended", "Restricted", "Not settled")):
                 return s["no"], made_on(s)
     return entry["no"], entry["date"]
 

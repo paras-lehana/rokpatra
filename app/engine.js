@@ -529,7 +529,7 @@ export const madeOn = step => /printed on ([0-9]{4}-[0-9]{2}-[0-9]{2})/.exec(ste
 export function orderThen(entry, onDate = null) {
   // An order that was made before the day and starts after it does not carry the entry yet: G.S.R. 603(E) of 24 August 2001 starts on 1 September 2002.
   const starts = entry.chain.find(s => s.no === entry.no && madeOn(s) === entry.date)?.date ?? entry.date;
-  const step = onDate && onDate < starts && entry.chain.findLast(s => s.date <= onDate && s.no && /^(?:Prohibited|Suspended|Restricted)/.test(s.what));
+  const step = onDate && onDate < starts && entry.chain.findLast(s => s.date <= onDate && /^(?:S\.O\.|G\.S\.R\.)/.test(s.no) && /^(?:Prohibited|Suspended|Restricted|Not settled)/.test(s.what));
   return step ? [step.no, madeOn(step)] : [entry.no, entry.date];
 }
 /** The words of the order, then its number and date: "Colistin and its formulations, for food producing animals (S.O. 2607(E), 2019-07-19)". */
@@ -681,11 +681,6 @@ const GROUP_ORDERS = {                          // order -> pairs of groups it j
   'G.S.R. 290(E)|2008-04-16#36': [['bronchodilator', 'cough suppressant'], ['bronchodilator', 'antihistamine']],
 };
 const GROUP_FORMS = { 'G.S.R. 69(E)|1991-02-11#41': [...LIQUID, 'oral'] };          // "liquid oral tonic preparations"
-// G.S.R. 395(E) of 1999 printed these rows again. A registry built before December 2026 names them by that order.
-for (const n of [39, 40, 41]) for (const orders of [GROUP_ORDERS, GROUP_FORMS]) {
-  const row = orders[`G.S.R. 69(E)|1991-02-11#${n}`];
-  if (row) orders[`G.S.R. 395(E)|1999-05-19#${n}`] = row;
-}
 /** Could a product with these ingredient names (a set) fall under this class order? */
 function inClass(e, names, form) {
   if (form && !(GROUP_FORMS[e.id] ?? [form]).includes(form)) return false;

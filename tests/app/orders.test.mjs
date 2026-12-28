@@ -290,3 +290,16 @@ test('a new view of the whole registry is quick', () => {
   const t0 = performance.now(); for (let i = 0; i < 5; i++) see({ on: `201${i}-06-01` });
   assert.ok((performance.now() - t0) / 5 < 250);
 });
+
+test('a rule about the label is not shown as an order about children only', () => {
+  const label = get('S.O. 4595(E)|2026-08-18'), child = registry.entries.find(e => e.age_below && e.action !== 'restrict');
+  assert.ok(label.age_below && label.action === 'restrict'); parts.ctx.t = (k, v = {}) => k + JSON.stringify(v);
+  assert.ok(!/ageUnder/i.test(parts.scopeOf(label)) && !parts.factsHtml(label).includes('ageUnder'));
+  assert.ok(/ageUnder/i.test(parts.scopeOf(child)) && parts.factsHtml(child).includes('ageUnder'));
+});
+
+test('an order that starts later than its date is told with both days', () => {
+  const q = 'nitrofurantoin + trimethoprim', on = '2001-06-01';
+  assert.match(sayFor(q, on).lines.join(' '), /G\.S\.R\. 170\(E\) of 12 March 2001, in force from 1 January 2002/);
+  assert.match(sayFor(q, on, 'hi').lines.join(' '), /1 जनवरी 2002 से लागू हुआ: 12 मार्च 2001 का G\.S\.R\. 170\(E\)/);
+});

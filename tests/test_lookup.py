@@ -12,12 +12,7 @@ from rokpatra.drugs import canonical  # noqa: E402
 from rokpatra.lookup import _FORMS, GROUP_ORDERS, GROUPS, check, distance, limits, numbered_in, order_then, parse_query, read_age, whole  # noqa: E402
 
 REAL = json.loads((ROOT / "registry/registry.json").read_text(encoding="utf-8"))
-IDS = {e["id"] for e in REAL["entries"]}
-OLD = ("G.S.R. 69(E)|1991-02-11#%d", "G.S.R. 395(E)|1999-05-19#%d")         # the same four rows, before and after they got the name of the order that first printed them
-CASES = (ROOT / "data/lookup_cases.json").read_text(encoding="utf-8")
-for n in range(39, 43):
-    CASES = CASES if OLD[0] % n in IDS else CASES.replace(OLD[0] % n, OLD[1] % n)
-CASES = json.loads(CASES)["cases"]
+CASES = json.loads((ROOT / "data/lookup_cases.json").read_text(encoding="utf-8"))["cases"]
 READ_FORMS = {n for n, _ in _FORMS} | {"immediate release", "sustained release", "with enteric coated tablet", "with enteric coated granules"}
 
 
@@ -102,8 +97,7 @@ def test_no_misprinted_name_hides_an_order():
 def test_group_orders_exist_and_their_members_are_written_as_we_write_them():
     """A member that the spelling list turns into another name would never be found."""
     classes = {e["id"] for e in REAL["entries"] if e["match"] == "class"}
-    names = {OLD[k] % n: OLD[1 - k] % n for n in range(39, 43) for k in (0, 1)}        # rows with two names: one of them is enough
-    assert [i for i in GROUP_ORDERS if i not in classes and names.get(i) not in classes] == []
+    assert [i for i in GROUP_ORDERS if i not in classes] == []
     assert {a for pairs in GROUP_ORDERS.values() for pair in pairs for a in pair} - {"*", None} <= set(GROUPS)
     assert [n for g in GROUPS.values() for n in g if canonical(n, REAL["aliases"]) != n] == []
 
