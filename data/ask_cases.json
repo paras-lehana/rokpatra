@@ -6257,6 +6257,256 @@
     "kind": "check"
    },
    "why": "Two drugs that the wording keeps apart are not one product. The check asks, it does not say that nothing was found."
+  },
+  {
+   "id": "not-merged-kit-of-packs",
+   "question": "combipack of zinc carnosine + sucralfate & olmesartan + amlodipine",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 4515(E)"
+   },
+   "why": "Two products in one box: each is looked up by itself."
+  },
+  {
+   "id": "not-merged-kit-lifted",
+   "question": "combipack of pioglitazone 15 mg + metformin 850 mg & paracetamol 500 mg",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 4481(E)"
+   },
+   "why": "The lifted order on pioglitazone must not hide the order on the first pack."
+  },
+  {
+   "id": "kit-of-one-order",
+   "question": "combipack of serratiopeptidase + diclofenac and doxycycline",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "S.O. 4412(E)"
+   },
+   "why": "One order names exactly these drugs as a kit."
+  },
+  {
+   "id": "parenteral-ends-a-product",
+   "question": "doxycycline + tinidazole parenteral, olmesartan + amlodipine tablet",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 222(E)"
+   },
+   "why": "Parenteral is a form like injection, so this line names two products."
+  },
+  {
+   "id": "parenteral-two-medicines",
+   "question": "omeprazole parenteral, ranitidine tablet",
+   "expect": {
+    "kind": "none",
+    "key": "several"
+   },
+   "why": "Two ordinary medicines are not the combination that S.O. 208(E) stops."
+  },
+  {
+   "id": "liquid-oral-two-medicines",
+   "question": "omeprazole liquid oral, ranitidine tablet",
+   "expect": {
+    "kind": "none",
+    "key": "several"
+   },
+   "why": "Two ordinary medicines are not the combination that S.O. 208(E) stops."
+  },
+  {
+   "id": "salts-in-a-list",
+   "question": "omeprazole and its salts, ranitidine tablet",
+   "expect": {
+    "kind": "check",
+    "key": "unread"
+   },
+   "why": "Two ordinary medicines are not the combination that S.O. 208(E) stops."
+  },
+  {
+   "id": "said-no-kit",
+   "question": "clomiphene + estradiol valerate, not combipack",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "S.O. 3339(E)"
+   },
+   "why": "The order stops the kit only, and the line says that it is none."
+  },
+  {
+   "id": "said-no-kit-two-tablets",
+   "question": "clomiphene tablets and estradiol tablets, not in a combipack",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "S.O. 3339(E)"
+   },
+   "why": "The order stops the kit only, and the line says that it is none."
+  },
+  {
+   "id": "said-no-parenteral",
+   "question": "ofloxacin + ornidazole, no parenteral",
+   "expect": {
+    "kind": "check",
+    "key": "depends"
+   },
+   "why": "The order of 2018 stops the injection only."
+  },
+  {
+   "id": "said-no-parenteral-hinglish",
+   "question": "diclofenac + paracetamol parenteral ke bina",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "S.O. 4421(E)"
+   },
+   "why": "The order stops the injection only."
+  },
+  {
+   "id": "said-no-injection-verb",
+   "question": "kya diclofenac + paracetamol injection nahi bech sakte",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 4421(E)"
+   },
+   "why": "Here \"nahi\" belongs to the verb and not to the form."
+  },
+  {
+   "id": "said-none-of-two-forms",
+   "question": "gatifloxacin (oral and parenteral nahi)",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "G.S.R. 218(E)"
+   },
+   "why": "\"Nahi\" belongs to both forms."
+  },
+  {
+   "id": "said-no-sr",
+   "question": "aceclofenac + paracetamol tablet, not SR",
+   "expect": {
+    "kind": "check",
+    "key": "depends"
+   },
+   "why": "The order of 2018 stops the sustained release product only."
+  },
+  {
+   "id": "said-not-for-cow",
+   "question": "nimesulide not for cow",
+   "expect": {
+    "kind": "check",
+    "key": "depends"
+   },
+   "why": "It does not say for whom it is, so that is asked."
+  },
+  {
+   "id": "any-route-is-oral-too",
+   "question": "Gatifloxacin formulation for systemic use in human by any route including oral and injectable",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "G.S.R. 218(E)"
+   },
+   "why": "The line copies the order."
+  },
+  {
+   "id": "any-route-beside-a-brand",
+   "question": "gatifloxacin Gatiquin by any route including oral",
+   "expect": {
+    "kind": "check",
+    "key": "unread"
+   },
+   "why": "A name we do not know is said back, and the ban is named beside it."
+  },
+  {
+   "id": "strips-with-strengths",
+   "question": "fluconazole 150 mg tablet, azithromycin 500 mg tablet, ornidazole 500 mg tablet",
+   "expect": {
+    "kind": "none",
+    "key": "several"
+   },
+   "why": "Each name with its own strength reads as three strips on a list. The kit of S.O. 4438(E) prints no strengths."
+  },
+  {
+   "id": "strips-of-the-order",
+   "question": "Fluconazole Tablet, Azithromycin Tablet and Ornidazole Tablet",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 4438(E)"
+   },
+   "why": "The words of the order itself."
+  },
+  {
+   "id": "without-a-drug",
+   "question": "is metronidazole without norfloxacin banned",
+   "expect": {
+    "kind": "check",
+    "key": "unread"
+   },
+   "why": "A drug behind \"without\" is not in the product. It is said back, and no order on both is named."
+  },
+  {
+   "id": "without-a-drug-behind-a-form",
+   "question": "paracetamol 500 mg tablet, no valdecoxib",
+   "expect": {
+    "kind": "check",
+    "key": "unread"
+   },
+   "why": "A drug behind \"no\" is not in the product."
+  },
+  {
+   "id": "skin-eye-ointment",
+   "question": "norfloxacin + tinidazole skin/eye ointment",
+   "expect": {
+    "kind": "check",
+    "key": "prohibited",
+    "first": "S.O. 3378(E)"
+   },
+   "why": "An ointment for skin and eye is also an eye ointment."
+  },
+  {
+   "id": "skin-eye-ointment-second-form",
+   "question": "Penicillin skin/eye ointment drops",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "G.S.R. 578(E)"
+   },
+   "why": "A second form is no unknown name."
+  },
+  {
+   "id": "said-no-parenteral-in-a-question",
+   "question": "is diclofenac + paracetamol parenteral nahi banned",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "S.O. 4421(E)"
+   },
+   "why": "\"Nahi\" behind the word takes the form out, also with more words after it. The order stops this form only."
+  },
+  {
+   "id": "said-no-combi-pack-first",
+   "question": "combi pack nahi clomiphene + estradiol valerate",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "S.O. 3339(E)"
+   },
+   "why": "\"Nahi\" behind the word takes the form out, also with more words after it. The order stops this form only."
+  },
+  {
+   "id": "said-combipack-free",
+   "question": "clomiphene + estradiol valerate tablet combipack free",
+   "expect": {
+    "kind": "check",
+    "key": "depends",
+    "first": "S.O. 3339(E)"
+   },
+   "why": "The order stops the kit only, and the line says that it is none."
   }
  ],
  "everyday_hindi": {

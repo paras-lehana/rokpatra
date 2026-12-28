@@ -3444,6 +3444,85 @@
     ]
    },
    "why": "Only the forms that the order prints, with no count beside each name, are its kit."
+  },
+  {
+   "id": "not-merged-kit-of-packs",
+   "text": "combipack of zinc carnosine + sucralfate & olmesartan + amlodipine",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED",
+     "S.O. 4515(E)"
+    ]
+   },
+   "why": "Two products in one box: each is looked up by itself."
+  },
+  {
+   "id": "parenteral-two-medicines",
+   "text": "omeprazole parenteral, ranitidine tablet",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "2 products"
+    ]
+   },
+   "why": "Parenteral is a form like injection, so this line names two products."
+  },
+  {
+   "id": "said-no-kit",
+   "text": "clomiphene + estradiol valerate, not combipack",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 3339(E)"
+    ]
+   },
+   "why": "The order stops the kit only, and the line says that it is none."
+  },
+  {
+   "id": "said-no-parenteral",
+   "text": "diclofenac + paracetamol without parenteral use",
+   "expect": {
+    "result": "CONDITIONAL",
+    "has": [
+     "S.O. 4421(E)"
+    ]
+   },
+   "why": "The order stops the injection only, and the line says that it is none."
+  },
+  {
+   "id": "any-route-is-oral-too",
+   "text": "gatifloxacin by any route including oral",
+   "expect": {
+    "result": "MATCH",
+    "has": [
+     "PROHIBITED",
+     "G.S.R. 218(E)"
+    ]
+   },
+   "why": "The line itself says oral, and the order names that form."
+  },
+  {
+   "id": "strips-with-strengths",
+   "text": "fluconazole 150 mg tablet, azithromycin 500 mg tablet, ornidazole 500 mg tablet",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "3 products"
+    ]
+   },
+   "why": "Each name with its own strength reads as three strips on a list."
+  },
+  {
+   "id": "without-a-drug",
+   "text": "is metronidazole without norfloxacin banned",
+   "expect": {
+    "result": "NEED_MORE",
+    "has": [
+     "without norfloxacin"
+    ]
+   },
+   "why": "A drug behind \"without\" is not in the product."
   }
  ]
 }

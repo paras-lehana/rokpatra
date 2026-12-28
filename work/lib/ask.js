@@ -1,6 +1,6 @@
 // Answers a question from the orders, by rules. Mirrors rokpatra/search.py, where the result is described; both must pass data/ask_cases.json.
 // No language model: a medicine goes to check(), a list comes from the registry, and everything else is the exact words of an order or no answer.
-import { ACTIVE, GROUP_NAMES, GROUP_WORDS, NUMBER as ORDER_NO, canonical, check, clean, distance, entryStatus, forChildren, formsSaid, knownNames, limitsOf, madeOn, namesVitamin, numberedIn, orderThen, orderWords, packsOf, parseQuery, patients, plainUnits, readAge, respelt, signs, unitName, withoutDosePack, withoutPack } from '../../app/engine.js';
+import { ACTIVE, GROUP_NAMES, GROUP_WORDS, NUMBER as ORDER_NO, byAnyRoute, byMouth, canonical, check, clean, distance, entryStatus, forChildren, formsSaid, knownNames, limitsOf, madeOn, namesVitamin, numberedIn, orderThen, orderWords, packsInKit, packsOf, parseQuery, patients, plainUnits, readAge, respelt, saysNoKit, signs, unitName, withoutDosePack, withoutKit, withoutNoKit, withoutPack } from '../../app/engine.js';
 import { limits, whole } from '../../app/amounts.js';
 import { PRINTED } from '../../app/strings.js';
 import { standing } from '../orders/logic.js';
@@ -240,12 +240,13 @@ const SLOW = new Set([...RELEASE, 'sustained', 'extended', 'modified', 'controll
 const EATEN = new Set([...RELEASE, 'tablet', 'tablets']);                  // words that some printed names end in ("fluconazole tablet"), and that also say what the product is
 const JOINS = new Set(['&', '+', ',', '/', ';', 'and', 'aur', 'evam', 'plus', 'tatha', 'with', 'एवं', 'और', 'तथा']);
 const MARKS = new Set('+,;/&()[]:|=');
+const LESS = new Set('without no not minus excluding bina बिना'.split(' ')), HOLDING = new Set('containing contain contains with any the added having'.split(' ')), LESS_FIRST = /^(?:without|no|not|minus|excluding|bina|बिना)(?![\w\u0900-\u097F])/i;      // "A without B", "A not containing B"
 const ASKS = new Set('is are the a in india kya hai hain है हैं क्या'.split(' '));
 const PIECES = new Set(['capsules', 'goli', 'goliya', 'goliyan', 'tablets', 'गोलियां', 'गोली']);
 const COUNTED = new Set([...PIECES, 'bottles', 'boxes', 'nos', 'packets', 'packs', 'pcs', 'pieces', 'sachets', 'strip', 'vials', 'day', 'days', 'din', 'mahine', 'month', 'months', 'old', 'saal', 'sal', 'strips', 'times', 'year', 'years', 'yr', 'yrs', 'दिन', 'महीने', 'वर्ष', 'साल']);
 const USUAL = new Set(['10', '12', '14', '15', '20', '28', '30']);         // tablets in a pack: "metformin 10 tablets" says how many, not how strong
 const TABS = new Set([...PIECES, 'tab', 'tabs', 'cap', 'caps', 'box']);
-const FORM_WORDS = 'tab(?:let)?s?|cap(?:sule)?s?|syrups?|syp|susp(?:ensions?)?|inj(?:ections?)?|drops?|gels?|creams?|ointments?|lotions?|sprays?|goli(?:ya+n?)?|गोली|गोलियां|टैबलेट|कैप्सूल|सिरप|इंजेक्शन|ड्राप्स?|ड्रॉप्स?|मलहम|मरहम|क्रीम|जेल';
+const FORM_WORDS = 'oral\\s+liquids?|tab(?:let)?s?|cap(?:sule)?s?|syrups?|syp|susp(?:ensions?)?|inj(?:ections?)?|drops?|gels?|creams?|ointments?|lotions?|sprays?|goli(?:ya+n?)?|गोली|गोलियां|टैबलेट|कैप्सूल|सिरप|इंजेक्शन|ड्राप्स?|ड्रॉप्स?|मलहम|मरहम|क्रीम|जेल';
 const FORM = w(FORM_WORDS), FORM_FIRST = new RegExp(`^(?:${FORM.source})`, 'i'), isForm = x => new RegExp(`^(?:${FORM_WORDS})$`, 'i').test(x);
 const NUMBER = /^[<>]?\d{1,7}(?:\.\d{1,4})?$/;
 const BOUND = /\b(above|below)\s+(\d{1,7}(?:\.\d{1,4})?)\s*(?=%|mgs?\b|mcg\b|gm?\b|iu\b|(?:sp\s+)?units?\b)/gi;          // limits() in app/amounts.js writes every limit like this
@@ -360,7 +361,8 @@ function readWords(line, registry, typed) {
     .replace(/(?<![a-z\d-])([a-z]{2,3}|vit(?:amin)?\s+(?:[ace]|[bdk]\d{1,2}(?=-)|(?:b12|b[1-79]|d[23]|k[12])(?!0)|k))-?(?=\d+(?:\.\d+)? (?:mg|mcg|gm|g|iu|%)(?![a-z]))/gi, '$1 ');      // CPM4mg, PCM325mg, vitamin C500mg, vitamin K110mg
   const tokens = split(t), low = tokens.map(x => x.toLowerCase()), at = k => low[k] ?? '', isUnit = x => Object.hasOwn(UNITS, x), bareAmount = s => s.replace(/^[<>]+/, ''), isNumber = k => NUMBER.test(at(k));
   const isCount = k => (COUNTED.has(at(k + 1)) && !(Number(bareAmount(low[k])) >= 10 && PIECES.has(at(k + 1)))) || (USUAL.has(low[k]) && TABS.has(at(k + 1)));
-  const names = [], rest = [], spare = [], closes = new Set();
+  let names = [], lastLess = false;
+  const rest = [], spare = [], closes = new Set(), less = new Set();
   const vitamins = namesVitamin(t);
   let unsaid = false, apart = false, first = null, end = 0;
   for (let i = 0; i < tokens.length;) {
@@ -379,7 +381,7 @@ function readWords(line, registry, typed) {
       if (isNumber(i) && isUnit(at(i + 1))) { spare.push(`${tokens[i]} ${UNITS[low[i + 1]]}`); i += 2; } else rest.push(i++);
       continue;
     }
-    const { name, phrase } = hit, last = phrase.split(' ').at(-1), added = JOINS.has(at(i - 1));
+    const start = i, { name, phrase } = hit, last = phrase.split(' ').at(-1), added = JOINS.has(at(i - 1));
     first ??= i;
     apart ||= names.length > 0 && low.slice(end, i).includes('|');
     i += hit.n;
@@ -409,7 +411,14 @@ function readWords(line, registry, typed) {
     end = i;
     closes.add(i - 1);
     if (EATEN.has(last)) rest.push(last);
+    let b = start - 1;
+    while (HOLDING.has(at(b))) b--;
+    lastLess = (LESS.has(at(b)) && at(b - 1) !== 'or') || (at(start - 1) !== '+' && ((['ke', 'के'].includes(at(i)) && ['bina', 'बिना'].includes(at(i + 1))) || at(i) === 'free'))
+      || (lastLess && ['or', 'nor', '/', 'and', '&', 'ya', 'या', 'aur', 'और'].includes(at(start - 1)));
+    if (lastLess) less.add(name);
   }
+  let without = names.filter(x => less.has(x.name)).map(x => `without ${x.typed}`);                // "A without B" is not A + B: B is said back, and only A is looked up
+  if (without.length < names.length) names = names.filter(x => !less.has(x.name)); else without = [];
   const words = rest.map(x => typeof x === 'string' ? x : tokens[x]), bare = words.filter(x => NUMBER.test(x));
   const packs = [...new Set(spare)].filter(s => !s.endsWith(' ml') && !(s.endsWith(' g') && Number(bareAmount(s.slice(0, -2))) >= 5));       // "60 ml" and "15 g" are the size of a bottle and a tube
   let placed = false;
@@ -441,7 +450,7 @@ function readWords(line, registry, typed) {
     if (typeof k === 'string' || unknown.includes(x) || !/\p{L}/u.test(x) || [STOP, BEHIND, SLOW, OTHER_UNITS].some(s => s.has(x)) || isUnit(x) || !left.has(core(x))) continue;
     const n = k + (isNumber(k + 1) ? 2 : 1), amount = n > k + 1 && isUnit(at(n));      // "oflox 200 + ..." and "oflox 200 mg + ..."
     const sides = names.length ? [k > 1 ? at(k - 1) : '', at(amount ? n + 1 : n)] : [];
-    if ((SALTS.has(x) && !sides.includes('+')) || ([...x].length === 1 && !names.length)) continue;      // "... + magnesium" is an ingredient, "(as sodium)" is not
+    if (((SALTS.has(x) || (names.length && isForm(x))) && !sides.includes('+')) || ([...x].length === 1 && !names.length)) continue;      // "... + magnesium" is an ingredient, "(as sodium)" is not, and a second form ("ointment drops") is no name
     unknown.push(x);
     if (amount || sides.some(s => JOINS.has(s))) joined.push(x);
     if (sides.includes('+')) pressed.push(x);
@@ -454,11 +463,15 @@ function readWords(line, registry, typed) {
     unknown = [...unknown.filter(x => !split(heard.toLowerCase()).includes(x)), heard];
     joined.push(heard);
   }
+  unknown.push(...without);
+  joined.push(...without);
   const order = kits.get(nameKey(names)), forms = low.filter(isForm).map(kindSaid), saidKit = q.kit || Boolean(order?.packs && packsOf(typed) === order.packs);
-  const each = order && forms.length >= names.length && forms.every(f => order.forms.size ? order.forms.has(f) : ['tablet', 'capsule'].includes(f))      // a number of strips or a dose beside a name: these are packs of their own
+  const each = order && !names.some(x => x.strength) && !saysNoKit(typed) && forms.length >= names.length && forms.every(f => order.forms.size ? order.forms.has(f) : ['tablet', 'capsule'].includes(f))      // a number of strips, a strength or a dose beside a name: these are packs of their own
     && rest.every(k => typeof k === 'string' || [MARKS, JOINS, ASKS].some(s => s.has(low[k])) || isForm(low[k]) || BANNED.exec(low[k])?.[0] === low[k]);
   const kit = Boolean(order && (saidKit || each));
-  return { names, unknown, joined, pressed, alone, apart, offers, kit, form: kit && (saidKit || order.forms.size) ? 'kit' : q.form ?? spread, release: q.release, coat: q.coat, age: q.age, ages: q.ages, species: q.species, animal: q.animal, child: q.child };
+  let form = kit && (saidKit || order.forms.size) ? 'kit' : q.form ?? spread;
+  if ([null, 'kit'].includes(form) && !kit && byAnyRoute(typed) && byMouth(names.map(x => x.name), registry.entries)) form = 'oral';
+  return { names, unknown, joined, pressed, alone, apart, offers, kit, form, release: q.release, coat: q.coat, age: q.age, ages: q.ages, species: q.species, animal: q.animal, child: q.child };
 }
 
 /** Up to three names we know that are close to this word. */
@@ -763,6 +776,7 @@ export function besideNumber(order, a, registry, lang) {
 }
 
 const ONE_PRODUCT = w('contain(?:s|ing)?|composition|each|kits?|combi(?:pack|kit|nations?|ned)?|mixtures?|fdcs?|किट');
+const PARENTERAL = gi(w('parenterals?').source), LIQUID_ORAL = gi(w('liquid\\s+orals?').source);
 const ITEM = /(?<!\S)\d{1,2}[.)]\s*(?=[a-z\u0900-\u097F])/gi, SECOND = /\S\s+[2-9][.)]\s*[a-z\u0900-\u097F]/i;
 // or only a form word: "A tablet B tablet"
 const BETWEEN = gi(r`[,&|]|/(?!\s*(?:[wv]|tab(?:let)?|cap(?:sule)?)(?![a-z]))|${B}(?:and|aur|और|एवं|तथा)${E}|${FORM.source}\s+(?=[^\W\d]{3})`);
@@ -770,6 +784,12 @@ const BETWEEN = gi(r`[,&|]|/(?!\s*(?:[wv]|tab(?:let)?|cap(?:sule)?)(?![a-z]))|${
 /** The products of a line that names several, each with its own form word or on its own line: "A tablet, B syrup", "A tab; B tab", "1. A 2. B". [] for one product.
  *  Read as one, two ordinary medicines look like a banned combination, and a banned product is not found. */
 export function products(line, registry) {
+  line = withoutNoKit(line).replace(LIQUID_ORAL, 'oral liquid').replace(PARENTERAL, 'injection');
+  const onePack = withoutKit(line);
+  if (onePack !== line && !ONE_PRODUCT.test(onePack)) {                              // "kit of A + B and C + D", unless one order names all of them together
+    const found = read(line, registry);
+    return found.kit || knownPart(found, registry) ? [] : packsInKit(line, s => read(s, registry).names);
+  }
   const listed = (line.match(ITEM)?.length ?? 0) > 1 || (SECOND.test(line) && FORM.test(line));
   if (ONE_PRODUCT.test(line) || (!listed && !/[¶;]/.test(line) && !(FORM.test(line) && line.match(BETWEEN)))) return [];
   line = (listed ? line.replace(ITEM, ' ¶ ') : line).replace(/\s*¶\s*(?=[+&,/(])|(?<=[+&,/])\s*¶\s*/g, ' ');
@@ -790,6 +810,8 @@ export function products(line, registry) {
     if (m) k = m.index + m[0].length;
   }
   if (part.trim() && out.length) out = named(part) ? [...out, part] : [...out.slice(0, -1), `${out.at(-1)} , ${part}`];
+  const bare = s => s.replace(/^[ ,]+|[ ,]+$/g, '');
+  for (let k = out.length - 1; k > 0; k--) if (LESS_FIRST.test(bare(out[k]))) out.splice(k - 1, 2, `${out[k - 1]} , ${bare(out[k])}`);             // "A tablet, no B": B is no product of the line
   if (out.length > 1) { const found = read(line, registry); if (found.kit && !strange(found).length) return []; }             // "A tablet, B tablet and C tablet" are together the kit that one order names
   return out.length > 1 ? out.map(s => s.trim()) : [];
 }

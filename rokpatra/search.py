@@ -20,7 +20,7 @@ import unicodedata
 from datetime import date, timedelta
 
 from .drugs import canonical, clean, unit_name
-from .lookup import (ACTIVE, GROUP_NAMES, _DOSE_PACK, _GROUP_WORDS, _NUMBER as _ORDER_NO, _PACK, _SIGN, _UNITS, _forms_said, _known, check, distance, entry_status, for_children, limits, limits_of, made_on, numbered_in, order_then, order_words, packs_of, parse_query, patients,
+from .lookup import (ACTIVE, GROUP_NAMES, _ANY_ROUTE, _DOSE_PACK, _GROUP_WORDS, _KIT_SAID, _NO_KIT, _NUMBER as _ORDER_NO, _PACK, _SIGN, _UNITS, _forms_said, _known, by_mouth, check, distance, entry_status, for_children, limits, limits_of, made_on, numbered_in, order_then, order_words, packs_in_kit, packs_of, parse_query, patients,
                      names_vitamin, read_age, respelt, whole)
 from .spoken import find_names
 
@@ -240,6 +240,8 @@ EATEN = RELEASE | {"tablet", "tablets"}        # words that some printed names e
 JOINS = {"+", ",", "/", "&", ";", "and", "with", "plus", "aur", "evam", "tatha", "और", "एवं", "तथा"}
 MARKS = set("+,;/&()[]:|=")
 _ASKS = set("is are the a in india kya hai hain है हैं क्या".split())
+_LESS, _HOLDING = {"without", "no", "not", "minus", "excluding", "bina", "बिना"}, {"containing", "contain", "contains", "with", "any", "the", "added", "having"}      # "A without B", "A not containing B"
+_LESS_FIRST = _w(r"(?:without|no|not|minus|excluding|bina|बिना)")
 _NUMBER = re.compile(r"[<>]?\d{1,7}(?:\.\d{1,4})?", re.A)
 _BOUND = re.compile(r"\b(above|below)\s+(\d{1,7}(?:\.\d{1,4})?)\s*(?=%|mgs?\b|mcg\b|gm?\b|iu\b|(?:sp\s+)?units?\b)", _RX)          # limits() in lookup.py writes every limit like this
 USUAL = {"10", "12", "14", "15", "20", "28", "30"}                          # tablets in a pack: "metformin 10 tablets" says how many, not how strong
@@ -247,7 +249,7 @@ PIECES = {"tablets", "goli", "goliyan", "goliya", "गोली", "गोलि�
 COUNTED = PIECES | {"times", "strips", "strip", "pcs", "pieces", "nos", "packs", "packets", "boxes", "bottles", "vials", "sachets", "years", "year", "yrs", "yr", "months", "month", "days", "day", "old",
            "saal", "sal", "mahine", "din", "साल", "वर्ष", "महीने", "दिन"}
 _TABS = PIECES | {"tab", "tabs", "cap", "caps", "box"}
-_FORM = _w(r"tab(?:let)?s?|cap(?:sule)?s?|syrups?|syp|susp(?:ensions?)?|inj(?:ections?)?|drops?|gels?|creams?|ointments?|lotions?|sprays?|goli(?:ya+n?)?|गोली|गोलियां|टैबलेट|कैप्सूल|सिरप|इंजेक्शन|ड्राप्स?|ड्रॉप्स?|मलहम|मरहम|क्रीम|जेल")
+_FORM = _w(r"oral\s+liquids?|tab(?:let)?s?|cap(?:sule)?s?|syrups?|syp|susp(?:ensions?)?|inj(?:ections?)?|drops?|gels?|creams?|ointments?|lotions?|sprays?|goli(?:ya+n?)?|गोली|गोलियां|टैबलेट|कैप्सूल|सिरप|इंजेक्शन|ड्राप्स?|ड्रॉप्स?|मलहम|मरहम|क्रीम|जेल")
 _SOME_AMOUNT = re.compile(r"\d\s*(?:mg|mcg|gm?|ml|iu|%)(?![a-z])", _RX)
 _BARE = r"([0-9]{1,7}(?:\.[0-9]+)?)"
 _NOT_MG = r"(?![0-9.,/-]|\s*(?:mgs?|mcg|gm?|iu|%|sp|units?|strips?|packs?|box(?:es)?|bottles?|pcs|pieces|years?|months?|days?|rs|rupees)(?![a-z]))"
@@ -388,7 +390,7 @@ def read_words(text, registry, typed):
     t = re.sub(r"(?<![a-z\d-])([a-z]{2,3}|vit(?:amin)?\s+(?:[ace]|[bdk]\d{1,2}(?=-)|(?:b12|b[1-79]|d[23]|k[12])(?!0)|k))-?(?=\d+(?:\.\d+)? (?:mg|mcg|gm|g|iu|%)(?![a-z]))", r"\1 ", t, flags=_RX)      # CPM4mg, PCM325mg, vitamin C500mg, vitamin K110mg
     tokens = t.split()
     low = [w.lower() for w in tokens]
-    names, rest, spare, closes, unsaid, apart, first, end, i, vitamins = [], [], [], set(), False, False, None, 0, 0, names_vitamin(t)
+    names, rest, spare, closes, unsaid, apart, first, end, i, vitamins, less, last_less = [], [], [], set(), False, False, None, 0, 0, names_vitamin(t), [], False
     at = lambda k: low[k] if 0 <= k < len(low) else ""
     is_number = lambda k: bool(_NUMBER.fullmatch(at(k)))
     is_count = lambda k: at(k + 1) in COUNTED and not (float(low[k].strip("<>")) >= 10 and at(k + 1) in PIECES) or low[k] in USUAL and at(k + 1) in _TABS
@@ -416,6 +418,7 @@ def read_words(text, registry, typed):
             i += 1
             continue
         n, name, phrase = hit
+        start = i
         added, first, apart = at(i - 1) in JOINS, i if first is None else first, apart or bool(names) and "|" in low[end:i]
         i += n
         release = phrase.split()[-1] if phrase.split()[-1] in EATEN else None
@@ -453,6 +456,20 @@ def read_words(text, registry, typed):
         closes.add(i - 1)
         if release:
             rest.append(release)
+        k = start - 1
+        while at(k) in _HOLDING:
+            k -= 1
+        missing = at(k) in _LESS and at(k - 1) != "or"
+        if missing or at(start - 1) != "+" and (at(i) in ("ke", "के") and at(i + 1) in ("bina", "बिना") or at(i) == "free") or last_less and at(start - 1) in ("or", "nor", "/", "and", "&", "ya", "या", "aur", "और"):
+            less.append(name)
+            last_less = True
+        else:
+            last_less = False
+    without = [f"without {x['typed']}" for x in names if x["name"] in less]                # "A without B" is not A + B: B is said back, and only A is looked up
+    if len(without) < len(names):
+        names = [x for x in names if x["name"] not in less]
+    else:
+        without = []
     words = [w if isinstance(w, str) else tokens[w] for w in rest]
     bare = [w for w in words if _NUMBER.fullmatch(w)]
     packs = [s for s in dict.fromkeys(spare) if not s.endswith(" ml") and not (s.endswith(" g") and float(s[:-2].strip("<>")) >= 5)]                # "60 ml" and "15 g" are the size of a bottle and a tube
@@ -491,7 +508,7 @@ def read_words(text, registry, typed):
         n = k + 1 + is_number(k + 1)                                                      # "oflox 200 + ..." and "oflox 200 mg + ..."
         amount = n > k + 1 and at(n) in UNITS
         sides = (at(k - 1) if k > 1 else "", at(n + amount)) if names else ()
-        if w in SALTS and "+" not in sides or len(w) == 1 and not names:                 # "... + magnesium" is an ingredient, "(as sodium)" is not
+        if (w in SALTS or names and _FORM.fullmatch(w)) and "+" not in sides or len(w) == 1 and not names:      # "... + magnesium" is an ingredient, "(as sodium)" is not, and a second form ("ointment drops") is no name
             continue
         unknown.append(w)
         if amount or any(s in JOINS for s in sides):
@@ -506,12 +523,16 @@ def read_words(text, registry, typed):
     for heard in offers:                                                                 # what sounds nearly like a name counts as one word
         unknown = [w for w in unknown if w not in heard.lower().split()] + [heard]
         joined.append(heard)
+    unknown, joined = unknown + without, joined + without
     printed_forms, counts = kits.get(frozenset(x["name"] for x in names), (None, None))
     forms, said_kit = [_kind(w) for w in low if _FORM.fullmatch(w)], q["kit"] or bool(counts) and packs_of(typed) == counts
-    each = counts is not None and len(forms) >= len(names) and set(forms) <= (printed_forms or {"tablet", "capsule"}) and all(      # a number of strips or a dose beside a name: these are packs of their own
+    each = counts is not None and not any(x["strength"] for x in names) and not _NO_KIT.search(typed) and len(forms) >= len(names) and set(forms) <= (printed_forms or {"tablet", "capsule"}) and all(      # a number of strips, a strength or a dose beside a name: these are packs of their own
         isinstance(k, str) or low[k] in MARKS | JOINS | _ASKS or _FORM.fullmatch(low[k]) or BANNED.fullmatch(low[k]) for k in rest)
     kit = counts is not None and (said_kit or each)
-    return {"names": names, "unknown": unknown, "joined": joined, "pressed": pressed, "alone": alone, "apart": apart, "offers": offers, "kit": kit, "form": "kit" if kit and (said_kit or printed_forms) else q["form"] or spread,
+    form = "kit" if kit and (said_kit or printed_forms) else q["form"] or spread
+    if form in (None, "kit") and not kit and _ANY_ROUTE.search(typed) and by_mouth([x["name"] for x in names], registry["entries"]):
+        form = "oral"
+    return {"names": names, "unknown": unknown, "joined": joined, "pressed": pressed, "alone": alone, "apart": apart, "offers": offers, "kit": kit, "form": form,
             "release": q["release"], "coat": q["coat"], "age": q["age"], "ages": q["ages"], "species": q["species"], "animal": q["animal"], "child": q["child"]}
 
 
@@ -873,6 +894,7 @@ def beside_number(order, a, registry, lang):
 
 
 _ONE_PRODUCT = _w(r"contain(?:s|ing)?|composition|each|kits?|combi(?:pack|kit|nations?|ned)?|mixtures?|fdcs?|किट")
+_PARENTERAL, _LIQUID_ORAL = _w("parenterals?"), _w(r"liquid\s+orals?")
 _ITEM = re.compile(r"(?<!\S)\d{1,2}[.)]\s*(?=[a-z\u0900-\u097F])", _RX)
 _BETWEEN = re.compile(r"[,&|]|/(?!\s*(?:[wv]|tab(?:let)?|cap(?:sule)?)(?![a-z]))|" + _B + "(?:and|aur|और|एवं|तथा)" + _E + "|" + _FORM.pattern + r"\s+(?=[^\W\d]{3})", _RX)      # or only a form word: "A tablet B tablet"
 
@@ -880,6 +902,11 @@ _BETWEEN = re.compile(r"[,&|]|/(?!\s*(?:[wv]|tab(?:let)?|cap(?:sule)?)(?![a-z]))
 def products(line, registry):
     """The products of a line that names several, each with its own form word or on its own line: "A tablet, B syrup", "A tab; B tab", "1. A 2. B". [] for one product.
     Read as one, two ordinary medicines look like a banned combination, and a banned product is not found."""
+    line = _PARENTERAL.sub("injection", _LIQUID_ORAL.sub("oral liquid", _NO_KIT.sub(" ", line)))
+    one_pack = _KIT_SAID.sub(" ", line)
+    if one_pack != line and not _ONE_PRODUCT.search(one_pack):                                      # "kit of A + B and C + D", unless one order names all of them together
+        found = read(line, registry)
+        return [] if found["kit"] or known_part(found, registry) else packs_in_kit(line, lambda s: read(s, registry)["names"])
     listed = len(_ITEM.findall(line)) > 1 or bool(re.search(r"\S\s+[2-9][.)]\s*[a-z\u0900-\u097F]", line, _RX)) and bool(_FORM.search(line))
     if _ONE_PRODUCT.search(line) or not listed and not re.search("[¶;]", line) and not (_FORM.search(line) and _BETWEEN.search(line)):
         return []
@@ -907,6 +934,9 @@ def products(line, registry):
         at = m.end() if m else at
     if part.strip() and out:
         out = [*out, part] if named(part) else [*out[:-1], out[-1] + " , " + part]
+    for k in range(len(out) - 1, 0, -1):                                                            # "A tablet, no B": B is no product of the line
+        if _LESS_FIRST.match(out[k].strip(" ,")):
+            out[k - 1:k + 1] = [out[k - 1] + " , " + out[k].strip(" ,")]
     if len(out) > 1 and (found := read(line, registry))["kit"] and not strange(found):             # "A tablet, B tablet and C tablet" are together the kit that one order names
         return []
     return [s.strip() for s in out] if len(out) > 1 else []

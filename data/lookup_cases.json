@@ -4897,6 +4897,305 @@
     "message_lacks": "No ban found"
    },
    "why": "The salt of a mineral is a name of its own: the element does not take its place."
+  },
+  {
+   "id": "not-merged-kit-of-packs",
+   "query": "combipack of zinc carnosine + sucralfate & olmesartan + amlodipine",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ],
+    "message_lacks": "No ban found"
+   },
+   "why": "Two products in one box. Read as one, the stopped one would not be found, so the check asks for one pack at a time."
+  },
+  {
+   "id": "not-merged-kit-lifted",
+   "query": "combipack of pioglitazone 15 mg + metformin 850 mg & paracetamol 500 mg",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ]
+   },
+   "why": "The lifted order on pioglitazone must not hide the order on the first pack."
+  },
+  {
+   "id": "not-merged-kit-behind",
+   "query": "zinc carnosine + sucralfate & olmesartan + amlodipine kit",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ],
+    "message_lacks": "No ban found"
+   },
+   "why": "The word kit may also stand at the end."
+  },
+  {
+   "id": "kit-of-one-order",
+   "query": "combipack of serratiopeptidase + diclofenac and doxycycline",
+   "expect": {
+    "result": "CONDITIONAL",
+    "status": "prohibited",
+    "first": "S.O. 4412(E)|2018-09-07"
+   },
+   "why": "One order names exactly these drugs as a kit."
+  },
+  {
+   "id": "said-no-kit",
+   "query": "clomiphene + estradiol tablets, not kit",
+   "expect": {
+    "result": "CONDITIONAL",
+    "status": "prohibited",
+    "first": "S.O. 3339(E)|2024-08-02",
+    "ask": [
+     "form"
+    ]
+   },
+   "why": "The order stops the kit only, and the line says that it is none."
+  },
+  {
+   "id": "said-no-combipack",
+   "query": "clomiphene + estradiol valerate combipack ke bina",
+   "expect": {
+    "result": "CONDITIONAL",
+    "status": "prohibited",
+    "first": "S.O. 3339(E)|2024-08-02",
+    "ask": [
+     "form"
+    ]
+   },
+   "why": "The order stops the kit only, and the line says that it is none."
+  },
+  {
+   "id": "said-no-parenteral",
+   "query": "mefenamic acid + paracetamol (without parenterals)",
+   "expect": {
+    "result": "CONDITIONAL",
+    "status": "prohibited",
+    "first": "S.O. 3293(E)|2024-08-02",
+    "ask": [
+     "form"
+    ]
+   },
+   "why": "The order stops the injection only."
+  },
+  {
+   "id": "said-no-parenteral-route",
+   "query": "mefenamic acid + paracetamol, not to be given by parenteral route",
+   "expect": {
+    "result": "CONDITIONAL",
+    "status": "prohibited",
+    "first": "S.O. 3293(E)|2024-08-02",
+    "ask": [
+     "form"
+    ]
+   },
+   "why": "The order stops the injection only."
+  },
+  {
+   "id": "said-no-parenteral-hindi",
+   "query": "diclofenac + paracetamol parenteral के अलावा",
+   "expect": {
+    "result": "CONDITIONAL",
+    "status": "prohibited",
+    "first": "S.O. 4421(E)|2018-09-07",
+    "ask_include": [
+     "form"
+    ]
+   },
+   "why": "In Hindi the word that takes it out stands behind."
+  },
+  {
+   "id": "said-none-of-two-forms",
+   "query": "gatifloxacin not oral or injectable",
+   "expect": {
+    "result": "CONDITIONAL",
+    "status": "prohibited",
+    "first": "G.S.R. 218(E)|2011-03-16#1",
+    "ask": [
+     "form"
+    ]
+   },
+   "why": "\"Not\" belongs to both forms."
+  },
+  {
+   "id": "said-no-syrup-base",
+   "query": "chlorpheniramine + codeine not in syrup base",
+   "expect": {
+    "result": "CONDITIONAL",
+    "status": "prohibited",
+    "first": "S.O. 2398(E)|2023-06-02",
+    "ask": [
+     "form"
+    ]
+   },
+   "why": "The order stops the syrup only."
+  },
+  {
+   "id": "said-no-sr",
+   "query": "aceclofenac + paracetamol tablet, not SR",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask_include": [
+     "form"
+    ]
+   },
+   "why": "The order of 2018 stops the sustained release product only."
+  },
+  {
+   "id": "said-other-than-dispersible",
+   "query": "nimesulide + paracetamol other than dispersible tablet",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask_include": [
+     "form"
+    ]
+   },
+   "why": "S.O. 2394(E) stops the dispersible tablet only."
+  },
+  {
+   "id": "said-not-for-cow",
+   "query": "nimesulide not for cow",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask_include": [
+     "species"
+    ]
+   },
+   "why": "It does not say for whom it is, so that is asked."
+  },
+  {
+   "id": "said-other-than-animals",
+   "query": "aceclofenac and its formulations other than for animal use",
+   "expect": {
+    "result": "CONDITIONAL",
+    "status": "prohibited",
+    "first": "S.O. 3448(E)|2023-07-31#2",
+    "ask": [
+     "species"
+    ]
+   },
+   "why": "The order stops it for animals only."
+  },
+  {
+   "id": "flavour-benzyl-alcohol",
+   "query": "sildenafil + l-arginine syrup flavoured with clove oil, benzyl alcohol",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ],
+    "message_lacks": "No ban found"
+   },
+   "why": "Benzyl alcohol is not the alcohol that S.O. 3299(E) prints beside its oils."
+  },
+  {
+   "id": "flavour-alcohol-free",
+   "query": "cefixime + levofloxacin syrup flavoured with clove oil (alcohol free)",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ],
+    "message_lacks": "No ban found"
+   },
+   "why": "\"Alcohol free\" is no alcohol."
+  },
+  {
+   "id": "counted-behind-a-bar",
+   "query": "olmesartan + amlodipine tablets / 10 tablets of zinc carnosine + sucralfate",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ],
+    "message_lacks": "No ban found"
+   },
+   "why": "A bar between counted packs makes a list, as a comma does."
+  },
+  {
+   "id": "counted-two-medicines",
+   "query": "omeprazole tablets / 10 tablets of ranitidine",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ]
+   },
+   "why": "Two ordinary medicines are not the combination that S.O. 208(E) stops."
+  },
+  {
+   "id": "salts-in-a-list",
+   "query": "omeprazole and its salts, ranitidine tablet",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ]
+   },
+   "why": "Two ordinary medicines are not the combination that S.O. 208(E) stops."
+  },
+  {
+   "id": "liquid-oral-in-a-list",
+   "query": "omeprazole liquid oral, ranitidine tablet",
+   "expect": {
+    "result": "NEED_MORE",
+    "ask": [
+     "name"
+    ]
+   },
+   "why": "Two ordinary medicines are not the combination that S.O. 208(E) stops."
+  },
+  {
+   "id": "skin-eye-ointment",
+   "query": "norfloxacin + tinidazole skin/eye ointment",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 3378(E)|2024-08-02",
+    "ask": []
+   },
+   "why": "An ointment for skin and eye is also an eye ointment."
+  },
+  {
+   "id": "any-route-is-oral-too",
+   "query": "gatifloxacin by any route including oral",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 218(E)|2011-03-16#1",
+    "ask": []
+   },
+   "why": "The line itself says oral, and the order names that form."
+  },
+  {
+   "id": "any-route-injection-order",
+   "query": "diclofenac + paracetamol by any route including oral",
+   "expect": {
+    "result": "CONDITIONAL",
+    "status": "prohibited",
+    "first": "S.O. 4421(E)|2018-09-07",
+    "ask_include": [
+     "form"
+    ]
+   },
+   "why": "The order names the injection only, so the form is asked."
+  },
+  {
+   "id": "said-no-combi-pack-first",
+   "query": "combi pack nahi clomiphene + estradiol valerate",
+   "expect": {
+    "result": "CONDITIONAL",
+    "status": "prohibited",
+    "ask": [
+     "form"
+    ],
+    "first": "S.O. 3339(E)|2024-08-02"
+   },
+   "why": "\"Nahi\" behind the word takes the form out, also with more words after it. The order stops this form only."
   }
  ]
 }

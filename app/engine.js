@@ -96,7 +96,7 @@ const CHILD = w(`${FOR}(?:${KID}|boys?|girls?|baby|babies|${BABY}|toddlers?|paed
 const ADULT = w(FOR + '(?:adults?|grown[\\s\\-]?up|man|woman|वयस्क|बड़ों|बड़े)');
 const HUMAN = w(FOR + '(?:human(?:s|\\s+beings?|\\s+use)?|person|people|patient|son|daughter|mother|father|wife|husband|बेटा|बेटे|बेटी|माँ|पिता|इंसान|मनुष्य|मानव)(?:\\s+use)?');
 const FOOD_WORDS = 'food[\\s\\-]+(?:producing\\s+)?animals?|cattle|cows?|calf|calves|bull|bullocks?|ox(?:en)?(?!\\s+bile)|heifers?|buffalo(?:es)?|goats?|sheep|pigs?|poultry|chickens?|hens?|fish(?!\\s+oil)|shrimps?|prawns?|livestock|' +
-  'गाय|भैंस|बकरी|मुर्गी|बछड़ा|मछली|बैल(?:ों)?|सांड|साँड|भे(?:ड\\u093c?|\\u095c)(?:ें|ों)?|मुर्ग(?:ा|े|ों)|सूअर|सुअर', PET_WORDS = 'dogs?|cats?|pupp(?:y|ies)|kittens?|कुत्ता|कुत्ते|बिल्ली';
+  'गाय|भैंस|बकरी|मुर्गी|बछड़ा|मछली|बैल(?:ों)?|सांड|साँड|भे(?:ड\\u093c?|\\u095c)(?:ें|ों)?|मुर्ग(?:ा|े|ों)|सूअर|सुअर', PET_WORDS = 'dogs?|cats?|pupp(?:y|ies)|kittens?|कुत्ता|कुत्ते|बिल्ली', BEASTS = 'horses?|camels?|donkeys?|elephants?|rabbits?';
 const ANIMAL = w(`${FOR}(?:${FOOD_WORDS}|${PET_WORDS}|animals?|veterinary|vet|horses?|camels?|donkeys?|elephants?|rabbits?|pashu(?:on|o)?|jaa?nwar(?:on|o)?|पशु|पशुओं?|जानवर|जानवरों|घो(?:ड\\u093c?|\\u095c)(?:ा|े|ी|ों)|ऊ[ंँ]ट(?:ों)?|गध(?:ा|े|ों)|हाथी)(?:\\s+use)?`);
 const FOOD = w(FOOD_WORDS), PET = w(PET_WORDS);
 // "Not for veterinary use" stands on packs for people, "not for human use" on packs for animals. "Bull brand", "CAT 4512" and "Vet Pharma Ltd" are names, not patients.
@@ -104,7 +104,10 @@ const NOT_FOR_USE = '(?:(?<!or )(?:not|never)\\s+(?:(?:to\\s+be\\s+used|meant|in
 const PATIENTS = [[`${NOT_FOR_USE}(?:vet(?:erinary)?|animals?)(?:\\s+(?:use|purposes?))?|no\\s+(?:vet(?:erinary)?|animals?)\\s+use|(?:पशु|पशुओं|जानवर|जानवरों)\\s+के\\s+लिए\\s+नहीं|(?:pashu(?:on|o)?|jaa?nwar(?:on|o)?)\\s+ke\\s+liye\\s+nahin?`, ' human '],
   [`${NOT_FOR_USE}(?:humans?|people|persons?)(?:\\s+(?:use|consumption|beings?))*|no\\s+human\\s+use|(?:इंसान|इंसानों|मनुष्य|मनुष्यों|मानव)\\s+के\\s+लिए\\s+नहीं|insa+n(?:on|o)?\\s+ke\\s+liye\\s+nahin?`, ' animal '],
   [`(?:${FOOD_WORDS}|${PET_WORDS}|horses?|camels?|elephants?|हाथी)\\s+(?:brand|marka|chha+p|ब्रांड|मार्का|छाप)|cat\\.?\\s*(?:(?:no\\.?|number|#)\\s*[0-9]+|[0-9]{3,6})(?!\\s*(?:%|mg|mcg|gm?|ml|iu|kg))|`
-    + 'vet(?:erinary)?\\s+(?:pharma(?:ceuticals?)?|labs?|laborator(?:y|ies)|biotech|life\\s?sciences?|health\\s?care|remedies)(?:\\s+(?:pvt|private|ltd|limited|india|co)\\.?)*', ' ']].map(([p, plain]) => [new RegExp(w(p).source, 'giu'), plain]);
+    + 'vet(?:erinary)?\\s+(?:pharma(?:ceuticals?)?|labs?|laborator(?:y|ies)|biotech|life\\s?sciences?|health\\s?care|remedies)(?:\\s+(?:pvt|private|ltd|limited|india|co)\\.?)*', ' '],
+  // "not for cow" does not say for whom, so that is asked
+  [`${NOT_FOR_USE}(?:${FOOD_WORDS}|${PET_WORDS}|${BEASTS})(?:\\s+use)?|(?:other\\s+than|except|excluding|apart\\s+from)\\s+(?:(?:for|in|the|use)\\s+)*(?:${FOOD_WORDS}|${PET_WORDS}|${BEASTS}|vet(?:erinary)?|animals?)(?:\\s+use)?|`
+    + `(?:${FOOD_WORDS}|${PET_WORDS}|${BEASTS})\\s+(?:ke\\s+liye\\s+nahin?|के\\s+लिए\\s+नहीं)`, ' ']].map(([p, plain]) => [new RegExp(w(p).source, 'giu'), plain]);
 /** The text with "human" for "not for veterinary use" and "animal" for "not for human use", and without animals that are only part of a brand, a company or a code. */
 export const patients = text => PATIENTS.reduce((s, [rx, plain]) => s.replace(rx, plain), text);
 const PER_5_ML = /(?:\/|\bper)\s*5\s*ml\b/gi;                      // one spoon: the way the orders print liquid strengths
@@ -172,23 +175,36 @@ const SPACES = /[\s\x1c-\x1f\x85\ufeff]+/g;                                   //
 const DASH = String.raw`[\s\u2010-\u2014\-]{0,3}`, ONE_LETTER = /(?<![a-z0-9])([lns])[\u2010-\u2014](?=[a-z])/gi;                // "N‑Acetyl–L—Cysteine" and "L–Arginine", as Word and PDF files print it
 const MADE = '(?:formulations?|preparations?|products?|medicines?|drugs?)', KINDS = '(?:formulations?|preparations?|salts?|esters?|derivatives?)', ANY_WAY = String.raw`(?:name|manner|dosage\s+form)`;
 const NAMES = String.raw`(?<!-)[a-z0-9][a-z0-9\-]*(?:(?:\s*[+,&]\s*|\s)[a-z0-9\-]+){0,14}`, ROUTE = String.raw`(?:oral|injectables?|injections?|parenterals?|topical|nasal|rectal|intravenous|intramuscular)(?:\s+(?:routes?|use))?`;
-const NO_FORM = String.raw`(?:(?:not|never)\s+(?:(?:to\s+be\s+used|meant|intended|suitable|for\s+use)\s+)?(?:(?:for|as|by|in|an?)\s+)*|non[\s\-]*|(?:other\s+than|except)\s+(?:(?:for|as|an?)\s+)*)`;
+// A form that the line says it is not ("no parenteral", "not a kit", "tablet, not SR", "combipack ke bina") is no form, so the form is asked. "Not dispersible" and "not enteric coated" say more, and parseQuery() reads them.
+const NOT = String.raw`(?:(?<!or )(?:not|isn['’]?t|aren['’]?t|never|neither|nor|no|without|excluding|except|other\s+than|apart\s+from)\s+(?:(?:to|be|used?|meant|intended|suitable|given|for|as|by|via|through|in|any|an?|the)\s+)*|non[\s\-]*|(?:bina|बिना)\s+)`;
+const NOT_BEHIND = String.raw`\s+(?:(?:ke|के)\s+(?:bina|बिना|ala+[wv]a|अलावा|si[wv]a+y?|सिवाय?)|(?:(?:ko|को)\s+)?(?:chh?od\s?kar|छो(?:ड\u093c?|\u095c)कर)|(?:nahi+n?|नहीं)(?:\s+(?:hai|hain|है|हैं))?(?=\s*(?:$|[,.;)?!।])))`;
+const KITS = String.raw`(?:combi[\s\-]*(?:packs?|kits?)|kits?)`, PACK_NOT = String.raw`combi[\s\-]*packs?(?:\s+(?:nahi+n?|नहीं)|[\s\-]+free)`, SAID_NO_KIT = all(w(`${NOT}${KITS}|${KITS}${NOT_BEHIND}|${PACK_NOT}`));
+const A_FORM = String.raw`(?:(?:parenterals?|injections?|injectables?|इंजेक्शन|(?:flavou?red\s+)?syrupy?\s+base(?:\s+q\.?\s*s\.?)?|(?:sustained|extended|modified|controlled|prolonged)(?:[\s\-]*release)?|sr|er|xr|cr|pr|`
+  + String.raw`(?:(?:eye|ear|nasal|nose|skin|topical|oral)\s+)?(?:drops?|ointments?|sprays?)|oral\s+(?:liquids?|solutions?)|oral(?!\s+(?:rehydration|contracept))|tablets?|capsules?|syrups?|suspensions?|creams?|lotions?|gels?|soaps?|tonics?|inhalers?)`
+  + String.raw`(?:\s+(?:tablets?|capsules?|routes?|use|forms?|preparations?|formulations?|administration))*)`;
+const SOLID = String.raw`(?:dispersible|(?:enteric|film|sugar)[\s\-]+coated|chewable)`;
+const FORMS_LISTED = String.raw`(?:${A_FORM}|${KITS})(?:(?:\s*\/\s*|\s+(?:or|nor|and|and\/or|ya|aur|या|और)\s+)(?:an?\s+)?(?:${A_FORM}|${KITS}))*`;          // "not oral or injectable"
+const NO_FORM = String.raw`${NOT}${FORMS_LISTED}|(?:${SOLID}\s+)?${FORMS_LISTED}${NOT_BEHIND}|${SOLID}${NOT_BEHIND}|(?:oral\s+(?:and|or)\s+)?parenterals?(?:[\s\-]+free|(?:\s+use)?\s+(?:nahi+n?|नहीं))|${PACK_NOT}|`
+  + String.raw`(?:(?:without|excluding|except|other\s+than|apart\s+from)|(?<!or )(?:not|never)\s+(?:to\s+be|for|as|in|meant|intended|suitable))\s+(?:(?:be|used?|for|as|in|any|an?|the)\s+)*dispersible(?:\s+tablets?)?`;
+// "its salts" and "liquid oral" in the middle of a list ("A and its salts, B tablet") stay unread: the names of a list are not one product.
+const NO_NAME_NEXT = String.raw`(?!\s*(?:[,;&\/]|(?:and|or|aur|और)\s)\s*(?!(?:for|in|by|as|to|with|is|are|was|not|never|other|except|all|any|of|used?|including|whichever|when|shall|banned|prohibited|allowed|kya|ke|ka|ki|sustained|extended|modified|controlled|prolonged|immediate|`
+  + String.raw`animals?|veterinary|human|children|adults?|oral|${A_FORM})${E})[a-z])`;
 const SERO_FOR = String.raw`serodiagnostic\s+(?:test\s+)?(?:kits?|tests?)\s+for(?:\s+(?:the\s+)?diagnosis\s+of)?\s+`;
 const FOLATE = String.raw`(?:(?:l${DASH})?(?:5${DASH})?methyl${DASH}tetra${DASH}hydro${DASH}fol(?:ate|ic\s+acid)|(?:l${DASH})?5${DASH}mthf|l${DASH}methyl${DASH}folate|levomefol(?:ate|ic\s+acid))(?:\s+calcium(?!\s+(?:carbonate|citrate|phosphate)))?`;
 const ANOTHER = w(String.raw`(?:and|or|aur|और)\s+(?:(?:all|any|other)\s+)*${MADE}\s+(?:(?:that|which)\s+)?contain(?:s|ing)?`);
 const ORDER_WORDS = [
   [String.raw`(${NAMES})\s+and\s+(?:(?:all|any|other)\s+)*${MADE}\s+containing\s+(?:\1|it)`, '$1'],                // "X and all formulations containing X", also when X is a combination
-  [String.raw`(?:(?:,|&|and|or|aur)\s*)?(?:all\s+(?:of\s+)?)?(?:it'?s|their|[ui]ske|[ui]nke)\s+(?:all\s+)?${KINDS}(?:\s*(?:,|&|and|or)\s*(?:(?:its|their)\s+)?${KINDS})*`, ' '],
+  [NO_FORM, ' '],
+  [String.raw`(?:(?:,|&|and|or|aur)\s*)?(?:all\s+(?:of\s+)?)?(?:it'?s|their|[ui]ske|[ui]nke)\s+(?:all\s+)?${KINDS}(?:\s*(?:,|&|and|or)\s*(?:(?:its|their)\s+)?${KINDS})*${NO_NAME_NEXT}`, ' '],
   [String.raw`(?:और\s+)?(?:इसके|उसके|इनके|उनके)\s+(?:सभी\s+)?(?:फॉर्मूलेशन|फॉर्म्यूलेशन|फार्मूलेशन|योग|लवण|साल्ट)`, ' '],
   [String.raw`in\s+any\s+${ANY_WAY}(?:(?:\s*,\s*|\s+(?:or|and)\s+)${ANY_WAY})*`, ' '],
   [String.raw`(?:pharmaceutical\s+)?${MADE}\s+(?:(?:that|which)\s+)?contain(?:s|ing)?(?:\s+(?:the|said))*(?:\s+drugs?)?|(?:formulations?|preparations?)\s+of`, ' '],
   [String.raw`by\s+any\s+route(?:\s+including\s+${ROUTE}(?:(?:\s*[,\/&]\s*|\s+(?:and|or|and\/or)\s+)${ROUTE})*(?:\s*,(?=\s*[0-9]))?)?`, ' '],            // only the routes: a drug, an amount, an age or an animal behind them stays
   [String.raw`formulations?|preparations?|dosage\s+forms?|as\s+a\s+drug|for\s+systemic\s+use|(?:w\/w|v\/v|w\/v)\s+or\s+(?:w\/w|v\/v|w\/v)|whichever\s+is\s+appropriate`, ' '],
   [String.raw`shall\s+be\s+(?:sold\s+)?in\s+(.*?)\s+only`, ' $1 '],
-  [String.raw`${NO_FORM}(?:parenterals?|injections?|injectables?)(?:\s+use)?`, ' '],                                 // "not for parenteral use" says no form, so the form is asked
-  [String.raw`parenterals?(?:\s+use)?`, ' injection '], ['penicillins', 'penicillin'], [String.raw`(?:skin\s*\/\s*eye|eye\s*\/\s*skin)\s+ointments?`, 'ointment'],
+  [String.raw`parenterals?(?:\s+use)?`, ' injection '], ['penicillins', 'penicillin'], [String.raw`(?:skin\s*\/\s*eye|eye\s*\/\s*skin)\s+ointments?`, 'eye ointment'],          // an order names the eye ointment, or every ointment
   [String.raw`(?:hard|soft)[\s\-]+gelatine?(?:\s+shells?)?`, ' '], [String.raw`inner\s+(?:[a-z]+\s+){0,2}capsules?(?=\s*\()(.*)$`, '$1 capsule'],          // "A & Inner HPMC capsule (B + C)" is one capsule in another
-  [String.raw`(?:liquid\s+orals?|oral\s+liquids?)(?:\s+liquids?)?`, ' oral liquid '], [String.raw`(?:in\s+)?(?:an?\s+)?(?:flavou?red\s+)?syrupy?\s+base(?:\s+q\.?\s*s\.?)?`, ' syrup '],
+  [String.raw`(?:liquid\s+orals?|oral\s+liquids?)(?:\s+liquids?)?${NO_NAME_NEXT}`, ' oral liquid '], [String.raw`(?:in\s+)?(?:an?\s+)?(?:flavou?red\s+)?syrupy?\s+base(?:\s+q\.?\s*s\.?)?`, ' syrup '],
   [String.raw`from\s+an?\s+organic\s+source|\(\s*(?:from\s+)?oyster\s+shells?\s*\)|(?:eq\.?|equivalent)\s*to\s+elemental\s+[a-z]+(?:\s+[0-9.]+\s*(?:mg|mcg|g))?`, ' '],      // the amount of the element is not that of the salt
   [SERO_FOR + '(?:tb|tuberculosis)', 'serodiagnostic test for tuberculosis'], [SERO_FOR + 'malaria', 'malaria antibody rapid test'],
   [String.raw`dover(?:'?\s?s)?\s+powders?`, 'dovers powder'], [String.raw`(?:methisazone\s*\/\s*)?metisazone(?:\s*\/\s*methisazone)?`, 'methisazone'],        // one name in two spellings
@@ -203,13 +219,18 @@ const FLAVOURED = all(w(String.raw`\(\s*${FLAVOURS}\s*\)|${FLAVOURS}`));
 // One of these stands in every line that the rules above change: any other line costs one quick look.
 const ORDER_SAYS = ['formulation', 'preparation', 'contain', 'its ', "it's ", 'their ', 'ske ', 'nke ', 'सके ', 'नके ', 'in any ', 'dosage form', 'as a drug', 'systemic', 'any route', 'w/w', 'v/v', 'shall be', 'parenteral', 'inject', 'penicillins', 'flavored', 'flavoured',
   'base', 'skin', 'eye', 'gelatin', 'inner ', 'liquid', 'organic', 'oyster', 'elemental', 'serodiag', 'dover', 'metisazone', 'cystein', 'fol', 'mthf', '(+)', '( +', '(+ ', 's+', 's +', 'tablet of ', 'tablets of ', 'capsule of ', 'capsules of ',
-  'combi', 'kit of ', 'kits of '];
+  'combi', 'kit', 'not ', 'never ', 'no ', 'non', 'without ', 'exclud', 'except', 'other than', 'apart from', 'isn', 'aren', 'neither', 'nor ', 'bina', 'बिना', 'nahi', 'नहीं', 'alaa', 'alaw', 'alav', 'अलावा', 'siw', 'siv', 'सिवा', 'chod', 'chhod', 'छो'];
+const ALCOHOL = /(?<![a-z])(?<!yl )(?<!wool )(?<!no )(?<!non )(?<!non-)(?<!without )alcohol(?!s?[\s\-]*free)|(?<!phenyl )(?<![a-z])ethyl alcohol/i;       // benzyl alcohol is another substance, and "alcohol free" is none
+const IN_A_LIST = /[;&]|,(?![0-9])|\/(?=\s*(?:[0-9]{1,3}\s+(?:tablets?|capsules?)\s+of\s|[a-z]{4}))|(?<![\p{L}\p{N}_])(?:and|aur|और)(?![\p{L}\p{N}_])/giu;
+const ANY_ROUTE = w(String.raw`by\s+any\s+route`), APART = new RegExp(`[;&]|,(?![0-9])|${B}(?:and|aur|और|एवं|तथा)${E}`, 'iu'), KIT_SAID = all(w(String.raw`${KITS}(?:\s+of)?`));
+export const byAnyRoute = text => ANY_ROUTE.test(text), saysNoKit = text => text.search(SAID_NO_KIT) >= 0, withoutNoKit = text => text.replace(SAID_NO_KIT, ' '), withoutKit = text => text.replace(KIT_SAID, ' ');
 
 /** The packs of a line that counts them: "3 tablets of A + B & 2 tablets of C" is "3 tablet, 2 tablet". '' without any. */
 export const packsOf = text => [...text.matchAll(COUNT_OF)].map(m => `${Number(m[1])} ${m[2].toLowerCase().replace(/s$/, '')}`).join(', ');
 /** "1 tablet of A + 1 tablet of B" is one product, and the form stays. Any other line with several names may be a list of packs ("3 tablets of A + B and 2 capsules of C"): it is left as it is, so the names are asked. */
 function uncounted(text) {
-  const packs = [...text.matchAll(COUNT_OF)], plus = text.split('+').length - 1, listed = plus > 0 && /[;&]|,(?![0-9])|(?<![\p{L}\p{N}_])(?:and|aur|और)(?![\p{L}\p{N}_])/iu.test(text);
+  const packs = [...text.matchAll(COUNT_OF)], plus = text.split('+').length - 1;
+  const listed = packs.length > 0 && [...text.matchAll(IN_A_LIST)].some(m => plus || [',', ';'].includes(m[0]) || m.index < packs[0].index);        // "10 tablets of A and B" may be one product, "A tablets / 10 tablets of B" is a list
   if (!packs.length || listed || (packs.length > 1 && !(plus === packs.length - 1 && packs.slice(1).every(m => text.slice(0, m.index).trimEnd().endsWith('+'))))) return text;
   const same = new Set(packs.map(m => m[2].toLowerCase().replace(/s$/, ''))).size === 1;
   return text.replace(COUNT_OF, same ? ' $2 ' : ' ');
@@ -221,12 +242,20 @@ export function orderWords(text) {
   const low = text.toLowerCase().trim();
   if (!low.endsWith('.') && !ORDER_SAYS.some(x => low.includes(x))) return text;
   text = uncounted(text.replace(FULL_STOP, '').replace(S_FORM, 's ').replace(S_HINDI, 's-etodolac'));
-  const alcohol = low.includes('alcohol');                        // an order names some oils with alcohol. In any other product a flavour is no ingredient
-  text = text.replace(FLAVOURED, said => alcohol ? `with ${said.match(new RegExp(FLAVOUR, 'gi')).join(', ')}` : ' ');
+  const alcohol = ALCOHOL.test(text);                             // an order names some oils with alcohol. In any other product a flavour is no ingredient
+  if (alcohol || !low.includes('alcohol')) text = text.replace(FLAVOURED, said => alcohol ? `with ${said.match(new RegExp(FLAVOUR, 'gi')).join(', ')}` : ' ');              // beside another alcohol the flavour stays unread, so it is asked
   const [[again, name], ...others] = ORDER_WORDS;
   text = text.replace(again, name);
   return ANOTHER.test(text) ? text : others.reduce((s, [rx, plain]) => s.replace(rx, plain), text);              // "A and formulations containing B": not one product of both
 }
+/** The packs of a line that calls several of them one kit, "kit of A + B and C + D", or []. names(part): the names in a part of the line. Joined into one product, a stopped pack would not be found. */
+export function packsInKit(text, names) {
+  const parts = withoutKit(text).split(APART).map(p => [p.trim(), names(p).length]).filter(([, n]) => n);
+  return parts.length > 1 && parts.some(([, n]) => n > 1) ? parts.map(([p]) => p) : [];
+}
+/** Does an order about exactly these drugs name the oral form? Then "by any route" is that form too. */
+export const byMouth = (names, entries) => entries.some(e => e.match !== 'class' && (e.form ?? '').split(', ').includes('oral') && sameNames(e.ingredients.map(i => i.name), names));
+const sameNames = (a, b) => new Set(a).size === new Set(b).size && a.every(n => b.includes(n));
 /** The order that names exactly these drugs as one kit, or undefined. */
 const kitOf = (names, entries) => entries.find(e => e.form === 'kit' && e.match === 'exact' && e.ingredients.map(i => i.name).sort(byText).join('+') === [...names].sort(byText).join('+'));
 
@@ -564,6 +593,7 @@ function readQuery(query, registry, known) {
   if (!q.number) {
     const packs = packsOf(ask.text ?? ''), one = q.kit ? q : packs.includes(',') ? parseQuery({ ...ask, text: ask.text.replace(COUNT_OF, ' ') }, registry.aliases) : null;
     const order = one && !ask.form && kitOf(one.ingredients.map(i => i.name), registry.entries);
+    if ([null, 'kit'].includes(q.form) && !order && ANY_ROUTE.test(ask.text ?? '') && byMouth(q.ingredients.map(i => i.name), registry.entries)) return { ...q, form: 'oral' };
     return order && (q.kit || packsOf(order.text) === packs) ? { ...one, form: 'kit' } : q;
   }
   const text = signs(clean(ask.text)).replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x966)), m = NUMBER.exec(text);
@@ -913,6 +943,11 @@ export function check(query, registry, onDate = null) {
     const first = top ? `${top.applies === 'class' ? 'Orders cover whole groups' : 'An order names a part of it'}: ${named(top)}. ` : '';
     return answer('NEED_MORE', first + typed, registry, q, top ? { matches: found, status: top.status, since: top.since }
       : { ask: ['name'], unknown_names: groups, suggestions: Object.fromEntries(groups.map(g => [g, []])) });
+  }
+  if (q.kit && !(found.length && ['yes', 'depends'].includes(found[0].applies) && STOPPED.includes(found[0].status)) && !kitOf(ings.map(i => i.name), entries)
+    && packsInKit(orderWords((typeof query === 'string' ? query : query.text) ?? ''), p => parseQuery(p, registry.aliases).ingredients).length) {
+    const pack = `kit of ${ings[0].typed}`;
+    return answer('NEED_MORE', `We do not know the name '${pack}'. Type the ingredients of one pack at a time.`, registry, q, { ask: ['name'], unknown_names: [pack], suggestions: { [pack]: [] } });
   }
   const near = similarOrders(ings, entries, onDate);
   const after = !found.length || ['no', 'class'].includes(found[0].applies) || !ACTIVE.includes(found[0].status) ? cameLater(query, registry, onDate) : null;
