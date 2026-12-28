@@ -126,7 +126,7 @@ function readSpecies(text) {
   return /^(?:h|p)$|human|person|people|patient|adult|child|इंसान|मनुष्य|मानव|मरीज|मरीज़|व्यक्ति/.test(s) ? 'human' : null;
 }
 function readAge(text) {
-  const s = digits(text).trim(), n = /^(\d{1,3})(?:\.\d+)?\s*(?:y\w*|साल|वर्ष)?\.?$/i.exec(s), m = /^(\d{1,3})\s*(?:m|mo|mth|mths|months?|माह|महीने)\.?$/i.exec(s);
+  const s = digits(text).trim(), n = /^(\d{1,3})(?:\.\d+)?\s*(?:y\w*|साल|वर्ष)?\.?$/i.exec(s), m = /^(\d{1,3})\s*(?:mo|mth|mths|months?|माह|महीने)\.?$/i.exec(s);      // "45 M" is a man of 45, so a bare M is asked
   const age = n ? +n[1] : m ? +m[1] / 12 : /^(?:adult|वयस्क)$/i.test(s) ? 18 : null;
   return age !== null && age <= 120 ? age : null;
 }

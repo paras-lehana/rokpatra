@@ -49,7 +49,8 @@ function table(rows, registry, on) {
 function checkPage(a, question, registry) {
   const { form, release, coat, age, species, animal, child } = read(period(question, registry.built_on)[1], registry);
   const who = species === 'animal' ? 'animal' : age >= 18 ? 'adult' : age != null || child ? 'child' : null;
-  const said = { q: a.check.ingredients.map(i => i.name + (i.strength ? ` ${i.strength.value} ${unitName(i.strength.unit)}` : '')).join(' + '), who, age: who === 'child' && age != null ? Math.floor(age) : null, form, rel: release, coat, animal: who === 'animal' ? animal : null };
+  const amount = s => Array.isArray(s) ? s.map(amount).join('/') : `${s.op === '=' ? '' : `${s.op} `}${s.value} ${unitName(s.unit)}`;      // "above 100 mg" stays above
+  const said = { q: a.check.ingredients.map(i => i.name + (i.strength ? ` ${amount(i.strength)}` : '')).join(' + '), who, age: who === 'child' && age != null ? Math.floor(age) : null, form, rel: release, coat, animal: who === 'animal' ? animal : null };
   return 'app/#/answer?' + new URLSearchParams(Object.entries(said).filter(([, x]) => x != null));
 }
 

@@ -682,6 +682,9 @@ def _in_class(entry, names, form=None):
 _SAYS = {"prohibited": "is prohibited", "suspended": "is suspended", "restricted": "is restricted: it may be sold only on the conditions in the order",
          "allowed_again": "was stopped earlier; that order was later withdrawn or set aside", "stayed": "was stopped, and a court has put that order on hold",
          "unknown": "was stopped, and its position {day} is not settled"}
+_LEFT_OUT = "is left out by the words of that order, and its position {day} is not settled"
+# G.S.R. 191(E) stopped the making of astemizole and terfenadine on 5 March 2003, and their sale only on 1 April 2003. The registry gives one day for both.
+_SALE_FROM = {"G.S.R. 191(E)|2003-03-05#74": "2003-04-01", "G.S.R. 191(E)|2003-03-05#75": "2003-04-01"}
 _QUESTION = {"strength": "What strength is printed on the pack?", "form": "Which form is it: tablet, SR tablet, syrup, injection?",
              "age": "How old is the patient?", "species": "Is it for a person or for an animal?",
              "date": "Which year is the order from?", "name": "Please check the spelling, or type the ingredients printed on the pack (not the brand name)."}
@@ -711,7 +714,7 @@ def limits_of(e):
 
 
 def _says(m, on_date):
-    said = "may not be imported" if m["import_only"] and m["status"] == "prohibited" else _SAYS[m["status"]]
+    said = "may not be imported" if m["import_only"] and m["status"] == "prohibited" else _LEFT_OUT if m["left_out"] else _SAYS[m["status"]]
     return said.replace("{day}", f"on {on_date}" if on_date else "today")
 
 
@@ -727,12 +730,15 @@ def made_on(step):
     return printed[1] if printed else step["date"]
 
 
+def starts_on(entry):
+    """The day on which the entry's own order took force. G.S.R. 603(E) of 24 August 2001 starts on 1 September 2002."""
+    return next((s["date"] for s in entry["chain"] if s["no"] == entry["no"] and made_on(s) == entry["date"]), entry["date"])
+
+
 def order_then(entry, on_date=None):
     """(number, date) of the order that carried this entry on that day. Before S.O. 4471(E) of 2018 it was S.O. 806(E) of 2016.
     Every answer about a past day takes the number and the date from here: check(), search.py and messages.py. The twin is orderThen() in app/engine.js."""
-    # An order that was made before the day and starts after it does not carry the entry yet: G.S.R. 603(E) of 24 August 2001 starts on 1 September 2002.
-    starts = next((s["date"] for s in entry["chain"] if s["no"] == entry["no"] and made_on(s) == entry["date"]), entry["date"])
-    if on_date and on_date < starts:
+    if on_date and on_date < starts_on(entry):                             # an order that was made before the day and starts after it does not carry the entry yet
         for s in reversed(entry["chain"]):
             if s["date"] <= on_date and str(s["no"]).startswith(("S.O.", "G.S.R.")) and s["what"].startswith(("Prohibited", "Suspended", "Restricted", "Not settled")):
                 return s["no"], made_on(s)
@@ -830,11 +836,14 @@ def _match(entry, applies, ask, on_date, why_not=(), decide=None, misses=(), via
     """The conditions printed on a phone are those of the present order, so a past day with another status shows none."""
     status, since = entry_status(entry, on_date)
     condition = entry["condition_text"] if status == entry["status"] else None
+    last = next((s["what"] for s in reversed(entry["chain"]) if not on_date or s["date"] <= on_date), "")
     return {"id": entry["id"], "text": entry["text"], "action": entry["action"], "applies": applies, "ask": ask, "why_not": list(why_not),
             "decide": "group" if applies == "class" and not decide else decide, "misses": list(misses) if status == entry["status"] else [], "status": status, "since": since,
             "strengths": [i["strength"] for i in entry["ingredients"]], "form": entry["form"], "age_below": entry["age_below"],
             "species": entry["species"], "animals": entry.get("animals"), "condition_text": condition,
             "import_only": (entry["condition_text"] or "").startswith("Import only"), "open_questions": entry["open_questions"],
+            "left_out": status == "unknown" and "leaves out" in last,             # G.S.R. 578(E) stops chloramphenicol with other drugs, except with streptomycin
+            "sale_from": _SALE_FROM.get(entry["id"]) if status and on_date and on_date < _SALE_FROM.get(entry["id"], "") else None,
             "via": via and {k: via[k] for k in ("no", "date", "what")},
             "later": [{k: c[k] for k in ("no", "date", "what")} for c in entry["chain"] if via and c["date"] > via["date"] and not (on_date and c["date"] > on_date)]}
 
@@ -888,7 +897,7 @@ def _by_number(q, registry, on_date):
         return _answer("MATCH", early or f"{printed} of {days[0]} covers {len(hits)} entries. Read the one for your product.", registry, q,
                        matches=matches, status=matches[0]["status"] if len(states) == 1 else None)
     (e, via), m = hits[0], matches[0]
-    if via and not early and on_date and on_date < via["date"]:
+    if not early and on_date and on_date < (via["date"] if via else starts_on(e)):
         early = f"{printed} of {days[0]} had not started yet on {on_date}."
     more = dict(matches=matches, status=m["status"], since=m["since"])
     said = _scoped(m)
@@ -963,7 +972,8 @@ def check(query, registry, on_date=None, suggest=None):
         more = dict(matches=allm, status=top["status"], since=top["since"], similar=near, came_later=after)
         if top["applies"] == "yes":
             stopped = top["status"] in ("prohibited", "suspended")
-            said = [f"{first} {_says(top, on_date)}, since {top['since']}.", *(_MISS[k] for k in top["misses"]), _stop(top["condition_text"]), "" if stopped else _otherwise(allm, by_id, on_date), _later(after), "" if stopped else _NOT_CLEARANCE]
+            sale = f"On that day only making was stopped; sale and distribution stopped on {top['sale_from']}." if top["sale_from"] else ""
+            said = [f"{first} {_says(top, on_date)}, since {top['since']}.", sale, *(_MISS[k] for k in top["misses"]), _stop(top["condition_text"]), "" if stopped else _otherwise(allm, by_id, on_date), _later(after), "" if stopped else _NOT_CLEARANCE]
             return _answer("MATCH", " ".join(filter(None, said)), registry, q, **more)
         if top["applies"] == "class":
             covers = {"use": "An order covers this drug for some uses only, or leaves some uses out", "form": "An order covers this product in one kind of form only", "kind": "An order covers one kind of this test only"}.get(

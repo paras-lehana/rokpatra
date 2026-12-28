@@ -41,6 +41,7 @@ const TAILS = [[' Show your doctor or pharmacist. Orders read up to {until}.', '
 const LAST_TAIL = [[' Show your doctor. Read up to {until}.', ' डॉक्टर को दिखाएँ। आदेश {until} तक।']];              // only when nothing fits with the others
 const SAY = {
   on_day: ['On {day}, ', '{day} को '],
+  now: ['Today: ', 'आज: '],
   stopped: ['{drug}: {status} by {no} of {date}.{text}', '{drug}: {status}, {no}, {date}।{text}'],
   allowed_again: ['{drug}: ORDER LIFTED. {no} of {date} was withdrawn or set aside on {since}. This does not clear the medicine.{text}{after}',
     '{drug}: रोक हटी, {since}। {no}, {date}।{text}{after} पर हरी झंडी नहीं।'],
@@ -48,6 +49,8 @@ const SAY = {
     '{drug}: {no}, {date} की रोक अदालत ने स्थगित की है।{text}{after}'],
   unknown: ['{drug}: NOT SETTLED. {no} of {date} is an order against it. Where it stands is not clear.{text}{after}',
     '{drug}: {no}, {date} का आदेश, स्थिति तय नहीं।{text}{after}'],
+  left_out: ['{drug}: NOT SETTLED. {no} of {date} leaves it out by its own words.{text}{after}', '{drug}: स्थिति तय नहीं। {no}, {date} के शब्द इसे बाहर रखते हैं।{text}{after}'],
+  sale: [' On that day only its making was stopped; its sale was stopped from {day}.', ' तब सिर्फ़ बनाना बंद था; बिक्री {day} से बंद।'],
   import: [' Import only.', ' सिर्फ़ आयात।'],
   conditions: [' Read the conditions in the order.', ' शर्तें भी हैं।'],
   misses: {
@@ -89,8 +92,9 @@ const SAY = {
   order: ['{no} of {date}: {text}. {status} since {since}.', '{no}, {date}: {text}। {status}, {since} से।'],
   order_same: ['{no}, {status} since {date}: {text}.', '{no}, {date} से {status}: {text}।'],                      // the same day said once, for a long name
   new: ['New order {no}', 'अब {no}'],
-  not_yet: ['{no} of {date} had not been made on that day.', 'उस दिन तक {no}, {date} नहीं आया था।'],
-  not_started: ['{no} of {date} had not started on that day.', 'उस दिन तक {no}, {date} लागू नहीं हुआ था।'],
+  not_yet: ['{no} of {date} had not been made on that day.{text}', 'उस दिन तक {no}, {date} नहीं आया था।{text}'],
+  not_started: ['{no} of {date} had not started on that day.{text}', 'उस दिन तक {no}, {date} लागू नहीं हुआ था।{text}'],
+  before: [' Before it: {no} of {date}, {text}. {status} since {since}.', ' पहले {no}, {date}: {status}।'],
   many: ['{no} of {date} covers {n} entries. Send the name of the medicine.', '{no}, {date} में {n} प्रविष्टियाँ हैं। दवा का नाम भेजें।'],
   twice: ['{no} was used on {days}. Send the year too, like: {example}.', '{no}: {days}। साल भी लिखें, जैसे: {example}।'],
   no_number: ['{no} is not among the orders we have read.', '{no} हमारे पढ़े आदेशों में नहीं है।'],
@@ -192,9 +196,10 @@ export function reply(text, registry, lang = null, on = null) {
     if (!matches.length) return send('no_number', result, { no: askedNumber(a.message, lang) });
     const [m] = matches, no = m.via?.no ?? head(m.id)[0], days = orderDays(matches);
     if (days.length > 1) return send('twice', result, { tail: false, no, days: and(days.map(date), lang), example: `${no.split('(')[0]} ${days.at(-1).slice(0, 4)}` });
-    if (a.message.includes(' had not been made yet on ')) return send('not_yet', result, { no, date: date(days[0]) });
-    const waits = notStarted(a);
-    if (waits) return send('not_started', result, { no: waits[0], date: date(waits[1]) });
+    const waits = notStarted(a), [old, made] = matches.length === 1 && m.status ? orderThen(registry.entries.find(e => e.id === m.id), on) : [];      // an older order may have stood on that day
+    const before = old ? [120, 60, 24].map(n => fill(SAY.before, lang, { no: old, date: date(made), text: cut(m.text.replace(/\.+$/, ''), n) + limitWords(m, lang), status: STATUS[m.status][hi], since: date(m.since) })) : [''];
+    if (a.message.includes(' had not been made yet on ')) return send('not_yet', result, { no, date: date(days[0]), texts: before });
+    if (waits) return send('not_started', result, { no: waits[0], date: date(waits[1]), texts: before });
     if (matches.length > 1) return send('many', result, { no, date: date(days[0]), n: matches.length });
     let texts = [200, 120, 60, 24].map(n => cut(m.text.replace(/\.+$/, ''), n) + limitWords(m, lang));          // what the name leaves out is never cut
     if (m.via) {                                                          // what happened since: all of it, or the last step, or only where it stands
@@ -210,6 +215,7 @@ export function reply(text, registry, lang = null, on = null) {
 
   const drugs = wordings(a.ingredients, lang);
   if (then) lead = SAY.on_day[hi].replace('{day}', date(then));
+  else if (when && !when.to && !on) lead = SAY.now[hi];                   // "last month" is no single day: the answer is for today and says so
   const later = a.came_later;                                             // the date of an order is the day it was made; the day it starts is said apart
   if (later) after = fill(SAY[later.starts ? 'starts_later' : 'came_later'], lang, { no: later.no, date: date(later.date), starts: date(later.starts ?? later.date) });
   const notThen = then ? 'on_day_not_then' : 'not_then';
@@ -245,6 +251,6 @@ export function reply(text, registry, lang = null, on = null) {
       texts = [...texts.map(t => missed + t), missed, SAY.misses[top.misses[0]][hi]];
     }
     if (['allowed_again', 'unknown'].includes(key)) texts.push('');
-  }
-  return send(Object.hasOwn(SAY, key) ? key : 'stopped', result, { texts, status: STATUS[key][hi], since: date(top.since), ...where });
+  } else if (top.sale_from) texts = [fill(SAY.sale, lang, { day: date(top.sale_from) })];
+  return send(top.left_out ? 'left_out' : Object.hasOwn(SAY, key) ? key : 'stopped', result, { texts, status: STATUS[key][hi], since: date(top.since), ...where });
 }

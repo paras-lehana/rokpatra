@@ -41,10 +41,13 @@ TAILS = [(" Show your doctor or pharmacist. Orders read up to {until}.", " ड�
 LAST_TAIL = [(" Show your doctor. Read up to {until}.", " डॉक्टर को दिखाएँ। आदेश {until} तक।")]              # only when nothing fits with the others
 SAY = {
     "on_day": ("On {day}, ", "{day} को "),
+    "now": ("Today: ", "आज: "),
     "stopped": ("{drug}: {status} by {no} of {date}.{text}", "{drug}: {status}, {no}, {date}।{text}"),
     "allowed_again": ("{drug}: ORDER LIFTED. {no} of {date} was withdrawn or set aside on {since}. This does not clear the medicine.{text}{after}", "{drug}: रोक हटी, {since}। {no}, {date}।{text}{after} पर हरी झंडी नहीं।"),
     "stayed": ("{drug}: ORDER ON HOLD. {no} of {date} stopped it, and a court has put that order on hold.{text}{after}", "{drug}: {no}, {date} की रोक अदालत ने स्थगित की है।{text}{after}"),
     "unknown": ("{drug}: NOT SETTLED. {no} of {date} is an order against it. Where it stands is not clear.{text}{after}", "{drug}: {no}, {date} का आदेश, स्थिति तय नहीं।{text}{after}"),
+    "left_out": ("{drug}: NOT SETTLED. {no} of {date} leaves it out by its own words.{text}{after}", "{drug}: स्थिति तय नहीं। {no}, {date} के शब्द इसे बाहर रखते हैं।{text}{after}"),
+    "sale": (" On that day only its making was stopped; its sale was stopped from {day}.", " तब सिर्फ़ बनाना बंद था; बिक्री {day} से बंद।"),
     "import": (" Import only.", " सिर्फ़ आयात।"),
     "conditions": (" Read the conditions in the order.", " शर्तें भी हैं।"),
     "misses": {"strength": (" The strength you sent is not in its conditions.", " यह मात्रा शर्त से बाहर।"), "form": (" The form you sent is not in its conditions.", " यह रूप शर्त से बाहर।"),
@@ -74,8 +77,9 @@ SAY = {
     "order": ("{no} of {date}: {text}. {status} since {since}.", "{no}, {date}: {text}। {status}, {since} से।"),
     "order_same": ("{no}, {status} since {date}: {text}.", "{no}, {date} से {status}: {text}।"),                      # the same day said once, for a long name
     "new": ("New order {no}", "अब {no}"),
-    "not_yet": ("{no} of {date} had not been made on that day.", "उस दिन तक {no}, {date} नहीं आया था।"),
-    "not_started": ("{no} of {date} had not started on that day.", "उस दिन तक {no}, {date} लागू नहीं हुआ था।"),
+    "not_yet": ("{no} of {date} had not been made on that day.{text}", "उस दिन तक {no}, {date} नहीं आया था।{text}"),
+    "not_started": ("{no} of {date} had not started on that day.{text}", "उस दिन तक {no}, {date} लागू नहीं हुआ था।{text}"),
+    "before": (" Before it: {no} of {date}, {text}. {status} since {since}.", " पहले {no}, {date}: {status}।"),
     "many": ("{no} of {date} covers {n} entries. Send the name of the medicine.", "{no}, {date} में {n} प्रविष्टियाँ हैं। दवा का नाम भेजें।"),
     "twice": ("{no} was used on {days}. Send the year too, like: {example}.", "{no}: {days}। साल भी लिखें, जैसे: {example}।"),
     "no_number": ("{no} is not among the orders we have read.", "{no} हमारे पढ़े आदेशों में नहीं है।"),
@@ -210,10 +214,14 @@ def reply(text, registry, lang=None, on=None):
         no, days = m["via"]["no"] if m["via"] else head(m["id"])[0], order_days(matches)
         if len(days) > 1:
             return send("twice", result, tail=False, no=no, days=_and([date(d) for d in days], lang), example=f"{no.split('(')[0]} {days[-1][:4]}")
+        before = []
+        if len(matches) == 1 and m["status"]:                                    # an older order may have stood on that day
+            old, made = order_then(next(e for e in registry["entries"] if e["id"] == m["id"]), on)
+            before = [_fill(SAY["before"], lang, no=old, date=date(made), text=_cut(m["text"].rstrip("."), n) + limit_words(m, lang), status=STATUS[m["status"]][hi], since=date(m["since"])) for n in (120, 60, 24)]
         if " had not been made yet on " in a["message"]:
-            return send("not_yet", result, no=no, date=date(days[0]))
+            return send("not_yet", result, no=no, date=date(days[0]), texts=before or [""])
         if waits := not_started(a):
-            return send("not_started", result, no=waits[0], date=date(waits[1]))
+            return send("not_started", result, no=waits[0], date=date(waits[1]), texts=before or [""])
         if len(matches) > 1:
             return send("many", result, no=no, date=date(days[0]), n=len(matches))
         texts = [_cut(m["text"].rstrip("."), n) + limit_words(m, lang) for n in (200, 120, 60, 24)]          # what the name leaves out is never cut
@@ -230,6 +238,8 @@ def reply(text, registry, lang=None, on=None):
     drugs = _wordings(a["ingredients"], lang)
     if then:
         lead = SAY["on_day"][hi].replace("{day}", date(then))
+    elif when and not when["to"] and not on:                                    # "last month" is no single day: the answer is for today and says so
+        lead = SAY["now"][hi]
     if later := a["came_later"]:                                                # the date of an order is the day it was made; the day it starts is said apart
         starts = later.get("starts")
         after = _fill(SAY["starts_later" if starts else "came_later"], lang, no=later["no"], date=date(later["date"]), starts=date(starts or later["date"]))
@@ -276,5 +286,5 @@ def reply(text, registry, lang=None, on=None):
         if key in ("allowed_again", "unknown"):
             texts.append("")
     else:
-        texts = [""]
-    return send(key if key in SAY else "stopped", result, drugs=drugs, texts=texts, status=STATUS[key][hi], since=date(top["since"]), **where)
+        texts = [_fill(SAY["sale"], lang, day=date(top["sale_from"]))] if top["sale_from"] else [""]
+    return send("left_out" if top["left_out"] else key if key in SAY else "stopped", result, drugs=drugs, texts=texts, status=STATUS[key][hi], since=date(top["since"]), **where)

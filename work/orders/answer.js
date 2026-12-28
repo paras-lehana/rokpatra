@@ -52,7 +52,8 @@ export function sayAnswer({ r, typed, near }, { registry, app, own, day, on }) {
   const odd = Object.keys(near);
   if (odd.length) return out('unread', [own('odd', { name: odd.join('”, “') }), app('checkNameT')], { entry: null });
   if (r.result === 'MATCH') return out(answerKey(r), [
-    r.status === 'prohibited' && importOnly(entry) ? app('s_import', vars) : SENTENCE[r.status] ? app(SENTENCE[r.status], vars) : own('aUnknown', vars), app.notes(r)]);
+    r.status === 'prohibited' && importOnly(entry) ? app('s_import', vars) : SENTENCE[r.status] ? app(SENTENCE[r.status], vars) : own(top.left_out ? 'aLeftOut' : 'aUnknown', vars),
+    top.sale_from && app('n_sale', { date: day(top.sale_from) }), app.notes(r)]);
   if (r.result === 'CONDITIONAL') {
     const names = entry.match === 'class' ? entry.text : entry.ingredients.map(i => cap(i.name)).join(' + ');
     if (!r.ask.length) return out('outside', [app('s_outside'), app.notes(r)]);

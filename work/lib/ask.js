@@ -350,7 +350,7 @@ export function stoppedAnyway(text, registry, on = null) {
 
 /* ---------- dates in a question ---------- */
 const MONTHS = new Map(['january jan जनवरी janvari', 'february feb फरवरी farvari', 'march mar मार्च', 'april apr अप्रैल',
-  'may मई', 'june jun जून', 'july jul जुलाई julai', 'august aug अगस्त agast',
+  'may मई', 'june jun जून joon', 'july jul जुलाई julai', 'august aug अगस्त agast',
   'september sep sept सितंबर सितम्बर sitambar', 'october oct अक्टूबर अक्तूबर aktubar', 'november nov नवंबर नवम्बर navambar', 'december dec दिसंबर दिसम्बर disambar'].flatMap((names, i) => names.split(' ').map(m => [m, i + 1])));
 const MON = `(?:${[...MONTHS.keys()].sort((a, b) => b.length - a.length).join('|')})${E}`;
 const DATE = new RegExp(`(?<!\\d)(\\d{4})-(\\d\\d)-(\\d\\d)(?!\\d)|(?<!\\d)(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4})(?!\\d)|(?<!\\d)(\\d{1,2})\\s*`
@@ -359,13 +359,17 @@ const DATE = new RegExp(`(?<!\\d)(\\d{4})-(\\d\\d)-(\\d\\d)(?!\\d)|(?<!\\d)(\\d{
   + `|(?<![\\d.])((?:1[89]|20)\\d\\d)(?![\\d.]|\\s*(?:mgs?|mcg|ug|µg|g|gms?|ml|iu|i\\.u|%|sp|units?|million)(?![a-z]))`, 'gi');
 // A day that belongs to the pack ("Mfg. 05/2025", "Exp 04/2028") says nothing about the day that is asked for.
 const PACK_DAY = /(?<![\w\u0900-\u097F])(?:mfg|mfd|mkd|pkd|manufactur(?:ed|ing)|packed|exp(?:iry|ires|iring)?|best before|use before|valid(?:ity)?|batch|lot|b\.?\s?no)(?![\w\u0900-\u097F])[^\w\u0900-\u097F]*(?:(?:date|dt|on|by|no|is|till|until|up ?to)(?![\w\u0900-\u097F])[^\w\u0900-\u097F]*)*(?:\d{1,2}[./-])?$/i;
-const AGO = /(?<![\w\u0900-\u097F])(?:last|past|previous|pich?h?l[aei]|पिछले|पिछली|पिछला|बीते)\s+(?:(\d{1,3}|one|two|three|six|ek|do|teen|एक|दो|तीन|छह|छः)\s+)?(days?|weeks?|months?|years?|din|hafte|mahi?ne|sa+l|दिनों|दिन|हफ्ते|हफ्तों|सप्ताह|महीनों|महीने|सालों|साल|वर्ष)(?![\w\u0900-\u097F])/i;
+const SPANS = '(days?|weeks?|months?|years?|yrs?|din|hafte|hafta|mahi?n[ea]|sa+l|दिनों|दिन|हफ्ते|हफ्ता|हफ्तों|सप्ताह|महीनों|महीने|महीना|सालों|साल|वर्षों|वर्ष)', WAS = `\\s+(?:ago|back|pe?hle|pahle|पहले|पूर्व)${E}`;
+const NUMBERS = 'an?|one|two|three|four|five|six|ten|ek|do|teen|cha+r|pa+nch|एक|दो|तीन|चार|पाँच|पांच|छह|छः|दस';
+const LONG_AGO = `(?<![\\w\\u0900-\\u097F./-])(\\d{1,3}|${NUMBERS})\\s+${SPANS}${WAS}`;
+const AGO = new RegExp(`${B}(?:last|past|previous|pich?h?l[aei]|पिछले|पिछली|पिछला|बीते)\\s+(?:(\\d{1,3}|one|two|three|six|ek|do|teen|एक|दो|तीन|छह|छः)\\s+)?${SPANS}${E}`, 'i');
 const THIS = /(?<![\w\u0900-\u097F])(?:this|is|इस)\s+(year|month|sa+l|mahi?ne|साल|वर्ष|महीने)(?![\w\u0900-\u097F])/i;
 const FROM_BEFORE = /(?:since|from|after|post|between)[^\w\u0900-\u097F]*(?:the\s+)?$/i;
 const FROM_AFTER = /^[^\w\u0900-\u097F]*(?:ke|के)?\s*(?:se|से|ba+d|बाद|onwards?|and later)(?![\w\u0900-\u097F])/i;
 const TO_BEFORE = /(?:before|until|till|up\s?to|by)[^\w\u0900-\u097F]*(?:the\s+)?$/i;
 const TO_AFTER = /^[^\w\u0900-\u097F]*(?:tak|तक|se\s+pe?hle|से\s+पहले)(?![\w\u0900-\u097F])/i;
-const COUNT = new Map(Object.entries({ one: 1, two: 2, three: 3, six: 6, ek: 1, do: 2, teen: 3, 'एक': 1, 'दो': 2, 'तीन': 3, 'छह': 6, 'छः': 6 }));
+const COUNT = new Map(Object.entries({ one: 1, two: 2, three: 3, six: 6, ek: 1, do: 2, teen: 3, 'एक': 1, 'दो': 2, 'तीन': 3, 'छह': 6, 'छः': 6,
+  a: 1, an: 1, four: 4, five: 5, ten: 10, char: 4, chaar: 4, panch: 5, paanch: 5, 'चार': 4, 'पाँच': 5, 'पांच': 5, 'दस': 10 }));
 
 const at = iso => new Date(`${iso}T00:00:00Z`), iso = date => date.toISOString().slice(0, 10);
 const shift = (day, n) => { const d = at(day); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
@@ -386,7 +390,12 @@ function back(day, n, unit) {
 /** [{ from, to, open }, the text without the dates], or [null, text]. `open`: it said since or after. */
 export function period(text, base) {
   const cut = m => `${text.slice(0, m.index)} ${text.slice(m.index + m[0].length)}`;
-  let m = AGO.exec(text);
+  let m = new RegExp(LONG_AGO, 'i').exec(text);
+  if (m) {                                                                // "2 years ago" is one day; "the last 2 years" are all the days since
+    const then = back(base, COUNT.get(m[1].toLowerCase()) || Number(m[1]), m[2]);
+    return [{ from: then, to: then, open: false }, cut(m)];
+  }
+  m = AGO.exec(text);
   if (m) return [{ from: back(base, COUNT.get((m[1] ?? '').toLowerCase()) || Number(m[1] || 1), m[2]), to: null, open: true }, cut(m)];
   m = THIS.exec(text);
   if (m) return [{ from: 'ysसव'.includes(m[1].toLowerCase()[0]) ? `${base.slice(0, 4)}-01-01` : `${base.slice(0, 8)}01`, to: null, open: true }, cut(m)];
@@ -430,8 +439,16 @@ const MON_Y = gi(`${B}${MON_ANY}\\s?[-'.,]\\s?'?((?:19|20)\\d\\d|\\d\\d)${AFTER_
 const NO_YEAR = gi(`(?<![\\d./-])\\d{1,2}${ST}[\\s-]*(?:of\\s+)?${MON_SURE}|${B}${MON_SURE}\\s*\\d{1,2}${ST}${AFTER_DAY}|`
   + `${B}on\\s+(?:\\d{1,2}${ST}\\s*(?:of\\s+)?may|may\\s+\\d{1,2})${E}|(?<![\\d./-])\\d{1,2}(?:st|nd|rd|th)\\s+(?:of\\s+)?may${E}|`
   + `${B}(?:in|since|after|before|until|till|during)\\s+${MON_ANY}(?!\\s*\\d)|${B}${MON_SURE}\\s+(?:में|से|तक|को|me|mein|se|tak|ko)${E}|`
-  + `${B}(?:on|dated?|dt)${E}[\\s.:]*\\d{1,2}[./-]\\d{1,2}${AFTER_DAY}|(?<![\\d./-])\\d{1,2}[./-]\\d{1,2}(?=\\s*(?:ko|को)${E})`);
+  + `${B}(?:on|dated?|dt|(?:bill(?:ed)?|invoice|sold|bought|purchased?|बिल)(?:\\s+(?:of|on|dated?|dt|का|की))?)${E}[\\s.:]*\\d{1,2}[./-]\\d{1,2}${AFTER_DAY}|(?<![\\d./-])\\d{1,2}[./-]\\d{1,2}(?=\\s*(?:ko|को)${E})`);
+const SOME_AGO = gi(`(?:(?<![\\w\\u0900-\\u097F])(?:some|(?:a\\s+)?few|many|several|(?:a\\s+)?couple\\s+of|kuch|kai|कुछ|कई|${NUMBERS}|\\d+(?:\\s*(?:-|to|से)\\s*\\d+)?)\\s+)?(?<![\\w\\u0900-\\u097F])${SPANS}${WAS}`);
+const ODD_MONTH = gi(`(?:(?<![\\d./-])(\\d{1,2})${ST}[\\s.,-]*(?:of\\s+)?)?(?<![A-Za-z\\u0900-\\u097F])([A-Za-z\\u0900-\\u097F]{3,11})[\\s.,'-]*(?:19|20)\\d\\d${AFTER_DAY}`);
 const DAY_BEFORE = new RegExp(`${B}(?:on|dated?|dt|of|since|from|after|before|until|till|up ?to|by|between|as)${N}$`, 'i'), DAY_AFTER = new RegExp(`^${N}(?:को|से|तक|में|ko|se|tak|me|mein)${E}`, 'i');
+
+/** "Agust", "Setember", "अगसत": a month with a letter or two wrong. Read as no month at all, "5 Agust 2018" would be the whole of 2018. */
+function nearlyAMonth(word, dayBefore) {
+  const w = word.toLowerCase();
+  return !STOP.has(w) && !ORDINARY.has(w) && !MONTHS.has(w) && [...MONTHS.keys()].some(m => m[0] === w[0] && distance(w, m) <= (m.length > 4 ? 2 : dayBefore ? 1 : 0));
+}
 
 /** [the text with every day as 2024-06-15 and every month as "june 2024", the first day that cannot be read or null]. A day of the pack, after
  *  "exp" or "mfg", is taken out. A day that does not exist, or one without a year, is never dropped without a word: the answer would be for
@@ -463,7 +480,9 @@ export function writtenDays(text) {
   turn(DDMMYYYY, m => day(m[3], m[2], m[1]));
   turn(M_Y, (m, before) => Number(m[1]) >= 1 && Number(m[1]) <= 12 ? month(Number(m[1]), m[2]) : DAY_BEFORE.test(before) ? '' : null);
   turn(MON_Y, m => month(named(m[1]), m[2]));
+  turn(ODD_MONTH, m => nearlyAMonth(m[2], m[1]) ? '' : null);
   turn(NO_YEAR, () => '');
+  turn(SOME_AGO, m => new RegExp(`^${LONG_AGO}`, 'i').test(m[0]) ? null : '');
   return [text, odd[0] ?? null];
 }
 
@@ -493,6 +512,10 @@ const CHECK = {
   then: [' After that: {steps}.', ' इसके बाद: {steps}।'],
   not_yet: ['{no} of {date} had not been made on that day.', 'उस दिन तक {date} का {no} नहीं आया था।'],
   not_started: ['{no} of {date} had not started on that day.', 'उस दिन तक {date} का {no} लागू नहीं हुआ था।'],
+  before: [' Before it came {no} of {date}: {text}. On that day: {status}, since {since}.', ' उससे पहले {date} का {no} था: {text}। उस दिन: {status}, {since} से।'],
+  left_out: ['{no} of {date} stopped this group of medicines, but its words leave out {drug}. Where it stands is not settled.',
+    '{date} के {no} ने इस वर्ग की दवाओं पर रोक लगाई, पर उसके शब्द {drug} को बाहर रखते हैं। स्थिति तय नहीं है।'],
+  sale: [' On that day only making was stopped; sale and distribution stopped on {day}.', ' उस दिन सिर्फ़ बनाना बंद था; बिक्री और वितरण {day} से बंद हुए।'],
   prohibited: ['{drug} matches {no} of {date}: prohibited.', '{drug} {date} के {no} से मेल खाती है: प्रतिबंधित।'],
   suspended: ['{drug} matches {no} of {date}: suspended.', '{drug} {date} के {no} से मेल खाती है: निलंबित।'],
   restricted: ['{no} of {date} puts a condition on {drug}.{misses} {condition}', '{date} का {no} {drug} पर एक शर्त लगाता है।{misses} {condition}'],
@@ -566,6 +589,7 @@ const FORM_HI = {
 };
 const SAY = {
   on_day: ['On {day}: ', '{day} को: '],
+  now: ['Where it stands today: ', 'आज की स्थिति: '],
   empty: ['Type a question.', 'सवाल लिखें।'],
   long: ['Ask one short question, up to 300 letters.', 'एक छोटा सवाल पूछें, 300 अक्षरों तक।'],
   advice: ['Please ask a doctor or pharmacist about dose, side effects or what to take instead; this page only reads the orders.',
@@ -692,11 +716,12 @@ function sayCheck(a, registry, lang, on) {
     if (!matches.length) return ['no_number', fill(CHECK.no_number, lang, { no: askedNumber(a.message, lang), orders, until })];
     const [{ via, later }] = matches, [no, date] = via ? [via.no, day(madeOn(via), lang)] : head(matches[0].id, lang), used = orderDays(matches);
     if (used.length > 1) return ['twice', fill(CHECK.twice, lang, { no, n: used.length, days: and(used.map(d => day(d, lang)), lang) })];
-    if (a.message.includes(' had not been made yet on ')) return ['not_yet', fill(CHECK.not_yet, lang, { no, date })];
-    const waits = notStarted(a);
-    if (waits) return ['not_yet', fill(CHECK.not_started, lang, { no: waits[0], date: day(waits[1], lang) })];
+    const { status, since } = matches[0], text = matches[0].text.replace(/\.+$/, '') + limitWords(matches[0], lang), waits = notStarted(a);
+    const [old, made] = matches.length === 1 && status ? orderThen(registry.entries.find(e => e.id === matches[0].id), on) : [];      // an older order may have stood on that day
+    const before = old ? fill(CHECK.before, lang, { no: old, date: day(made, lang), text, status: STATUS[status][hi], since: day(since, lang) }) : '';
+    if (a.message.includes(' had not been made yet on ')) return ['not_yet', fill(CHECK.not_yet, lang, { no, date }) + before];
+    if (waits) return ['not_yet', fill(CHECK.not_started, lang, { no: waits[0], date: day(waits[1], lang) }) + before];
     if (matches.length > 1) return ['many', fill(CHECK.many, lang, { no, date, n: matches.length })];
-    const { status, since } = matches[0], text = matches[0].text.replace(/\.+$/, '') + limitWords(matches[0], lang);
     if (via) {
       const steps = later.map(s => [s.date, did(s.what, lang)]).filter(([, words]) => words).map(([d, words]) => `${day(d, lang)}: ${words}`);
       const first = (did(via.what, lang) ?? via.what).replaceAll(` by ${no}`, '').replaceAll(`${no} से `, '');              // the number is already said
@@ -725,9 +750,9 @@ function sayCheck(a, registry, lang, on) {
   }
   const key = top.status ?? 'unknown';
   const legal = top.condition_text ?? '', condition = legal && hi ? PRINTED.hi[legal] ?? CONDITION_AS_PRINTED + legal : legal;
-  const text = fill(CHECK[key], lang, { drug: name, no, date, since: day(top.since ?? a.covers_until, lang), condition, misses: top.misses.map(k => MISSES[k][hi]).join('') });
-  const only = key === 'prohibited' && importOnly(entry);
-  return [key, (only ? `${text} ${fill(CHECK.import, lang)}` : text) + after];
+  const text = fill(CHECK[top.left_out ? 'left_out' : key], lang, { drug: name, no, date, since: day(top.since ?? a.covers_until, lang), condition, misses: top.misses.map(k => MISSES[k][hi]).join('') });
+  const only = key === 'prohibited' && importOnly(entry), sale = top.sale_from ? fill(CHECK.sale, lang, { day: day(top.sale_from, lang) }) : '';
+  return [key, (only ? `${text} ${fill(CHECK.import, lang)}` : text) + sale + after];
 }
 
 /* ---------- the words of the orders ---------- */
@@ -817,7 +842,7 @@ const REASON = /risk|therapeutic|justif|irrational|misuse|rational|harm|not to b
 export function ask(question, registry, passages, on = null, lang = null) {
   let text = tidy(question);
   lang ??= language(text);
-  let names = [], then = null;                                            // then: the past day that the question itself names
+  let names = [], when = null, then = null;                                            // then: the past day that the question itself names
   const until = day(registry.covers_until, lang), { covers_until } = registry;
   const answer = (kind, key, words, { rows = [], quotes = [], total = rows.length, looked = null } = {}) =>
     ({ kind, text: words, rows: rows.slice(0, LIMIT), quotes, covers_until, total, key, check: looked, on: then });
@@ -857,8 +882,8 @@ export function ask(question, registry, passages, on = null, lang = null) {
     const [key, words] = sayCheck(a, registry, lang, on);
     if (['no_number', 'nothing'].includes(key)) return answer('none', key, words);
     const byId = new Map(registry.entries.map(e => [e.id, e])), shown = a.matches.length ? a.matches : a.similar, fits = shown.filter(m => m.applies !== 'no');
-    const when = then && key !== 'unread' ? SAY.on_day[lang === 'hi' ? 1 : 0].replace('{day}', day(then, lang)) : '';
-    return answer('check', key, when + words, { rows: (fits.length ? fits : shown).map(m => rowOf(byId.get(m.id), on)), looked: a });
+    const hi = lang === 'hi' ? 1 : 0, lead = key === 'unread' ? '' : then ? SAY.on_day[hi].replace('{day}', day(then, lang)) : !on && when && !when.to ? SAY.now[hi] : '';      // "last month" is no single day: the answer is for today
+    return answer('check', key, lead + words, { rows: (fits.length ? fits : shown).map(m => rowOf(byId.get(m.id), on)), looked: a });
   };
 
   const { number, year } = parseQuery(text, {}), wantsWhy = WHY.test(text);
@@ -877,7 +902,9 @@ export function ask(question, registry, passages, on = null, lang = null) {
   let odd;
   [text, odd] = writtenDays(text);
   if (odd) return answer('none', 'odd_day', say('odd_day', { day: odd }));
-  const [when, bare] = period(text, on ?? registry.built_on), start = ahead(when, registry);
+  let bare;
+  [when, bare] = period(text, on ?? registry.built_on);
+  const start = ahead(when, registry);
   if (start) return answer('none', 'future', say('future', { day: start.endsWith('-01-01') && when.to === `${start.slice(0, 4)}-12-31` ? start.slice(0, 4) : day(start, lang) }));
   const means = MEANS.test(text), short = IS_WHAT.exec(text), past = askedDay(when, registry);
   if (means || short) {

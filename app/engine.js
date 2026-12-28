@@ -503,6 +503,9 @@ const SAYS = {
   allowed_again: 'was stopped earlier; that order was later withdrawn or set aside', stayed: 'was stopped, and a court has put that order on hold',
   unknown: 'was stopped, and its position {day} is not settled',
 };
+const LEFT_OUT = 'is left out by the words of that order, and its position {day} is not settled';
+// G.S.R. 191(E) stopped the making of astemizole and terfenadine on 5 March 2003, and their sale only on 1 April 2003. The registry gives one day for both.
+const SALE_FROM = { 'G.S.R. 191(E)|2003-03-05#74': '2003-04-01', 'G.S.R. 191(E)|2003-03-05#75': '2003-04-01' };
 const QUESTION = {
   strength: 'What strength is printed on the pack?', form: 'Which form is it: tablet, SR tablet, syrup, injection?', age: 'How old is the patient?',
   species: 'Is it for a person or for an animal?', date: 'Which year is the order from?',
@@ -527,7 +530,7 @@ export function limitsOf(e) {
     e.age_below && e.action !== 'restrict' && !said.includes('children') ? `for children below ${e.age_below} years` : '', formsSaid([...forms].filter(([, there]) => !there).map(([p]) => p).join(', ')),
     e.import_only || (e.condition_text ?? '').startsWith('Import only') ? 'import only' : ''].filter(Boolean).join(', ') || null;
 }
-const says = (m, onDate) => (m.import_only && m.status === 'prohibited' ? 'may not be imported' : SAYS[m.status]).replace('{day}', onDate ? `on ${onDate}` : 'today');
+const says = (m, onDate) => (m.import_only && m.status === 'prohibited' ? 'may not be imported' : m.left_out ? LEFT_OUT : SAYS[m.status]).replace('{day}', onDate ? `on ${onDate}` : 'today');
 /** The words of the order with what they leave out: "Colistin and its formulations, for food producing animals". */
 function scoped(m) {
   const limits = (limitsOf(m) ?? '').split(', ').filter(p => p && p !== 'import only');            // says() names the import
@@ -535,12 +538,12 @@ function scoped(m) {
 }
 /** The date of the order behind a step of a chain. A step stands on the day the order took force; when the order is older, the step says ", printed on 2001-03-12". */
 export const madeOn = step => /printed on ([0-9]{4}-[0-9]{2}-[0-9]{2})/.exec(step.what ?? '')?.[1] ?? step.date;
+/** The day on which the entry's own order took force. G.S.R. 603(E) of 24 August 2001 starts on 1 September 2002. */
+const startsOn = entry => entry.chain.find(s => s.no === entry.no && madeOn(s) === entry.date)?.date ?? entry.date;
 /** [number, date] of the order that carried this entry on that day. Before S.O. 4471(E) of 2018 it was S.O. 806(E) of 2016.
  *  Every answer about a past day takes the number and the date from here: check(), the rooms and the messages. The twin is order_then() in rokpatra/lookup.py. */
 export function orderThen(entry, onDate = null) {
-  // An order that was made before the day and starts after it does not carry the entry yet: G.S.R. 603(E) of 24 August 2001 starts on 1 September 2002.
-  const starts = entry.chain.find(s => s.no === entry.no && madeOn(s) === entry.date)?.date ?? entry.date;
-  const step = onDate && onDate < starts && entry.chain.findLast(s => s.date <= onDate && /^(?:S\.O\.|G\.S\.R\.)/.test(s.no) && /^(?:Prohibited|Suspended|Restricted|Not settled)/.test(s.what));
+  const step = onDate && onDate < startsOn(entry) && entry.chain.findLast(s => s.date <= onDate && /^(?:S\.O\.|G\.S\.R\.)/.test(s.no) && /^(?:Prohibited|Suspended|Restricted|Not settled)/.test(s.what));      // an order that was made before the day and starts after it does not carry the entry yet
   return step ? [step.no, madeOn(step)] : [entry.no, entry.date];
 }
 /** The words of the order, then its number and date: "Colistin and its formulations, for food producing animals (S.O. 2607(E), 2019-07-19)". */
@@ -613,10 +616,12 @@ function answer(result, message, registry, q, more = {}) {
 }
 /** The conditions shown are those of the present order, so a past day with another status shows none. */
 function asMatch(e, fits, ask, onDate, whyNot = [], decide = null, misses = [], via = null) {
-  const [status, since] = entryStatus(e, onDate), step = ({ no, date, what }) => ({ no, date, what });
+  const [status, since] = entryStatus(e, onDate), step = ({ no, date, what }) => ({ no, date, what }), last = e.chain.findLast(s => !onDate || s.date <= onDate)?.what ?? '';
   return { id: e.id, text: e.text, action: e.action, applies: fits, ask, why_not: whyNot, decide: fits === 'class' ? decide ?? 'group' : decide, misses: status === e.status ? misses : [], status, since,
     strengths: e.ingredients.map(i => i.strength), form: e.form, age_below: e.age_below, species: e.species, animals: e.animals ?? null, condition_text: status === e.status ? e.condition_text : null,
-    import_only: (e.condition_text ?? '').startsWith('Import only'), open_questions: e.open_questions, via: via && step(via),
+    import_only: (e.condition_text ?? '').startsWith('Import only'), open_questions: e.open_questions,
+    left_out: status === 'unknown' && last.includes('leaves out'),             // G.S.R. 578(E) stops chloramphenicol with other drugs, except with streptomycin
+    sale_from: status && onDate && onDate < (SALE_FROM[e.id] ?? '') ? SALE_FROM[e.id] : null, via: via && step(via),
     later: via ? e.chain.filter(c => c.date > via.date && !(onDate && c.date > onDate)).map(step) : [] };
 }
 /* ---------- orders that name only groups of drugs ("vitamins with analgesics") ---------- */
@@ -745,7 +750,7 @@ function byNumber(q, registry, onDate) {
     return answer('MATCH', early || `${printed} of ${days[0]} covers ${hits.length} entries. Read the one for your product.`, registry, q, { matches, status: states.size === 1 ? matches[0].status : null });
   }
   const [e, via] = hits[0], m = matches[0], more = { matches, status: m.status, since: m.since };
-  if (via && !early && onDate && onDate < via.date) early = `${printed} of ${days[0]} had not started yet on ${onDate}.`;
+  if (!early && onDate && onDate < (via ? via.date : startsOn(e))) early = `${printed} of ${days[0]} had not started yet on ${onDate}.`;
   const words = scoped(m), stands = m.status ? `${words}${words === m.text ? '' : ','} ${says(m, onDate)}` : `${e.no} of ${e.date} had not started yet on ${onDate}`, said = (...parts) => parts.filter(Boolean).join(' ');
   if (early) {                                  // the number is of a later day; an older order may have stood for the same product
     const [old, made] = orderThen(e, onDate);
@@ -809,7 +814,7 @@ export function check(query, registry, onDate = null) {
     const say = (...parts) => parts.filter(Boolean).join(' ');
     if (top.applies === 'yes') {
       const open = !['prohibited', 'suspended'].includes(top.status);
-      return answer('MATCH', say(`${first} ${says(top, onDate)}, since ${top.since}.`, ...top.misses.map(k => MISS[k]), stop(top.condition_text), open && otherwise(found, entries, onDate), laterSaid(after), open && NOT_CLEARANCE), registry, q, more);
+      return answer('MATCH', say(`${first} ${says(top, onDate)}, since ${top.since}.`, top.sale_from && `On that day only making was stopped; sale and distribution stopped on ${top.sale_from}.`, ...top.misses.map(k => MISS[k]), stop(top.condition_text), open && otherwise(found, entries, onDate), laterSaid(after), open && NOT_CLEARANCE), registry, q, more);
     }
     if (top.applies === 'class') {
       const covers = { use: 'An order covers this drug for some uses only, or leaves some uses out', form: 'An order covers this product in one kind of form only', kind: 'An order covers one kind of this test only' }[top.decide]

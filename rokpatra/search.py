@@ -411,19 +411,24 @@ def stopped_anyway(text, registry, on=None):
 
 # ---- dates in a question ----------------------------------------------------------------------------------------------------------
 _MONTHS = {m: i for i, names in enumerate((
-    "january jan जनवरी janvari", "february feb फरवरी farvari", "march mar मार्च", "april apr अप्रैल", "may मई", "june jun जून", "july jul जुलाई julai", "august aug अगस्त agast",
+    "january jan जनवरी janvari", "february feb फरवरी farvari", "march mar मार्च", "april apr अप्रैल", "may मई", "june jun जून joon", "july jul जुलाई julai", "august aug अगस्त agast",
     "september sep sept सितंबर सितम्बर sitambar", "october oct अक्टूबर अक्तूबर aktubar", "november nov नवंबर नवम्बर navambar", "december dec दिसंबर दिसम्बर disambar"), 1) for m in names.split()}
 _MON = "(?:" + "|".join(sorted(_MONTHS, key=len, reverse=True)) + ")" + _E
 _DATE = re.compile(rf"(?<!\d)(\d{{4}})-(\d\d)-(\d\d)(?!\d)|(?<!\d)(\d{{1,2}})[./-](\d{{1,2}})[./-](\d{{4}})(?!\d)|(?<!\d)(\d{{1,2}})\s*(?:st|nd|rd|th)?\s+(?:of\s+)?({_MON})\s*,?\s*(\d{{4}})(?!\d)|"
                    rf"{_B}({_MON})\s+(\d{{1,2}})(?:st|nd|rd|th)?\s*,?\s+(\d{{4}})(?!\d)|{_B}({_MON})\s*,?\s*(\d{{4}})(?!\d)|(?<![\d.])((?:1[89]|20)\d\d)(?![\d.]|\s*(?:mgs?|mcg|ug|µg|g|gms?|ml|iu|i\.u|%|sp|units?|million)(?![a-z]))", _RX)
 # A day that belongs to the pack ("Mfg. 05/2025", "Exp 04/2028") says nothing about the day that is asked for.
 _PACK_DAY = re.compile(_B + r"(?:mfg|mfd|mkd|pkd|manufactur(?:ed|ing)|packed|exp(?:iry|ires|iring)?|best before|use before|valid(?:ity)?|batch|lot|b\.?\s?no)" + _E + _N + r"(?:(?:date|dt|on|by|no|is|till|until|up ?to)" + _E + _N + r")*(?:\d{1,2}[./-])?$", _RX)
+_SPANS = r"(days?|weeks?|months?|years?|yrs?|din|hafte|hafta|mahi?n[ea]|sa+l|दिनों|दिन|हफ्ते|हफ्ता|हफ्तों|सप्ताह|महीनों|महीने|महीना|सालों|साल|वर्षों|वर्ष)"
 _AGO = re.compile(_B + r"(?:last|past|previous|pich?h?l[aei]|पिछले|पिछली|पिछला|बीते)\s+(?:(\d{1,3}|one|two|three|six|ek|do|teen|एक|दो|तीन|छह|छः)\s+)?"
-                  r"(days?|weeks?|months?|years?|din|hafte|mahi?ne|sa+l|दिनों|दिन|हफ्ते|हफ्तों|सप्ताह|महीनों|महीने|सालों|साल|वर्ष)" + _E, _RX)
+                  + _SPANS + _E, _RX)
+_WAS = r"\s+(?:ago|back|pe?hle|pahle|पहले|पूर्व)" + _E
+_NUMBERS = "an?|one|two|three|four|five|six|ten|ek|do|teen|cha+r|pa+nch|एक|दो|तीन|चार|पाँच|पांच|छह|छः|दस"
+_LONG_AGO = re.compile(r"(?<![\w\u0900-\u097F./-])(\d{1,3}|" + _NUMBERS + r")\s+" + _SPANS + _WAS, _RX)
 _THIS = re.compile(_B + r"(?:this|is|इस)\s+(year|month|sa+l|mahi?ne|साल|वर्ष|महीने)" + _E, _RX)
 _FROM_BEFORE, _FROM_AFTER = re.compile(r"(?:since|from|after|post|between)" + _N + r"(?:the\s+)?$", _RX), re.compile("^" + _N + r"(?:ke|के)?\s*(?:se|से|ba+d|बाद|onwards?|and later)" + _E, _RX)
 _TO_BEFORE, _TO_AFTER = re.compile(r"(?:before|until|till|up\s?to|by)" + _N + r"(?:the\s+)?$", _RX), re.compile("^" + _N + r"(?:tak|तक|se\s+pe?hle|से\s+पहले)" + _E, _RX)
-_COUNT = {"one": 1, "two": 2, "three": 3, "six": 6, "ek": 1, "do": 2, "teen": 3, "एक": 1, "दो": 2, "तीन": 3, "छह": 6, "छः": 6}
+_COUNT = {"one": 1, "two": 2, "three": 3, "six": 6, "ek": 1, "do": 2, "teen": 3, "एक": 1, "दो": 2, "तीन": 3, "छह": 6, "छः": 6,
+          "a": 1, "an": 1, "four": 4, "five": 5, "ten": 10, "char": 4, "chaar": 4, "panch": 5, "paanch": 5, "चार": 4, "पाँच": 5, "पांच": 5, "दस": 10}
 
 
 def _month_end(y, m):
@@ -444,7 +449,11 @@ def _back(day, n, unit):
 
 def period(text, base):
     """({from, to, open}, the text without the dates) or (None, text). `open`: it said since or after."""
-    today, m = date.fromisoformat(base), _AGO.search(text)
+    today, m = date.fromisoformat(base), _LONG_AGO.search(text)
+    if m:                                                                   # "2 years ago" is one day; "the last 2 years" are all the days since
+        then = _back(today, _COUNT.get(m[1].lower()) or int(m[1]), m[2]).isoformat()
+        return {"from": then, "to": then, "open": False}, text[:m.start()] + " " + text[m.end():]
+    m = _AGO.search(text)
     if m:
         n = _COUNT.get((m[1] or "").lower()) or int(m[1] or 1)
         return {"from": _back(today, n, m[2]).isoformat(), "to": None, "open": True}, text[:m.start()] + " " + text[m.end():]
@@ -502,8 +511,17 @@ _MON_Y = re.compile(_B + _MON_ANY + r"\s?[-'.,]\s?'?((?:19|20)\d\d|\d\d)" + _AFT
 _NO_YEAR = re.compile(r"(?<![\d./-])\d{1,2}" + _ST + r"[\s-]*(?:of\s+)?" + _MON_SURE + "|" + _B + _MON_SURE + r"\s*\d{1,2}" + _ST + _AFTER_DAY + "|"
                       + _B + r"on\s+(?:\d{1,2}" + _ST + r"\s*(?:of\s+)?may|may\s+\d{1,2})" + _E + "|" + r"(?<![\d./-])\d{1,2}(?:st|nd|rd|th)\s+(?:of\s+)?may" + _E + "|"
                       + _B + r"(?:in|since|after|before|until|till|during)\s+" + _MON_ANY + r"(?!\s*\d)|" + _B + _MON_SURE + r"\s+(?:में|से|तक|को|me|mein|se|tak|ko)" + _E + "|"
-                      + _B + r"(?:on|dated?|dt)" + _E + r"[\s.:]*\d{1,2}[./-]\d{1,2}" + _AFTER_DAY + r"|(?<![\d./-])\d{1,2}[./-]\d{1,2}(?=\s*(?:ko|को)" + _E + ")", _RX)
+                      + _B + r"(?:on|dated?|dt|(?:bill(?:ed)?|invoice|sold|bought|purchased?|बिल)(?:\s+(?:of|on|dated?|dt|का|की))?)" + _E + r"[\s.:]*\d{1,2}[./-]\d{1,2}" + _AFTER_DAY + r"|(?<![\d./-])\d{1,2}[./-]\d{1,2}(?=\s*(?:ko|को)" + _E + ")", _RX)
+_SOME_AGO = re.compile(r"(?:(?<![\w\u0900-\u097F])(?:some|(?:a\s+)?few|many|several|(?:a\s+)?couple\s+of|kuch|kai|कुछ|कई|" + _NUMBERS + r"|\d+(?:\s*(?:-|to|से)\s*\d+)?)\s+)?(?<![\w\u0900-\u097F])" + _SPANS + _WAS, _RX)
+_ODD_MONTH = re.compile(r"(?:(?<![\d./-])(\d{1,2})" + _ST + r"[\s.,-]*(?:of\s+)?)?(?<![A-Za-z\u0900-\u097F])([A-Za-z\u0900-\u097F]{3,11})[\s.,'-]*(?:19|20)\d\d" + _AFTER_DAY, _RX)
 _DAY_NEAR = re.compile(_B + r"(?:on|dated?|dt|of|since|from|after|before|until|till|up ?to|by|between|as)" + _N + "$", _RX), re.compile("^" + _N + r"(?:को|से|तक|में|ko|se|tak|me|mein)" + _E, _RX)
+
+
+def _nearly_a_month(word, day_before):
+    """ "Agust", "Setember", "अगसत": a month with a letter or two wrong. Read as no month at all, "5 Agust 2018" would be the whole of 2018."""
+    w = word.lower()
+    return w not in STOP and w not in ORDINARY and w not in _MONTHS and any(
+        m[0] == w[0] and distance(w, m) <= (2 if len(m) > 4 else 1 if day_before else 0) for m in _MONTHS)
 
 
 def written_days(text):
@@ -550,7 +568,9 @@ def written_days(text):
     turn(_DDMMYYYY, lambda m: real(m[3], m[2], m[1]))
     turn(_M_Y, lambda m: month(int(m[1]), m[2]) if 1 <= int(m[1]) <= 12 else "" if _DAY_NEAR[0].search(m.string[:m.start()]) else None)
     turn(_MON_Y, lambda m: month(_MONTHS[m[1].lower()], m[2]))
+    turn(_ODD_MONTH, lambda m: "" if _nearly_a_month(m[2], m[1]) else None)
     turn(_NO_YEAR, lambda m: "")
+    turn(_SOME_AGO, lambda m: None if _LONG_AGO.match(m[0]) else "")
     return text, odd[0] if odd else None
 
 
@@ -576,6 +596,9 @@ CHECK = {
     "then": (" After that: {steps}.", " इसके बाद: {steps}।"),
     "not_yet": ("{no} of {date} had not been made on that day.", "उस दिन तक {date} का {no} नहीं आया था।"),
     "not_started": ("{no} of {date} had not started on that day.", "उस दिन तक {date} का {no} लागू नहीं हुआ था।"),
+    "before": (" Before it came {no} of {date}: {text}. On that day: {status}, since {since}.", " उससे पहले {date} का {no} था: {text}। उस दिन: {status}, {since} से।"),
+    "left_out": ("{no} of {date} stopped this group of medicines, but its words leave out {drug}. Where it stands is not settled.", "{date} के {no} ने इस वर्ग की दवाओं पर रोक लगाई, पर उसके शब्द {drug} को बाहर रखते हैं। स्थिति तय नहीं है।"),
+    "sale": (" On that day only making was stopped; sale and distribution stopped on {day}.", " उस दिन सिर्फ़ बनाना बंद था; बिक्री और वितरण {day} से बंद हुए।"),
     "prohibited": ("{drug} matches {no} of {date}: prohibited.", "{drug} {date} के {no} से मेल खाती है: प्रतिबंधित।"),
     "suspended": ("{drug} matches {no} of {date}: suspended.", "{drug} {date} के {no} से मेल खाती है: निलंबित।"),
     "restricted": ("{no} of {date} puts a condition on {drug}.{misses} {condition}", "{date} का {no} {drug} पर एक शर्त लगाता है।{misses} {condition}"),
@@ -645,6 +668,7 @@ DID = [(re.compile(a), en, hi) for a, en, hi in (
     (r"^Draft: (\S+ \d+\(E\))", "{a} was a draft", "{a} मसौदा था"), (r"^Not settled", "not settled", "तय नहीं"))]
 SAY = {
     "on_day": ("On {day}: ", "{day} को: "),
+    "now": ("Where it stands today: ", "आज की स्थिति: "),
     "empty": ("Type a question.", "सवाल लिखें।"),
     "long": ("Ask one short question, up to 300 letters.", "एक छोटा सवाल पूछें, 300 अक्षरों तक।"),
     "advice": ("Please ask a doctor or pharmacist about dose, side effects or what to take instead; this page only reads the orders.",
@@ -815,13 +839,16 @@ def say_check(a, registry, lang="en", on=None):
         days = order_days(matches)
         if len(days) > 1:
             return "twice", _fill(CHECK["twice"], lang, no=no, n=len(days), days=_and([day(d, lang) for d in days], lang))
+        words_of, before = matches[0]["text"].rstrip(".") + limit_words(matches[0], lang), ""
+        if len(matches) == 1 and matches[0]["status"]:                      # an older order may have stood on that day
+            old, made = order_then(next(e for e in registry["entries"] if e["id"] == matches[0]["id"]), on)
+            before = _fill(CHECK["before"], lang, no=old, date=day(made, lang), text=words_of, status=STATUS[matches[0]["status"]][lang == "hi"], since=day(matches[0]["since"], lang))
         if " had not been made yet on " in a["message"]:
-            return "not_yet", _fill(CHECK["not_yet"], lang, no=no, date=on_day)
+            return "not_yet", _fill(CHECK["not_yet"], lang, no=no, date=on_day) + before
         if waits := not_started(a):
-            return "not_yet", _fill(CHECK["not_started"], lang, no=waits[0], date=day(waits[1], lang))
+            return "not_yet", _fill(CHECK["not_started"], lang, no=waits[0], date=day(waits[1], lang)) + before
         if len(matches) > 1:
             return "many", _fill(CHECK["many"], lang, no=no, date=on_day, n=len(matches))
-        words_of = matches[0]["text"].rstrip(".") + limit_words(matches[0], lang)
         if via:
             steps = [f"{day(s['date'], lang)}: {words}" for s in matches[0]["later"] if (words := did(s["what"], lang))]
             first = (did(via["what"], lang) or via["what"]).replace(f" by {no}", "").replace(f"{no} से ", "")        # the number is already said
@@ -854,9 +881,11 @@ def say_check(a, registry, lang="en", on=None):
     condition = top["condition_text"] or ""
     if condition and lang == "hi":
         condition = CONDITION_HI.get(condition) or CONDITION_AS_PRINTED + condition
-    text = _fill(CHECK[key], lang, drug=name, no=no, date=on_day, since=day(top["since"] or a["covers_until"], lang), condition=condition, misses="".join(MISSES[k][lang == "hi"] for k in top["misses"]))
+    text = _fill(CHECK["left_out" if top["left_out"] else key], lang, drug=name, no=no, date=on_day, since=day(top["since"] or a["covers_until"], lang), condition=condition, misses="".join(MISSES[k][lang == "hi"] for k in top["misses"]))
     if key == "prohibited" and import_only(entry):
         text += " " + _fill(CHECK["import"], lang)
+    if top["sale_from"]:
+        text += _fill(CHECK["sale"], lang, day=day(top["sale_from"], lang))
     return key, text + after
 
 
@@ -1007,12 +1036,14 @@ def ask(question, registry, passages, on=None, lang=None):
             return answer("none", key, words)
         if then and key != "unread":
             words = SAY["on_day"][lang == "hi"].replace("{day}", day(then, lang)) + words
+        elif not on and when and not when["to"] and key != "unread":        # "last month" is no single day: the answer is for today and says so
+            words = SAY["now"][lang == "hi"] + words
         by_id = {e["id"]: e for e in registry["entries"]}
         shown = a["matches"] or a["similar"]
         fits = [m for m in shown if m.get("applies") != "no"] or shown
         return answer("check", key, words, [_row(by_id[m["id"]], on) for m in fits], looked=a)
 
-    names = []
+    names, when = [], None
     number = parse_query(text, {})
     if number["number"]:
         a = check(text, registry, on)
