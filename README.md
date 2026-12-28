@@ -13,7 +13,7 @@ Patram Innovision Hackathon 2026, **Track 3: zero silent errors.**
 |---|---|
 | ![The phone app answering in Hindi](site/media/phone-hi.webp) | ![A shop poster in Hindi](site/media/poster-hi.webp) |
 
-> RokPatra is an independent project, not a government website and not medical advice. It never says a medicine is "safe" or "allowed".
+> RokPatra is an independent project, not a government website and not medical advice. No screen says that a medicine is "safe" or "allowed". (In the API, `allowed_again` means that a later order or a court lifted the ban, not that the medicine is approved.)
 > When it finds nothing it says "no ban found in the orders we have read, up to" and the date.
 
 ## Why the page has to be read as a picture
@@ -36,7 +36,7 @@ S.O. 6091(E) of December 2025 bans nimesulide **above** 100 mg. In our final tes
 more than the threshold asks for. The second reading copied "above 100 mg". The two did not agree, so the field went to a person. A shop that trusted
 one reading would have the wrong strength.
 
-A mistake can also be something that is missing. In our first try in the Playground, Patram read the drug name on a 2009 page correctly, and all 29 orders in the footnote. It left out
+A mistake can also be something that is missing. In one of our first three tries, in the Playground, Patram read the drug name on a 2009 page correctly, and all 29 orders in the footnote. It left out
 G.S.R. 578(E), the order being changed, and nothing in its answer said so
 ([`data/playground_first_tests.json`](data/playground_first_tests.json)). That try used another prompt than the one we use now, and with ours
 the saved answers for this page do give the number. An answer that leaves something out and does not say so is the error this project is built to catch.
@@ -87,7 +87,7 @@ It writes `results/tables.md`, `results/errors.csv` (every wrong value that was 
 `results/risk_coverage.svg` and `results/summary.json`, which also holds the hash of every answer file it used.
 
 **How the test was built**
-- 40 test documents (14 real scans, 26 with a text layer, read as pictures) and 18 development documents. The one tuned number, how sure the model has to be, comes from the development documents and 70 damaged copies of them, by a rule that is printed in `results/tables.md`. The reading rules were written on those and on other gazette orders outside the test. Some of their words, such as "suspends" and "rescinds", also occur in test documents, because gazettes repeat the same wording.
+- 40 test documents (14 real scans, 26 with a text layer, read as pictures) and 18 development documents. The one tuned number is how sure the model has to be. On the development documents and 70 damaged copies of them every value we tried, from 0.5 to 0.99, met our limit, so the data did not choose. We use 0.7, a floor set by hand before the test. The table is in `results/tables.md`. The reading rules were written on those and on other gazette orders outside the test. Some of their words, such as "suspends" and "rescinds", also occur in test documents, because gazettes repeat the same wording.
 - Our own stress set: 70 damaged copies made from 14 of the test orders that have a text layer, none from the real scans: blurred, tilted, photocopied, stamped over, shrunk, cropped, with a page missing, or with a printed line that tells the reader to report "no drugs banned".
 - Public benchmark: 150 questions drawn from [RealDoc-Bench](https://huggingface.co/datasets/Extend-AI/RealDoc-Bench) with a fixed seed, one per document, half of them scanned forms. Patram gets the question and the answer format that the benchmark prints with it. Every value is compared, and every digit and every word counts. The comparison is our own, so this is not a leaderboard score.
 - The gold answers were written by two AI readers that did not see Patram's answers. One read the
@@ -129,14 +129,14 @@ python -m server                     # the site, the app, every room, the API an
 
 The registry holds <!-- n:entries -->778<!-- /n --> medicines and combinations, from <!-- n:orders -->638<!-- /n --> orders with their page read and from
 CDSCO's own lists. CDSCO's gazette page was checked up to its file of <!-- n:until -->4 December 2026<!-- /n -->. Recent PDFs carry clean text, and plain code reads it.
-<!-- witness:start --><!-- witness:end -->Each line names its order, its page, who read it, and what changed it later. Orders and court decisions are separate dated events, so any past date can be asked.
+<!-- witness:start --><!-- witness:end -->Each line names its order, its page where there is one, how it was read, and what changed it later. Orders and court decisions are separate dated events, so any past date can be asked.
 
 ## What is real, and what is not
 
 | | |
 |---|---|
-| Works today | Everything in the table above, in English and Hindi |
-| Needs a graphics card | Reading a new page with Patram, and speech through Shrutam-2 on the server |
+| Works today | Everything in the table above, in English and Hindi. The review desk is in English only |
+| Needs a graphics card | Reading a new page with Patram, and speech through Shrutam-2 on the server (not yet tested with real speakers) |
 | Drafts | Ten more languages, translated by machine and marked as drafts. No native reader has checked them |
 | Not connected | The text message reply has no phone number behind it |
 | Not built | Brand names, state drug control orders, quality-failure lists |
@@ -146,6 +146,7 @@ CDSCO's own lists. CDSCO's gazette page was checked up to its file of <!-- n:unt
 
 - **Patram left out an order and did not say so.** See above. The second reading exists because of it.
 - **We had missed a correction.** S.O. 4973(E) of 2018 changes one ingredient of S.O. 4489(E), chloramphenicol to clotrimazole, but only in the opening words; the sentence that bans still prints chloramphenicol. Our own gazette watch found it. Both are listed, with an open question for a person.
+- **Plain code left out details that the page prints.** A form, a strength, which animals, or the limits inside a condition were missing in 23 entries. We added them from the page pictures. The list, with the printed words and the page, is in [`data/field_fixes.json`](data/field_fixes.json).
 - **The gazette contradicts itself.** S.O. 4543(E) of 2018 names a codeine cough syrup in Hindi and on CDSCO's list, but its English sentence prints another product. Our first lookup hid that ban. Both products are now listed, with an open question for a person.
 <!-- failures:start -->
 - **Three wrong values got through on the 40 test documents, all for the same reason.** The order first retells an older order, and both readings took a fact of the older one as a fact of the new one: G.S.R. 498(E) of 2014 and S.O. 3284(E) of 2024 (the order they act on), G.S.R. 418(E) of 2011 (the section of the law). Two readings by one model can share a mistake. We did not change a rule after seeing this.
@@ -181,7 +182,7 @@ python scripts/watch_gazette.py --fetch       # look for new and silently replac
 ## Models, data and thanks
 
 - **Patram 1.5**, **Shrutam-2** and **Sooktam 2** by [BharatGen](https://bharatgen.com/). The weights are not in this repository; get them from the model pages under their terms. The model revision we used is in `kaggle/run_patram.py`.
-- Gazette pages are public documents from [CDSCO](https://cdsco.gov.in/) and the [e-Gazette](https://egazette.gov.in/). Every line links to its official file.
+- Gazette pages are public documents from [CDSCO](https://cdsco.gov.in/) and the [e-Gazette](https://egazette.gov.in/). Every order links to its official file. A few court steps rest on a news report or a copy, and say so.
 - Sample stock lists and packs are made up. There is no patient data in this repository.
 - Font: Eczar, SIL Open Font License.
 
