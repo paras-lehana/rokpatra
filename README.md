@@ -132,9 +132,13 @@ python -m server                     # the site, the app, every room, the API an
 | Regulator | What is in force, and what waits for a person? | `work/registry/` and the review desk in `desk/` |
 | Software, AI assistants | The status with its source | API at `/api/docs/`, feeds, open data, and `rokpatra_mcp.py` |
 
-The registry holds <!-- n:entries -->778<!-- /n --> medicines and combinations, from <!-- n:orders -->638<!-- /n --> orders with their page read and from
-CDSCO's own lists. CDSCO's gazette page was checked up to its file of <!-- n:until -->4 December 2026<!-- /n -->. Recent PDFs carry clean text, and plain code reads it.
+The registry holds <!-- n:entries -->778<!-- /n --> medicines and combinations, from <!-- n:orders -->1,012<!-- /n --> orders read in the gazette itself. CDSCO's gazette
+page was checked up to its file of <!-- n:until -->4 December 2026<!-- /n -->. Every line says who read it: plain code from the clean text of the PDF (<!-- n:code -->969<!-- /n --> lines), an AI reader
+that is not Patram from pictures of old pages (<!-- n:ai -->88<!-- /n -->), CDSCO's own lists where we hold no page (<!-- n:list -->24<!-- /n -->), court decisions (<!-- n:court -->25<!-- /n -->), and Patram (<!-- n:patram -->0<!-- /n -->). <!-- n:pending -->18<!-- /n --> lines were
+read once and wait for Patram.
 <!-- witness:start --><!-- witness:end -->Each line names its order, its page where there is one, how it was read, and what changed it later. Orders and court decisions are separate dated events, so any past date can be asked.
+The date of an order is the day printed on it. The gazette issue can come some days later: the 156 orders of 2 August 2024 are in the issue of 12 August, which
+went online on 21 August 2024. For a sale between those days a lawyer has to say which day counts.
 
 ## What is real, and what is not
 
@@ -152,6 +156,7 @@ CDSCO's own lists. CDSCO's gazette page was checked up to its file of <!-- n:unt
 - **Patram left out an order and did not say so.** See above. The second reading exists because of it.
 - **We had missed a correction.** S.O. 4973(E) of 2018 changes one ingredient of S.O. 4489(E), chloramphenicol to clotrimazole, but only in the opening words; the sentence that bans still prints chloramphenicol. Our own gazette watch found it. Both are listed, with an open question for a person.
 - **Plain code left out details that the page prints.** A form, a strength, which animals, or the limits inside a condition were missing in 23 entries. We added them from the page pictures. The list, with the printed words and the page, is in [`data/field_fixes.json`](data/field_fixes.json).
+- **CDSCO's list is not always what the page prints, and we had copied it.** We compared 73 of its 78 oldest rows with the gazette pages. Four name another order, two give another day and eight use other words. Twelve rows have a later start day that the list does not give. We had also marked 18 entries as covering animals where the page says human use. All of it now follows the page, and each entry says where the list differs.
 - **The gazette contradicts itself.** S.O. 4543(E) of 2018 names a codeine cough syrup in Hindi and on CDSCO's list, but its English sentence prints another product. Our first lookup hid that ban. Both products are now listed, with an open question for a person.
 <!-- failures:start -->
 - **Three wrong values got through on the 40 test documents, all for the same reason.** The order first retells an older order, and both readings took a fact of the older one as a fact of the new one: G.S.R. 498(E) of 2014 and S.O. 3284(E) of 2024 (the order they act on), G.S.R. 418(E) of 2011 (the section of the law). Two readings by one model can share a mistake. We did not change a rule after seeing this.

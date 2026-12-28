@@ -77,6 +77,8 @@ Run at 390x844 and 1366x768.
 - An answer to an order number says what the drug name leaves out: import only, animals that give food, a kit, an age. `limits_of()` in `rokpatra/lookup.py` and `limitsOf()` in `app/engine.js` hold this rule for the app, the question page, the messages, the API and the MCP server.
 - Order numbers are also read as the Hindi half prints them (सा.का.नि. and का.आ.).
 - The days on which the Delhi High Court set aside S.O. 4429(E), 4479(E) and 4379(E) come from page 33 of CDSCO's list of 22 November 2021. The three have different days.
+- `kaggle/run_voice_names.py` tests Shrutam-2 on spoken medicine names with computer speech; `scripts/score_voice_names.py` counts through `app/heard.js`. List and measure were fixed before the first result. The numbers say nothing about real voices.
+- The counts in `README.md` between `<!-- n:... -->` marks come from `ui/facts.json`. Change them there after every registry change.
 - `node tests/app/browser.cjs kinds` runs browser tests 17 to 22, `rooms` 23 to 28 and `front` 29 to 34 (`PLAYWRIGHT` names the module folder, `PYTHON` the interpreter; `rooms` and `front` build the copy themselves).
 - The language of a first visit is one rule in four places: `lang()` in `ui/shell.js`, `site/boot.js`, `app/boot.js` and `app/app.js`. `tests/app/language.test.mjs` runs the same cases through all four. The Android app carries a copy of `app/`, so it has the rule after its next build.
 - "What is waiting" in the registry room comes from the registry (`scripts/build_facts.py`); the questions of the review desk come from pages Patram read in the tests. They share no item.
