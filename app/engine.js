@@ -1,6 +1,8 @@
 // The lookup, on the phone. Mirrors rokpatra/lookup.py and rokpatra/drugs.py; both must pass data/lookup_cases.json.
 // It compares names by code. It never guesses, and it never says that a medicine is fine to use.
 
+import { DOTTED, UPTO, limits, listed, whole, withoutVolume } from './amounts.js';
+
 /* ---------- reading what was typed (same rules as rokpatra/drugs.py) ---------- */
 const UNIT = '(?:%\\s*[wv]\\s*/\\s*[wv]|%|mg|mcg|µg|μg|gm|g|ml|i\\.?u\\.?|miu|sp\\s+units?|units?|crores?|million\\s+spores|billion|meq|mmol)';
 const NUM = '\\d[\\d,]*(?:\\.\\d+)?';
@@ -81,11 +83,13 @@ const w = words => new RegExp(B + '(?:' + words + ')' + E, 'iu');
 const all = rx => new RegExp(rx.source, rx.flags + 'g');
 const UNITS = [[w('मि\\.?\\s?ग्रा\\.?|मिग्रा|मिलीग्राम|एमजी'), 'mg'], [/(?<=\d)\s*(?:मि\.?\s?ग्रा\.?|मिग्रा|मिलीग्राम|एमजी)/u, ' mg'],
   [w('milligrams?|mgs|m\\.g\\.'), 'mg'], [w('micrograms?|ug'), 'mcg'], [w('grams?|gms?'), 'g']];
+/** A strength in the units the orders use: "100 milligrams" is 100 mg. */
+export const plainUnits = text => UNITS.reduce((s, [rx, unit]) => s.replace(all(rx), unit), text);
 const AND = w('और|व|एवं|तथा|प्लस|plus|aur');
-const AGE = new RegExp('(\\d{1,3})\\s*-?\\s*(years?|yrs?|months?|साल|वर्ष|महीने|माह)' + E + '(?:\\s*-?\\s*(?:old|of\\s+age))?', 'iu');
 const FOR = '(?:(?:for|in|to|given\\s+to)\\s+)?(?:(?:a|an|the|my|small|young|elderly)\\s+)*';
-const CHILD_N = new RegExp(B + FOR + '(?:child|kid|boy|girl|baby|son|daughter)\\s+(?:of|aged?)\\s+(\\d{1,2})' + E, 'iu');
-const CHILD = w(FOR + '(?:child(?:ren)?|kids?|boy|girl|baby|babies|infants?|toddlers?|paediatric|pediatric|बच्चा|बच्चे|बच्ची|बच्चों|शिशु)(?:\\s+(?:of|aged?))?');
+const BABY = 'new[\\s-]?borns?|neonat(?:es?|al)|infants?|nava?ja+t|shishu(?:on)?|नवजात|शिशु(?:ओं)?';
+const KID = 'child(?:ren)?|kids?|ba+(?:c+h+)+[aeio]n?|बच्चा|बच्चे|बच्ची|बच्चों|बच्चो';
+const CHILD = w(`${FOR}(?:${KID}|boys?|girls?|baby|babies|${BABY}|toddlers?|paediatric|pediatric)(?:\\s+(?:of|aged?|ages))?`);
 const ADULT = w(FOR + '(?:adults?|grown[\\s\\-]?up|man|woman|वयस्क|बड़ों|बड़े)');
 const HUMAN = w(FOR + '(?:human(?:s|\\s+beings?|\\s+use)?|person|people|patient|son|daughter|mother|father|wife|husband|बेटा|बेटे|बेटी|माँ|पिता|इंसान|मनुष्य|मानव)(?:\\s+use)?');
 const FOOD_WORDS = 'food[\\s\\-]+(?:producing\\s+)?animals?|cattle|cows?|calf|calves|bull|buffalo(?:es)?|goats?|sheep|pigs?|poultry|chickens?|hens?|fish(?!\\s+oil)|shrimps?|prawns?|livestock|' +
@@ -95,7 +99,7 @@ const FOOD = w(FOOD_WORDS), PET = w(PET_WORDS);
 const PER_5_ML = /(?:\/|\bper)\s*5\s*ml\b/gi;                      // one spoon: the way the orders print liquid strengths
 const PER_ML = /\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:\/|per)\s*(?:\d+(?:\.\d+)?\s*)?ml\b/gi;   // cannot be compared, so the strength stays open
 const perVolume = text => text.replace(PER_5_ML, ' ').replace(PER_ML, ' ');
-const FILL = w('can\\s+(?:i|we|you)\\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\\s+liye|के\\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\\s+india|given\\s+to|aged?|of\\s+age|years?\\s+old');
+const FILL = w('dry(?!\\s+extract)|bolus(?:es)?|granules?|sachets?|pouch(?:es)?|infusion|feed\\s+supplements?|can\\s+(?:i|we|you)\\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\\s+liye|के\\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\\s+india|given\\s+to|aged?|of\\s+age|years?\\s+old');
 const MODIFIED = w('(?:sustained|extended|modified|controlled|prolonged)(?:[\\s\\-]*release)?|sr|er|xr|cr|pr');
 const IMMEDIATE = w('(?:immediate|normal|plain)[\\s\\-]*release|ir');
 // Forms. The first that fits is taken, so a kind ("eye drops") stands before the form it belongs to ("drops").
@@ -141,10 +145,120 @@ function testKit(text) {
   return [null, text];
 }
 
+/* ---------- ages (rokpatra/lookup.py has the same patterns, one by one) ---------- */
+// One reader for all the ways an age is written: "5 years", "18 months", "2 1/2 yrs", "below 12", "6-12 years", "डेढ़ साल", "infant".
+// A limit or a range is not an exact age. It stays [from, to), and an order whose own limit lies between the two asks for the age.
+const r = String.raw, rx = (source, flags = 'iu') => new RegExp(source, flags);
+const YEARS = r`(?:years?|yrs?|y\s?/\s?o|yo|y|साल(?:ों)?|वर्ष(?:ों)?|बरस|sa+l(?:on)?|varsh|baras)`;
+const MONTHS = r`(?:months?|mths?|mos?|महीन(?:े|ा|ों)|माह|mahi?n(?:e|a|on)|ma+h)`;
+const AGE_U = r`(?:${YEARS}|${MONTHS})${E}`, AGE_N = r`([0-9]{1,3}(?:\.[0-9]+)?)`, AGE_TO = r`(?:\s*(?:[-–—/]|to|or|and|से|se|या|ya|और|aur)\s*|,)`;
+const AGE_WORD = r`(?:ages?|aged|umar|umra?|उम्र|आयु)`;
+const OLD = r`(?:[\s-]*(?:old|of\s+age)${E}|\s+(?:की|के|का|ki|ke|ka)(?:\s+${AGE_WORD}(?:\s+(?:की|के|का|ki|ke|ka))?)?${E})?`;
+const OVER = r`(?:above|over|beyond|at\s+least|min(?:imum)?\.?|(?:more|older|elder|greater)\s+than)`;
+const UNDER = r`(?:below|under|(?:less|younger|lower|smaller)\s+than)`;
+const LIMIT = r`(?:(${B}${UPTO}|<=|≤)|(${B}${OVER}|>=|≥|>)|(${B}${UNDER}|<))[\s-]*(?:the\s+)?(?:${AGE_WORD}\s+(?:of\s+)?)?`;
+const FROM_BY = r`\s*(?:(?:से|se)\s+)?`;
+const LIMIT_AFTER = r`(?:(${FROM_BY}(?:कम|छोट(?:े|ा|ी|ों)|नीचे|kam|chh?ot(?:e|a|i|on)|ni+che|neeche)(?:\s+${AGE_WORD})?${E})|(\s*(?:(?:and|or|&)\s+(?:below|under|younger|less)|तक|tak)${E})|`
+  + r`((?:\s*(?:and|or|&)\s+(?:above|over|older|more|up|upwards?)|\s*onwards?|${FROM_BY}(?:ऊपर|${DOTTED.ज}्यादा|अधिक|ब${DOTTED.ड}(?:े|ा|ी|ों)|u+par|oopar|zya+da|jya+da|adhik|bad(?:e|a|i|on)|aage))${E}|\s?\+(?=\s*(?:$|[,.;)?]))))?`;
+const NO_AMOUNT = r`(?![0-9]|[.,/][0-9]|${AGE_TO}[0-9]|\s*-?\s*(?:%|(?:mg|mgs|mcg|µg|μg|ug|gm?|gms|grams?|ml|iu|i\.u|units?|sp|percent|crores?|million|billion|tabs?|tablets?|caps?|capsules?|goli|goliya+n?|strips?|times?|`
+  + r`doses?|days?|weeks?|din|drops?|spoons?|teaspoons?|x|एमजी|मिग्रा|मि|गोली|गोलियां|गोलियाँ|दिन|हफ्ते|बार|चम्मच)${E}))`;
+const AGE_FROM_TO = rx(r`(?:${B}between\s+)?(?<![A-Za-z0-9.,])(?<!\b[a-z]\s)${AGE_N}[\s-]*(${AGE_U})?${AGE_TO}${AGE_N}[\s-]*(${AGE_U})${OLD}`, 'giu');
+const AGE_ONE = rx(r`(?:${LIMIT})?(?<![A-Za-z0-9.,])${AGE_N}(\+)?[\s-]*(${AGE_U})(?:[\s,]*(?:(?:and|और|aur)\s+)?([0-9]{1,2})[\s-]*${MONTHS}${E})?${OLD}${LIMIT_AFTER}`);
+const SHORT_AGE = rx(r`(?<![A-Za-z0-9.,])${AGE_N}[\s-]*(weeks?|wks?|days?|हफ्त(?:े|ा|ों)|सप्ताह|दिन|hafte|din)${E}(?=[\s-]*old${E}|(?:\s+(?:की|के|का|ki|ke|ka))?\s+(?:${KID}|baby|${BABY})${E})(?:[\s-]*old${E})?`);
+// "child of 5", "children below 12", "बच्चा 5", "age 5 to 12": no unit, so the words before it have to speak of a child or an age.
+const AGE_BARE = rx(r`(${B}(?:(${KID}|boys?|girls?|baby|babies|son|daughter|बेटा|बेटे|बेटी|beta|beti)|${AGE_WORD})(?:\s+(?:${AGE_WORD}|of|is|who|whose|are|hai|है|की|के|का|ki|ke|ka))*${E}[\s:=(,-]*)`
+  + r`(?:${LIMIT})?${AGE_N}(?:${AGE_TO}${AGE_N})?${NO_AMOUNT}${LIMIT_AFTER}`, 'giu');
+const AGE_THEN_KID = rx(r`(?:(${B}${OVER}|>)|(${B}${UNDER}|<))[\s-]*${AGE_N}(?:s${E}|(?=\s+(?:${KID}|boys?|girls?|babies)${E}))`);
+// "nimesulide 100 mg below 12": the strength is there already, so the bare number is an age. Without a strength it may be one itself, and is left alone.
+const AGE_UNDER = rx(r`${B}${UNDER}\s+${AGE_N}${NO_AMOUNT}(?!\s*(?:orders?|conditions?|rules?|sections?|schedules?|acts?|names?|brands?|entries)${E})|(?<![A-Za-z0-9.,])${AGE_N}\s*(?:से|se)\s+(?:कम|छोट(?:े|ा|ी|ों)|नीचे|kam|chh?ot(?:e|a|i|on)|ni+che|neeche)${E}`);
+const HAS_AMOUNT = rx(r`[0-9]\s*(?:%|(?:mg|mgs|mcg|µg|μg|ug|gm?|gms|grams?|iu|एमजी|मिग्रा)${E})`);
+const GROWN = r`adults?|वयस्क|ब${DOTTED.ड}े`, LITTLE = r`${BABY}|toddlers?`, JOIN = r`\s*(?:and|or|&|,|/|और|या|aur|ya)\s*`;
+const BABY_ONLY = w(`(${BABY})|toddlers?`), WITH_BABY = w(`(?:${KID}|${GROWN})${JOIN}(?:${LITTLE})|(?:${LITTLE})${JOIN}(?:${KID}|${GROWN})`);
+const NO_AGE_BEFORE = rx(r`\s*${B}(?:best\s+before|use\s+(?:before|within)|shelf[\s-]+life|expir(?:y|es)|exp|valid(?:ity)?|within|warranty|last|past|previous)${E}[^0-9]{0,12}$`);
+const NO_AGE_AFTER = rx(r`^\s*(?:ago|back|from\s+(?:the\s+)?(?:date|day|mfg|manufactur|packing)|पहले|pehle)`);
+const NOT_FOR = rx(r`${B}(?:not|never|except|avoid)${E}[^.;:]{0,40}$`);            // "not for children below 12", copied from a label, is no age of a patient
+
+const counted = (first, step, ...names) => Object.fromEntries(names.flatMap((line, i) => line.split(' ').map(n => [n, first + step * i])));
+const ONES = counted(1, 1, 'one एक ek', 'two दो do', 'three तीन teen tin', 'four चार chaar char', 'five पांच पाँच paanch panch', 'six छह छः छे chhah chhe chah che', 'seven सात saat sat', 'eight आठ aath ath', 'nine नौ nau');
+const TEENS = counted(10, 1, 'ten दस das dus', 'eleven ग्यारह gyarah gyaarah', 'twelve बारह barah baarah', 'thirteen तेरह terah', 'fourteen चौदह chaudah', 'fifteen पंद्रह पन्द्रह pandrah',
+  'sixteen सोलह solah', 'seventeen सत्रह satrah', 'eighteen अठारह atharah atthaarah', 'nineteen उन्नीस unnis');
+const TENS = counted(20, 10, 'twenty बीस bees bis', 'thirty तीस tees tis', 'forty चालीस chalis chaalis', 'fifty पचास pachas pachaas', 'sixty साठ', 'seventy सत्तर sattar', 'eighty अस्सी assi');
+const PART_OF = { 'सा\u0922\u093cे': 0.5, 'सा\u095dे': 0.5, 'साढे': 0.5, saadhe: 0.5, sadhe: 0.5, saade: 0.5, sade: 0.5, 'सवा': 0.25, sawa: 0.25, sava: 0.25, 'पौने': -0.25, paune: -0.25 };
+const HALVES = { 'डे\u0922\u093c': 1.5, 'डे\u095d': 1.5, 'डेढ': 1.5, dedh: 1.5, derh: 1.5, 'ढाई': 2.5, dhai: 2.5, dhaai: 2.5, adhai: 2.5, 'आधा': 0.5, 'आधे': 0.5, aadha: 0.5, adha: 0.5 };
+const anyOf = words => `(?:${words.sort((a, b) => b.length - a.length || (a < b ? -1 : 1)).join('|')})`;
+const ENGLISH = { ...ONES, ...TEENS, ...TENS }, PLAIN_ENGLISH = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty'.split(' ');
+const NEXT = r`(?=[\s-]*${AGE_U}|${AGE_TO}[0-9]{1,2}[\s-]*${AGE_U})`;
+const NUMBER_WORDS = rx(r`${B}(?:(${anyOf(Object.keys(PART_OF))})\s+)?(?:(${anyOf(Object.keys(TENS))})(?:[\s-]+(${anyOf(Object.keys(ONES))}))?|(${anyOf(Object.keys(TEENS))})|(${anyOf(Object.keys(ONES))})|(${anyOf(Object.keys(HALVES))}))${E}(\s+and\s+(?:a\s+)?half${E})?${NEXT}`, 'giu');
+const AFTER_KID = rx(r`(${B}(?:of|aged?|under|below|over|above|उम्र)${E}\s+(?:age\s+)?)(${anyOf([...PLAIN_ENGLISH])})${E}(?!\s+(?:of|the|a|an)${E})`, 'giu');
+const AGE_IN_WORDS = w(`${KID}|boys?|girls?|baby|son|daughter|${AGE_WORD}`);
+const DIGIT_HALF = rx(r`(?<![A-Za-z0-9.,/])([0-9]{1,2})\s+(?:and\s+(?:a\s+)?)?(?:1\s*/\s*2|half)${NEXT}`, 'giu'), HALF = rx(r`(?<![0-9.,/])(?:1\s*/\s*2|${B}half(?:\s+an?)?)(?=[\s-]*${AGE_U})`, 'giu'), ONE_OLD = rx(r`${B}(?:a|an)\s+(?=(?:year|month)[\s-]+old${E})`, 'giu');
+
+/** Halves and number words in front of a unit of age, in digits: "2 1/2 years" -> "2.5 years", "ढाई साल" -> "2.5 साल". */
+function plainAges(text) {
+  const word = (_, part, tens, ones, teen, one, half, more) => String((tens ? TENS[tens.toLowerCase()] + (ones ? ONES[ones.toLowerCase()] : 0) : teen ? TEENS[teen.toLowerCase()] : one ? ONES[one.toLowerCase()] : HALVES[half.toLowerCase()])
+    + (part ? PART_OF[part.toLowerCase()] : 0) + (more ? 0.5 : 0));
+  text = text.replace(/\s*½/g, ' 1/2').replace(NUMBER_WORDS, word).replace(NUMBER_WORDS, word)                     // "two to four years": the second number first
+    .replace(DIGIT_HALF, '$1.5').replace(HALF, '0.5').replace(ONE_OLD, '1 ');
+  return AGE_IN_WORDS.test(text) ? text.replace(AFTER_KID, (_, before, n) => before + ENGLISH[n.toLowerCase()]) : text;
+}
+
+const IS_MONTHS = rx(`^${MONTHS}$`);
+/** [text without the age, exact age in years or null, [from, to) or null]. A range has null for "no upper end".
+ *  Two different ages in one question leave it open: both are null. The twin is read_age() in rokpatra/lookup.py. */
+export function readAge(text) {
+  text = plainAges(text);
+  const found = [], years = (n, unit, more = 0) => IS_MONTHS.test(unit) ? (Number(n) + more) / 12 : Number(n) + more;            // more = 1: "up to 12 years" takes in the whole of the last year or month
+  const add = ([low, high], before, after) => {
+    if (NO_AGE_BEFORE.test(before) || NO_AGE_AFTER.test(after)) return;
+    const span = low !== high && NOT_FOR.test(before) ? [0, null] : [low, high];
+    if (!found.some(f => f[0] === span[0] && f[1] === span[1])) found.push(span);
+  };
+  const limited = (below, upTo, above, exact, end) => below ? [0, exact] : upTo ? [0, end] : above ? [exact, null] : [exact, exact];
+  const around = m => [text.slice(0, m.index), text.slice(m.index + m[0].length)];
+  const cut = (before, after) => `${before.replace(NO_AGE_BEFORE, '')} ${after}`;                    // "best before 24 months" goes as a whole
+  for (let m; (m = [...text.matchAll(AGE_FROM_TO)].find(x => years(x[1], x[2] ?? x[4]) < years(x[3], x[4])));) {
+    const [before, after] = around(m);
+    add([years(m[1], m[2] ?? m[4]), years(m[3], m[4], 1)], before, after);
+    text = cut(before, after);
+  }
+  for (let m; (m = AGE_ONE.exec(text));) {
+    const [, upTo, above, below, n, plus, unit, months, below2, upTo2, above2] = m, [before, after] = around(m);
+    const [exact, end] = [0, 1].map(more => months ? (Number(n) * 12 + Number(months) + more) / 12 : years(n, unit, more));
+    add(limited(below || below2, upTo || upTo2, above || above2 || plus, exact, end), before, after);
+    text = cut(before, after);
+  }
+  for (let m; (m = SHORT_AGE.exec(text));) {
+    const old = Number(m[1]) * (/^[wh\u0938\u0939]/i.test(m[2]) ? 7 : 1) / 365;
+    add([old, old], '', '');
+    text = around(m).join(' ');
+  }
+  for (let m; (m = [...text.matchAll(AGE_BARE)].find(x => !x[2] || Number(x[7] ?? x[6]) <= 18));) {
+    const [, words, , upTo, above, below, n, last, below2, upTo2, above2] = m, [before, after] = around(m);
+    add(last && Number(n) < Number(last) ? [Number(n), Number(last) + 1] : limited(below || below2, upTo || upTo2, above || above2, Number(n), Number(n) + 1), before, after);
+    text = `${before}${words} ${after}`;
+  }
+  for (let m; (m = AGE_THEN_KID.exec(text));) {
+    const [before, after] = around(m);
+    add(m[1] ? [Number(m[3]), null] : [0, Number(m[3])], before, after);
+    text = before + (m[1] ? '' : ' child ') + after;
+  }
+  const under = !found.length && HAS_AMOUNT.test(text) && AGE_UNDER.exec(text), top = under && Number(under[1] ?? under[2]);
+  if (under && top <= 18) {
+    const [before, after] = around(under);
+    add([0, top], before, after);
+    text = `${before} ${after}`;
+  }
+  const little = !found.length && BABY_ONLY.exec(text);
+  if (little && !WITH_BABY.test(text) && !ADULT.test(text)) found.push(little[1] ? [0, 2] : [1, 4]);
+  if (found.length !== 1 || (found[0][0] === 0 && found[0][1] === null)) return [text, null, null];
+  const [low, high] = found[0];
+  return low === high ? [text, low, null] : [text, null, [low, high]];
+}
+
 export function parseQuery(query, aliases) {
   const q = typeof query === 'string' ? { text: query } : { ...query };
   let text = clean(q.text || '').replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x966));
-  const out = { number: null, year: null, form: q.form || null, release: q.release || null, coat: q.coat || null, age: q.age ?? null, species: q.species || null,
+  const out = { number: null, year: null, form: q.form || null, release: q.release || null, coat: q.coat || null, age: q.age ?? null, ages: q.ages ?? null, species: q.species || null,
     animal: q.animal || null, child: false, ingredients: [] };
   const m = NUMBER.exec(text);
   if (m) {
@@ -158,22 +272,16 @@ export function parseQuery(query, aliases) {
     if (hit) text = text.slice(0, hit.index) + ' ' + text.slice(hit.index + hit[0].length);
     return hit;
   };
-  for (const [rx, unit] of UNITS) text = text.replace(all(rx), unit);
-  text = perVolume(text).replace(all(AND), ' + ').replace(/(?<=[A-Za-z]{4})\s*\/\s*(?=[A-Za-z]{4})/g, ' + ');
-  const age = take(AGE);
-  if (age) {
-    const months = age[2].toLowerCase().startsWith('month') || ['महीने', 'माह'].includes(age[2]);
-    out.age = months ? Number(age[1]) / 12 : Number(age[1]);
-  } else {
-    const c = take(CHILD_N);
-    if (c) out.age = Number(c[1]);
-  }
+  let age, ages;
+  [text, age, ages] = readAge(text);
+  if (age !== null) Object.assign(out, { age, ages: null }); else if (ages && out.age === null) out.ages = ages;
+  text = perVolume(limits(whole(plainUnits(text)))).replace(all(AND), ' + ').replace(/(?<=[A-Za-z]{4})\s*\/\s*(?=[A-Za-z]{4})/g, ' + ');
   // "for adults & children", "human / cattle", "SR and IR", "drops, tablets": two answers to one question leave the question open.
   const food = FOOD.test(text), pet = PET.test(text);
   const [child, adult, person, animal] = [CHILD, ADULT, HUMAN, ANIMAL].map(rx => Boolean(take(rx)));
   const human = person || child || adult;
   out.child = child;
-  if (adult && !child) out.age = out.age ?? 18;
+  if (adult && !child && out.age === null && !out.ages) out.age = 18;
   if (!out.animal && food !== pet) out.animal = food ? 'food' : 'other';
   if (!out.species && human !== (animal || Boolean(q.animal))) out.species = human ? 'human' : 'animal';
   const modified = Boolean(take(MODIFIED)), immediate = Boolean(take(IMMEDIATE));
@@ -192,14 +300,15 @@ export function parseQuery(query, aliases) {
     break;
   }
   take(COATED);
-  text = text.replace(LABEL, ' ').replace(all(FILL), ' ').replace(/[?!।]/g, ' ').replace(/\(\s*\)/g, ' ').replace(/(?:^|\s)(?:for|in|to)\s*$/, ' ');
+  text = text.replace(LABEL, ' ').replace(all(FILL), ' ').replace(/[?!।]/g, ' ').replace(/\(\s*\)/g, ' ').replace(/(?:(?:^|\s)(?:for|in|to|and|or|not|with|से|se))+\s*$/i, ' ');
+  text = listed(withoutVolume(text));
   let parts = q.ingredients?.length ? q.ingredients : [...test ? [{ name: test }] : [], ...parseCombo(text)];
   if (q.strength && parts.length === 1) parts = [{ name: parts[0].name, strength: q.strength }];
   for (const p of parts) {
     const name = canonical(p.name, aliases), group = Object.hasOwn(aliases, name) ? null : GROUP_WORDS.find(([, rx]) => rx.test(name));
-    out.ingredients.push({ name: testKit(p.name)[0] ?? group?.[0] ?? name, typed: p.name, raw: p.strength ?? null, strength: parseStrength(p.strength) });
+    out.ingredients.push({ name: testKit(p.name)[0] ?? group?.[0] ?? name, typed: p.name, raw: p.strength ?? null, strength: parseStrength(typeof p.strength === 'string' ? limits(whole(p.strength)) : p.strength) });
   }
-  if (out.age != null && out.species == null && !animal) out.species = 'human';
+  if ((out.age != null || out.ages) && out.species == null && !animal) out.species = 'human';
   return out;
 }
 
@@ -227,6 +336,11 @@ export function sameStrength(rule, have) {
   if (a in TO_MG && b in TO_MG) { x = rule.value * TO_MG[a]; y = have.value * TO_MG[b]; }
   else if (a.replace(/s+$/, '') === b.replace(/s+$/, '') || ([a, b].includes('%') && a[0] === b[0])) { x = rule.value; y = have.value; }      // "2%" on a cream is the "2 %w/w" of the order
   else return null;
+  const op = have.op ?? '=';
+  if (op !== '=') {                            // "above 50 mg" on one side and a rule on the other: only a clear yes or a clear no counts
+    const beyond = op === '>' ? y >= x - 1e-9 : y <= x + 1e-9;
+    return rule.op === op ? beyond || null : beyond ? false : null;
+  }
   return rule.op === '>' ? y > x + 1e-9 : rule.op === '<' ? y < x - 1e-9 : Math.abs(x - y) < 1e-6;
 }
 function pairUp(entry, ings) {
@@ -290,6 +404,12 @@ function byUse(entry, q, status, onDate) {
   if (!use || !ACTIVE.includes(status) || (onDate && use.from && onDate < use.from)) return 'yes';
   return use.forms?.length ? { yes: 'person', no: 'yes' }[oneOf(use.forms, q)] ?? 'depends' : 'person';
 }
+/** Is the patient below the age that an order names? A range of ages with that age inside leaves the question open. */
+function belowAge(limit, q) {
+  if (q.age != null) return q.age < limit ? 'yes' : 'no';
+  const [low, high] = q.ages ?? [0, null];
+  return high != null && high <= limit ? 'yes' : low >= limit ? 'no' : 'depends';
+}
 /** -> [applies, questions still open, what the order names differently, who decides] */
 function applies(entry, pairs, q, status, onDate) {
   const v = {};
@@ -297,7 +417,7 @@ function applies(entry, pairs, q, status, onDate) {
     v.species = q.species === 'animal' ? 'yes' : q.species === 'human' ? 'no' : 'depends';
     if (entry.animals === 'food' && q.species === 'animal') v.species = { food: 'yes', other: 'no' }[q.animal] ?? 'depends';
   } else if (entry.species === 'human' && q.species === 'animal') v.species = 'no';
-  if (entry.age_below != null && q.species !== 'animal') v.age = q.age == null ? 'depends' : q.age < entry.age_below ? 'yes' : 'no';
+  if (entry.age_below != null && q.species !== 'animal' && entry.action !== 'restrict') v.age = belowAge(entry.age_below, q);      // a warning on the label is there for every buyer
   v.strength = strengthFits(pairs);
   const form = formFits(entry.form, q), use = byUse(entry, q, status, onDate);
   v.form = form === 'no' ? 'no' : [form, use].includes('depends') ? 'depends' : form;
@@ -311,7 +431,7 @@ function missed(entry, pairs, q) {
   const only = entry.condition_fields ?? {}, out = [];
   if (only.strength && strengthFits(pairs.map(([e, i]) => [{ strength: only.strength[e.name] }, i])) === 'no') out.push('strength');
   if (only.form && formFits(only.form, q) === 'no') out.push('form');
-  if (only.age_from && q.age != null && q.age < only.age_from) out.push('age');
+  if (only.age_from && belowAge(only.age_from, q) === 'yes') out.push('age');
   return out;
 }
 
@@ -387,7 +507,7 @@ export function limitsOf(e) {
   const kinds = [...forms.keys()].filter(p => p !== 'kit' && !p.includes(' release') && !p.startsWith('with '));
   if (kinds.some(p => forms.get(p))) for (const p of kinds) forms.set(p, true);          // "syrup, suspension, oral liquid" are other words for one thing: one of them is enough
   return [e.animals === 'food' && !said.includes('food') ? 'for food producing animals' : e.species === 'animal' && !said.includes('animal') ? 'for animals' : '',
-    e.age_below && !said.includes('children') ? `for children below ${e.age_below} years` : '', formsSaid([...forms].filter(([, there]) => !there).map(([p]) => p).join(', ')),
+    e.age_below && e.action !== 'restrict' && !said.includes('children') ? `for children below ${e.age_below} years` : '', formsSaid([...forms].filter(([, there]) => !there).map(([p]) => p).join(', ')),
     e.import_only || (e.condition_text ?? '').startsWith('Import only') ? 'import only' : ''].filter(Boolean).join(', ') || null;
 }
 const says = (m, onDate) => (m.import_only && m.status === 'prohibited' ? 'may not be imported' : SAYS[m.status]).replace('{day}', onDate ? `on ${onDate}` : 'today');
@@ -396,11 +516,15 @@ function scoped(m) {
   const limits = (limitsOf(m) ?? '').split(', ').filter(p => p && p !== 'import only');            // says() names the import
   return [limits.length ? m.text.replace(/\.+$/, '') : m.text, ...limits].join(', ');
 }
+/** The date of the order behind a step of a chain. A step stands on the day the order took force; when the order is older, the step says ", printed on 2001-03-12". */
+export const madeOn = step => /printed on ([0-9]{4}-[0-9]{2}-[0-9]{2})/.exec(step.what ?? '')?.[1] ?? step.date;
 /** [number, date] of the order that carried this entry on that day. Before S.O. 4471(E) of 2018 it was S.O. 806(E) of 2016.
  *  Every answer about a past day takes the number and the date from here: check(), the rooms and the messages. The twin is order_then() in rokpatra/lookup.py. */
 export function orderThen(entry, onDate = null) {
-  const step = onDate && onDate < entry.date && entry.chain.findLast(s => s.date <= onDate && s.no && /^(?:Prohibited|Suspended|Restricted)/.test(s.what));
-  return step ? [step.no, step.date] : [entry.no, entry.date];
+  // An order that was made before the day and starts after it does not carry the entry yet: G.S.R. 603(E) of 24 August 2001 starts on 1 September 2002.
+  const starts = entry.chain.find(s => s.no === entry.no && madeOn(s) === entry.date)?.date ?? entry.date;
+  const step = onDate && onDate < starts && entry.chain.findLast(s => s.date <= onDate && s.no && /^(?:Prohibited|Suspended|Restricted)/.test(s.what));
+  return step ? [step.no, madeOn(step)] : [entry.no, entry.date];
 }
 /** The words of the order, then its number and date: "Colistin and its formulations, for food producing animals (S.O. 2607(E), 2019-07-19)". */
 const namedOrder = (m, entry, onDate) => `${scoped(m)} (${orderThen(entry, onDate).join(', ')})`;
@@ -431,10 +555,6 @@ function question(kind, q, matches) {
   return QUESTION[kind];
 }
 
-/**
- * For a past day on which nothing was found: the first order made after it that may cover the product today. { no, date } or null.
- * "No ban found in the orders we have read" would be wrong when one of them came a day later.
- */
 const CHILDREN = /\b(?:child(?:ren)?|infants?|pa?ediatric)\b/i;
 /** Does the order speak of children, by an age limit or by the word itself? The question page and the poster both ask here (for_children() in rokpatra/lookup.py).
  *  `age`: only the orders about a child of that age. An order that says "for pediatric use" gives no age, so it always counts. */
@@ -443,14 +563,27 @@ export function forChildren(entry, age = null) {
   return CHILDREN.test(`${entry.text} ${entry.condition_text ?? ''}`);
 }
 
+/**
+ * For a past day on which no order in force was found: the first order that started after it and may cover the product today. { no, date } or null.
+ * "No ban found in the orders we have read" would be wrong when one of them came a day later. `date` is the date of the order; `starts` is added when it
+ * took force on another day, or was in force again from that day.
+ */
 function cameLater(query, registry, onDate) {
   if (!onDate || onDate >= registry.covers_until) return null;
-  const now = new Set(check(query, registry).matches.filter(m => m.applies !== 'no').map(m => m.id));
-  const steps = registry.entries.filter(e => now.has(e.id)).map(e => e.chain.find(s => s.no)).filter(s => s.date > onDate);
-  const forImport = s => +s.what.includes('import only');                    // of two orders of one day, the one on making and selling is named
-  const [first] = steps.sort((a, b) => byText(a.date, b.date) || forImport(a) - forImport(b) || byText(a.no, b.no));
-  return first ? { no: first.no, date: first.date } : null;
+  const steps = [];
+  for (const m of check(query, registry).matches) {
+    const e = registry.entries.find(x => x.id === m.id);
+    if (m.applies === 'no' || ACTIVE.includes(entryStatus(e, onDate)[0])) continue;
+    const s = e.chain.find(x => x.date > onDate && /^(?:Prohibited|Suspended|Restricted|Ban restored)/.test(x.what));
+    if (!s) continue;                                                        // a court restores a ban without a number of its own: then it is the order of the entry
+    const [no, date] = s.what.startsWith('Ban restored') || !s.no ? [e.no, e.date] : [s.no, madeOn(s)];
+    steps.push({ no, date, starts: s.date, forImport: +s.what.includes('import only') });
+  }
+  const [first] = steps.sort((a, b) => byText(a.starts, b.starts) || a.forImport - b.forImport || byText(a.no, b.no) || byText(a.date, b.date));          // of two orders of one day, the one on making and selling is named
+  return first ? { no: first.no, date: first.date, ...first.starts === first.date ? {} : { starts: first.starts } } : null;
 }
+/** The order that came later, in a sentence. The day on which it starts is never given as its date. */
+const laterSaid = after => !after ? '' : after.starts ? `An order that started later may cover it: ${after.no} of ${after.date}, in force from ${after.starts}.` : `An order that came later may cover it: ${after.no} of ${after.date}.`;
 
 function answer(result, message, registry, q, more = {}) {
   const base = {
@@ -536,12 +669,17 @@ const GROUP_ORDERS = {                          // order -> pairs of groups it j
   'G.S.R. 69(E)|1991-02-11#37': [['laxative', 'enzyme'], ['antispasmodic', 'enzyme']],
   'G.S.R. 731(E)|1994-09-30#51': [['antidiarrhoeal', 'electrolyte']],
   'G.S.R. 633(E)|1995-09-13#56': [['ayurvedic drug', '*']],
-  'G.S.R. 395(E)|1999-05-19#39': [['cough suppressant', 'antihistamine']],
-  'G.S.R. 395(E)|1999-05-19#40': [['cough suppressant', 'bronchodilator'], ['antihistamine', 'bronchodilator']],
-  'G.S.R. 395(E)|1999-05-19#41': [['glycerophosphate', null], ['stimulant', 'vitamin']],
+  'G.S.R. 69(E)|1991-02-11#39': [['cough suppressant', 'antihistamine']],
+  'G.S.R. 69(E)|1991-02-11#40': [['cough suppressant', 'bronchodilator'], ['antihistamine', 'bronchodilator']],
+  'G.S.R. 69(E)|1991-02-11#41': [['glycerophosphate', null], ['stimulant', 'vitamin']],
   'G.S.R. 290(E)|2008-04-16#36': [['bronchodilator', 'cough suppressant'], ['bronchodilator', 'antihistamine']],
 };
-const GROUP_FORMS = { 'G.S.R. 395(E)|1999-05-19#41': [...LIQUID, 'oral'] };         // "liquid oral tonic preparations"
+const GROUP_FORMS = { 'G.S.R. 69(E)|1991-02-11#41': [...LIQUID, 'oral'] };          // "liquid oral tonic preparations"
+// G.S.R. 395(E) of 1999 printed these rows again. A registry built before December 2026 names them by that order.
+for (const n of [39, 40, 41]) for (const orders of [GROUP_ORDERS, GROUP_FORMS]) {
+  const row = orders[`G.S.R. 69(E)|1991-02-11#${n}`];
+  if (row) orders[`G.S.R. 395(E)|1999-05-19#${n}`] = row;
+}
 /** Could a product with these ingredient names (a set) fall under this class order? */
 function inClass(e, names, form) {
   if (form && !(GROUP_FORMS[e.id] ?? [form]).includes(form)) return false;
@@ -574,26 +712,28 @@ function numbered(no, [series, n]) {
  *  An order that was quashed, replaced, changed or withdrawn later lives on only in the chain of the entry it became. */
 export function numberedIn(entry, number, year = null) {
   if (numbered(entry.no, number) && (!year || entry.date.startsWith(year))) return {};
-  return entry.chain.find(c => numbered(c.no, number) && (!year || c.date.startsWith(year))) ?? null;
+  return entry.chain.find(c => numbered(c.no, number) && (!year || madeOn(c).startsWith(year))) ?? null;
 }
 function byNumber(q, registry, onDate) {
   const [series, n] = q.number, hits = [];
   for (const e of registry.entries) { const step = numberedIn(e, q.number, q.year); if (step) hits.push([e, step.date ? step : null]); }
   const matches = hits.map(([e, via]) => asMatch(e, 'yes', [], onDate, [], null, [], via));
-  const days = [...new Set(hits.map(([e, via]) => (via ?? e).date))].sort();
+  const days = [...new Set(hits.map(([e, via]) => via ? madeOn(via) : e.date))].sort();
   const printed = `${[...series].join('.')}. ${n}(E)`;
   if (!hits.length) {
-    const other = q.year ? [...new Set(registry.entries.flatMap(e => { const step = numberedIn(e, q.number); return step ? [step.date ?? e.date] : []; }))].sort() : [];
+    const other = q.year ? [...new Set(registry.entries.flatMap(e => { const step = numberedIn(e, q.number); return step ? [step.date ? madeOn(step) : e.date] : []; }))].sort() : [];
     return answer('NOT_FOUND', `${printed}${q.year ? ` of ${q.year}` : ''} is not among the ${registry.sources_count} orders we have read, up to ${registry.covers_until}.`
       + (other.length ? ` There is another order with this number, of ${other.join(' and ')}.` : ''), registry, q);
   }
   if (days.length > 1) return answer('NEED_MORE', `${printed} was used ${days.length} times, on ${days.join(' and ')}. They are different orders.`, registry, q, { ask: ['date'], matches });
-  const early = onDate && onDate < days[0] ? `${printed} of ${days[0]} had not been made yet on ${onDate}.` : '';
+  let early = onDate && onDate < days[0] ? `${printed} of ${days[0]} had not been made yet on ${onDate}.` : '';
   if (hits.length > 1) {
     const states = new Set(matches.map(m => m.status));
+    if (!early && states.size === 1 && states.has(null)) early = `${printed} of ${days[0]} had not started yet on ${onDate}.`;
     return answer('MATCH', early || `${printed} of ${days[0]} covers ${hits.length} entries. Read the one for your product.`, registry, q, { matches, status: states.size === 1 ? matches[0].status : null });
   }
   const [e, via] = hits[0], m = matches[0], more = { matches, status: m.status, since: m.since };
+  if (via && !early && onDate && onDate < via.date) early = `${printed} of ${days[0]} had not started yet on ${onDate}.`;
   const words = scoped(m), stands = m.status ? `${words}${words === m.text ? '' : ','} ${says(m, onDate)}` : `${e.no} of ${e.date} had not started yet on ${onDate}`, said = (...parts) => parts.filter(Boolean).join(' ');
   if (early) {                                  // the number is of a later day; an older order may have stood for the same product
     const [old, made] = orderThen(e, onDate);
@@ -601,7 +741,7 @@ function byNumber(q, registry, onDate) {
   }
   if (!via) return answer('MATCH', said(m.status ? `${e.no} of ${e.date}: ${stands}.` : `${stands}.`, stop(m.condition_text)), registry, q, more);
   const then = m.later.length ? ` After that: ${m.later.map(c => `${c.date}, ${c.what}`).join('; ')}.` : '';
-  return answer('MATCH', said(`${printed} of ${via.date}: ${via.what}.${then} Where it stands ${onDate ? `on ${onDate}` : 'today'}: ${stands}${m.status ? `, since ${m.since}` : ''}.`, stop(m.condition_text)), registry, q, more);
+  return answer('MATCH', said(`${printed} of ${days[0]}: ${via.what.replace(/, printed on [0-9-]+$/, '')}.${then} Where it stands ${onDate ? `on ${onDate}` : 'today'}: ${stands}${m.status ? `, since ${m.since}` : ''}.`, stop(m.condition_text)), registry, q, more);
 }
 
 export function check(query, registry, onDate = null) {
@@ -645,31 +785,31 @@ export function check(query, registry, onDate = null) {
       : { ask: ['name'], unknown_names: groups, suggestions: Object.fromEntries(groups.map(g => [g, []])) });
   }
   const near = similarOrders(ings, entries, onDate);
+  const after = !found.length || ['no', 'class'].includes(found[0].applies) || !ACTIVE.includes(found[0].status) ? cameLater(query, registry, onDate) : null;
   // A close product that is stopped is always shown next to a weaker hit. It is the answer when the only orders found are about
   // part of the product and do not fit (say, an animal order for one ingredient).
   const whole = found.some(m => m.strengths.length === ings.length);
   if (found.length && (found[0].applies !== 'no' || whole || !near.length)) {
     const top = found[0], first = named(top);
-    const more = { matches: found, status: top.status, since: top.since, similar: near };
+    const more = { matches: found, status: top.status, since: top.since, similar: near, came_later: after };
     const say = (...parts) => parts.filter(Boolean).join(' ');
     if (top.applies === 'yes') {
       const open = !['prohibited', 'suspended'].includes(top.status);
-      return answer('MATCH', say(`${first} ${says(top, onDate)}, since ${top.since}.`, ...top.misses.map(k => MISS[k]), stop(top.condition_text), open && otherwise(found, entries, onDate), open && NOT_CLEARANCE), registry, q, more);
+      return answer('MATCH', say(`${first} ${says(top, onDate)}, since ${top.since}.`, ...top.misses.map(k => MISS[k]), stop(top.condition_text), open && otherwise(found, entries, onDate), laterSaid(after), open && NOT_CLEARANCE), registry, q, more);
     }
     if (top.applies === 'class') {
       const covers = { use: 'An order covers this drug for some uses only, or leaves some uses out', form: 'An order covers this product in one kind of form only', kind: 'An order covers one kind of this test only' }[top.decide]
         ?? (top.import_only ? 'An order stops import only' : 'An order covers a whole class of drugs');
       const whether = top.decide === 'group' && !top.import_only ? 'belongs to it' : 'is covered';
-      return answer('NEED_MORE', say(`${covers}: ${first}.`, ['use', 'kind'].includes(top.decide) && stop(top.condition_text), `A pharmacist has to decide whether this product ${whether}.`), registry, q, more);
+      return answer('NEED_MORE', say(`${covers}: ${first}.`, ['use', 'kind'].includes(top.decide) && stop(top.condition_text), `A pharmacist has to decide whether this product ${whether}.`, laterSaid(after)), registry, q, more);
     }
     if (top.applies === 'depends') {
       const ask = ASK_ORDER.filter(a => found.some(m => m.applies === 'depends' && m.ask.includes(a)));
-      return answer('CONDITIONAL', `An order exists, and whether it applies depends on what is on the pack or who takes it: ${first} ${says(top, onDate)}.`, registry, q, { ask, ...more });
+      return answer('CONDITIONAL', say(`An order exists, and whether it applies depends on what is on the pack or who takes it: ${first} ${says(top, onDate)}.`, laterSaid(after)), registry, q, { ask, ...more });
     }
-    return answer('CONDITIONAL', say('Orders exist for this drug, but their conditions do not fit what you entered.', otherwise(found, entries, onDate), NOT_CLEARANCE), registry, q, more);
+    return answer('CONDITIONAL', say('Orders exist for this drug, but their conditions do not fit what you entered.', otherwise(found, entries, onDate), laterSaid(after), NOT_CLEARANCE), registry, q, more);
   }
-  const after = cameLater(query, registry, onDate);
-  const none = after ? `No ban in force on ${onDate} found in the ${registry.sources_count} orders we have read. An order that came later may cover it: ${after.no} of ${after.date}.`
+  const none = after ? `No ban in force on ${onDate} found in the ${registry.sources_count} orders we have read. ${laterSaid(after)}`
     : `No ban found in the ${registry.sources_count} orders we have read, up to ${registry.covers_until}.`;
   if (near.length) {
     const d = near[0].difference;
@@ -708,8 +848,7 @@ export const closest = (name, idx) => suggestions(canonical(name, idx.registry.a
 const sound = s => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '').replace(/ph/g, 'f').replace(/[yi]e?/g, 'i').replace(/[ck]h?/g, 'k').replace(/z/g, 's').replace(/(.)\1/g, '$1');
 /** Names in spoken words. Every hit is only a proposal: the screen shows it with the words that were heard, and a person confirms. */
 export function hear(text, idx) {
-  let s = clean(text).replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x966));
-  for (const [rx, unit] of UNITS) s = s.replace(all(rx), unit);
+  let s = plainUnits(clean(text).replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x966)));
   s = s.replace(all(AND), ' ').replace(/\b(?:and|with)\b/gi, ' ');
   const words = s.replace(/(\d)([a-z%])/gi, '$1 $2').split(/[\s,+/]+/).filter(Boolean), out = [];
   idx.sounds ??= idx.rows.filter(r => r.find.length > 3).map(r => ({ ...r, s: sound(r.find) }));

@@ -1,5 +1,5 @@
 {
- "how_to_read": "Expected answers of check(query, registry, on_date) on registry/registry.json. Both rokpatra/lookup.py and app/engine.js must pass. result, status, ask: equal. first: id of the first match. none_apply: every match has applies 'no'. ids_include / ids_exclude: ids of matches. ids_status: status of a match. ask_include: part of ask. similar_first / similar_include / similar_exclude: ids in similar. difference: of the first close product, or of any when similar_first is absent. difference_kind: its kind. message_has / message_lacks: part of the message. came_later: for a past day on which nothing was found, {no, date} of the first later order that may cover the product, or null. mentions_over: more than this many stopped combinations hold the name. suggest: a suggested name. open_question: the first match has one. applies / why_not / import_only: {id: value} of a match. decide, misses: of the first match. via: [number, day] of the step that carries the number asked for. later: the days of the steps after it. message_has and message_lacks may be lists.",
+ "how_to_read": "Expected answers of check(query, registry, on_date) on registry/registry.json. Both rokpatra/lookup.py and app/engine.js must pass. result, status, ask: equal. first: id of the first match. none_apply: every match has applies 'no'. ids_include / ids_exclude: ids of matches. ids_status: status of a match. ask_include: part of ask. similar_first / similar_include / similar_exclude: ids in similar. difference: of the first close product, or of any when similar_first is absent. difference_kind: its kind. message_has / message_lacks: part of the message. came_later: for a past day on which no order in force was found, {no, date} of the first later order that may cover the product, or null; `starts` is there too when it took force on another day than its date. mentions_over: more than this many stopped combinations hold the name. suggest: a suggested name. open_question: the first match has one. applies / why_not / import_only: {id: value} of a match. decide, misses: of the first match. via: [number, day] of the step that carries the number asked for. later: the days of the steps after it. message_has and message_lacks may be lists.",
  "cases": [
   {
    "id": "nimesulide-200-tablet",
@@ -254,29 +254,32 @@
    "id": "cold-four-no-age",
    "query": "paracetamol + caffeine + phenylephrine + chlorpheniramine",
    "expect": {
-    "result": "CONDITIONAL",
+    "result": "MATCH",
     "status": "restricted",
-    "ask": [
-     "age"
-    ],
+    "ask": [],
     "first": "S.O. 4595(E)|2026-08-18",
     "ids_status": {
      "S.O. 4616(E)|2018-09-07": "allowed_again"
     }
    },
-   "why": "Since 18 August 2026 every combination with chlorpheniramine and phenylephrine has an order about children below four."
+   "why": "Since 18 August 2026 every combination with chlorpheniramine and phenylephrine needs a warning on its label. The warning is there for every buyer, so no age is asked."
   },
   {
    "id": "cold-four-adult",
    "query": "paracetamol + caffeine + phenylephrine + chlorpheniramine for an adult",
    "expect": {
     "result": "MATCH",
-    "status": "allowed_again",
+    "status": "restricted",
+    "ask": [],
+    "first": "S.O. 4595(E)|2026-08-18",
     "ids_status": {
      "S.O. 4616(E)|2018-09-07": "allowed_again"
-    }
+    },
+    "message_lacks": [
+     "for children below 4 years"
+    ]
    },
-   "why": "The ban of 2018 was withdrawn by S.O. 697(E) on 5 February 2019."
+   "why": "The ban of 2018 was withdrawn, and the label warning of 2026 holds for a pack that an adult buys too."
   },
   {
    "id": "cold-four-2018",
@@ -303,14 +306,16 @@
    "id": "cold-two-child-4",
    "query": "chlorpheniramine + phenylephrine for a child of 4",
    "expect": {
-    "result": "CONDITIONAL",
-    "none_apply": true,
+    "result": "MATCH",
+    "status": "restricted",
+    "ask": [],
+    "first": "S.O. 4595(E)|2026-08-18",
     "ids_include": [
      "S.O. 4595(E)|2026-08-18",
      "S.O. 1717(E)|2025-04-15"
     ]
    },
-   "why": "The order says below four; 4 is not below 4. The order is still shown."
+   "why": "The label must carry the warning whoever takes the medicine, so a child of 4 gets the same answer as a child of 3."
   },
   {
    "id": "paracetamol-alone",
@@ -426,10 +431,9 @@
    "id": "not-listed-as-close-to-itself",
    "query": "chlorpheniramine + phenylephrine",
    "expect": {
-    "result": "CONDITIONAL",
-    "ask": [
-     "age"
-    ],
+    "result": "MATCH",
+    "status": "restricted",
+    "ask": [],
     "similar_exclude": [
      "S.O. 1717(E)|2025-04-15"
     ]
@@ -583,11 +587,9 @@
    "id": "hindi-combination",
    "query": "पैरासिटामोल और कैफीन और फिनाइलफ्राइन और क्लोरफेनिरामाइन",
    "expect": {
-    "result": "CONDITIONAL",
+    "result": "MATCH",
     "status": "restricted",
-    "ask": [
-     "age"
-    ],
+    "ask": [],
     "first": "S.O. 4595(E)|2026-08-18"
    },
    "why": "The four cold ingredients in Hindi."
@@ -1505,7 +1507,7 @@
     "result": "NEED_MORE",
     "status": "prohibited",
     "ids_include": [
-     "G.S.R. 395(E)|1999-05-19#40",
+     "G.S.R. 69(E)|1991-02-11#40",
      "G.S.R. 290(E)|2008-04-16#36"
     ],
     "decide": "group"
@@ -1517,7 +1519,7 @@
    "query": "calcium glycerophosphate syrup",
    "expect": {
     "result": "NEED_MORE",
-    "first": "G.S.R. 395(E)|1999-05-19#41"
+    "first": "G.S.R. 69(E)|1991-02-11#41"
    },
    "why": "Liquid tonics with glycerophosphates."
   },
@@ -1579,7 +1581,7 @@
    "expect": {
     "result": "NEED_MORE",
     "ids_include": [
-     "G.S.R. 395(E)|1999-05-19#40"
+     "G.S.R. 69(E)|1991-02-11#40"
     ],
     "message_has": "is the name of a group, not of a drug"
    },
@@ -1591,7 +1593,7 @@
    "expect": {
     "result": "NEED_MORE",
     "ids_include": [
-     "G.S.R. 395(E)|1999-05-19#40"
+     "G.S.R. 69(E)|1991-02-11#40"
     ],
     "message_has": "are names of groups, not of drugs"
    },
@@ -2401,14 +2403,18 @@
     "status": "allowed_again",
     "message_has": [
      "S.O. 807(E), 2016-03-10",
-     "since 2016-12-01"
+     "since 2016-12-01",
+     "An order that came later may cover it: S.O. 4472(E) of 2018-09-07."
     ],
     "message_lacks": [
-     "4472",
-     "2018"
-    ]
+     "4472(E), 2018"
+    ],
+    "came_later": {
+     "no": "S.O. 4472(E)",
+     "date": "2018-09-07"
+    }
    },
-   "why": "The order that the court had set aside is the one of 2016, not the later one."
+   "why": "The order that the court had set aside is the one of 2016. The later one is named only as an order that came later."
   },
   {
    "id": "past-day-order-that-does-not-fit",
@@ -2530,6 +2536,559 @@
     "ask": []
    },
    "why": "The order names 5% and 30%."
+  },
+  {
+   "id": "age-below-12-years",
+   "query": "nimesulide 100 mg tablet for children below 12 years",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "Everyone below 12 is below 12: the limit in the question is no age of 12."
+  },
+  {
+   "id": "age-under-2",
+   "query": "nimesulide syrup for a child under 2",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "No unit, but the word child stands before it."
+  },
+  {
+   "id": "age-under-12s",
+   "query": "nimesulide syrup for under-12s",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "The short way to write it."
+  },
+  {
+   "id": "age-range-2-to-8",
+   "query": "nimesulide 100 mg tablet for child 2-8 years",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "Both ends are below 12."
+  },
+  {
+   "id": "age-18-months",
+   "query": "nimesulide syrup 18 months old",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "A year and a half."
+  },
+  {
+   "id": "age-decimal",
+   "query": "nimesulide syrup 1.5 years",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "Read as 1.5, not as 5."
+  },
+  {
+   "id": "age-two-and-a-half",
+   "query": "nimesulide syrup for 2 1/2 year old",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "A half written as 1/2."
+  },
+  {
+   "id": "age-infant",
+   "query": "nimesulide drops for infant",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "An infant is below 12."
+  },
+  {
+   "id": "age-years-and-months",
+   "query": "nimesulide syrup 2 years 6 months",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "Two units, one age."
+  },
+  {
+   "id": "age-in-words",
+   "query": "nimesulide syrup for my five year old son",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "A number word before the unit."
+  },
+  {
+   "id": "age-hindi-below",
+   "query": "निमेसुलाइड सिरप 12 साल से कम उम्र के बच्चे",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "Hindi: below 12."
+  },
+  {
+   "id": "age-hindi-half",
+   "query": "निमेसुलाइड सिरप डेढ़ साल का बच्चा",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "Hindi: one and a half."
+  },
+  {
+   "id": "age-roman-hindi",
+   "query": "nimesulide syrup 5 saal ka bachcha",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "Hindi in English letters."
+  },
+  {
+   "id": "age-child-bare",
+   "query": "nimesulide 100 mg tablet for child 8",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 82(E)|2011-02-10#1"
+   },
+   "why": "A number straight after the word child."
+  },
+  {
+   "id": "age-range-around-12",
+   "query": "nimesulide 100 mg tablet for 6-12 years for a person",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "age"
+    ],
+    "ids_include": [
+     "G.S.R. 82(E)|2011-02-10#1"
+    ]
+   },
+   "why": "12 years are inside the range, so the age stays open."
+  },
+  {
+   "id": "age-upto-12",
+   "query": "nimesulide 100 mg tablet for children up to 12 years",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "age"
+    ],
+    "ids_include": [
+     "G.S.R. 82(E)|2011-02-10#1"
+    ]
+   },
+   "why": "A child of 12 is meant too, and the order ends below 12."
+  },
+  {
+   "id": "age-two-ages",
+   "query": "nimesulide 100 mg tablet for child 5 years and adult 40 years",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "age"
+    ],
+    "ids_include": [
+     "G.S.R. 82(E)|2011-02-10#1"
+    ]
+   },
+   "why": "Two patients: ask, never settle on one."
+  },
+  {
+   "id": "age-from-a-label",
+   "query": "nimesulide 100 mg tablet not for children below 12 years",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "age"
+    ],
+    "ids_include": [
+     "G.S.R. 82(E)|2011-02-10#1"
+    ]
+   },
+   "why": "Words copied from a label say who must not take it, not who does."
+  },
+  {
+   "id": "age-above-12",
+   "query": "nimesulide 100 mg tablet for age above 12 years",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ask": []
+   },
+   "why": "Nobody above 12 is below 12."
+  },
+  {
+   "id": "age-range-12-to-18",
+   "query": "nimesulide 100 mg tablet for children 12 to 18 years",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ask": []
+   },
+   "why": "The whole range is outside."
+  },
+  {
+   "id": "age-not-an-amount",
+   "query": "nimesulide 100 mg tablet for child 5 ml",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "age"
+    ]
+   },
+   "why": "5 ml is no age."
+  },
+  {
+   "id": "age-shelf-life",
+   "query": "nimesulide 100 mg tablet for adult best before 24 months",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ask": []
+   },
+   "why": "The life of a pack is no age."
+  },
+  {
+   "id": "animal-with-an-age",
+   "query": "nimesulide injection for cow 5 years",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 5633(E)|2024-12-30"
+   },
+   "why": "The age of an animal settles nothing about children."
+  },
+  {
+   "id": "strength-thousands",
+   "query": "nimesulide 1,000 mg tablet for adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "A comma that only groups the thousands."
+  },
+  {
+   "id": "strength-gram",
+   "query": "nimesulide 0.5 g tablet for adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "Half a gram is 500 mg."
+  },
+  {
+   "id": "strength-above",
+   "query": "nimesulide above 100 mg tablet for adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "The words of the order itself."
+  },
+  {
+   "id": "strength-above-150",
+   "query": "nimesulide more than 150 mg tablet for adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "Everything above 150 is above 100."
+  },
+  {
+   "id": "strength-more-than-sign",
+   "query": "nimesulide >100 mg tablet for adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "The sign for more."
+  },
+  {
+   "id": "strength-hindi-above",
+   "query": "nimesulide 100 mg से ज़्यादा tablet for adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "Hindi: more than 100 mg."
+  },
+  {
+   "id": "strength-mcg",
+   "query": "nimesulide 200000 mcg tablet for adult",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "200 mg in micrograms."
+  },
+  {
+   "id": "strength-two-packs",
+   "query": "nimesulide 100/200 mg tablet for adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "strength"
+    ],
+    "ids_include": [
+     "S.O. 6091(E)|2025-12-29"
+    ]
+   },
+   "why": "Two strengths: one of them is prohibited, so the strength is asked."
+  },
+  {
+   "id": "strength-two-packs-comma",
+   "query": "nimesulide 100 mg, 200 mg tablet for adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "strength"
+    ],
+    "ids_include": [
+     "S.O. 6091(E)|2025-12-29"
+    ]
+   },
+   "why": "The second amount is never dropped."
+  },
+  {
+   "id": "strength-two-packs-or",
+   "query": "nimesulide 100 or 200 mg tablet for adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "strength"
+    ],
+    "ids_include": [
+     "S.O. 6091(E)|2025-12-29"
+    ]
+   },
+   "why": "Two strengths in words."
+  },
+  {
+   "id": "strength-range",
+   "query": "nimesulide 50-200 mg tablet for adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "strength"
+    ],
+    "ids_include": [
+     "S.O. 6091(E)|2025-12-29"
+    ]
+   },
+   "why": "A range around the limit."
+  },
+  {
+   "id": "strength-comma-list",
+   "query": "nimesulide 100,200 mg tablet for adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "strength"
+    ],
+    "ids_include": [
+     "S.O. 6091(E)|2025-12-29"
+    ]
+   },
+   "why": "A comma between two strengths, not in a number."
+  },
+  {
+   "id": "strength-above-50",
+   "query": "nimesulide above 50 mg tablet for adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "strength"
+    ],
+    "ids_include": [
+     "S.O. 6091(E)|2025-12-29"
+    ]
+   },
+   "why": "Some of what is above 50 mg is above 100 mg."
+  },
+  {
+   "id": "strength-below-200",
+   "query": "nimesulide below 200 mg tablet for adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "strength"
+    ],
+    "ids_include": [
+     "S.O. 6091(E)|2025-12-29"
+    ]
+   },
+   "why": "Some of what is below 200 mg is above 100 mg."
+  },
+  {
+   "id": "strength-or-more",
+   "query": "nimesulide 100 mg or more tablet for adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask": [
+     "strength"
+    ],
+    "ids_include": [
+     "S.O. 6091(E)|2025-12-29"
+    ]
+   },
+   "why": "100 mg itself is not above 100 mg."
+  },
+  {
+   "id": "strength-below-100",
+   "query": "nimesulide below 100 mg tablet for adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ask": []
+   },
+   "why": "All of it lies outside."
+  },
+  {
+   "id": "strength-lead-point",
+   "query": "chloroform .25% syrup",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "ask": []
+   },
+   "why": "A quarter of a percent, not 25 percent."
+  },
+  {
+   "id": "strength-over-half-percent",
+   "query": "chloroform over 0.5% syrup",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "G.S.R. 999(E)|1990-12-26#32"
+   },
+   "why": "The order names more than 0.5 percent."
+  },
+  {
+   "id": "strength-list-for-two",
+   "query": "glimepiride + pioglitazone + metformin 2 mg + 15 mg + 850 mg tablet for adult",
+   "expect": {
+    "result": "CONDITIONAL",
+    "ask_include": [
+     "strength"
+    ]
+   },
+   "why": "Amounts after both names: which belongs to which is asked, and none is dropped."
+  },
+  {
+   "id": "dry-syrup",
+   "query": "amoxicillin 250 mg + potassium clavulanate 62.5 mg dry syrup",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "S.O. 4709(E)|2018-09-07"
+   },
+   "why": "Dry says how it is packed. It is no part of a name."
+  },
+  {
+   "id": "dry-extract-stays",
+   "query": "belladonna dry extract",
+   "expect": {
+    "result": "NEED_MORE",
+    "first": "G.S.R. 731(E)|1994-09-30#49"
+   },
+   "why": "Here the word belongs to the name."
+  },
+  {
+   "id": "bottle-size",
+   "query": "nimesulide 200 mg tablet for adult 60 ml bottle",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 6091(E)|2025-12-29"
+   },
+   "why": "The size of a bottle is no part of the name."
+  },
+  {
+   "id": "bolus",
+   "query": "nimesulide 200 mg bolus for cattle",
+   "expect": {
+    "result": "MATCH",
+    "status": "prohibited",
+    "first": "S.O. 5633(E)|2024-12-30"
+   },
+   "why": "A bolus is a large tablet for animals."
+  },
+  {
+   "id": "later-order-next-to-one-that-does-not-fit",
+   "query": "nimesulide 200 mg tablet for adult",
+   "on_date": "2025-12-28",
+   "expect": {
+    "result": "CONDITIONAL",
+    "none_apply": true,
+    "came_later": {
+     "no": "S.O. 6091(E)",
+     "date": "2025-12-29"
+    },
+    "message_has": "An order that came later may cover it: S.O. 6091(E) of 2025-12-29."
+   },
+   "why": "Other orders name the drug, and the one that stops this tablet came the next day."
+  },
+  {
+   "id": "later-order-next-to-a-lifted-one",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg tablet for adult",
+   "on_date": "2016-03-09",
+   "expect": {
+    "result": "MATCH",
+    "status": "allowed_again",
+    "came_later": {
+     "no": "S.O. 807(E)",
+     "date": "2016-03-10"
+    },
+    "message_has": "S.O. 807(E) of 2016-03-10"
+   },
+   "why": "The order of 2013 was lifted, and a new one came the next day."
+  },
+  {
+   "id": "restricted-only-for-other-strengths",
+   "query": "glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg tablet for adult",
+   "on_date": "2020-06-15",
+   "expect": {
+    "result": "MATCH",
+    "status": "restricted",
+    "first": "S.O. 4711(E)|2018-09-07",
+    "misses": [
+     "strength"
+    ]
+   },
+   "why": "While the ban stood quashed, S.O. 4711(E) restricted the combination, and its conditions name other strengths."
   }
  ]
 }
