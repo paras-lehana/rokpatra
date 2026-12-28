@@ -53,6 +53,7 @@ details .items{margin-top:.25rem}
 .key{width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-inline-end:.375rem;stroke:none}
 .s-text-layer,.s-text-layer rect{fill:#4455c4}
 .s-patram,.s-patram rect{fill:#2a9bc4}
+.s-ai-reader,.s-ai-reader rect{fill:#8a6bb0}
 .s-court,.s-court rect{fill:#20242f}
 .s-list,.s-list rect{fill:#bcc3d1}
 .s-patram-pending,.s-patram-pending rect{fill:#a8611a}

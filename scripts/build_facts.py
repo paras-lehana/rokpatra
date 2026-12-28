@@ -28,7 +28,7 @@ from rokpatra.events import EFFECT  # noqa: E402
 
 LIST = ROOT / "work/registry/cdsco_list_2021.json"
 LIST_URL = "https://cdsco.gov.in/opencms/opencms/system/modules/CDSCO.WEB/elements/download_file_division.jsp?num_id=MTEwMjQ="
-READER = {"text-layer": "text-layer", "cdsco-list": "list", "court-record": "court", "patram": "patram", "patram-pending": "patram-pending"}
+READER = {"text-layer": "text-layer", "cdsco-list": "list", "court-record": "court", "patram": "patram", "patram-pending": "patram-pending", "ai-reader": "ai-reader"}
 BANS = ("prohibit", "suspend", "restrict")
 # What a footnote of the list says, and which of our statuses say the same thing.
 OFFICIAL = {"prohibited": {"prohibited"}, "stayed": {"stayed"}, "withdrawn": {"allowed_again", "restricted"},
@@ -126,7 +126,8 @@ def compare(official, events, entries):
         for s in e["subjects"]:
             touching[s["key"]].append(e)
             if e["read_by"] != "court-record":
-                by_order[(e["notification_no"], e["date"])].append(s["key"])
+                for o in {(e["notification_no"], e["date"]), tuple(e.get("listed_as") or ()) or (e["notification_no"], e["date"])}:   # the list has some orders under another number or day
+                    by_order[o].append(s["key"])
     names = lambda x: tuple(sorted(i["name"] for i in x["ingredients"]))  # noqa: E731
     for x in entries.values():
         if x["match"] == "exact" and x["date"] > official["status_on"]:
@@ -189,7 +190,7 @@ def already(correction, entry):
 
 def waiting_list(events, entries, unexplained, official, watch):
     out, held = [], {(e["notification_no"], e["date"]) for e in events}
-    read = {(e["notification_no"], e["date"]) for e in events if e["read_by"] in ("text-layer", "patram") and e["source"]["file"]}
+    read = {(e["notification_no"], e["date"]) for e in events if e["read_by"] in ("text-layer", "patram", "ai-reader") and e["source"]["file"]}
     for x in entries.values():
         if x["status"] in ("unknown", "stayed"):
             out.append({"kind": "unsettled", "id": x["id"], "no": x["no"], "date": x["date"], "text": x["text"], "status": x["status"],
@@ -252,9 +253,9 @@ def build(registry, events, watch, summary, official):
     lines = Counter(READER[e["read_by"]] for e in events or [])
     if official and events and registry:
         differences, unexplained, missing = compare(official, events, entries)
-        for d in differences:                       # a court notice about these very entries, not one about a whole year of orders
+        for d in differences:                       # a petition in the Supreme Court, which the room says is waiting
             d["pending"] = [e for e in events if e["action"] == "notice" and e["open_question"] and e["date"] > d["event"]["date"]
-                            and len(e["subjects"]) < 20 and any(s["key"] == d["entry"] for s in e["subjects"])]
+                            and (e["notification_no"] or "").startswith("SLP") and any(s["key"] == d["entry"] for s in e["subjects"])]
     rows = []
     for d in differences:
         x, e = entries[d["entry"]], d["event"]

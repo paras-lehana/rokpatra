@@ -171,6 +171,114 @@ def test_the_notes_on_page_33_of_the_2021_list():
     assert len(from_list) == 7 and all(e["source"]["page"] == 33 and e["source"]["file"] and e["source"]["sha256"] for e in from_list)
 
 
+# ---- the old orders, each compared with its own gazette page -----------------------------------------------------------------
+OLD = {int(re.match(r"\d+", k.split("#")[1])[0]): e for k, e in ENTRY.items() if e["date"] < "2009" and "#" in k and "G.S.R. 498(E)" not in k and "G.S.R. 48(E)" not in k and "G.S.R. 303(E)" not in k}
+
+
+def test_rows_1_to_78_rest_on_their_own_page():
+    """73 of the 78 rows were read on the page of the order itself, by an AI reader from the page picture. For five we hold no page, and the entry says "list"."""
+    assert set(range(1, 79)) == set(OLD)
+    own = {n: next(c for c in reversed(e["chain"]) if c["no"] == e["no"]) for n, e in OLD.items()}
+    assert {n for n, c in own.items() if c["read_by"] == "cdsco-list"} == {26, 44, 45, 54, 61}
+    assert all(c["read_by"] == "ai-reader" and "LIST_OF_DRUGS" not in c["source_url"] and c["page"] for n, c in own.items() if n not in (26, 44, 45, 54, 61))
+    files = {e["notification_no"]: e["source"] for e in EVENTS if e["read_by"] == "ai-reader"}
+    assert len(files) >= 25 and all(s["file"] and s["sha256"] and s["url"].startswith("https://cdsco.gov.in/") for s in files.values())
+
+
+def test_a_list_only_entry_has_no_page_of_its_own_in_our_folder():
+    """An entry may rest on CDSCO's list only as long as the gazette page of that order is not one of ours."""
+    listed = {(e["no"], e["date"]) for e in REG["entries"] if all(c["read_by"] in ("cdsco-list", "court-record") for c in e["chain"] if c["no"] == e["no"])}
+    assert {no for no, day in listed if day < "2010"} == {"G.S.R. 863(E)", "G.S.R. 612(E)", "G.S.R. 405(E)", "G.S.R. 444(E)"}
+    assert {no for no, day in listed if day > "2010"} == {f"S.O. {n}(E)" for n in range(2394, 2408)}
+    docs = json.loads((ROOT / "data/registry_docs.json").read_text(encoding="utf-8"))
+    titles = " ".join(p.read_text(encoding="utf-8") for p in (ROOT / "data").glob("manifest*.csv"))
+    assert not {no for no, _ in listed} & {d["listed_as"]["notification_no"] for d in docs} and not any(no in titles for no, _ in listed)
+
+
+def test_entries_39_to_42_are_of_1991():
+    """CDSCO's list cites G.S.R. 395(E) of 1999 for them. That order prints entry 38 only; the four stand on page 2 of G.S.R. 69(E)."""
+    assert [k for k in ENTRY if k.startswith("G.S.R. 395(E)|")] == []
+    for n in (39, 40, 41, 42):
+        e = ENTRY[f"G.S.R. 69(E)|1991-02-11#{n}"]
+        assert e["status_since"] == "1991-02-11" and e["chain"][0]["page"] == 2 and any("prints G.S.R. 395(E) of 19 May 1999 for this entry" in q for q in e["open_questions"]), n
+    assert {tuple(e["listed_as"]) for e in EVENTS if e.get("listed_as") and e["notification_no"] == "G.S.R. 69(E)"} == {("G.S.R. 395(E)", "1999-05-19")}
+
+
+def test_entry_38_has_its_three_wordings():
+    chain = OLD[38]["chain"]
+    assert [(c["date"], c["no"]) for c in chain] == [("1991-02-11", "G.S.R. 69(E)"), ("1999-05-19", "G.S.R. 395(E)"), ("2002-09-01", "G.S.R. 603(E)")]
+    assert "except for preparations containing metoclopramide and aspirin/paracetamol" in chain[0]["what"] and chain[2]["what"].endswith("printed on 2001-08-24")
+
+
+def test_an_order_that_starts_later_says_so():
+    """The list gives the day of the order. The orders themselves name the day from which the ban holds."""
+    start = {62: "1998-01-01", 63: "2001-01-01", 64: "2000-09-01", 65: "2000-09-01", **{n: "2002-01-01" for n in range(66, 74)}}
+    for n, day in start.items():
+        e = OLD[n]
+        assert (e["status_since"], e["chain"][0]["date"]) == (day, day) and e["chain"][0]["what"].endswith(f"printed on {e['date']}"), n
+        assert status_on(e["id"], str(date.fromisoformat(day) - timedelta(days=1)), EVENTS)["status"] is None, n
+    for n in (74, 75):
+        assert OLD[n]["status_since"] == "2003-03-05" and any("sale and distribution only on 1 April 2003" in q for q in OLD[n]["open_questions"])
+
+
+def test_the_orders_for_human_use_say_so():
+    """Rows 63 to 78 are printed "for human use". CDSCO's list leaves the words out for most of them."""
+    assert {n for n, e in OLD.items() if e["species"] == "human"} == set(range(63, 79)) and {e["species"] for n, e in OLD.items() if n < 63} == {"both"}
+
+
+def test_two_days_that_the_list_prints_wrong():
+    assert OLD[78]["id"] == "G.S.R. 510(E)|2005-07-25#78" and OLD[54]["id"] == "G.S.R. 405(E)|1999-06-03#54"
+    assert any("CDSCO's list prints 28 July 2005" in q for q in OLD[78]["open_questions"]) and any("CDSCO's list prints 3 June 1996" in q for q in OLD[54]["open_questions"])
+
+
+def test_a_rewritten_entry_keeps_its_older_orders():
+    """The list names only the last order of an entry. Its ban is as old as the order that first made it, unless that order left this very thing out."""
+    first = {13: "1983-07-23", 14: "1983-07-23", 15: "1988-11-03", 16: "1983-07-23", 29: "1990-12-26", 36: "1991-02-11", 38: "1991-02-11", 54: "1999-06-03"}
+    for n, day in first.items():
+        assert OLD[n]["status_since"] == day and len(OLD[n]["chain"]) > 1, n
+    assert status_on(OLD[15]["id"], "1985-01-01", EVENTS)["status"] == "unknown" and status_on(OLD[54]["id"], "1997-01-01", EVENTS)["status"] == "unknown"
+    assert [c["no"] for c in OLD[14]["chain"]] == ["G.S.R. 578(E)", "G.S.R. 1057(E)", "G.S.R. 738(E)", "G.S.R. 255(E)"]
+
+
+def test_the_orders_of_2016_come_from_their_own_gazette():
+    """344 orders of 10 March 2016 were known only from a list of 2018. Now each line has the page of the gazette that prints the order."""
+    of = [e for e in EVENTS if e["date"] == "2016-03-10" and (e["notification_no"] or "").startswith("S.O.") and 705 <= int(e["notification_no"][5:-3]) <= 1048]
+    assert len({e["notification_no"] for e in of}) == 344 and {e["read_by"] for e in of} == {"text-layer"} and all(e["source"]["page"] for e in of)
+    for no, second in (("S.O. 881(E)", "S.O. 4543(E)|2018-09-07"), ("S.O. 1009(E)", "S.O. 4663(E)|2018-09-07")):
+        assert any(q.startswith(f"{no} of 2016, the order this one replaces, names another combination") for q in ENTRY[second]["open_questions"]), no
+        assert ENTRY[second + "#2"]["chain"][0]["no"] == no and all(c["no"] != no for c in ENTRY[second]["chain"])
+
+
+def test_the_day_on_the_order_and_the_day_of_the_issue():
+    """156 orders of 2024 and 16 of 2026 were printed days after their date. The first day stays the date of the order; the title and a line on the entry name the issue."""
+    for a, b, day, issue, online in ((3285, 3440, "2024-08-02", "12 August 2024", "21 August 2024"), (3068, 3083, "2026-06-11", "15 June 2026", "19 June 2026")):
+        batch = [e for e in REG["entries"] if e["date"] == day and a <= int(e["no"][5:-3]) <= b]
+        assert len({e["no"] for e in batch}) == b - a + 1
+        for e in batch:
+            own = next(c for c in e["chain"] if c["no"] == e["no"])
+            assert own["date"] == day and issue in own["source_title"], e["id"]
+            assert any(f"gazette issue of {issue}, which went online on {online}" in q for q in e["open_questions"]), e["id"]
+
+
+def test_the_interim_orders_of_the_delhi_high_court():
+    """News reports say that stock already in the trade may still be sold. The entry has to tell, and has to say that it is a news report."""
+    for no, day, court in (("S.O. 2394(E)", "2023-06-02", "2023-06-28"), ("S.O. 3285(E)", "2024-08-02", "2024-08-29")):
+        e = ENTRY[f"{no}|{day}"]
+        step = next(c for c in e["chain"] if c["date"] == court)
+        assert "as news reports say" in step["what"] and step["source_title"].startswith("News report") and step["status"] == "review" and e["status"] == "prohibited"
+        assert len([q for q in e["open_questions"] if "28 June 2023 and 29 August 2024" in q]) == 1
+    for key, court in (("S.O. 1717(E)|2025-04-15", "2025-04-24"), ("S.O. 4595(E)|2026-08-18", "2026-09-18")):
+        step = next(c for c in ENTRY[key]["chain"] if c["date"] == court)
+        assert "protects Glenmark's stock" in step["what"] and "delhihighcourt.nic.in" in step["source_url"] and step["status"] == "accepted" and ENTRY[key]["status_since"] == key.split("|")[1]
+
+
+def test_a_field_added_by_hand_is_on_the_record():
+    """data/field_fixes.json adds words that the code could not read. The line of the order says which, and who read them."""
+    fixes = json.loads((ROOT / "data/field_fixes.json").read_text(encoding="utf-8"))
+    noted = [e for e in EVENTS if "data/field_fixes.json" in (e["note"] or "")]
+    assert fixes and noted and all("by an AI reader" in e["note"] for e in noted)
+
+
 def test_no_line_leans_on_our_notes():
     """A reader cannot open our research notes, so no source title, note or open question may point to them."""
     for e in EVENTS:
@@ -184,7 +292,7 @@ def test_event_lines_follow_the_contract():
         assert {"event_id", "date", "effective", "notification_no", "action", "subjects", "acts_on", "source", "read_by", "status", "note"} <= set(e)
         assert e["action"] in EFFECT and set(WHAT) == set(EFFECT) and e["status"] in ("accepted", "review")
         assert re.fullmatch(r"\d{4}-\d\d-\d\d", e["date"]) and {"title", "url", "file", "page", "sha256"} <= set(e["source"])
-        assert e["read_by"] in ("text-layer", "patram", "patram-pending", "cdsco-list", "court-record")
+        assert e["read_by"] in ("text-layer", "patram", "patram-pending", "cdsco-list", "court-record", "ai-reader")
         assert e["source"]["url"].startswith("http"), e["event_id"]
         assert not (e["read_by"] == "patram-pending" and e["status"] == "accepted"), e["event_id"]
 

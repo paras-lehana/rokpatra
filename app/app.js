@@ -304,7 +304,7 @@ function whoText(q) { return q.who === 'child' ? (q.age !== '' ? t('childAge', {
 /** One of our own sentences about a step or an open question: Hindi on the Hindi page, else English and marked so. An order number stays as printed. */
 const ourLine = (text, kind, tag, after = '') => { const l = lang === 'hi' ? ours(text, 'hi', kind) : { text: inEnglish(text), lang: 'en' }; return `<${tag} lang="${l.lang}">${esc(l.text)}${after}</${tag.split(' ')[0]}>`; };
 function chainHtml(e) {
-  const badge = { 'text-layer': 'rbText', patram: 'rbPatram', 'patram-pending': 'rbPending', 'cdsco-list': 'rbList', 'court-record': 'rbCourt' };
+  const badge = { 'text-layer': 'rbText', patram: 'rbPatram', 'patram-pending': 'rbPending', 'cdsco-list': 'rbList', 'court-record': 'rbCourt', 'ai-reader': 'rbAi' };
   return `<ol class="chain">${(e.chain || []).map(c => {
     const u = link(c.source_url);
     return `<li class="${c.status === 'review' ? 'open' : ''}"><time datetime="${esc(c.date)}">${esc(day(c.date))}</time>
@@ -511,7 +511,7 @@ function showHow() {
   // counted from the data, so this page can never claim a reading that did not happen
   const read = {};
   for (const e of reg.entries) for (const c of e.chain || []) (read[c.read_by] ??= new Set()).add(`${c.no}|${c.date}`);
-  const sources = [['hsText', 'text-layer'], ['hsList', 'cdsco-list'], ['hsCourt', 'court-record'], ['hsPatram', 'patram'], ['hsPending', 'patram-pending']];
+  const sources = [['hsText', 'text-layer'], ['hsList', 'cdsco-list'], ['hsAi', 'ai-reader'], ['hsCourt', 'court-record'], ['hsPatram', 'patram'], ['hsPending', 'patram-pending']];
   box.innerHTML = `<h1 tabindex="-1">${say('navHow')}</h1><p>${say('howLede')}</p>${t('howOnly') ? `<p class="small">${say('howOnly')}</p>` : ''}
     <section class="sheet"><h2>${say('h1Title')}</h2><ol class="steps"><li>${say('h1a')}</li><li>${say('h1b')}</li><li>${say('h1c')}</li><li>${say('h1d')}</li></ol>
       <h3>${say('hsTitle')}</h3><dl class="tally">${sources.map(([k, by]) => `<div><dt>${say(k)}</dt><dd>${read[by]?.size || 0}</dd></div>`).join('')}</dl></section>

@@ -4,7 +4,7 @@ import { ACTIVE, canonical, clean, entryStatus, eventStatus, key, orderThen } fr
 
 export const STATUSES = ['prohibited', 'suspended', 'restricted', 'allowed_again', 'stayed', 'unknown'];
 export const KINDS = ['prohibit', 'suspend', 'restrict'];
-export const READERS = ['text-layer', 'cdsco-list', 'patram', 'patram-pending', 'court-record'];
+export const READERS = ['text-layer', 'cdsco-list', 'patram', 'patram-pending', 'ai-reader', 'court-record'];
 const NONE = { on: '', q: '', year: '', status: '', who: '', kind: '', read: '', wait: '', id: '' };
 
 export const isDay = s => /^\d{4}-\d\d-\d\d$/.test(s ?? '') && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);

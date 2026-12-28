@@ -21,6 +21,11 @@ KNOWN = {"10A", "26A", "26B"}
 SEEN = {"G.S.R. 884(E)|2009-12-11": "10A", "G.S.R. 432(E)|2012-06-07": "26A", "G.S.R. 433(E)|2012-06-07": "10A",      # pictures, read by eye on the page
         "G.S.R. 303(E)|1991-06-07": "10A",         # page 2; the text under that picture garbles the number of the order
         "S.O. 4707(E)|2018-09-07": "26A"}      # page 529; the text of that gazette heads the order S.O. 4607(E), a misprint that S.O. 4972(E) corrects
+SEEN |= {o: "26A" for o in (                # old scans: the clause was read by an AI reader on the page picture, the text under it is missing or garbled
+    "G.S.R. 578(E)|1983-07-23", "G.S.R. 1057(E)|1988-11-03", "G.S.R. 743(E)|1989-08-10", "G.S.R. 999(E)|1990-12-26", "G.S.R. 69(E)|1991-02-11",
+    "G.S.R. 304(E)|1991-06-07", "G.S.R. 57(E)|1995-02-07", "G.S.R. 633(E)|1995-09-13", "G.S.R. 793(E)|1995-12-13", "G.S.R. 814(E)|1999-12-16",
+    "G.S.R. 170(E)|2001-03-12", "G.S.R. 100(E)|2003-02-11", "G.S.R. 191(E)|2003-03-05", "G.S.R. 780(E)|2003-10-01", "G.S.R. 810(E)|2004-12-13",
+    "G.S.R. 510(E)|2005-07-25", "G.S.R. 290(E)|2008-04-16")}
 
 
 def files():
@@ -68,7 +73,7 @@ def main():
             text = text_of(f["path"])
             texts[url] = "26A" if own["read_by"] == "cdsco-list" and re.search(r"NOTIFICATIONS\s+UNDER\s+SECTION\s+26A", text[:400]) else sections_in(text)
         found = texts[url] if isinstance(texts[url], str) else texts[url].get(e["no"])
-        if not found and own["read_by"].startswith("patram"):
+        if not found and own["read_by"] in ("patram", "patram-pending", "ai-reader"):
             found = (pictures.get((re.sub(r"\s", "", e["no"]), e["date"])) or "").replace(",", "+")
         found = found or SEEN.get(f"{e['no']}|{e['date']}")
         if found and set(found.split("+")) <= KNOWN:

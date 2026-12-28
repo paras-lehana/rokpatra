@@ -115,7 +115,8 @@ test('both languages have every word, with the same blanks', () => {
   assert.deepEqual(Object.keys(WORDS.hi).sort(), Object.keys(WORDS.en).sort());
   const blanks = s => (s.match(/\{\w+\}/g) ?? []).sort().join();
   for (const k of Object.keys(WORDS.en)) { assert.equal(blanks(WORDS.hi[k]), blanks(WORDS.en[k]), k); assert.ok(WORDS.hi[k].trim(), k); }
-  for (const s of [...Object.values(WORDS.en), ...Object.values(WORDS.hi)]) assert.doesNotMatch(s, /\bsafe|\ballowed|\bapproved|\bAI\b|seamless|!|accura|सुरक्षित|मंज़ूर/i);
+  const said = Object.values(WORDS).flatMap(w => Object.entries(w)).map(([k, s]) => ['ai-reader', 'h_ai'].includes(k) ? s.replace('AI', '') : s);      // who read the page is said by name
+  for (const s of said) assert.doesNotMatch(s, /\bsafe|\ballowed|\bapproved|\bAI\b|seamless|!|accura|सुरक्षित|मंज़ूर/i);
   assert.equal(dayLong('2018-09-07'), '7 September 2018'); assert.equal(dayLong('2018-09-07', 'hi'), '7 सितंबर 2018');
 });
 
