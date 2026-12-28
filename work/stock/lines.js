@@ -1,6 +1,7 @@
 // From a table to answers, without a screen: which column holds what, what one line says, and which group its answer goes to.
 // The answer itself always comes from app/engine.js. Used by the worker, by the page and by the tests.
-import { check, parseQuery, parseStrength, knownNames, readNames, plainPack, eventStatus, TEST_KINDS } from '../../app/engine.js';
+import { check, parseQuery, parseStrength, knownNames, readNames, plainPack, eventStatus, patients, GROUP_NAMES, TEST_KINDS } from '../../app/engine.js';
+import { opened, period, products, read as readLikeAsk, tidy as likeAsk } from '../lib/ask.js';
 import { answerKey } from '../../ui/status.js';
 import { standing } from '../orders/logic.js';
 import { excelDay } from '../lib/table_file.js';
@@ -120,10 +121,10 @@ function readForm(text, { registry, forms }) {
   return forms.get(text);
 }
 function readSpecies(text) {
-  const s = String(text ?? '').trim().toLowerCase();
+  const s = patients(String(text ?? '').trim().toLowerCase()).trim();         // "not for veterinary use" and "non-vet" are for people
   if (!s) return null;
-  if (/^(?:a|v)$|\bvet|animal|cattle|poultry|livestock|cow|buffalo|goat|dog|पशु|जानवर|गाय|भैंस|मवेशी/.test(s)) return 'animal';
-  return /^(?:h|p)$|human|person|people|patient|adult|child|इंसान|मनुष्य|मानव|मरीज|मरीज़|व्यक्ति/.test(s) ? 'human' : null;
+  const animal = /^(?:a|v)$|\bvet|animal|cattle|poultry|livestock|cow|buffalo|goat|dog|पशु|जानवर|गाय|भैंस|मवेशी/.test(s), human = /^(?:h|p)$|human|person|people|patient|adult|child|इंसान|मनुष्य|मानव|मरीज|मरीज़|व्यक्ति/.test(s);
+  return animal === human ? null : animal ? 'animal' : 'human';                // "human, animal": both, so it is asked
 }
 function readAge(text) {
   const s = digits(text).trim(), n = /^(\d{1,3})(?:\.\d+)?\s*(?:y\w*|साल|वर्ष)?\.?$/i.exec(s), m = /^(\d{1,3})\s*(?:mo|mth|mths|months?|माह|महीने)\.?$/i.exec(s);      // "45 M" is a man of 45, so a bare M is asked
@@ -141,6 +142,22 @@ function giveStrengths(parts, column, unit) {
   const last = /[a-zµμ%]+$/i.exec(list.at(-1))?.[0];
   return parts.map((p, i) => ({ ...p, strength: /[a-z%µμ]/i.test(list[i]) ? list[i] : withUnit(last ? `${list[i]} ${last}` : list[i]) }));
 }
+/** The medicines that a product cell names, also in its brackets: "NIMULID (Nimesulide 200 mg)". A group and an unknown word are no reason to doubt the line. */
+function namesIn(product, { registry, known, forms }) {
+  const k = `\u0001${product}`;
+  if (!forms.has(k)) forms.set(k, product.length > MAX_TEXT ? [] : [product.replace(/\([^()]*\)?/g, ' '), ...[...product.matchAll(/\(([^()]{3,200})\)/g)].map(m => m[1])]
+    .flatMap(s => readNames(tidy(s), registry, known).ingredients).filter(i => known.has(i.name) && !GROUP_NAMES.has(i.name)));
+  return forms.get(k);
+}
+/** "iron" on the pack and "ferrous ascorbate" or "iron polymaltose" in the composition are no contradiction. */
+const FAMILY = [/iron|ferr/, /cobalamin/], alike = (a, b) => a.startsWith(b) || b.startsWith(a) || FAMILY.some(rx => rx.test(a) && rx.test(b));
+/** The question page's reading of a cell, for one that also holds bill text: "2000 nos", "exp 05/2027", "MRP 45". null when any word is left that it does not know. */
+function withoutRest(text, { registry, today }) {
+  if (!/\d|-/.test(text)) return null;
+  const [line, odd, order] = opened(likeAsk(text), registry), q = odd || order ? null : readLikeAsk(period(line, today)[1], registry);
+  if (!q?.names.length || q.unknown.length) return null;
+  return { ...q, number: null, ingredients: q.names.map(({ name, typed, strength }) => ({ name, typed, raw: strength?.replace(/^>/, 'above ').replace(/^</, 'below ') ?? null })) };
+}
 /** A bracket is only a remark for the engine. When it names another ingredient, the line must not be answered without it. */
 function hidesName(text, q, registry, known) {
   const mine = new Set(q.ingredients.map(i => i.name));
@@ -157,7 +174,8 @@ export function bodyRows(rows, { head, heads, map }) {
 /**
  * What one row says. fix holds what a person typed or picked for this line and always wins.
  * -> { n, shown, product, batch, qty, bill, supplier, formRaw, ageRaw, date, dateRaw, dateNote, note, parts, query|null }
- * note: 'empty' no name, 'long', 'shifted' more cells than headings, 'brackets', 'names' a name we do not know (then `unknown` lists them)
+ * note: 'empty' no name, 'long', 'shifted' more cells than headings, 'brackets', 'names' a name we do not know (then `unknown` lists them),
+ *       'several' more than one product in the cell, each with its own query in `several`, 'cells' the product cell names a medicine that the ingredients lack. `said` lists them
  */
 export function readLine(row, { map, width, kind }, opts, ctx, fix = {}) {
   const { registry, known, today } = ctx, col = role => { const i = map.indexOf(role); return i < 0 ? '' : row.cells[i] ?? ''; };
@@ -165,7 +183,7 @@ export function readLine(row, { map, width, kind }, opts, ctx, fix = {}) {
   const line = { n: row.n, product, batch: col('batch'), qty: col('qty'), bill: col('bill'), supplier: col('supplier'), formRaw: col('form'), ageRaw: col('age'), dateRaw: col('date'), date: null, dateNote: null, note: null, unknown: [], parts: [], query: null };
   const day = parseDate(line.dateRaw, opts.order);
   if (day && day <= today) line.date = day; else if (line.dateRaw) line.dateNote = day ? 'future' : 'bad';   // today is used then, and the line says so
-  const read = text => readNames(tidy(text), registry, known), good = q => !q.number && q.ingredients.length && q.ingredients.every(i => known.has(i.name));
+  const good = q => !q.number && q.ingredients.length && q.ingredients.every(i => known.has(i.name)), read = text => { const q = readNames(tidy(text), registry, known); return good(q) ? q : withoutRest(text, ctx) ?? q; };
   let source = fix.text ?? written, q = null;
   if (!source && product) {                                                    // only a product name: it may be the generic name, or carry it in brackets
     const inside = /\(([^()]{4,})\)[^()]*$/.exec(product)?.[1];
@@ -175,6 +193,11 @@ export function readLine(row, { map, width, kind }, opts, ctx, fix = {}) {
   if (!source) { line.note = product ? 'names' : 'empty'; line.unknown = product ? [product] : []; return line; }
   if (source.length > MAX_TEXT) { line.note = 'long'; return line; }
   if (!fix.text && kind === 'text' && row.cells.slice(width).some(Boolean)) { line.note = 'shifted'; return line; }
+  const several = products(likeAsk(source.replace(/\s*[\r\n]+\s*/g, ' ¶ ')), registry);      // joined, they would be another product
+  if (several.length) {
+    const alone = text => readLine({ n: row.n, cells: [text] }, { map: ['text'], width: 1 }, opts, ctx).query;
+    return { ...line, note: 'several', said: several, several: several.map(alone) };
+  }
   q = read(source);
   if (!good(q)) {
     line.note = 'names'; line.unknown = q.number ? [source] : q.ingredients.filter(i => !known.has(i.name)).map(i => i.typed);
@@ -182,6 +205,8 @@ export function readLine(row, { map, width, kind }, opts, ctx, fix = {}) {
     return line;
   }
   if (!fix.text && hidesName(source, q, registry, known)) { line.note = 'brackets'; return line; }
+  const extra = fix.text || source === product ? [] : namesIn(product, ctx).filter(i => !q.ingredients.some(x => alike(x.name, i.name)));
+  if (extra.length) return { ...line, note: 'cells', said: [...new Set(extra.map(i => i.name))] };
   let parts = q.ingredients.map(i => ({ name: i.typed, canon: i.name, strength: i.raw }));
   if (!fix.text) parts = giveStrengths(parts, col('strength'), opts.unit);
   if (fix.strength) parts = parts.map(p => ({ ...p, strength: fix.strength[p.canon] ?? p.strength }));
@@ -194,7 +219,7 @@ export function readLine(row, { map, width, kind }, opts, ctx, fix = {}) {
     ingredients: parts.map(p => ({ name: p.name, strength: p.strength })),
     form: fix.form ?? form ?? own.form ?? q.form ?? named.form ?? null, release: fix.release ?? own.release ?? q.release ?? named.release ?? null,
     coat: fix.coat ?? own.coat ?? q.coat ?? named.coat ?? null, animal: fix.animal ?? who.animal ?? q.animal ?? null,
-    species: fix.species ?? readSpecies(col('species')) ?? q.species ?? (/\bvet(?:erinary)?\b/i.test(product) ? 'animal' : age != null ? 'human' : opts.species || null), age, ages: age == null ? q.ages : null,
+    species: fix.species ?? readSpecies(col('species')) ?? q.species ?? (/\bvet(?:erinary)?\b/i.test(patients(product)) ? 'animal' : age != null ? 'human' : opts.species || null), age, ages: age == null ? q.ages : null,
   };
   return line;
 }
@@ -228,7 +253,7 @@ export function narrow(registry) {
 export function answerer(registry, today) {
   const known = knownNames(registry), memo = new Map(), byId = new Map(registry.entries.map(e => [e.id, e])), part = narrow(registry);
   const ages = [...new Set(registry.entries.flatMap(e => [e.age_below, e.condition_fields?.age_from]).filter(x => x != null))].sort((a, b) => a - b);
-  const unread = { key: 'unread', group: 'unread' }, read = new Map();
+  const unread = { key: 'unread', group: 'unread' }, asked = { key: 'unread', group: 'ask' }, read = new Map();      // asked: every name is known, and the line still has to be typed again
   const nameOf = typed => {                                                    // the name check() gives it: "multivitamin" is the group "vitamin", "b6" is pyridoxine
     if (!read.has(typed)) read.set(typed, readNames({ ingredients: [{ name: typed }] }, registry, known).ingredients[0].name);
     return read.get(typed);
@@ -241,7 +266,11 @@ export function answerer(registry, today) {
     return memo.get(k);
   };
   const answers = line => {
-    if (!line.query) return { a: unread, now: unread };
+    if (line.several) {                                                        // one of them stopped: the line is, whatever else stands in it
+      const all = line.several.map(query => answers({ query, date: line.date }));
+      return all.find(x => isStop(x.now)) ?? all.find(x => isStop(x.a)) ?? { a: asked, now: asked };
+    }
+    if (!line.query) { const a = line.note === 'cells' ? asked : unread; return { a, now: a }; }
     const now = one(line.query, today);
     return { a: line.date ? one(line.query, line.date) : now, now };
   };

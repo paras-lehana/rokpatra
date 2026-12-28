@@ -107,6 +107,7 @@ function findTwins() {
   list.twins = new Map();
   list.lines.forEach((line, i) => { const k = twinKey(line); if (!list.twins.has(k)) list.twins.set(k, []); list.twins.get(k).push(i); });
 }
+const noteOf = line => t('u_' + line.note, { names: (line.said ?? line.unknown).map(x => `"${x.slice(0, 80)}"`).join(', ') });
 const namesOf = line => line.parts.length ? line.parts.map(p => cap(p.name) + (p.strength ? ` ${p.strength}` : '')).join(' + ') : line.shown;
 const FORM_WORD = { tablet: 'fTablet', capsule: 'fCapsule', syrup: 'fLiquid', suspension: 'fLiquid', 'oral liquid': 'fLiquid', injection: 'fInjection', cream: 'fCream', ointment: 'fCream', drops: 'fDrops', kit: 'fKit' };
 /** Item, form, animal and patient, because an order may stop a medicine for one of these only. */
@@ -117,8 +118,9 @@ function about(line) {
 }
 /** The answer that needs action first: a stop today is never behind an older, milder answer. */
 const lead = ({ a, now }) => isStop(now) && !isStop(a) ? now : a;
-const word = key => key === 'outside' ? t('w_outside') : statusWord(key, L);
-const mark = key => key === 'outside' ? `<span class="st">${STATUS.not_found.icon}<span>${te('w_outside')}</span></span>` : statusHtml(key, L);
+const keyOf = a => a.key === 'unread' && a.group === 'ask' ? 'again' : a.key;             // every name is known, so "Name not known" would be wrong
+const word = key => key === 'outside' ? t('w_outside') : key === 'again' ? t('g_ask') : statusWord(key, L);
+const mark = key => key === 'outside' || key === 'again' ? `<span class="st${key === 'again' ? ' amber' : ''}">${STATUS[key === 'again' ? 'depends' : 'not_found'].icon}<span>${esc(word(key))}</span></span>` : statusHtml(key, L);
 const orderName = e => `<span lang="en">${esc(glue(e.no))}</span>, ${esc(glue(day(e.date)))}`;
 
 /** "Vitamin + antacid": names of groups, which stand for many medicines. The names on the pack are needed. */
@@ -126,7 +128,7 @@ const groupsOf = line => line.parts.filter(p => GROUP_NAMES.has(p.canon)).map(p 
 function say(line, a) {
   const e = byId.get(a.id), groups = groupsOf(line);
   if (groups.length) return [app('s_group', { drug: groups.join(', ') }), a.key === 'person' ? app('n_group', { no: glue(e.no), date: day(e.date) }) : ''].filter(Boolean).join(' ');
-  if (a.key === 'unread') return t('u_' + line.note, { names: line.unknown.map(x => `"${x.slice(0, 80)}"`).join(', ') });
+  if (a.key === 'unread') return noteOf(line);
   const names = e?.match === 'class' ? e.text : e?.ingredients.map(i => cap(i.name)).join(' + ');
   const text = t('y_' + a.key, { no: glue(a.order?.no), date: day(a.order?.date ?? reg.covers_until), since: day(a.since), names, n: num(reg.sources_count) });
   if (a.key === 'person' && a.decide && a.decide !== 'group') return app({ use: 's_use', form: 's_form', kind: 's_kind' }[a.decide], { no: glue(a.order.no), drug: names, form: app.form(e.form) });
@@ -151,11 +153,11 @@ function rowHtml(i) {
         <button type="button" class="line-go" aria-expanded="${open}" data-open><span${line.query ? ' lang="en"' : ''}>${esc(names || t('noName'))}</span></button>
         <span class="line-p">${esc(about(line))}</span></div>
       <dl class="line-f">${facts.map(([k, v]) => `<div><dt>${te(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-      <div class="line-a">${two ? `<div class="then"><p><span class="when">${te('on', { date: day(line.date) })}</span> ${mark(ans.a.key)}</p>${behindHtml(ans.a)}</div><div><p><span class="when">${te('today')}</span> ${mark(ans.now.key)}</p>${behindHtml(ans.now)}</div>` : `<p>${mark(main.key)}</p>${behindHtml(main)}`}</div>
+      <div class="line-a">${two ? `<div class="then"><p><span class="when">${te('on', { date: day(line.date) })}</span> ${mark(keyOf(ans.a))}</p>${behindHtml(ans.a)}</div><div><p><span class="when">${te('today')}</span> ${mark(keyOf(ans.now))}</p>${behindHtml(ans.now)}</div>` : `<p>${mark(keyOf(main))}</p>${behindHtml(main)}`}</div>
       <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg>
     </div>
     ${line.dateNote ? `<p class="line-w">${te('d_' + line.dateNote, { raw: line.dateRaw.slice(0, 40), date: line.dateRaw.slice(0, 40) })}</p>` : ''}
-    ${fixHtml(line)}${askHtml(i)}${open ? moreHtml(i) : ''}</li>`;
+    ${line.said && !(open && main.key === 'unread') ? `<p class="line-w">${esc(noteOf(line))}</p>` : ''}${fixHtml(line)}${askHtml(i)}${open ? moreHtml(i) : ''}</li>`;
 }
 function fixHtml(line) {
   const f = list.fix[line.n];
@@ -193,7 +195,7 @@ function askHtml(i) {
 const sameHtml = i => { const n = list.twins.get(twinKey(list.lines[i]))?.length ?? 1; return n > 1 ? `<label class="same"><input type="checkbox" data-same>${te('sameAll', { n: num(n) })}</label>` : ''; };
 function typeHtml(i, value) {
   const line = list.lines[i], known = line.unknown.filter(x => x !== line.product && x.length < 60);
-  return `<form class="type" data-type novalidate><label for="t${i}">${te('ingredients')}</label><div class="type-in"><input class="in" id="t${i}" name="text" value="${esc(value || (known.length ? line.shown : ''))}" lang="en" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">${te('check')}</button></div>
+  return `<form class="type" data-type novalidate><label for="t${i}">${te('ingredients')}</label><div class="type-in"><input class="in" id="t${i}" name="text" value="${esc(value || (line.note === 'cells' ? [line.shown, ...line.said].join(' + ') : known.length || line.said ? line.shown : ''))}" lang="en" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">${te('check')}</button></div>
     <div class="hint">${known.length ? hintHtml(known) : ''}</div><p class="err" role="alert" hidden></p>${line.query && !groupsOf(line).length ? '' : sameHtml(i)}</form>`;
 }
 const near = new Map(), LOOKED_UP = 3;           // names of one line that get close ones, so that a cell full of nonsense costs nothing
@@ -210,7 +212,7 @@ function moreHtml(i) {
   const others = a.others ?? [];
   return `<div class="more">${both ? `<h3>${te('on', { date: day(line.date) })}</h3>` : ''}${answerHtml(line, a)}${both ? `<h3>${te('today')}</h3>${answerHtml(line, now)}` : ''}
     ${others.length ? `<details class="others"><summary>${te('others', { n: num(others.length + a.more) })}</summary><ul>${others.map(id => { const e = byId.get(id); return `<li><a href="${orderUrl(id)}" target="_blank" rel="noopener">${orderName(e)}<span class="vh"> ${te('tab')}</span></a> <span lang="en">${esc(e.text)}</span></li>`; }).join('')}</ul></details>` : ''}
-    ${line.query && !groupsOf(line).length ? typeHtml(i, namesOf(line)) : ''}</div>`;
+    ${a.key !== 'unread' && !groupsOf(line).length ? typeHtml(i, namesOf(line)) : ''}</div>`;
 }
 /** The chain is quoted in English; other languages get our word for the step above it. */
 const stepWord = what => L === 'en' ? '' : `<p><b>${esc(/^Ban restored/.test(what) ? t('restored') : eventStatus(what) ? word(eventStatus(what)) : t('noted'))}</b></p>`;
@@ -268,7 +270,7 @@ function drawList() {
   const single = view.group !== 'all', covers = day(reg.covers_until);
   $('#list').innerHTML = view.sections.map(([g, ids]) => {
     const limit = view.limit[g] ?? (single || g === 'stop' ? PAGE : 10), rest = ids.length - limit;
-    const bulk = g === 'ask' && !list.opts.species ? ids.filter(i => list.lines[i].query.species == null && list.answers[i].a.ask?.includes('species')).length : 0;
+    const bulk = g === 'ask' && !list.opts.species ? ids.filter(i => list.lines[i].query?.species === null && list.answers[i].a.ask?.includes('species')).length : 0;
     return `<section class="group"><header class="group-h"><h2>${te('g_' + g)} <span class="num">${num(ids.length)}</span></h2>${['then', 'none', 'lifted', 'outside', 'unread'].includes(g) ? `<p>${te('n_' + g, { date: covers })}</p>` : ''}</header>
       ${bulk > 1 ? `<div class="bulk"><p>${te('bulk', { n: num(bulk) })}</p><div class="chips"><button type="button" class="chip" data-all="human">${te('allHuman')}</button><button type="button" class="chip" data-all="animal">${te('allAnimal')}</button></div></div>` : ''}
       <ol class="lines">${ids.slice(0, limit).map(rowHtml).join('')}</ol>${rest > 0 ? `<button type="button" class="btn wide" data-more="${g}">${te('more', { n: num(Math.min(rest, 100)) })}</button>` : ''}</section>`;
@@ -299,7 +301,7 @@ function after(i, ids) {
   if (list.kept) store.set(KEEP, pack());
   const main = lead(list.answers[i]);
   $(`.line[data-i="${i}"] .line-go`)?.focus({ preventScroll: true });
-  toast(t('nowIs', { n: list.lines[i].n, word: word(main.key) }));
+  toast(t('nowIs', { n: list.lines[i].n, word: word(keyOf(main)) }));
 }
 
 /* ---------- columns ---------- */
@@ -340,7 +342,7 @@ document.addEventListener('submit', e => {
   }
   if (form.matches('[data-type]')) {
     const box = form.elements.text, text = box.value.trim(), trial = text && readLine(list.rows[i], list.layout, list.opts, engine.ctx, { text });
-    if (!text || trial.note) { if (text) $('.hint', form).innerHTML = hintHtml(trial.unknown); return wrong(form, box, text && trial.note === 'names' ? t('stillNo', { names: trial.unknown.map(x => `"${x}"`).join(', ') }) : t(text ? 'u_' + trial.note : 'n_unread')); }
+    if (!text || trial.note) { if (text) $('.hint', form).innerHTML = hintHtml(trial.unknown); return wrong(form, box, text && trial.note === 'names' ? t('stillNo', { names: trial.unknown.map(x => `"${x}"`).join(', ') }) : text ? noteOf(trial) : t('n_unread')); }
     settle(i, { text }, all);
   }
 });
@@ -389,8 +391,8 @@ function saveCsv() {
     if (!l) return [r.n, '', r.cells.filter(Boolean).join(' '), '', '', '', '', '', '', '', t('c_not'), ...Array(14).fill(''), reg.covers_until];
     const ans = list.answers[i], a = ans.a, then = orderBehind(a, byId.get(a.id)), now = orderBehind(ans.now, byId.get(ans.now.id)), f = list.fix[l.n], asks = [a, ans.now].find(x => x.key === 'depends');
     const open = asks && a.key !== 'unread' ? asks.ask.map(k => k === 'species' && l.query.species === 'animal' ? app('qFood') : t({ species: 'qSpecies', strength: 'qStrength', form: 'qForm', age: 'qAge' }[k])).join(' ') : a.key === 'unread' || groupsOf(l).length ? say(l, a) : a.key === 'restricted' ? a.misses.map(k => app('m_' + k)).join(' ') : '';
-    return [l.n, l.product, namesOf(l), l.query?.form ?? '', l.batch, l.qty, l.bill, l.date ?? l.dateRaw, l.supplier, l.date ?? today, word(a.key), then.no, then.date, then.since, then.text, then.condition, then.page, then.url,
-      word(ans.now.key), now.no, now.date, now.since, now.condition, open, f ? [f.text, ...Object.entries(f.strength ?? {}).map(x => x.join(' ')), f.formText, f.species, f.animalText, f.ageText].filter(Boolean).join(', ') : '', reg.covers_until];
+    return [l.n, l.product, namesOf(l), l.query?.form ?? '', l.batch, l.qty, l.bill, l.date ?? l.dateRaw, l.supplier, l.date ?? today, word(keyOf(a)), then.no, then.date, then.since, then.text, then.condition, then.page, then.url,
+      word(keyOf(ans.now)), now.no, now.date, now.since, now.condition, open, f ? [f.text, ...Object.entries(f.strength ?? {}).map(x => x.join(' ')), f.formText, f.species, f.animalText, f.ageText].filter(Boolean).join(', ') : '', reg.covers_until];
   });
   const url = URL.createObjectURL(new Blob([csv([head, ...rows])], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a');
   a.href = url; a.download = `${t('fileStem')}-${today}.csv`; a.click();
