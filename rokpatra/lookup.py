@@ -37,8 +37,11 @@ def _w(words):
     return re.compile(_B + "(?:" + words + ")" + _E, re.I)
 
 
-_UNITS = [(_w(r"मि\.?\s?ग्रा\.?|मिग्रा|मिलीग्राम|एमजी"), "mg"), (re.compile(r"(?<=\d)\s*(?:मि\.?\s?ग्रा\.?|मिग्रा|मिलीग्राम|एमजी)"), " mg"),
-          (_w(r"milligrams?|mgs|m\.g\."), "mg"), (_w(r"micrograms?|ug"), "mcg"), (_w(r"grams?|gms?"), "g")]
+# Units as people write them, also glued to the number: "500 mgs", "५०० मि.ग्रा.", "500mgm".
+_UNITS = [(re.compile(rf"(?:(?<=[0-9])\s*|{_B})(?:{p}){_E}", re.I), " " + unit) for p, unit in (
+    (r"मि\.?\s?ग्रा\.?|मिग्रा|मि(?:ली|लि)ग्राम|एम\.?\s?जी\.?|m\.\s?g\.?|mi+l+i[\s-]?gra+m+e?s?|mgs|mgms?", "mg"),
+    (r"माइक्रो\s?ग्राम|एम\.?\s?सी\.?\s?जी\.?|mi+cro[\s-]?gra+m+e?s?|mcgs|[uµμ]gs?", "mcg"), (r"ग्राम|ग्रा\.?|gra+m+e?s?|gms?", "g"),
+    (r"मि\.?\s?ली\.?|मिली(?:लीटर)?|एम\.?\s?एल\.?|mi+l+i[\s-]?lit(?:re|er)s?", "ml"), (r"आई\.?\s?यू\.?|i\.\s?u\.?", "iu"), (r"यूनिट", "units"))]
 _AND = _w(r"और|व|एवं|तथा|प्लस|plus|aur")
 _FOR = r"(?:(?:for|in|to|given\s+to)\s+)?(?:(?:(?<!vitamin\s)a|an|the|my|small|young|elderly)\s+)*"
 _BABY = r"new[\s-]?borns?|neonat(?:es?|al)|infants?|nava?ja+t|shishu(?:on)?|नवजात|शिशु(?:ओं)?"
@@ -53,7 +56,7 @@ _ANIMAL = _w(_FOR + rf"(?:{_FOOD}|{_PET}|animals?|veterinary|vet|horses?|camels?
 _FOOD, _PET = _w(_FOOD), _w(_PET)
 _PER_5_ML = re.compile(r"(?:/|\bper)\s*5\s*ml\b", re.I)                  # one spoon: the way the orders print liquid strengths
 _PER_ML = re.compile(r"\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:/|per)\s*(?:\d+(?:\.\d+)?\s*)?ml\b", re.I)   # cannot be compared, so the strength stays open
-_FILL = _w(r"dry(?!\s+extract)|bolus(?:es)?|granules?|sachets?|pouch(?:es)?|feed\s+supplements?|can\s+(?:i|we|you)\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\s+liye|के\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\s+india|given\s+to|aged?|of\s+age|years?\s+old|umra?|umar|band|bill|rx|ds|forte|tabs?|caps?|पर|रोक|rok")
+_FILL = _w(r"dry(?!\s+extract)|bolus(?:es)?|बोलस|premix(?:es)?|(?:oral\s+)?(?<!dovers\s)powders?|पाउडर|granules?|sachets?|pouch(?:es)?|feed\s+supplements?|can\s+(?:i|we|you)\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\s+liye|के\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\s+india|given\s+to|aged?|of\s+age|years?\s+old|umra?|umar|band|bill|rx|ds|forte|tabs?|caps?|पर|रोक|rok")
 _MODIFIED = _w(r"(?:sustained|extended|modified|controlled|prolonged)(?:[\s-]*release)?|sr|er|xr|cr|pr")
 _IMMEDIATE = _w(r"(?:immediate|normal|plain)[\s-]*release|ir")
 # Forms. The first that fits is taken, so a kind ("eye drops") stands before the form it belongs to ("drops").
@@ -67,12 +70,12 @@ _LAST = r"(?=(?:\s+(?:umra?|umar|aged?|उम्र|आयु|is|are|ban|banned|
 _FORMS = [("eye ointment", r"(?:eye|ophthalmic)\s+ointment"), ("skin ointment", r"skin\s+ointment"),
           ("ear drops", r"ear\s+drops?|कान\s+(?:की|के|का)\s+(?:ड्रॉप्स?|ड्राप्स?|बूंदें?|बूँदें?)"),
           ("eye drops", r"(?:eye|ophthalmic)\s+drops?|(?:आँख|आंख|आँखों|आंखों)\s+(?:की|के|का)\s+(?:ड्रॉप्स?|ड्राप्स?|बूंदें?|बूँदें?)"),
-          ("nasal drops", r"(?:nasal|nose)\s+drops?"), ("drops", r"drops"), ("oral liquid", r"oral\s+(?:liquid|solution)"), ("tonic", r"tonics?|टॉनिक"),
+          ("nasal drops", r"(?:nasal|nose)\s+drops?"), ("drops", r"drops?|ड्रॉप्स?|ड्राप्स?"), ("oral liquid", r"oral\s+(?:liquid|solution)"), ("tonic", r"tonics?|टॉनिक"),
           ("dispersible tablet", rf"(?:(?:uncoated|chewable|film[\s-]+coated)\s+)?(?:dispersible|घुलनशील|डिस्पर्सिबल)(?:\s+(?:uncoated|chewable|film[\s-]+coated))?(?:\s+{_T})?|{_T}\s+dispersible|dt(?:\s+{_T})?"),
           ("plain tablet", rf"(?:(?:film|sugar|enteric)[\s-]+coated|chewable|plain|ordinary|conventional)\s+{_T}"),
-          ("tablet", rf"(?:uncoated\s+)?{_T}"), ("capsule", r"capsules?|caps?|कैप्सूल"), ("syrup", r"syrups?|सिरप"),
+          ("tablet", rf"(?:uncoated\s+)?{_T}"), ("capsule", r"capsules?|caps?|कैप्सूल"), ("syrup", r"syrups?|syp|syr|सिरप"),
           ("suspension", r"suspensions?|susp|सस्पेंशन"), ("injection", r"(?:i\.?\s?v\.?\s+)?(?:injections?|inj|injectable|infusion|vial|ampoule)|इंजेक्शन|सुई"),
-          ("ointment", r"ointment"), ("cream", r"cream"), ("lotion", r"lotion"), ("topical spray", r"(?:topical|skin)\s+spray"), ("nasal spray", r"(?:nasal|nose)\s+spray"),
+          ("ointment", r"ointments?|oint|मरहम"), ("cream", r"creams?|क्रीम"), ("lotion", r"lotion"), ("topical spray", r"(?:topical|skin)\s+spray"), ("nasal spray", r"(?:nasal|nose)\s+spray"),
           ("spray", r"spray"), ("kit", r"(?:combi\s?)?kit"),
           ("inhaler", r"inhalers?|rotacaps?"), ("gel", rf"gel{_LAST}"), ("soap", rf"(?:soap|bathing\s+bar){_LAST}"), ("oral", r"oral(?!\s+rehydration)|by\s+mouth")]
 _FORMS = [(n, _w(p)) for n, p in _FORMS]
@@ -230,7 +233,8 @@ def read_age(text):
 # ---- amounts ---------------------------------------------------------------------------------------------------------------
 _UNIT = r"(?:%|(?:mg|mcg|µg|μg|gm|g|i\.?u\.?|miu|sp\s+units?|units?|crores?|million|billion|meq|mmol)(?![a-z]))"
 _NUM = r"[0-9][0-9,]*(?:\.[0-9]+)?"
-_COMMAS = re.compile(rf"(?<![0-9.,])([0-9]+(?:,[0-9]+)+)(?=(?:\.[0-9]+)?\s*(?:{_UNIT}|ml(?![a-z])))", re.I)
+_WRITTEN = r"(?:ml(?![a-z])|mi+l+i|mi+cro|m\.\s?g|mgm?s?(?![a-z])|mcgs|[uµμ]g|gra+m|gms|मि|माइक्रो|एम|ग्रा|आई|यूनिट)"        # units that _UNITS puts in one spelling later
+_COMMAS = re.compile(rf"(?<![0-9.,])(?:[0-9]+(?:,[0-9]+)+(?=(?:\.[0-9]+)?\s*(?:{_UNIT}|{_WRITTEN}))|[0-9]{{1,3}}(?:,[0-9]{{3}})*,000(?![0-9.,]))", re.I)
 _THOUSANDS = re.compile(r"[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,2}(?:,[0-9]{2})+,[0-9]{3}")
 
 
@@ -239,10 +243,11 @@ def amounts(text):
     becomes "2/5 mg" and the strength stays open. "1,000 mg" and "1,00,000 IU" are left as they are. The twin is app/amounts.js."""
     text = re.sub(r"(^|[\s(+/,;:=<>-])\.(?=[0-9])", r"\g<1>0.", text)
     text = re.sub(r"(?<![0-9.,])0,(?=[0-9])", "0.", text)
+    text = re.sub(rf"(?<![0-9.,])([0-9]{{1,3}})\s(?=000\s*(?:{_UNIT}|{_WRITTEN}))", r"\1", text, flags=re.I)                             # "1 000 mg"
     alone = bool(re.search(r"[+&]|\s(?:and|with)\s", text, re.I)) and len(re.findall(rf"{_NUM}\s*{_UNIT}", text, re.I)) == 1         # "glimepiride + metformin 2,500 mg"
 
     def one(m):
-        s = m[1]
+        s = m[0]
         lone = re.fullmatch(r"[0-9]{3},[0-9]{3}", s) or alone and re.fullmatch(r"[0-9]{1,2},[0-9]{3}", s)
         return s if _THOUSANDS.fullmatch(s) and (s.endswith("000") or not lone) else s.replace(",", "/")
     return _COMMAS.sub(one, text)
@@ -250,13 +255,14 @@ def amounts(text):
 
 def whole(text):
     """ "1,000 mg" without the comma."""
-    return _COMMAS.sub(lambda m: m[1].replace(",", ""), amounts(text))
+    return _COMMAS.sub(lambda m: m[0].replace(",", ""), amounts(text))
 
 
 _AMOUNT = rf"({_NUM}\s*{_UNIT})"
 _MORE = r"(?:(?:ज\u093c?|\u095b)्यादा|अधिक|ऊपर|zya+da|jya+da|u+par|oopar|adhik)"
 _OPEN_END = re.compile(rf"(?:{_B}(?:{_UPTO}|at\s+least|min(?:imum)?\.?|not\s+(?:above|over|below|under|exceeding|(?:more|less)\s+than))|>=|<=|≥|≤)\s*{_AMOUNT}|"
-                       rf"{_AMOUNT}\s*(?:(?:and|or|&)\s+(?:above|over|more|higher|below|under|less|lower)|तक|tak){_E}", re.I)
+                       rf"{_AMOUNT}\s*(?:(?:and|or|&)\s+(?:above|over|more|higher|below|under|less|lower)|तक|tak){_E}|"
+                       rf"{_NUM}(?:\s?\+\s*{_UNIT}|(?:\s*{_UNIT})?\+(?=\s*(?:$|[,.;)?!]|(?:tab(?:let)?s?|cap(?:sule)?s?|गोली){_E})))", re.I)      # "100+ mg", "100mg+ tablet"
 _OVER = re.compile(rf"(?:{_B}(?:above|over|exceeding|(?:more|greater|higher)\s+than)\s*|>\s*){_AMOUNT}|{_AMOUNT}\s+(?:(?:से|के|se|ke)\s+)?{_MORE}{_E}", re.I)
 _LESS = re.compile(rf"(?:{_B}(?:below|under|(?:less|lower)\s+than)\s*|<\s*){_AMOUNT}|{_AMOUNT}\s+(?:(?:से|के|se|ke)\s+)?(?:कम|नीचे|kam|ni+che|neeche){_E}", re.I)
 _VOLUME = re.compile(rf"(?<![A-Za-z0-9.,/]){_NUM}\s*ml(?![a-z])(?:\s+(?:bottles?|vials?|ampoules?|packs?){_E})?", re.I)
@@ -545,6 +551,12 @@ def _listed(registry):
 
 def _known(registry):
     return _listed(registry) | set(TEST_KINDS) | set(TEST_KINDS.values()) | set().union(*GROUPS.values())
+
+
+def respelt(name, aliases, known):
+    """ "b6" in a list of names is vitamin B6, and "sulph" is the older spelling of "sulf". Another spelling of one name, never another name."""
+    ways = (name.replace("sulph", "sulf"), *(["vitamin " + name] if re.fullmatch(r"[acek]|[bdk][0-9]{1,2}", name) else []))
+    return next((c for w in ways if (c := canonical(w, aliases)) in known), name)
 
 
 def _suggest(name, registry, known):
@@ -900,6 +912,8 @@ def check(query, registry, on_date=None, suggest=None):
         return _by_number(q, registry, on_date)
     ings = q["ingredients"]
     known = _known(registry)
+    for i in ings:
+        i["name"] = i["name"] if i["name"] in known else respelt(i["name"], registry["aliases"], known)
     unknown = [i for i in ings if i["name"] not in known]
     if not ings or unknown:
         names = [i["typed"] for i in unknown]

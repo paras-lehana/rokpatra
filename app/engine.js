@@ -81,8 +81,11 @@ const ASK_ORDER = ['name', 'date', 'strength', 'form', 'age', 'species'];
 const B = '(?<![\\p{L}\\p{N}_\\u0900-\\u097F])', E = '(?![\\p{L}\\p{N}_\\u0900-\\u097F])';   // word edges that also hold for Hindi
 const w = words => new RegExp(B + '(?:' + words + ')' + E, 'iu');
 const all = rx => new RegExp(rx.source, rx.flags + 'g');
-const UNITS = [[w('मि\\.?\\s?ग्रा\\.?|मिग्रा|मिलीग्राम|एमजी'), 'mg'], [/(?<=\d)\s*(?:मि\.?\s?ग्रा\.?|मिग्रा|मिलीग्राम|एमजी)/u, ' mg'],
-  [w('milligrams?|mgs|m\\.g\\.'), 'mg'], [w('micrograms?|ug'), 'mcg'], [w('grams?|gms?'), 'g']];
+// Units as people write them, also glued to the number: "500 mgs", "५०० मि.ग्रा.", "500mgm".
+const UNITS = [['मि\\.?\\s?ग्रा\\.?|मिग्रा|मि(?:ली|लि)ग्राम|एम\\.?\\s?जी\\.?|m\\.\\s?g\\.?|mi+l+i[\\s\\-]?gra+m+e?s?|mgs|mgms?', 'mg'],
+  ['माइक्रो\\s?ग्राम|एम\\.?\\s?सी\\.?\\s?जी\\.?|mi+cro[\\s\\-]?gra+m+e?s?|mcgs|[uµμ]gs?', 'mcg'], ['ग्राम|ग्रा\\.?|gra+m+e?s?|gms?', 'g'],
+  ['मि\\.?\\s?ली\\.?|मिली(?:लीटर)?|एम\\.?\\s?एल\\.?|mi+l+i[\\s\\-]?lit(?:re|er)s?', 'ml'], ['आई\\.?\\s?यू\\.?|i\\.\\s?u\\.?', 'iu'], ['यूनिट', 'units']]
+  .map(([p, unit]) => [new RegExp(`(?:(?<=[0-9])\\s*|${B})(?:${p})${E}`, 'iu'), ` ${unit}`]);
 /** A strength in the units the orders use: "100 milligrams" is 100 mg. */
 export const plainUnits = text => UNITS.reduce((s, [rx, unit]) => s.replace(all(rx), unit), text);
 const AND = w('और|व|एवं|तथा|प्लस|plus|aur');
@@ -99,7 +102,7 @@ const FOOD = w(FOOD_WORDS), PET = w(PET_WORDS);
 const PER_5_ML = /(?:\/|\bper)\s*5\s*ml\b/gi;                      // one spoon: the way the orders print liquid strengths
 const PER_ML = /\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*(?:\/|per)\s*(?:\d+(?:\.\d+)?\s*)?ml\b/gi;   // cannot be compared, so the strength stays open
 const perVolume = text => text.replace(PER_5_ML, ' ').replace(PER_ML, ' ');
-const FILL = w('dry(?!\\s+extract)|bolus(?:es)?|granules?|sachets?|pouch(?:es)?|feed\\s+supplements?|can\\s+(?:i|we|you)\\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\\s+liye|के\\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\\s+india|given\\s+to|aged?|of\\s+age|years?\\s+old|umra?|umar|band|bill|rx|ds|forte|tabs?|caps?|पर|रोक|rok');
+const FILL = w('dry(?!\\s+extract)|bolus(?:es)?|बोलस|premix(?:es)?|(?:oral\\s+)?(?<!dovers\\s)powders?|पाउडर|granules?|sachets?|pouch(?:es)?|feed\\s+supplements?|can\\s+(?:i|we|you)\\s+(?:give|take|use|sell|buy|have)|kya|hai|ke\\s+liye|के\\s+लिए|के|की|का|को|में|है|क्या|उम्र|बंद|प्रतिबंधित|is|are|banned|ban|prohibited|allowed|safe|सुरक्षित|in\\s+india|given\\s+to|aged?|of\\s+age|years?\\s+old|umra?|umar|band|bill|rx|ds|forte|tabs?|caps?|पर|रोक|rok');
 const MODIFIED = w('(?:sustained|extended|modified|controlled|prolonged)(?:[\\s\\-]*release)?|sr|er|xr|cr|pr');
 const IMMEDIATE = w('(?:immediate|normal|plain)[\\s\\-]*release|ir');
 const LAST = '(?=(?:\\s+(?:umra?|umar|aged?|उम्र|आयु|is|are|ban|banned|prohibited|allowed|band|kya|hai|for|ke\\s+liye|है|क्या|बंद|प्रतिबंधित|पर|रोक|के\\s+लिए))*\\s*[?!।]*\\s*$)';      // "gel" and "soap" are forms at the end, and parts of names before it
@@ -112,12 +115,12 @@ const SAID = [[w(`(?:not|non)[\\s\\-]*(?:a\\s+)?dispersible(?:\\s+${T})?`), ' pl
 export const FORMS = [['eye ointment', '(?:eye|ophthalmic)\\s+ointment'], ['skin ointment', 'skin\\s+ointment'],
   ['ear drops', 'ear\\s+drops?|कान\\s+(?:की|के|का)\\s+(?:ड्रॉप्स?|ड्राप्स?|बूंदें?|बूँदें?)'],
   ['eye drops', '(?:eye|ophthalmic)\\s+drops?|(?:आँख|आंख|आँखों|आंखों)\\s+(?:की|के|का)\\s+(?:ड्रॉप्स?|ड्राप्स?|बूंदें?|बूँदें?)'],
-  ['nasal drops', '(?:nasal|nose)\\s+drops?'], ['drops', 'drops'], ['oral liquid', 'oral\\s+(?:liquid|solution)'], ['tonic', 'tonics?|टॉनिक'],
+  ['nasal drops', '(?:nasal|nose)\\s+drops?'], ['drops', 'drops?|ड्रॉप्स?|ड्राप्स?'], ['oral liquid', 'oral\\s+(?:liquid|solution)'], ['tonic', 'tonics?|टॉनिक'],
   ['dispersible tablet', `(?:(?:uncoated|chewable|film[\\s\\-]+coated)\\s+)?(?:dispersible|घुलनशील|डिस्पर्सिबल)(?:\\s+(?:uncoated|chewable|film[\\s\\-]+coated))?(?:\\s+${T})?|${T}\\s+dispersible|dt(?:\\s+${T})?`],
   ['plain tablet', `(?:(?:film|sugar|enteric)[\\s\\-]+coated|chewable|plain|ordinary|conventional)\\s+${T}`],
-  ['tablet', `(?:uncoated\\s+)?${T}`], ['capsule', 'capsules?|caps?|कैप्सूल'], ['syrup', 'syrups?|सिरप'],
+  ['tablet', `(?:uncoated\\s+)?${T}`], ['capsule', 'capsules?|caps?|कैप्सूल'], ['syrup', 'syrups?|syp|syr|सिरप'],
   ['suspension', 'suspensions?|susp|सस्पेंशन'], ['injection', '(?:i\\.?\\s?v\\.?\\s+)?(?:injections?|inj|injectable|infusion|vial|ampoule)|इंजेक्शन|सुई'],
-  ['ointment', 'ointment'], ['cream', 'cream'], ['lotion', 'lotion'], ['topical spray', '(?:topical|skin)\\s+spray'], ['nasal spray', '(?:nasal|nose)\\s+spray'],
+  ['ointment', 'ointments?|oint|मरहम'], ['cream', 'creams?|क्रीम'], ['lotion', 'lotion'], ['topical spray', '(?:topical|skin)\\s+spray'], ['nasal spray', '(?:nasal|nose)\\s+spray'],
   ['spray', 'spray'], ['kit', '(?:combi\\s?)?kit'],
   ['inhaler', 'inhalers?|rotacaps?'], ['gel', 'gel' + LAST], ['soap', '(?:soap|bathing\\s+bar)' + LAST], ['oral', 'oral(?!\\s+rehydration)|by\\s+mouth']].map(([n, p]) => [n, w(p)]);
 const KIND = { 'eye ointment': 'ointment', 'skin ointment': 'ointment', 'ear drops': 'drops', 'eye drops': 'drops', 'nasal drops': 'drops', 'dispersible tablet': 'tablet', 'plain tablet': 'tablet',
@@ -454,9 +457,16 @@ export function distance(a, b, limit = 2) {
   return row[b.length];
 }
 const byText = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+/** Worked out once for each registry. */
+const once = make => { const kept = new WeakMap(); return registry => kept.get(registry) ?? kept.set(registry, make(registry)).get(registry); };
 /** Names that orders or our spelling list use. Only these are offered while typing. */
-const listedNames = registry => new Set([...registry.entries.flatMap(e => e.ingredients.map(i => i.name)), ...Object.values(registry.aliases)]);
-export const knownNames = registry => new Set([...listedNames(registry), ...Object.entries(TEST_KINDS).flat(), ...Object.values(GROUPS).flatMap(g => [...g])]);
+const listedNames = once(registry => new Set([...registry.entries.flatMap(e => e.ingredients.map(i => i.name)), ...Object.values(registry.aliases)]));
+export const knownNames = once(registry => new Set([...listedNames(registry), ...Object.entries(TEST_KINDS).flat(), ...Object.values(GROUPS).flatMap(g => [...g])]));
+/** "b6" in a list of names is vitamin B6, and "sulph" is the older spelling of "sulf". Another spelling of one name, never another name. */
+export function respelt(name, aliases, known) {
+  const ways = [name.replaceAll('sulph', 'sulf'), ...(/^(?:[acek]|[bdk][0-9]{1,2})$/.test(name) ? [`vitamin ${name}`] : [])].map(x => canonical(x, aliases));
+  return ways.find(x => known.has(x)) ?? name;
+}
 function suggestions(name, registry, known) {
   if (name.length < 4) return [];
   const limit = name.length < 6 ? 1 : 2;
@@ -749,7 +759,9 @@ function byNumber(q, registry, onDate) {
 export function check(query, registry, onDate = null) {
   const q = parseQuery(query, registry.aliases), { entries } = registry;
   if (q.number) return byNumber(q, registry, onDate);
-  const ings = q.ingredients, known = knownNames(registry), unknown = ings.filter(i => !known.has(i.name));
+  const ings = q.ingredients, known = knownNames(registry);
+  for (const i of ings) if (!known.has(i.name)) i.name = respelt(i.name, registry.aliases, known);
+  const unknown = ings.filter(i => !known.has(i.name));
   if (!ings.length || unknown.length) {
     const names = unknown.map(i => i.typed), near = Object.fromEntries(unknown.map(i => [i.typed, suggestions(i.name, registry, known)]));
     const text = names.length ? `We do not know the name ${names.map(n => `'${n}'`).join(', ')}.` : 'Type the ingredients printed on the pack.';
