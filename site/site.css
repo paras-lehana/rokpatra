@@ -163,6 +163,14 @@ rp-shell noscript .brand{padding-inline:var(--pad);min-height:56px}
 .pockets .half i::after{inset-inline-end:50%;border-start-end-radius:0;border-end-end-radius:0}
 .pockets .none i::after{display:none}
 .pockets b{font:800 1.25rem/1.3 var(--display)}
+.tested{margin-top:clamp(2.5rem,5vw,4rem)}
+.tested h3{font-size:1.5rem;font-weight:800}
+.tested dl{display:grid;gap:.75rem;margin-top:1rem}
+.tested dl div{background:var(--sheet);border-radius:var(--r-s);padding:1rem 1.25rem}
+.tested dt{font:800 clamp(2rem,1.6rem + 1.6vw,3rem)/1.1 var(--display)}
+.tested dd{margin:.25rem 0 0}
+.tested>p{margin-top:1rem;max-width:60ch}
+@media (min-width:720px){.tested dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}}
 .count{margin-top:clamp(2.5rem,5vw,4rem);font:500 clamp(1.25rem,1.05rem + .9vw,1.75rem)/1.35 var(--display);max-width:46ch;min-height:4em}
 :lang(hi) .count{line-height:1.55}
 .models{display:grid;gap:.875rem 2rem;margin-top:1.75rem}

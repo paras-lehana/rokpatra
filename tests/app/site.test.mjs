@@ -135,3 +135,12 @@ test('the first view stays light and the head is complete', () => {
   assert.match(html['index.html'], /og:image" content="https:\/\/[^"]+\/media\/share\.jpg"/);
   for (const tag of all(PAGES.map(p => html[p]).join(''), /(<img\b[^>]*>)/g)) assert.match(tag, /width="\d+" height="\d+".*alt="[^"]+"/, tag);
 });
+
+test('the numbers of our test are the ones in results/summary.json', () => {
+  const { both_tests: S } = JSON.parse(read('results/summary.json')).sets, { fields, accepted, silent, review, abstain, docs } = S.OURS;
+  for (const [name, text] of [['English', html['index.html']], ['Hindi', JSON.stringify(HI)]]) {
+    const part = name === 'English' ? text.slice(text.indexOf('class="tested"'), text.indexOf('data-t="lines"')) : [HI.tH, HI.t1n, HI.t1, HI.tEnd].join(' ');
+    const wants = name === 'English' ? [docs, fields, accepted, silent, review + abstain, S.B2.silent] : [docs, fields, accepted, silent];
+    for (const n of wants) assert.match(part, new RegExp(`(?<!\\d)${n}(?!\\d)`), `${name}: ${n}`);
+  }
+});

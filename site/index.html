@@ -154,23 +154,23 @@
     <h2 id="h-how" data-t="howH">How a page becomes an answer</h2>
     <div class="how-grid">
       <figure class="scan">
-        <div class="scan-pic"><img src="media/gsr-885e-2009.webp" width="830" height="927" loading="lazy" decoding="async" alt="Part of the gazette order G.S.R. 885(E) of 11 December 2009 on rimonabant" data-t-alt="altScan">
-          <svg viewBox="0 0 830 927" aria-hidden="true"><rect x="98" y="66" width="226" height="46" rx="10"/><rect class="miss" x="124" y="654" width="204" height="44" rx="10"/><rect x="98" y="876" width="272" height="46" rx="10"/></svg></div>
-        <figcaption><a href="https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadGazette_NotificationsFiles/GSR_703.pdf" target="_blank" rel="noopener noreferrer" data-t="scanSrc">G.S.R. 885(E), 11 December 2009, page 2</a></figcaption>
+        <div class="scan-pic"><img src="media/so-6091e-2025.webp" width="1000" height="483" loading="lazy" decoding="async" alt="The gazette order S.O. 6091(E) of 29 December 2025: all oral formulations containing nimesulide above 100 mg in immediate release dosage form are prohibited" data-t-alt="altScan">
+          <svg viewBox="0 0 1000 483" aria-hidden="true"><rect x="104" y="152" width="133" height="31" rx="8"/><rect class="miss" x="388" y="377" width="131" height="31" rx="8"/></svg></div>
+        <figcaption><a href="https://cdsco.gov.in/opencms/opencms/system/modules/CDSCO.WEB/elements/download_file_division.jsp?num_id=MTM3NTA=" target="_blank" rel="noopener noreferrer" data-t="scanSrc">S.O. 6091(E), 29 December 2025, page 2</a></figcaption>
       </figure>
       <div class="how-text">
-        <h3><span data-t="how1H">Patram 1.5 reads the picture twice</span> <em class="soon" data-f="9" data-t="soon">Being built</em></h3>
+        <h3 data-t="how1H">Patram 1.5 reads the picture twice</h3>
         <p data-t="how1P">Once to fill in eight fields: number, dates, section, action, medicines, scope and the older orders it changes. Once to copy the order word for word.</p>
         <h3 data-t="how2H">Code compares the two readings</h3>
-        <p data-t="how2P">This is why one reading is not enough. In a first try in December 2026, Patram read this page once:</p>
+        <p data-t="how2P">This is why one reading is not enough. The order stops nimesulide above 100 mg. In our final test Patram read the page twice:</p>
         <table class="cmp">
-          <thead><tr><td></td><th scope="col" data-t="cmpA">One reading gave</th><th scope="col" data-t="cmpB">The page prints</th></tr></thead>
+          <thead><tr><td></td><th scope="col" data-t="cmpA">First reading</th><th scope="col" data-t="cmpB">Second reading</th></tr></thead>
           <tbody>
-            <tr><th scope="row" data-t="cmp1">Number</th><td lang="en">G.S.R. 885(E)</td><td lang="en">G.S.R. 885(E)</td></tr>
-            <tr><th scope="row" data-t="cmp2">Medicine</th><td lang="en">Rimonabant</td><td lang="en">Rimonabant</td></tr>
-            <tr class="miss"><th scope="row" data-t="cmp3">Order it changes</th><td data-t="cmpNone">left out, without a word</td><td lang="en">G.S.R. 578(E)</td></tr>
+            <tr><th scope="row" data-t="cmp1">Number</th><td lang="en">S.O. 6091(E)</td><td lang="en">S.O. 6091(E)</td></tr>
+            <tr class="miss"><th scope="row" data-t="cmp2">Medicine</th><td lang="en">Nimesulide 100 mg</td><td lang="en">Nimesulide above 100 mg</td></tr>
           </tbody>
         </table>
+        <p data-t="cmpEnd">They differ, so a person is asked. The model was 76% sure of its first answer, and that answer was wrong.</p>
         <h3 data-t="how3H">Then one of three things happens</h3>
         <ul class="pockets">
           <li class="full"><i></i><b data-t="p1">Accept</b><span data-t="p1t">Both readings agree and the value has the right form.</span></li>
@@ -179,11 +179,20 @@
         </ul>
       </div>
     </div>
+    <div class="tested">
+      <h3 data-t="tH">Tested on 40 orders kept aside</h3>
+      <dl>
+        <div><dt data-t="t1n">209 of 320</dt><dd data-t="t1">answers accepted, 3 of them wrong</dd></div>
+        <div><dt>111</dt><dd data-t="t2">sent to a person instead of guessing</dd></div>
+        <div><dt>60</dt><dd data-t="t3">wrong answers if one reading is trusted</dd></div>
+      </dl>
+      <p data-t="tEnd">The list of medicines is the hardest part. On 33 of the 40 orders it still goes to a person.</p>
+    </div>
     <p class="count" data-t="lines" data-n="lines">Newer gazettes carry clean text, so plain code reads those. Every line in the registry says how it was read.</p>
     <ul class="models">
-      <li><a href="https://huggingface.co/bharatgenai/Patram1.5-7B" target="_blank" rel="noopener noreferrer" lang="en">Patram 1.5</a> <span data-t="m1">reads the page</span> <em class="soon" data-f="9" data-t="soon">Being built</em></li>
-      <li><a href="https://huggingface.co/bharatgenai/Shrutam-2" target="_blank" rel="noopener noreferrer" lang="en">Shrutam-2</a> <span data-t="m2">listens to spoken names</span> <em class="soon" data-f="28" data-t="soon">Being built</em></li>
-      <li><a href="https://huggingface.co/bharatgenai/sooktam2" target="_blank" rel="noopener noreferrer" lang="en">Sooktam 2</a> <span data-t="m3">speaks the answer</span> <em class="soon" data-f="29" data-t="soon">Being built</em></li>
+      <li><a href="https://huggingface.co/bharatgenai/Patram1.5-7B" target="_blank" rel="noopener noreferrer" lang="en">Patram 1.5</a> <span data-t="m1">reads the page</span></li>
+      <li><a href="https://huggingface.co/bharatgenai/Shrutam-2" target="_blank" rel="noopener noreferrer" lang="en">Shrutam-2</a> <span data-t="m2">listens to spoken names, where a server has a graphics card</span></li>
+      <li><a href="https://huggingface.co/bharatgenai/sooktam2" target="_blank" rel="noopener noreferrer" lang="en">Sooktam 2</a> <span data-t="m3">speaks the answer</span></li>
       <li class="by" data-t="mBy">Three models by BharatGen, under Apache 2.0. None of them decides whether a medicine is stopped: plain code looks that up in the orders.</li>
     </ul>
   </div>
