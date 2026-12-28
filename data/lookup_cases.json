@@ -1783,17 +1783,29 @@
    "why": "Before 10 March 2016."
   },
   {
-   "id": "number-2016-two-entries",
+   "id": "number-in-two-chains",
+   "query": "S.O. 476(E)",
+   "expect": {
+    "result": "MATCH",
+    "ids_include": [
+     "G.S.R. 144(E)|2017-02-17#1",
+     "G.S.R. 144(E)|2017-02-17#2"
+    ],
+    "message_has": "covers 2 entries"
+   },
+   "why": "The order that changed them is a step in the chain of two entries."
+  },
+  {
+   "id": "number-2016-replaced",
    "query": "S.O. 881(E)",
    "expect": {
     "result": "MATCH",
     "ids_include": [
-     "S.O. 4543(E)|2018-09-07",
      "S.O. 4543(E)|2018-09-07#2"
     ],
-    "message_has": "covers 2 entries"
+    "message_has": "S.O. 881(E) of 2016-03-10"
    },
-   "why": "The order that replaced it is printed for two products."
+   "why": "An order of 2016 leads to the order that replaced it."
   },
   {
    "id": "number-2016-alone",
@@ -1919,8 +1931,7 @@
     },
     "ids_exclude": [
      "S.O. 4489(E)|2018-09-07#1"
-    ],
-    "open_question": true
+    ]
    },
    "why": "The wording that was corrected away is not shown as a ban in force. An older order about chloramphenicol combinations for internal use still asks for the form."
   },

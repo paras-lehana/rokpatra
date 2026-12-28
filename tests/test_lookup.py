@@ -144,7 +144,7 @@ def test_every_order_number_in_a_chain_is_found():
         series, n = no.split(" ")
         number = series.replace(".", ""), int(n.split("(")[0])
         holders = [e for e in REAL["entries"] if any(c["no"] == no and c["date"] == day for c in e["chain"])]
-        if any(numbered_in(e, number, day[:4]) is None for e in holders):
+        if any(numbered_in(e, number, (e["date"] if e["no"] == no else day)[:4]) is None for e in holders):      # an order may start in a later year than its own
             lost.append((no, day))
     assert lost == []
 
