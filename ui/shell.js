@@ -8,16 +8,20 @@ const ROOMS = [
   ['ask', 'work/ask/', 'Ask', 'पूछें', 'A question, answered from the orders', 'सवाल का जवाब, आदेशों से'],
   ['registry', 'work/registry/', 'Registry', 'रजिस्टर', 'What we hold and what still waits', 'हमारे पास क्या है, क्या बाक़ी है'],
   ['poster', 'work/poster/', 'Poster', 'पोस्टर', 'The latest orders for the shop wall', 'दुकान की दीवार के लिए नए आदेश'],
-  ['desk', 'desk/', 'Review desk', 'समीक्षा', 'A person settles what the machine did not', 'जो मशीन तय नहीं कर पाई, वह व्यक्ति तय करे'],
+  ['desk', 'desk/', 'Review desk', 'समीक्षा (अंग्रेज़ी)', 'A person settles what the machine did not. In English only.', 'जो मशीन तय नहीं कर पाई, वह व्यक्ति तय करे। यह पन्ना सिर्फ़ अंग्रेज़ी में है।'],
 ];
 const MARK = '<svg class="mark" viewBox="0 0 48 48" width="36" height="36" aria-hidden="true"><path class="mark-o" d="M15 3h18l12 12v18L33 45H15L3 33V15z"/><path class="mark-p" d="M15 12h13l6 6v18H15z"/><path class="mark-f" d="M28 12v6h6z"/><path class="mark-l" d="M19 23h11M19 28h11M19 33h7"/></svg>';
 const WORDS = {
   en: { rooms: 'Menu', close: 'Close', other: 'हिन्दी', skip: 'Skip to the main part', nav: 'Rooms', priv: 'What you type or open stays on this device. No account, no tracking.', who: 'An independent project. Not a government website.' },
   hi: { rooms: 'मेन्यू', close: 'बंद करें', other: 'English', skip: 'मुख्य भाग पर जाएँ', nav: 'पन्ने', priv: 'आप जो लिखते या खोलते हैं, वह इसी डिवाइस में रहता है। न खाता, न निगरानी।', who: 'यह एक स्वतंत्र प्रोजेक्ट है, सरकारी वेबसाइट नहीं।' },
 };
-/** The rooms speak English and Hindi. The key is shared with the phone app, whose other languages fall back to English here. */
+/** The rooms speak English and Hindi. A language that a person has chosen wins; the key is shared with the phone app, whose other languages fall
+ *  back to English here. Until then the language of the phone decides: Hindi for a Hindi phone, English for any other.
+ *  The same rule stands in app/boot.js, app/app.js and site/boot.js; tests/app/language.test.mjs holds the four together. */
 export function lang() {
-  try { return localStorage.getItem('rp-lang') === 'hi' ? 'hi' : 'en'; } catch { return 'en'; }
+  let chosen = null;
+  try { chosen = localStorage.getItem('rp-lang'); } catch { /* storage may be blocked */ }
+  return (chosen || (/^hi\b/i.test(globalThis.navigator?.language) ? 'hi' : 'en')) === 'hi' ? 'hi' : 'en';
 }
 export const url = path => new URL(path, ROOT).href;
 /** Fill every [data-t] (text), [data-t-label] (aria-label) and [data-t-ph] (placeholder) from { en: {...}, hi: {...} }. */
