@@ -11,13 +11,15 @@ globalThis.location = new URL('https://rokpatra.example/work/orders/?q=x#y');
 
 const file = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const registry = JSON.parse(file('app/registry.json')), sources = JSON.parse(file('work/orders/sources.json'));
-const { entryStatus } = await import('../../app/engine.js');
+const { buildIndex, check, entryStatus, plainPack } = await import('../../app/engine.js');
 const L = await import('../../work/orders/logic.js');
 const { WORDS, dayLong, ours } = await import('../../work/orders/words.js');
 const watch = await import('../../work/lib/watchlist.js');
 const parts = await import('../../work/orders/parts.js');
 const { packHtml } = await import('../../work/orders/pack.js');
-const { S } = await import('../../app/strings.js');
+const { S, translator } = await import('../../app/strings.js');
+const { lookUp, sayAnswer, swapName } = await import('../../work/orders/answer.js');
+const { STATUS } = await import('../../ui/status.js');
 
 const TODAY = '2026-12-28', FIRST = '1980-01-01', BLANK = L.readUrl('', '', FIRST, TODAY);
 const rows = L.buildRows(registry), see = (patch = {}) => L.view(rows, { ...BLANK, ...patch }, TODAY, registry.aliases);
@@ -102,6 +104,84 @@ test('search by name, other names, number and words', () => {
   assert.ok(ids('animal use').length > 0); assert.ok(ids('9 January 2026').includes(GLIPIO));
   assert.equal(ids('zzzz').length, 0); assert.equal(ids('').length, registry.entries.length);
   for (const q of ['.*', '(((', '\\', '+', '%', '<script>', '__proto__', 'constructor', '#', '|'.repeat(200)]) assert.ok(Array.isArray(ids(q)), q);
+});
+
+/* the room as an inspector uses it: a medicine is typed, and the lookup answers for the chosen day */
+const index = buildIndex(registry);
+const lookFor = (q, on = '') => { const words = L.matcher(q, registry.aliases, rows); return lookUp(q, registry, index, on || null, () => rows.some(words)); };
+const listFor = (q, on = '') => L.view(rows, { ...BLANK, q, on }, TODAY, registry.aliases, lookFor(q, on)).rows;
+const sayFor = (q, on = '', lang = 'en', found = lookFor(q, on)) => {
+  const own = (k, v = {}) => { assert.ok(WORDS[lang][k], k); return WORDS[lang][k].replace(/\{(\w+)\}/g, (_, x) => { assert.ok(x in v, `${k}: ${x}`); return v[x]; }); };
+  const a = sayAnswer(found, { registry, app: translator(lang), own, day: d => dayLong(d, lang), on: on || null });
+  return { ...a, lines: a.lines.map(l => l.replaceAll('\u00a0', ' ')) };
+};
+
+test('a medicine in the search box gets the answer of the lookup, with an amount, a form or a letter wrong', () => {
+  for (const q of ['nimesulide 200 mg', 'nimesulide 200 mg tablet', 'diclofenac 50 mg', 'निमेसुलाइड 200 mg', 'nimesulide .5 mg']) {
+    const named = lookFor(q).ids, list = listFor(q);
+    assert.ok(named.length > 0, q);
+    assert.deepEqual(list.slice(0, named.length).map(r => r.e.id), named, `${q}: every entry the answer names, first and in its order`);
+    assert.ok(list.every((r, i) => r.named === (i < named.length ? i : null)), q);
+  }
+  assert.equal(sayFor('nimesulide 200 mg').key, 'depends'); assert.equal(sayFor('nimesulide 200 mg tablet').key, 'prohibited');
+  assert.match(sayFor('nimesulide 200 mg tablet').lines[0], /S\.O\. 6091\(E\) of 29 December 2025/);
+  assert.equal(sayFor('diclofenac 50 mg').asks.length, 2);
+});
+
+test('the answer is for the chosen day and names the order that stood then', () => {
+  const q = 'glimepiride 2 mg + pioglitazone 15 mg + metformin 850 mg', on = '2020-06-15', then = sayFor(q, on);
+  assert.equal(then.key, 'restricted'); assert.match(then.lines[0], /^S\.O\. 4711\(E\) of 7 September 2018 puts a condition/); assert.ok(then.entry.condition_text);
+  assert.equal(listFor(q, on)[0].e.id, 'S.O. 4711(E)|2018-09-07');
+  assert.ok(listFor(q, on).some(r => r.e.id === 'S.O. 4472(E)|2018-09-07'));
+  assert.equal(sayFor(q).key, 'prohibited'); assert.match(sayFor(q).lines[0], /S\.O\. 4472\(E\)/);
+  const old = lookFor('nimesulide 200 mg', on);
+  assert.deepEqual(old.ids, ['G.S.R. 82(E)|2011-02-10#1']); assert.equal(sayFor('nimesulide 200 mg', on).key, 'depends');
+  assert.match(sayFor('glimepiride 2 mg + pioglitazone 15 mg + metformin 500 mg', '2016-06-01').lines[0], /of 10 March 2016/, 'the order of 2016, not the later one');
+  assert.equal(sayFor('nimesulide 200 mg tablet for adults', on).key, 'outside', 'in 2020 the only order was about children');
+  const before = sayFor('colistin', '2018-01-01');
+  assert.equal(before.key, 'not_found'); assert.match(before.lines.join(' '), /No order in force on this day.*came later may cover it: S\.O\. 2607\(E\) of 19 July 2019/);
+  for (const lang of ['en', 'hi']) for (const text of ['nimesulide 200 mg', q, 'oxytocin', 'paracetamol', 'rosiglitazone']) assert.doesNotMatch(sayFor(text, on, lang).lines.join(' '), /\btoday\b|आज/i, text);
+});
+
+test('no medicine the lookup knows is ever called "Not found", on any day, in either language', () => {
+  for (const name of index.listed) for (const on of ['', '2020-06-15']) {
+    const found = lookFor(name, on);
+    assert.ok(found, name);
+    for (const lang of ['en', 'hi']) {
+      const a = sayFor(name, on, lang, found), word = a.word ?? STATUS[a.key][lang], all = [word, ...a.lines, ...a.asks, a.example].join(' ');
+      assert.doesNotMatch(word, /not found|not known|^नहीं मिला|पहचाना नहीं/i, name);
+      assert.doesNotMatch(all, /undefined|null|NaN|\{\w+\}|\bsafe\b|\ballowed\b|\bapproved\b|—/, name);
+      if (a.key === 'not_found') assert.match(all, lang === 'hi' ? /हरी झंडी नहीं/ : /This does not clear the medicine/, name);
+    }
+  }
+});
+
+test('the lookup in this room is the shared one', () => {
+  for (const q of ['nimesulide 200 mg', 'paracetamol + caffeine', 'oxytocin', 'malaria test', 'antihistamine']) for (const on of ['', '2020-06-15']) assert.deepEqual(lookFor(q, on).r, check(plainPack(q), registry, on || null), q);
+});
+
+test('a name that is not known says so and offers the close spelling to tap', () => {
+  for (const [q, to, then] of [['ketoprofin', 'ketoprofen', 'ketoprofen'], ['paracitamol + caffeine', 'paracetamol', 'paracetamol + caffeine'], ['Diclofenec 50 mg', 'diclofenac', 'diclofenac 50 mg'], ['nimesulide xyzq', 'nimesulide', 'nimesulide']]) {
+    const { near } = lookFor(q), [typed] = Object.keys(near);
+    assert.ok(near[typed].includes(to), q); assert.equal(sayFor(q).key, 'unread'); assert.equal(STATUS.unread.en, 'Name not known');
+    assert.equal(swapName(q, typed, to), then); assert.notEqual(sayFor(then).key, 'unread');
+  }
+  assert.deepEqual(lookFor('zzzz').near, { zzzz: [] }); assert.match(sayFor('zzzz').lines.join(' '), /not in our name list.*not the brand name/);
+  assert.equal(swapName('a (b) + c', 'b  d', 'x'), 'x', 'text that cannot be found again is replaced as a whole');
+});
+
+test('order numbers, years, courts and other words stay a plain search', () => {
+  for (const q of ['S.O. 4471(E)', 'so 4471', 'S.O. 99999(E)', '2018', '2031', '9 January 2026', 'delhi high court', 'high court', 'animal use', 'quashed', 'pioglit', '', '+', '.*', '__proto__ 26A']) {
+    const words = see({ q }).rows.map(r => r.e.id), found = q ? lookFor(q) : null;
+    if (words.length || /\d{4}/.test(q)) assert.equal(found, null, q);
+    assert.deepEqual(q ? listFor(q).map(r => r.e.id) : words, words, q);
+  }
+});
+
+test('the example that answers the questions leaves none of them open', () => {
+  let n = 0;
+  for (const name of index.listed) { const a = lookFor(name) && sayFor(name); if (!a?.example) continue; n++; const left = check(plainPack(a.example), registry), had = lookFor(name).r.ask; assert.ok(left.ask.length < had.length, `${a.example}: ${left.ask}`); }
+  assert.ok(n > 5);
 });
 
 test('filters', () => {

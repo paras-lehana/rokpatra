@@ -63,9 +63,13 @@ export function matcher(q, aliases, rows) {
 /* ---------- filters ---------- */
 const order = no => Number(/\d+/.exec(no)?.[0] ?? 0), line = id => Number(id.split('#')[1] ?? 0);
 /** { rows, later, counts, years }: the list for this view, how many matching entries came after the day,
- *  the status counts without the status filter, and the year counts without the year filter. */
-export function view(all, state, today, aliases) {
-  const on = state.on || today, hit = matcher(state.q, aliases, all);
+ *  the status counts without the status filter, and the year counts without the year filter.
+ *  asked: lookUp() of answer.js when the search text is a medicine. The entries it names come first (row.named: their place), then every
+ *  entry with all these names, whatever amount or form was typed: "nimesulide 200 mg" stands in no order in just these words. */
+export function view(all, state, today, aliases, asked = null) {
+  const on = state.on || today, words = matcher(state.q, aliases, all), place = new Map(asked?.ids.map((id, i) => [id, i]));
+  const together = asked && !Object.keys(asked.near).length && asked.names.length > 0;
+  const hit = r => words(r) || (asked !== null && (place.has(r.e.id) || (together && asked.names.every(n => r.e.ingredients.some(i => i.name === n)))));
   const rows = [], counts = Object.fromEntries(STATUSES.map(s => [s, 0])), years = new Map();
   let later = 0;
   for (const r of all) {
@@ -84,9 +88,9 @@ export function view(all, state, today, aliases) {
       const y = s.date.slice(0, 4), c = years.get(y) ?? { made: 0, court: 0, other: 0 };
       c[stepKind(s)]++; years.set(y, c);
     }
-    if (inYear) rows.push({ ...r, now });
+    if (inYear) rows.push({ ...r, now, named: place.get(e.id) ?? null });
   }
-  rows.sort((a, b) => (a.now.date < b.now.date ? 1 : a.now.date > b.now.date ? -1 : 0) || order(a.now.no) - order(b.now.no) || line(a.e.id) - line(b.e.id));
+  rows.sort((a, b) => (a.named ?? Infinity) - (b.named ?? Infinity) || (a.now.date < b.now.date ? 1 : a.now.date > b.now.date ? -1 : 0) || order(a.now.no) - order(b.now.no) || line(a.e.id) - line(b.e.id));
   return { rows, later, counts, years };
 }
 /** Every year from the first order to the last, so that empty years are seen too. */
