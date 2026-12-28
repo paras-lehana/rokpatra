@@ -166,8 +166,8 @@
         <table class="cmp">
           <thead><tr><td></td><th scope="col" data-t="cmpA">First reading</th><th scope="col" data-t="cmpB">Second reading</th></tr></thead>
           <tbody>
-            <tr><th scope="row" data-t="cmp1">Number</th><td lang="en">S.O. 6091(E)</td><td lang="en">S.O. 6091(E)</td></tr>
-            <tr class="miss"><th scope="row" data-t="cmp2">Medicine</th><td lang="en">Nimesulide 100 mg</td><td lang="en">Nimesulide above 100 mg</td></tr>
+            <tr><th scope="row" data-t="cmp1">Number</th><td lang="en">S.O. <span class="nb">6091(E)</span></td><td lang="en">S.O. <span class="nb">6091(E)</span></td></tr>
+            <tr class="miss"><th scope="row" data-t="cmp2">Medicine</th><td lang="en">Nimesulide <span class="nb">100 mg</span></td><td lang="en">Nimesulide <span class="nb">above 100 mg</span></td></tr>
           </tbody>
         </table>
         <p data-t="cmpEnd">They differ, so a person is asked. The model was 76% sure of its first answer, and that answer was wrong.</p>
@@ -183,7 +183,7 @@
       <h3 data-t="tH">Tested on 40 orders kept aside</h3>
       <dl>
         <div><dt data-t="t1n">209 of 320</dt><dd data-t="t1">answers accepted, 3 of them wrong</dd></div>
-        <div><dt>111</dt><dd data-t="t2">sent to a person instead of guessing</dd></div>
+        <div><dt>111</dt><dd data-t="t2">sent to a person or left empty, not guessed</dd></div>
         <div><dt>60</dt><dd data-t="t3">wrong answers if one reading is trusted</dd></div>
       </dl>
       <p data-t="tEnd">The list of medicines is the hardest part. On 33 of the 40 orders it still goes to a person.</p>
