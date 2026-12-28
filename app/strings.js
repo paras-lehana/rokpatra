@@ -250,7 +250,7 @@ export function translator(lang) {
   t.gaps = Object.keys(base).some(k => mine(k) === undefined);
   const oneLine = no => String(no).replace(/ /g, '\u00a0'), form = t.form = f => PRINTED[lang]?.[f] ?? PRINTED.en[f] ?? f ?? '';
   /** Who and what form an order is about, for behind the name. Without it the line would say too much: nimesulide is stopped for children, not for all. */
-  t.scope = e => joined([e.species === 'animal' ? t(e.animals === 'food' ? 'uFood' : 'uAnimal') : '', e.age_below ? t('ageUnder', { n: e.age_below }) : '', form(e.form)], ', ');
+  t.scope = e => joined([e.species === 'animal' ? t(e.animals === 'food' ? 'uFood' : 'uAnimal') : '', e.age_below && e.action !== 'restrict' ? t('ageUnder', { n: e.age_below }) : '', form(e.form)], ', ');
   /** An order that lives on only in the story of a later one. m: a match of check() with "via". Says what the order did and what came after it. */
   t.older = (m, day) => {
     const { no, date, what } = m.via, said = did(what, lang) ?? what;
