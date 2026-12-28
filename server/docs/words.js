@@ -156,6 +156,8 @@ export const hindi = {
   'For an animal: food for one that gives food, such as milk, eggs or meat (cattle, goats, poultry, fish), other for one that does not (a dog, a cat).': 'पशु के लिए: food, अगर उससे दूध, अंडे या मांस मिलता है (गाय, भैंस, बकरी, मुर्गी, मछली); other, अगर नहीं (कुत्ता, बिल्ली)।',
   'The order is about patients younger than this. For a restriction it is the age in the warning that the label must carry: the order itself covers every pack.': 'आदेश इससे कम उम्र के मरीज़ों के बारे में है। शर्त वाले आदेश में यह वह उम्र है जो लेबल की चेतावनी में लिखनी है: आदेश हर पैक पर लागू है।',
   'What is not settled about this order.': 'इस आदेश में क्या अभी तय नहीं है।',
+  'true when the order stops the group of medicines, but its words leave this product out.': 'true, जब आदेश इस वर्ग की दवाओं पर रोक लगाता है, पर उसके शब्द इस दवा को बाहर रखते हैं।',
+  'On the day asked for only making was stopped. Sale and distribution stopped on this day.': 'पूछे गए दिन सिर्फ़ बनाने पर रोक थी। बिक्री और वितरण पर रोक इस दिन से लगी।',
   'The message as it was sent.': 'संदेश, जैसा भेजा गया।',
   'Language of the answer. Without it, the language of the message.': 'जवाब की भाषा। न दें तो संदेश की भाषा।',
   'The answer to send back.': 'वापस भेजने का जवाब।',

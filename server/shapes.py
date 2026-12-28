@@ -182,6 +182,8 @@ class Match(BaseModel):
     condition_text: str | None
     import_only: bool = Field(description="true when the order stops the import and nothing else.")
     open_questions: list[str] = Field(description="What is not settled about this order.")
+    left_out: bool = Field(description="true when the order stops the group of medicines, but its words leave this product out.")
+    sale_from: str | None = Field(description="On the day asked for only making was stopped. Sale and distribution stopped on this day.")
     via: Step | None = Field(description="For a question about an order number: the step that carries this number, when the order it belongs to has another one.")
     later: list[Step] = Field(description="What happened after that step, oldest first.")
     source: Basis | None

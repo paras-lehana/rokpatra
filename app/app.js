@@ -199,7 +199,7 @@ function editDialog(i) {
   $('#ed').onsubmit = e => {
     e.preventDefault();
     const f = new FormData(e.target), n = f.get('n').trim();
-    const same = one && Number(f.get('v')) === one.value && f.get('u') === unitName(one.unit);      // untouched: "above 100 mg" and "100/200 mg" stay as they were
+    const same = one && (one !== s || one.op !== '=') && Number(f.get('v')) === one.value && f.get('u') === unitName(one.unit);      // untouched: "above 100 mg" and "100/200 mg" stay as they were
     if (n) state.items[i] = { name: n, strength: same ? it.strength : f.get('v') ? `${Number(f.get('v'))} ${f.get('u')}` : null };
     dlg.close(); drawStrip([i]);
   };
