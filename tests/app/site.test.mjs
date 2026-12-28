@@ -94,6 +94,14 @@ test('"Being built" goes when the feature list says built', t => {
   for (const f of all(html['index.html'], /class="soon" data-f="([\d ]+)"/g).flatMap(s => s.split(' '))) assert.ok(f >= 1 && f <= 29, f);
 });
 
+test('nothing that works is still marked, and nothing is promised that is not there', () => {
+  for (const f of all(html['index.html'], /class="soon" data-f="([\d ]+)"/g).flatMap(s => s.split(' '))) assert.ok(READY.includes(Number(f)), `the page still shows "Being built" for ${f}`);
+  assert.ok([10, 28, 29].every(f => READY.includes(f)), 'the Android app, Shrutam-2 behind a server and the recorded voice');
+  assert.ok(existsSync(at('android/build.gradle.kts'))); assert.ok(JSON.parse(read('app/assets.json')).audio.length > 100, 'the recorded voice is inside the app');
+  const [en] = html['index.html'].match(/data-t="b1t">[^<]*/), data = [en, HI.b1t].join(' ');
+  if (!existsSync(at('registry/releases.jsonl'))) assert.doesNotMatch(data, /release|fingerprint|संस्करण|फ़िंगरप्रिंट/i, 'no release of the data has been made');
+});
+
 test('the check box: words for each kind of answer', () => {
   const t = translator('en'), day = d => d;
   const ask = q => { const typed = parseQuery(plainPack(q), fixture.aliases); return { ...explain(check(plainPack(q), fixture), typed, fixture, t, day), link: appLink(q, typed) }; };
