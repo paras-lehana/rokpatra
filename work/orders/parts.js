@@ -51,7 +51,7 @@ export function conditionHtml(e, tag = 'h3') {
   const hindi = own(e.condition_text);
   return `<section class="cond"><${tag}>${esc(ctx.t('cond'))}</${tag}>${hindi ? `<p>${esc(hindi)}</p>` : ''}<p${hindi ? ' class="small"' : ''} lang="en">${esc(e.condition_text)}</p></section>`;
 }
-const HOW = { 'text-layer': 'h_text', 'cdsco-list': 'h_list', 'court-record': 'h_court', patram: 'h_patram', 'patram-pending': 'h_pending' };
+const HOW = { 'text-layer': 'h_text', 'cdsco-list': 'h_list', 'court-record': 'h_court', patram: 'h_patram', 'patram-pending': 'h_pending', 'ai-reader': 'h_ai' };
 export const howRead = by => HOW[by] ? ctx.t(HOW[by]) : '';
 
 /** The dated chain. The chosen day sits in it as a line of its own, so what came later is seen to be later. */

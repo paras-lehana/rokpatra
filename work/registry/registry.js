@@ -10,7 +10,7 @@ const out = (u, text) => web(u) ? `<a href="${esc(u)}" target="_blank" rel="noop
 const orderUrl = id => url('work/orders/#' + encodeURIComponent(id));
 const orderLink = (id, no) => id ? `<a href="${esc(orderUrl(id))}" lang="en">${esc(num(no))}</a>` : en(num(no));
 const HELD = ['prohibited', 'suspended', 'restricted'], REST = ['allowed_again', 'unknown', 'stayed'];
-const READERS = ['text-layer', 'patram', 'court', 'list', 'patram-pending'];
+const READERS = ['text-layer', 'patram', 'ai-reader', 'court', 'list', 'patram-pending'];
 let facts, room;
 document.documentElement.classList.add('ready');                                 // the "did not load" note is not needed
 
@@ -113,7 +113,7 @@ function differs() {
 function decades() {
   const first = room.first_page_read;
   if (!room.decades.length) { $('readsay').textContent = t('readNil'); return; }
-  if (first) $('readsay').textContent = t('readSay', { date: day(first.date), list: first.before.list, pending: first.before['patram-pending'] });
+  if (first) $('readsay').textContent = t('readSay', { date: day(first.date), ai: first.before['ai-reader'], list: first.before.list, pending: first.before['patram-pending'] });
   const total = d => READERS.reduce((n, r) => n + d[r], 0), key = r => `<svg class="key s-${r}" viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" rx="3"/></svg>\u2060`;
   const row = d => {
     let x = 0;

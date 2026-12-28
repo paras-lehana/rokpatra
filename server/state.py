@@ -16,7 +16,7 @@ from . import VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
 HOW_READ = {"text-layer": "Read by code from the text inside the PDF.", "cdsco-list": "Taken from the regulator's own list.", "court-record": "What a court did, as the source named reports it.",
-            "patram": "Read from the page image by Patram 1.5.", "patram-pending": "Read once from the scan. Patram 1.5 has not read it yet."}
+            "patram": "Read from the page image by Patram 1.5.", "ai-reader": "Read from the page picture by an AI reader.", "patram-pending": "Read once from the scan. Patram 1.5 has not read it yet."}
 STARTED = f"{VERSION}-{time.time_ns():x}"                           # a new start may answer differently, so it makes every ETag new
 
 
